@@ -29,7 +29,6 @@ class DomainArchitectureTest {
                 .should().dependOnClassesThat().resideInAnyPackage(
                         "io.github.gerarc.arqueo.application..",
                         "io.github.gerarc.arqueo.infrastructure..")
-                .allowEmptyShould(true) // the module is still empty in phase 0
                 .check(domainClasses);
     }
 
@@ -41,7 +40,6 @@ class DomainArchitectureTest {
                         DOMAIN,
                         "java.lang..", "java.util..", "java.math..", "java.time..",
                         "java.text..", "java.io..", "java.nio..", "java.security..")
-                .allowEmptyShould(true) // the module is still empty in phase 0
                 .check(domainClasses);
     }
 }
