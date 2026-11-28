@@ -1,0 +1,108 @@
+package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics;
+
+import io.github.gerarc.arqueo.application.statement.utils.StatementParserRegistry;
+import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionException;
+import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
+import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
+import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
+import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
+import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
+import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
+import io.github.gerarc.arqueo.domain.statement.model.SourceDocument;
+import io.github.gerarc.arqueo.domain.statement.model.Transaction;
+import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.adapter.PdfBoxTextExtractor;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter.ChainedPdfPasswordProvider;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter.ConsolePasswordPrompter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.BancolombiaSavingsParser;
+import java.io.PrintStream;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.util.List;
+
+/**
+ * Development diagnostic (phase 2): extracts a real PDF, lets the registry pick the parser strategy, parses it
+ * and prints what came out. It never prints descriptions or personal data: only the parser, period, the last
+ * digits of the account, balances, counts and the reconciliation outcome.
+ *
+ * <pre>gradlew :infrastructure:entry-points:ui-javafx:statementDiagnostic --args="file.pdf"</pre>
+ *
+ * The password comes from the {@code FINANCIAL_PDF_PASSWORD} environment variable (or is asked on a terminal).
+ */
+public final class StatementDiagnostic {
+
+    private StatementDiagnostic() {
+    }
+
+    public static void main(String[] args) {
+        PrintStream out = new PrintStream(System.out, true, StandardCharsets.UTF_8);
+        PrintStream err = new PrintStream(System.err, true, StandardCharsets.UTF_8);
+        if (args.length != 1) {
+            err.println("Usage: <file.pdf>");
+            System.exit(1);
+            return;
+        }
+
+        // Composition: the strategies are listed here and nowhere else (ADR 0012).
+        StatementParserRegistry registry = new StatementParserRegistry(List.of(new BancolombiaSavingsParser()));
+        PdfTextExtractor extractor = new PdfBoxTextExtractor();
+        PdfPasswordProvider passwords = ChainedPdfPasswordProvider.fromEnvironment(new ConsolePasswordPrompter());
+
+        ExtractedDocument document;
+        try {
+            document = extractor.extract(Path.of(args[0]), passwords);
+        } catch (PdfExtractionException e) {
+            err.println("Extraction failed: " + e.getMessage());
+            System.exit(2);
+            return;
+        }
+
+        try {
+            StatementParser parser = registry.select(document);
+            SourceDocument parsed = parser.parse(document);
+            out.println("parser: " + parser.id());
+            print(out, parsed);
+        } catch (DomainException e) {
+            // Domain exceptions carry only a code and parameters (page, line, amounts): no personal text.
+            err.println("FAILED: " + e.getMessage());
+            System.exit(3);
+        }
+    }
+
+    private static void print(PrintStream out, SourceDocument parsed) {
+        out.println("file sha256: " + parsed.fileSha256().substring(0, 12) + "...");
+        if (parsed instanceof AccountStatement statement) {
+            out.println("institution: " + statement.institution().code() + ", account: " + statement.account().kind()
+                    + " ****" + statement.account().last4());
+            out.println("period: " + statement.period().from() + " .. " + statement.period().to());
+            out.println("opening balance: " + money(statement.openingBalance()));
+            out.println("closing balance: " + money(statement.closingBalance()));
+            out.println("total credits:   " + money(statement.summary().totalCredits()));
+            out.println("total debits:    " + money(statement.summary().totalDebits()));
+            statement.summary().interestPaid().ifPresent(m -> out.println("interest paid:   " + money(m)));
+            statement.summary().withholdingTax().ifPresent(m -> out.println("withholding tax: " + money(m)));
+            BigDecimal credits = BigDecimal.ZERO;
+            BigDecimal debits = BigDecimal.ZERO;
+            for (Transaction transaction : statement.transactions()) {
+                if (transaction.amount().signum() > 0) {
+                    credits = credits.add(transaction.amount().amount());
+                } else {
+                    debits = debits.add(transaction.amount().amount().negate());
+                }
+            }
+            long firstPage = statement.transactions().stream().mapToInt(t -> t.source().page()).min().orElse(0);
+            long lastPage = statement.transactions().stream().mapToInt(t -> t.source().page()).max().orElse(0);
+            out.println("movements: " + statement.transactions().size() + " (pages " + firstPage + " to " + lastPage
+                    + "), sum of credits " + credits.toPlainString() + ", sum of debits " + debits.toPlainString());
+            out.println("reconciliation: " + statement.reconciliation());
+        } else {
+            out.println("document kind: " + parsed.getClass().getSimpleName());
+        }
+    }
+
+    private static String money(SourcedMoney figure) {
+        return figure.money().amount().toPlainString() + " " + figure.money().currency() + " (page "
+                + figure.source().page() + ", line " + figure.source().line() + ")";
+    }
+}

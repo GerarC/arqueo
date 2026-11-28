@@ -1,0 +1,222 @@
+{
+  "period": {
+    "from": "2025-12-31",
+    "to": "2026-03-31"
+  },
+  "account": {
+    "institution": "bancolombia",
+    "kind": "SAVINGS",
+    "last4": "5678",
+    "numberHash": "c5a810253c9313d3c88461d00fb4b6c201a86f987146d479c4fb97fb7e2731df"
+  },
+  "openingBalance": "3000000.00",
+  "closingBalance": "7634596.96",
+  "totalCredits": "7537122.89",
+  "totalDebits": "2902525.93",
+  "interestPaid": "10.31",
+  "withholdingTax": "0.00",
+  "sources": {
+    "openingBalance": {
+      "page": 1,
+      "line": 11
+    },
+    "totalCredits": {
+      "page": 1,
+      "line": 12
+    },
+    "totalDebits": {
+      "page": 1,
+      "line": 13
+    },
+    "closingBalance": {
+      "page": 1,
+      "line": 14
+    },
+    "interestPaid": {
+      "page": 1,
+      "line": 13
+    },
+    "withholdingTax": {
+      "page": 1,
+      "line": 14
+    }
+  },
+  "transactions": [
+    {
+      "date": "2025-12-31",
+      "amount": "3.11",
+      "description": "ABONO INTERESES AHORROS",
+      "balanceAfter": "3000003.11",
+      "page": 1,
+      "line": 16
+    },
+    {
+      "date": "2025-12-31",
+      "amount": "2500000.00",
+      "description": "PAGO DE NOMI EMPRESA EJEMPLO",
+      "balanceAfter": "5500003.11",
+      "page": 1,
+      "line": 17
+    },
+    {
+      "date": "2026-01-02",
+      "amount": "-150000.00",
+      "description": "TRASLADO A FONDO DE INVERSION",
+      "balanceAfter": "5350003.11",
+      "page": 1,
+      "line": 18
+    },
+    {
+      "date": "2026-01-02",
+      "amount": "-420000.00",
+      "description": "TRANSF A PERSONA UNO",
+      "balanceAfter": "4930003.11",
+      "page": 1,
+      "line": 19
+    },
+    {
+      "date": "2026-01-02",
+      "amount": "-23400.00",
+      "description": "PAGO QR TIENDA EJEMPLO",
+      "balanceAfter": "4906603.11",
+      "page": 1,
+      "line": 20
+    },
+    {
+      "date": "2026-01-03",
+      "amount": "0.07",
+      "description": "ABONO INTERESES AHORROS",
+      "balanceAfter": "4906603.18",
+      "page": 1,
+      "line": 21
+    },
+    {
+      "date": "2026-01-03",
+      "amount": "-0.03",
+      "description": "AJUSTE INTERES AHORROS DB",
+      "balanceAfter": "4906603.15",
+      "page": 1,
+      "line": 22
+    },
+    {
+      "date": "2026-01-05",
+      "amount": "-310500.00",
+      "description": "PAGO SUC VIRT TC VISA",
+      "balanceAfter": "4596103.15",
+      "page": 1,
+      "line": 23
+    },
+    {
+      "date": "2026-01-05",
+      "amount": "-540000.00",
+      "description": "TRANSFERENCIA CTA SUC VIRTUAL",
+      "balanceAfter": "4056103.15",
+      "page": 1,
+      "line": 24
+    },
+    {
+      "date": "2026-01-09",
+      "amount": "-610.00",
+      "description": "COBRO TRANSF QR",
+      "balanceAfter": "4055493.15",
+      "page": 1,
+      "line": 25
+    },
+    {
+      "date": "2026-01-09",
+      "amount": "-115.90",
+      "description": "IVA COBRO TRANSF QR",
+      "balanceAfter": "4055377.25",
+      "page": 1,
+      "line": 26
+    },
+    {
+      "date": "2026-01-09",
+      "amount": "-12350.00",
+      "description": "C MANEJO TARJ DEB 2000 01 01",
+      "balanceAfter": "4043027.25",
+      "page": 1,
+      "line": 27
+    },
+    {
+      "date": "2026-01-10",
+      "amount": "36700.00",
+      "description": "TRANSF DE PERSONA DOS",
+      "balanceAfter": "4079727.25",
+      "page": 2,
+      "line": 10
+    },
+    {
+      "date": "2026-01-15",
+      "amount": "412.58",
+      "description": "SALDO A FAVOR TARJETA CREDITO",
+      "balanceAfter": "4080139.83",
+      "page": 2,
+      "line": 11
+    },
+    {
+      "date": "2026-01-31",
+      "amount": "2500000.00",
+      "description": "PAGO DE NOMI EMPRESA EJEMPLO",
+      "balanceAfter": "6580139.83",
+      "page": 2,
+      "line": 12
+    },
+    {
+      "date": "2026-01-31",
+      "amount": "5.27",
+      "description": "ABONO INTERESES AHORROS",
+      "balanceAfter": "6580145.10",
+      "page": 2,
+      "line": 13
+    },
+    {
+      "date": "2026-02-01",
+      "amount": "-1200000.00",
+      "description": "TRANSF A PERSONA UNO",
+      "balanceAfter": "5380145.10",
+      "page": 2,
+      "line": 14
+    },
+    {
+      "date": "2026-02-14",
+      "amount": "-19800.00",
+      "description": "PAGO QR CAFE EJEMPLO",
+      "balanceAfter": "5360345.10",
+      "page": 2,
+      "line": 15
+    },
+    {
+      "date": "2026-02-28",
+      "amount": "2500000.00",
+      "description": "PAGO DE NOMI EMPRESA EJEMPLO",
+      "balanceAfter": "7860345.10",
+      "page": 2,
+      "line": 16
+    },
+    {
+      "date": "2026-03-01",
+      "amount": "-195750.00",
+      "description": "PAGO SUC VIRT TC AMEX PESOS",
+      "balanceAfter": "7664595.10",
+      "page": 2,
+      "line": 17
+    },
+    {
+      "date": "2026-03-15",
+      "amount": "-30000.00",
+      "description": "TRANSFERENCIAS A NEQUI",
+      "balanceAfter": "7634595.10",
+      "page": 2,
+      "line": 18
+    },
+    {
+      "date": "2026-03-31",
+      "amount": "1.86",
+      "description": "ABONO INTERESES AHORROS",
+      "balanceAfter": "7634596.96",
+      "page": 2,
+      "line": 19
+    }
+  ]
+}

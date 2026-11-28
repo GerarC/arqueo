@@ -42,4 +42,28 @@ class DomainArchitectureTest {
                         "java.text..", "java.io..", "java.nio..", "java.security..")
                 .check(domainClasses);
     }
+
+    @Test
+    void modelDoesNotDependOnPortsOrExceptionsOfTheFeature() {
+        noClasses().that().resideInAPackage("..domain..model..")
+                .should().dependOnClassesThat().resideInAnyPackage("..domain..api..", "..domain..spi..")
+                .check(domainClasses);
+    }
+
+    @Test
+    void servicePortsAreInterfacesInAnApiPackage() {
+        classes().that().haveSimpleNameEndingWith("ServicePort")
+                .should().beInterfaces()
+                .andShould().resideInAPackage("..domain..api..")
+                .allowEmptyShould(true) // no input ports exist yet
+                .check(domainClasses);
+    }
+
+    @Test
+    void classesInApiPackagesAreServicePorts() {
+        classes().that().resideInAPackage("..domain..api..")
+                .should().haveSimpleNameEndingWith("ServicePort")
+                .allowEmptyShould(true) // no input ports exist yet
+                .check(domainClasses);
+    }
 }

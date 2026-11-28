@@ -14,10 +14,11 @@ rootProject.name = "arqueo"
 include(
     "domain",
     "application",
-    "infrastructure:pdf-pdfbox",
-    "infrastructure:statement-parsers",
-    "infrastructure:persistence-sqlite",
-    "infrastructure:secrets",
-    "infrastructure:export",
-    "infrastructure:ui-javafx",
+    "infrastructure:driven-adapters:pdf-pdfbox",
+    "infrastructure:driven-adapters:statement-parsers",
+    "infrastructure:driven-adapters:persistence-sqlite",
+    "infrastructure:driven-adapters:secrets",
+    "infrastructure:driven-adapters:export",
+    "infrastructure:entry-points:ui-javafx",
+    "tools:fixtures",
 )

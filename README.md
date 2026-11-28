@@ -50,14 +50,14 @@ domain  <-  application  <-  infrastructure/*
 |---|---|
 | `domain` | Canonical model, input ports (`api`), output ports (`spi`), domain exceptions, pure utilities. Depends on nothing. |
 | `application` | Use case implementations (tax report, profile calculations). Depends only on `domain`. |
-| `infrastructure/pdf-pdfbox` | PDF text extraction with coordinates (Apache PDFBox). |
-| `infrastructure/statement-parsers` | One parser per statement format. |
-| `infrastructure/persistence-sqlite` | Repositories on SQLite. |
-| `infrastructure/secrets` | Secret storage (OS keychain, or ask the user). |
-| `infrastructure/export` | CSV / XLSX report export. |
-| `infrastructure/ui-javafx` | JavaFX desktop UI and composition root (`main`). |
+| `infrastructure/driven-adapters/pdf-pdfbox` | PDF text extraction with coordinates (Apache PDFBox). |
+| `infrastructure/driven-adapters/statement-parsers` | One parser per statement format. |
+| `infrastructure/driven-adapters/persistence-sqlite` | Repositories on SQLite. |
+| `infrastructure/driven-adapters/secrets` | Secret storage (OS keychain, or ask the user). |
+| `infrastructure/driven-adapters/export` | CSV / XLSX report export. |
+| `infrastructure/entry-points/ui-javafx` | JavaFX desktop UI and composition root (`main`). |
 
-Adapters never depend on each other; the wiring happens only in `ui-javafx`.
+Adapters are split into driven adapters (implement the output ports of `domain`) and entry points (drive the use cases). Adapters never depend on each other; the wiring happens only in `ui-javafx`.
 
 ## Internationalization
 

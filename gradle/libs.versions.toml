@@ -11,6 +11,7 @@ poi = "6.0.0"               # (phase 7)
 javafx = "27.0.1"           # (phase 5)
 javafx-plugin = "0.1.0"     # (phase 5)
 atlantafx = "3.0.0"         # (phase 5, optional)
+jackson = "3.3.0"           # fixtures tool (JSON codec); Jackson 3 uses the tools.jackson packages
 
 [libraries]
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
@@ -21,6 +22,7 @@ sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version.ref = "sqlite-jdbc" }
 jdbi-core = { module = "org.jdbi:jdbi3-core", version.ref = "jdbi" }
 poi-ooxml = { module = "org.apache.poi:poi-ooxml", version.ref = "poi" }
 atlantafx-base = { module = "io.github.mkpaz:atlantafx-base", version.ref = "atlantafx" }
+jackson-databind = { module = "tools.jackson.core:jackson-databind", version.ref = "jackson" }
 
 [plugins]
 openjfx = { id = "org.openjfx.javafxplugin", version.ref = "javafx-plugin" }

@@ -1,0 +1,46 @@
+package io.github.gerarc.arqueo.domain.statement.model;
+
+import io.github.gerarc.arqueo.domain.account.model.Account;
+import io.github.gerarc.arqueo.domain.account.model.Institution;
+import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Statement of a savings account: opening and closing balances and the movements in between.
+ *
+ * @param fileSha256     SHA-256 of the source file
+ * @param account        the account the statement belongs to
+ * @param period         the days covered
+ * @param openingBalance balance at the start of the period
+ * @param closingBalance balance at the end of the period
+ * @param transactions   the movements, in document order
+ * @param summary        the figures of the summary box
+ * @param reconciliation outcome of the checks (a returned statement is never {@code NOT_RECONCILED})
+ */
+public record AccountStatement(
+        String fileSha256,
+        Account account,
+        StatementPeriod period,
+        SourcedMoney openingBalance,
+        SourcedMoney closingBalance,
+        List<Transaction> transactions,
+        AccountStatementSummary summary,
+        ReconciliationStatus reconciliation) implements Statement {
+
+    public AccountStatement {
+        Objects.requireNonNull(fileSha256, "fileSha256");
+        Objects.requireNonNull(account, "account");
+        Objects.requireNonNull(period, "period");
+        Objects.requireNonNull(openingBalance, "openingBalance");
+        Objects.requireNonNull(closingBalance, "closingBalance");
+        transactions = List.copyOf(transactions);
+        Objects.requireNonNull(summary, "summary");
+        Objects.requireNonNull(reconciliation, "reconciliation");
+    }
+
+    @Override
+    public Institution institution() {
+        return account.institution();
+    }
+}
