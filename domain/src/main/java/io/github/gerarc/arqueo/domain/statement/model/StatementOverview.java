@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.domain.statement.model;
 
 import io.github.gerarc.arqueo.domain.account.model.Account;
-import io.github.gerarc.arqueo.domain.shared.model.Money;
+import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import java.util.Objects;
 import java.util.UUID;
@@ -15,8 +15,8 @@ import java.util.UUID;
  * @param parserId       id of the parser that read it
  * @param account        the account it belongs to
  * @param period         the days it covers
- * @param openingBalance balance at the start of the period
- * @param closingBalance balance at the end of the period
+ * @param openingBalance balance at the start of the period, with the place it was read from
+ * @param closingBalance balance at the end of the period, with the place it was read from
  * @param reconciliation outcome of the checks
  */
 public record StatementOverview(
@@ -26,8 +26,8 @@ public record StatementOverview(
         String parserId,
         Account account,
         StatementPeriod period,
-        Money openingBalance,
-        Money closingBalance,
+        SourcedMoney openingBalance,
+        SourcedMoney closingBalance,
         ReconciliationStatus reconciliation) {
 
     public StatementOverview {

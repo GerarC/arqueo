@@ -7,6 +7,7 @@ import io.github.gerarc.arqueo.domain.coverage.model.CoverageReport;
 import io.github.gerarc.arqueo.domain.coverage.model.CoveredDocument;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentOverview;
+import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -31,7 +32,8 @@ public final class CoverageCalculator {
             .thenComparing(s -> s.period().to())
             .thenComparing(StatementOverview::sha256);
 
-    private static final Comparator<Account> BY_ACCOUNT = Comparator
+    /** Stable order of accounts: institution, kind, last digits, hash. */
+    static final Comparator<Account> BY_ACCOUNT = Comparator
             .comparing((Account a) -> a.institution().code())
             .thenComparing(a -> a.kind().name())
             .thenComparing(Account::last4)
@@ -84,7 +86,7 @@ public final class CoverageCalculator {
                         && !chains(previous, next)) {
                     breaks.add(new BalanceBreak(previous.documentId(), next.documentId(),
                             previous.period().to(), next.period().from(),
-                            previous.closingBalance(), next.openingBalance()));
+                            previous.closingBalance().money(), next.openingBalance().money()));
                 }
             }
         }
@@ -95,8 +97,9 @@ public final class CoverageCalculator {
     }
 
     private static boolean chains(StatementOverview previous, StatementOverview next) {
-        return previous.closingBalance().currency().equals(next.openingBalance().currency())
-                && previous.closingBalance().amount().compareTo(next.openingBalance().amount()) == 0;
+        Money closing = previous.closingBalance().money();
+        Money opening = next.openingBalance().money();
+        return closing.currency().equals(opening.currency()) && closing.amount().compareTo(opening.amount()) == 0;
     }
 
     private static DateRange last(List<DateRange> ranges) {

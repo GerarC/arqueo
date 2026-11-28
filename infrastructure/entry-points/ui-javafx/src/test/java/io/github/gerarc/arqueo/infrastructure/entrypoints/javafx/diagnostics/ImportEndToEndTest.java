@@ -24,6 +24,7 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.ad
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.adapter.StatementQueryAdapter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.ArqueoComposition;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.support.TestWorkDirs;
 import io.github.gerarc.arqueo.tools.fixtures.FixtureJson;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -38,9 +39,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Real pipeline on a temporary folder and a temporary database: real file source, real SQLite adapters, real use
@@ -61,9 +62,7 @@ class ImportEndToEndTest {
     private static final String NU_FILE = "nu-synthetic-statement.pdf";
     private static final String UNRELATED_FILE = "unrelated-synthetic-document.pdf";
 
-    @TempDir
-    Path tempDir;
-
+    private Path tempDir;
     private Path statements;
     private Path database;
     private ExtractedDocument bancolombiaFixture;
@@ -72,6 +71,7 @@ class ImportEndToEndTest {
 
     @BeforeEach
     void createSyntheticFilesAndFakeExtractions() throws IOException {
+        tempDir = TestWorkDirs.create("e2e-");
         assertThat(FIXTURES).as("fixtures folder reachable from the module directory").isDirectory();
         bancolombiaFixture = FixtureJson.read(FIXTURES.resolve(BANCOLOMBIA_FIXTURE));
         nuFixture = FixtureJson.read(FIXTURES.resolve(NU_FIXTURE));
@@ -89,6 +89,11 @@ class ImportEndToEndTest {
         extractionsBySha.put(Sha256.of(nu), withSha(nuFixture, Sha256.of(nu)));
         extractionsBySha.put(Sha256.of(unrelated), new ExtractedDocument(Sha256.of(unrelated), List.of(
                 new PageContent(1, 612.0, 792.0, List.of(new TextWord("SYNTHETIC", 40, 60, 60, 8))))));
+    }
+
+    @AfterEach
+    void removeWorkFolderBestEffort() {
+        TestWorkDirs.deleteQuietly(tempDir);
     }
 
     @Test

@@ -1,0 +1,54 @@
+package io.github.gerarc.arqueo.domain.movement.model;
+
+import io.github.gerarc.arqueo.domain.shared.model.Money;
+import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
+import java.time.LocalDate;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * One line of one stored statement, joined with the movement it recognises. The same movement has one
+ * line for every statement that lists it.
+ *
+ * @param statementId  the statement
+ * @param documentId   the document of the statement
+ * @param sha256       SHA-256 of the file
+ * @param periodFrom   first day of the statement period (orders the statements)
+ * @param rowOrdinal   position of the line in the statement, from 0
+ * @param movementId   the movement the line belongs to
+ * @param accountId    the account
+ * @param date         booking date of the movement
+ * @param amount       signed amount of the movement
+ * @param description  description as this statement prints it
+ * @param balanceAfter balance after the line, when the statement prints one
+ * @param source       page and line in the file
+ */
+public record StatementLine(
+        UUID statementId,
+        UUID documentId,
+        String sha256,
+        LocalDate periodFrom,
+        int rowOrdinal,
+        UUID movementId,
+        UUID accountId,
+        LocalDate date,
+        Money amount,
+        String description,
+        Optional<Money> balanceAfter,
+        SourceRef source) {
+
+    public StatementLine {
+        Objects.requireNonNull(statementId, "statementId");
+        Objects.requireNonNull(documentId, "documentId");
+        Objects.requireNonNull(sha256, "sha256");
+        Objects.requireNonNull(periodFrom, "periodFrom");
+        Objects.requireNonNull(movementId, "movementId");
+        Objects.requireNonNull(accountId, "accountId");
+        Objects.requireNonNull(date, "date");
+        Objects.requireNonNull(amount, "amount");
+        Objects.requireNonNull(description, "description");
+        Objects.requireNonNull(balanceAfter, "balanceAfter");
+        Objects.requireNonNull(source, "source");
+    }
+}

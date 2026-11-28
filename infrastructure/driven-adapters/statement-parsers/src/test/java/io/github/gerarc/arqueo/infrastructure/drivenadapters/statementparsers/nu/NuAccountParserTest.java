@@ -552,10 +552,29 @@ class NuAccountParserTest {
     }
 
     @Test
-    void failsOnALineAfterTheEndOfMovementsOnTheSamePage() {
-        ExtractedDocument broken = addLine(fixture, 3, List.of(word("Texto", 121, 320.0), word("extra", 160, 320.0)));
+    void failsOnAMovementLikeLineAfterTheEndOfMovementsOnTheSamePage() {
+        ExtractedDocument broken = addLine(fixture, 3, List.of(
+                word("05", 68.0, 320.0), word("sep", 83.5, 320.0), word("Compra", 121.0, 320.0),
+                word("Extra", 156.0, 320.0), word("-$10,00", 531 - CHAR * 7, 320.0)));
 
         assertLayoutFailure(broken, "statement.parse.contentAfterEnd", 3, 10);
+    }
+
+    /**
+     * Regression: statements of some months have only two pages, so the customer-service block comes on the same
+     * page right after the yield note. Text that does not look like a movement row must be ignored there.
+     */
+    @Test
+    void ignoresCustomerServiceTextAfterTheYieldNoteOnTheSamePage() {
+        ExtractedDocument withBlock = addLine(fixture, 3, List.of(
+                word("Preguntas", 48.0, 320.0), word("sobre", 100.0, 320.0), word("tu", 140.0, 320.0)));
+        withBlock = addLine(withBlock, 3, List.of(
+                word("63", 48.0, 332.0), word("Oficina", 62.9, 332.0), word("601", 99.3, 332.0),
+                word("Horarios", 124.1, 332.0)));
+
+        AccountStatement statement = (AccountStatement) parser.parse(withBlock);
+
+        assertThat(statement.reconciliation()).isEqualTo(ReconciliationStatus.RECONCILED);
     }
 
     @Test

@@ -1,0 +1,286 @@
+package io.github.gerarc.arqueo.uikit.demo;
+
+import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
+import io.github.gerarc.arqueo.uikit.component.atom.Badge;
+import io.github.gerarc.arqueo.uikit.component.atom.CopyableText;
+import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
+import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
+import io.github.gerarc.arqueo.uikit.component.organism.ColumnOption;
+import io.github.gerarc.arqueo.uikit.component.organism.GenericTree;
+import io.github.gerarc.arqueo.uikit.component.organism.LineChartView;
+import io.github.gerarc.arqueo.uikit.util.file.FilePickers;
+import io.github.gerarc.arqueo.uikit.component.organism.SecretPromptDialog;
+import io.github.gerarc.arqueo.uikit.component.organism.TextPromptDialog;
+import io.github.gerarc.arqueo.uikit.util.dnd.FileDrop;
+import io.github.gerarc.arqueo.uikit.component.template.AppShell;
+import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
+import io.github.gerarc.arqueo.uikit.component.molecule.Card;
+import io.github.gerarc.arqueo.uikit.component.molecule.CollapsiblePanel;
+import io.github.gerarc.arqueo.uikit.component.molecule.DateRangePicker;
+import io.github.gerarc.arqueo.uikit.component.molecule.DropOverlay;
+import io.github.gerarc.arqueo.uikit.component.molecule.SearchField;
+import io.github.gerarc.arqueo.uikit.component.molecule.SegmentedToggle;
+import io.github.gerarc.arqueo.uikit.theme.Theme;
+import io.github.gerarc.arqueo.uikit.theme.Tone;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
+import javafx.animation.AnimationTimer;
+import javafx.application.Application;
+import javafx.scene.Node;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
+
+/** A window that shows every component of the kit and every variant, with invented sample data. */
+public final class KitDemoApplication extends Application {
+
+    private static final long CHECK_TIMEOUT_SECONDS = 20;
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ISO_LOCAL_DATE;
+    private static final Function<BigDecimal, String> MONEY = value -> String.format("$ %,.2f", value);
+
+    private Stage stage;
+
+    @Override
+    public void start(Stage primaryStage) {
+        stage = primaryStage;
+        Label status = new Label("Dialog results appear here. Drag any file onto this window to see the overlay.");
+        status.getStyleClass().add("uk-muted");
+
+        VBox sections = new VBox(20,
+                section("Badges (every tone)", badges()),
+                section("Amount labels (positive, negative, zero)", amounts()),
+                section("Copyable text, empty state, banners", textsAndBanners()),
+                section("Cards (with and without accent)", cards()),
+                section("Search, segmented toggle, date range", inputs()),
+                section("Collapsible panel", new CollapsiblePanel("A panel that folds its content",
+                        new Label("Hidden until the title is clicked."))),
+                section("Data table", table()),
+                section("Generic tree (plain labels and dots)", tree()),
+                section("Generic tree (rich rows: avatar, two lines, count, hover action)", richTree()),
+                section("Line chart (two series)", chart()),
+                section("Dialogs and pickers", dialogs(status)),
+                status);
+        sections.setStyle("-fx-padding: 16;");
+        ScrollPane scroll = new ScrollPane(sections);
+        scroll.setFitToWidth(true);
+
+        Label title = new Label("Arqueo UI kit");
+        title.getStyleClass().add("uk-app-title");
+        HBox top = new HBox(title);
+        top.getStyleClass().add("uk-toolbar");
+        Label navigation = new Label("Navigation panel");
+        navigation.getStyleClass().add("uk-muted");
+        VBox side = new VBox(navigation);
+        side.getStyleClass().add("uk-side-panel");
+        Label bottom = new Label("Bottom panel");
+        bottom.getStyleClass().addAll("uk-muted", "uk-bottom-panel");
+
+        DropOverlay overlay = new DropOverlay("Drop files here");
+        StackPane content = overlay.over(new AppShell(top, side, scroll, bottom));
+        Scene scene = new Scene(content, 1100, 760);
+        Theme.apply(scene);
+        FileDrop.install(scene, overlay, paths -> status.setText("Dropped " + paths.size() + " file(s)."));
+        stage.setScene(scene);
+        stage.setTitle("Arqueo UI kit");
+        stage.show();
+        if (getParameters().getRaw().contains("--check-startup")) {
+            runStartupCheck();
+        }
+    }
+
+    // ---------------------------------------------------------------------------------- sections
+
+    private static Node section(String title, Node content) {
+        Label heading = new Label(title);
+        heading.getStyleClass().add("uk-section-title");
+        return new VBox(8, heading, content);
+    }
+
+    private static Node badges() {
+        FlowPane row = new FlowPane(8, 8);
+        for (Tone tone : Tone.values()) {
+            row.getChildren().add(new Badge(tone.name().charAt(0) + tone.name().substring(1).toLowerCase(), tone));
+        }
+        return row;
+    }
+
+    private static Node amounts() {
+        return new HBox(24,
+                new AmountLabel(new BigDecimal("1234.50"), MONEY),
+                new AmountLabel(new BigDecimal("-980.25"), MONEY),
+                new AmountLabel(BigDecimal.ZERO, MONEY));
+    }
+
+    private static Node textsAndBanners() {
+        VBox box = new VBox(8, new CopyableText("sample-reference-0001", "Copy to the clipboard"),
+                new EmptyState("Nothing to show yet", "Sample hint under the message"));
+        for (Tone tone : Tone.values()) {
+            box.getChildren().add(new Banner(tone, "A " + tone.name().toLowerCase() + " banner message."));
+        }
+        box.getChildren().add(new Banner(Tone.INFO, "A banner with an action.", "Do it", () -> { }));
+        return box;
+    }
+
+    private static Node cards() {
+        VBox box = new VBox(8, new Card("Plain card", new Label("Some content")));
+        for (Tone tone : Tone.values()) {
+            box.getChildren().add(new Card("Accent " + tone.name().toLowerCase(),
+                    new Label("A card with a coloured left edge."), tone));
+        }
+        return box;
+    }
+
+    private static Node inputs() {
+        SearchField search = new SearchField("Search (debounced)");
+        Label echo = new Label();
+        echo.getStyleClass().add("uk-muted");
+        search.debouncedTextProperty().addListener((observable, previous, current) -> echo.setText("Search: " + current));
+        SegmentedToggle<String> toggle = new SegmentedToggle<>(List.of("All", "Incoming", "Outgoing"),
+                Function.identity());
+        DateRangePicker range = new DateRangePicker("From", "To", "Clear dates");
+        range.minProperty().set(LocalDate.of(2024, 1, 1));
+        range.maxProperty().set(LocalDate.of(2026, 12, 31));
+        return new VBox(8, new HBox(12, search, echo), toggle, range);
+    }
+
+    private static Node table() {
+        record Row(String name, LocalDate date, BigDecimal amount) {
+        }
+        DataTable<Row> table = new DataTable<Row>()
+                .column("Name", Row::name)
+                .formattedColumn("Date", Row::date, DATE::format, ColumnOption.CENTER)
+                .amountColumn("Amount", Row::amount, MONEY)
+                .nodeColumn("Reference", row -> new CopyableText("ref-" + row.name().length(), "full-value-" + row.name(), "Copy"),
+                        java.util.Comparator.comparing(Row::name), ColumnOption.CENTER)
+                .placeholder("No rows", "Nothing matches the filter");
+        table.setItems(List.of(
+                new Row("Sample income", LocalDate.of(2025, 1, 15), new BigDecimal("2500.00")),
+                new Row("Sample expense", LocalDate.of(2025, 1, 18), new BigDecimal("-310.40")),
+                new Row("Sample neutral", LocalDate.of(2025, 2, 1), BigDecimal.ZERO)));
+        table.setPrefHeight(180);
+        return table;
+    }
+
+    private static Node tree() {
+        GenericTree<String> tree = new GenericTree<>(Function.identity(), value -> switch (value) {
+            case "Alpha" -> Tone.SUCCESS;
+            case "Beta" -> Tone.WARNING;
+            case "Gamma" -> Tone.DANGER;
+            default -> null;
+        });
+        tree.decorate((cell, value) -> {
+            cell.setTooltip(value == null ? null : new javafx.scene.control.Tooltip("Tooltip of " + value));
+            cell.setContextMenu(value == null ? null : new javafx.scene.control.ContextMenu(
+                    new javafx.scene.control.MenuItem("Context menu of " + value)));
+        });
+        tree.setRoots(List.of(
+                new GenericTree.Node<>("2026", List.of(GenericTree.Node.leaf("Alpha"), GenericTree.Node.leaf("Beta"))),
+                new GenericTree.Node<>("2025", List.of(GenericTree.Node.leaf("Gamma")))));
+        tree.expandAll();
+        tree.setPrefHeight(160);
+        return tree;
+    }
+
+    /** Three levels (year, entity, account) with avatars, secondary text, trailing counts and a hover-only action. */
+    private static Node richTree() {
+        GenericTree<String> tree = new GenericTree<String>(Function.identity(), null)
+                .rowContent(value -> switch (value) {
+                    case "2026" -> new GenericTree.RowContent("2026", "3 accounts", null, null, "3");
+                    case "2025" -> new GenericTree.RowContent("2025", "1 account", null, null, "1");
+                    case "Sample Bank" -> new GenericTree.RowContent("Sample Bank", null, "S", Tone.INFO, "2");
+                    case "Other Bank" -> new GenericTree.RowContent("Other Bank", null, "O", Tone.INFO, "1");
+                    case "Holiday fund" -> new GenericTree.RowContent("Holiday fund", "Savings ****1234", "SA",
+                            Tone.NEUTRAL, null);
+                    default -> new GenericTree.RowContent(value, null, "CC", Tone.NEUTRAL, null);
+                })
+                .rowAction(value -> {
+                    if (value.length() > 5 && !value.endsWith("Bank")) {
+                        Button rename = new Button("✎");
+                        rename.getStyleClass().add("uk-icon-button");
+                        return rename;
+                    }
+                    return null;
+                });
+        tree.setRoots(List.of(
+                new GenericTree.Node<>("2026", List.of(
+                        new GenericTree.Node<>("Sample Bank", List.of(GenericTree.Node.leaf("Holiday fund"),
+                                GenericTree.Node.leaf("Card ****9876"))),
+                        new GenericTree.Node<>("Other Bank", List.of(GenericTree.Node.leaf("Card ****4321"))))),
+                new GenericTree.Node<>("2025", List.of(
+                        new GenericTree.Node<>("Sample Bank", List.of(GenericTree.Node.leaf("Holiday fund")))))));
+        tree.expandWhere(value -> !"2025".equals(value));
+        tree.setPrefHeight(300);
+        tree.setMaxWidth(320);
+        return tree;
+    }
+
+    private static Node chart() {
+        LocalDate start = LocalDate.of(2025, 1, 1);
+        List<LineChartView.Point> first = new java.util.ArrayList<>();
+        List<LineChartView.Point> second = new java.util.ArrayList<>();
+        for (int month = 0; month < 12; month++) {
+            first.add(new LineChartView.Point(start.plusMonths(month), 1000 + month * 120 + (month % 3) * 80));
+            second.add(new LineChartView.Point(start.plusMonths(month), 600 + month * 60));
+        }
+        LineChartView chart = new LineChartView("Date", "Value", DATE::format,
+                (series, date, value) -> series + " " + DATE.format(date) + ": " + String.format("%,.0f", value));
+        chart.setSeries(List.of(new LineChartView.Series("Sample A", first), new LineChartView.Series("Sample B", second)));
+        chart.setPrefHeight(300);
+        return chart;
+    }
+
+    private Node dialogs(Label status) {
+        Button secret = new Button("Secret prompt");
+        secret.setOnAction(event -> {
+            var answer = SecretPromptDialog.show(stage, new SecretPromptDialog.Texts(
+                    "Secret", "Enter a sample secret", "Secret", "OK", "Cancel"));
+            status.setText(answer.map(chars -> "Secret received (" + chars.length + " characters).")
+                    .orElse("Secret prompt cancelled."));
+            answer.ifPresent(chars -> java.util.Arrays.fill(chars, '\0'));
+        });
+        Button text = new Button("Text prompt");
+        text.setOnAction(event -> status.setText(TextPromptDialog.show(stage, new TextPromptDialog.Texts(
+                "Text", "Enter a short text", "Text", "OK", "Cancel"), "initial", 20)
+                .map(value -> "Text received: " + value).orElse("Text prompt cancelled.")));
+        Button files = new Button("Open files");
+        files.setOnAction(event -> status.setText(FilePickers.openFiles(stage, "Choose files", "Text files", "txt")
+                .size() + " file(s) chosen."));
+        Button folder = new Button("Choose folder");
+        folder.setOnAction(event -> status.setText(FilePickers.chooseDirectory(stage, "Choose a folder")
+                .map(path -> "Folder chosen.").orElse("Folder choice cancelled.")));
+        return new HBox(8, secret, text, files, folder);
+    }
+
+    // ------------------------------------------------------------------- --check-startup
+
+    private void runStartupCheck() {
+        CompletableFuture<Void> firstLayout = new CompletableFuture<>();
+        AnimationTimer pulse = new AnimationTimer() {
+            @Override
+            public void handle(long now) {
+                stop();
+                firstLayout.complete(null);
+            }
+        };
+        pulse.start();
+        firstLayout.orTimeout(CHECK_TIMEOUT_SECONDS, TimeUnit.SECONDS).whenComplete((ignored, error) -> {
+            if (error != null) {
+                System.err.println("Kit startup check failed: " + error);
+                System.exit(1);
+            }
+            System.out.println("Kit startup check passed: window shown, first layout done.");
+            System.exit(0);
+        });
+    }
+}

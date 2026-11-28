@@ -1,0 +1,179 @@
+package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
+
+import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter.ChainedPdfPasswordProvider;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.ArqueoComposition;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.FxPasswordPrompter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.AppDataDirectory;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.DemoDatabase;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.SelectionState;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode.AccountNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode.InstitutionNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode.YearNode;
+import io.github.gerarc.arqueo.uikit.util.async.FxExecutors;
+import io.github.gerarc.arqueo.uikit.theme.Theme;
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import javafx.animation.AnimationTimer;
+import javafx.application.Application;
+import javafx.application.Platform;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+
+/**
+ * The JavaFX application: applies the theme, builds the object graph, shows the window and keeps the
+ * state that must survive a language change (the language itself, the presenters and the selection).
+ */
+public final class ArqueoApplication extends Application {
+
+    private static final double WIDTH = 1100;
+    private static final double HEIGHT = 720;
+    private static final long CHECK_TIMEOUT_SECONDS = 20;
+
+    private final FxExecutors executors = new FxExecutors("arqueo-background");
+    private final CompletableFuture<Void> firstLayout = new CompletableFuture<>();
+    private final SelectionState selection = new SelectionState();
+
+    private LaunchOptions options;
+    private ArqueoComposition composition;
+    private Stage stage;
+    private SupportedLanguage language;
+    private MainWindow window;
+    private Presenters presenters;
+
+    @Override
+    public void start(Stage primaryStage) {
+        try {
+            options = LaunchOptions.parse(getParameters().getRaw());
+            language = options.language().orElseGet(SupportedLanguage::fromSystem);
+            Path database = options.demo()
+                    ? DemoDatabase.createSeeded()
+                    : options.database().orElseGet(AppDataDirectory::forCurrentSystem);
+            // The chain remembers passwords that worked during this session (ADR 0011) and asks in a dialog.
+            PdfPasswordProvider passwords = ChainedPdfPasswordProvider.fromEnvironment(
+                    new FxPasswordPrompter(() -> stage, () -> new Messages(language)));
+            composition = new ArqueoComposition(database, passwords);
+            presenters = Presenters.create(composition, executors.background(), executors.ui());
+
+            Theme.apply(this);
+            stage = primaryStage;
+            window = buildWindow();
+            Scene scene = new Scene(window.root(), WIDTH, HEIGHT);
+            Theme.apply(scene);
+            scene.getStylesheets().add(Objects.requireNonNull(
+                    getClass().getResource("arqueo.css"), "arqueo.css").toExternalForm());
+            stage.setScene(scene);
+            stage.setTitle(window.windowTitle(options.demo()));
+            stage.show();
+            window.loadNavigation();
+            if (options.checkStartup()) {
+                runStartupCheck();
+            }
+        } catch (RuntimeException e) {
+            fail(e);
+        }
+    }
+
+    @Override
+    public void stop() {
+        executors.close();
+    }
+
+    // -------------------------------------------------------------------------------- state
+
+    private MainWindow buildWindow() {
+        Messages messages = new Messages(language);
+        DisplayFormats formats = DisplayFormats.forLanguage(language, Locale.getDefault());
+        return new MainWindow(messages, formats, options.demo(), language, this::switchLanguage, presenters,
+                selection);
+    }
+
+    /** Rebuilds the whole window in the new language and gives it the state it already had. */
+    private void switchLanguage(SupportedLanguage chosen) {
+        language = chosen;
+        window = buildWindow();
+        stage.getScene().setRoot(window.root());
+        stage.setTitle(window.windowTitle(options.demo()));
+    }
+
+    // ------------------------------------------------------------------- --check-startup
+
+    /**
+     * Waits for the first layout pulse and the navigation, then selects the first year, its first institution and that institution's first account,
+     * waits for their overview and movements, and exits with 0 (or 1 with a message when anything fails).
+     */
+    private void runStartupCheck() {
+        AnimationTimer pulse = new AnimationTimer() {
+            @Override
+            public void handle(long now) {
+                stop();
+                firstLayout.complete(null);
+            }
+        };
+        pulse.start();
+        CompletableFuture.allOf(firstLayout, window.navigationLoaded())
+                .thenComposeAsync(ignored -> selectFirstYearAndAccount(), executors.ui())
+                .thenComposeAsync(ignored -> checkImport(), executors.ui())
+                .orTimeout(CHECK_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                .whenComplete((ignored, error) -> {
+                    if (error != null) {
+                        System.err.println("Startup check failed: " + error);
+                        System.exit(1);
+                    }
+                    System.out.println("Startup check passed: window shown, navigation loaded, first year, "
+                            + "its first institution (filtered overview and movements) and that institution's first account selected, overview and movements loaded, documents and balance chart loaded, import flow exercised.");
+                    System.exit(0);
+                });
+    }
+
+    /** Runs on the FX thread. An empty database has nothing to select and passes with a note. */
+    private CompletableFuture<Void> selectFirstYearAndAccount() {
+        Optional<YearNode> year = window.firstYear();
+        if (year.isEmpty()) {
+            System.out.println("Startup check note: the database has no years to select.");
+            return CompletableFuture.completedFuture(null);
+        }
+        return window.selectAndAwait(year.get()).thenComposeAsync(ignored -> {
+            Optional<InstitutionNode> institution = window.firstInstitution(year.get().year());
+            if (institution.isEmpty()) {
+                return CompletableFuture.failedFuture(new IllegalStateException("The first year has no institution"));
+            }
+            return window.selectAndAwait(institution.get()).thenComposeAsync(answered -> {
+                Optional<AccountNode> account = window.firstAccount(year.get().year(),
+                        institution.get().institutionCode());
+                if (account.isEmpty()) {
+                    return CompletableFuture.failedFuture(
+                            new IllegalStateException("The first institution has no account"));
+                }
+                return window.selectAndAwait(account.get())
+                        .thenComposeAsync(done -> window.checkAccountTabs(), executors.ui());
+            }, executors.ui());
+        }, executors.ui());
+    }
+
+    /**
+     * Runs on the FX thread. The import check writes a rejected-document row for its synthetic file, so it only runs
+     * on the temporary demo database and never on the user's own.
+     */
+    private CompletableFuture<Void> checkImport() {
+        if (!options.demo()) {
+            System.out.println("Startup check note: the import check runs only with --demo (it would write to "
+                    + "the real database).");
+            return CompletableFuture.completedFuture(null);
+        }
+        return ImportStartupCheck.run(window, new Messages(language));
+    }
+
+    private void fail(Throwable error) {
+        System.err.println("Arqueo could not start: " + error);
+        Platform.exit();
+        System.exit(1);
+    }
+}

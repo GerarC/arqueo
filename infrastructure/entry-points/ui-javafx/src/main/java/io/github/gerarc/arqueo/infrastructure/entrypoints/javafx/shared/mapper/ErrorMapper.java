@@ -1,0 +1,26 @@
+package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper;
+
+import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
+import java.util.Map;
+
+/** Turns whatever a use case threw into an {@link ErrorVm}; domain errors keep their own code and parameters. */
+public final class ErrorMapper {
+
+    /** Code reported for failures that carry no domain code. */
+    public static final String UNEXPECTED_CODE = "ui.unexpected";
+
+    private ErrorMapper() {
+    }
+
+    public static ErrorVm toErrorVm(Throwable error) {
+        Throwable cause = error;
+        while (!(cause instanceof DomainException) && cause.getCause() != null && cause.getCause() != cause) {
+            cause = cause.getCause();
+        }
+        if (cause instanceof DomainException domain) {
+            return new ErrorVm(domain.code(), domain.params());
+        }
+        return new ErrorVm(UNEXPECTED_CODE, Map.of());
+    }
+}

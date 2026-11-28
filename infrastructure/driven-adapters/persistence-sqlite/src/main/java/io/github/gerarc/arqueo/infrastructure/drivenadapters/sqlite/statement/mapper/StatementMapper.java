@@ -164,8 +164,8 @@ public final class StatementMapper {
                 head.parserId(),
                 toAccount(head.account()),
                 toPeriod(head),
-                money(required(byName, FigureNames.OPENING_BALANCE)),
-                money(required(byName, FigureNames.CLOSING_BALANCE)),
+                sourced(head.sha256(), required(byName, FigureNames.OPENING_BALANCE)),
+                sourced(head.sha256(), required(byName, FigureNames.CLOSING_BALANCE)),
                 ReconciliationStatus.valueOf(head.reconciliation()));
     }
 

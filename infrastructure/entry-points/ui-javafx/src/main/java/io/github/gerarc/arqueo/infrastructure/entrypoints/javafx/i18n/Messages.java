@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n;
 
 import java.text.MessageFormat;
+import java.util.Optional;
 import java.util.ResourceBundle;
 
 /**
@@ -34,5 +35,13 @@ public final class Messages {
             return pattern;
         }
         return new MessageFormat(pattern, language.locale()).format(args);
+    }
+
+    /** Like {@link #get} but returns empty instead of throwing when the key is not defined. */
+    public Optional<String> find(String key, Object... args) {
+        if (!bundle.containsKey(key)) {
+            return Optional.empty();
+        }
+        return Optional.of(get(key, args));
     }
 }
