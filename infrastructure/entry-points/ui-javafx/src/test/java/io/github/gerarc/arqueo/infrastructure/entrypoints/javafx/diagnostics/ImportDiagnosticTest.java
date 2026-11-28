@@ -3,6 +3,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.utils.Sha256;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.support.TestWorkDirs;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
@@ -11,19 +12,29 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 /** Runs the diagnostic entry point in-process with a temporary database; never touches the user's data folder. */
 class ImportDiagnosticTest {
 
-    @TempDir
-    Path tempDir;
+    private Path tempDir;
 
     private final ByteArrayOutputStream outBytes = new ByteArrayOutputStream();
     private final ByteArrayOutputStream errBytes = new ByteArrayOutputStream();
     private final PrintStream out = new PrintStream(outBytes, true, StandardCharsets.UTF_8);
     private final PrintStream err = new PrintStream(errBytes, true, StandardCharsets.UTF_8);
+
+    @BeforeEach
+    void createEmptyWorkFolder() {
+        tempDir = TestWorkDirs.create("diagnostic-");
+    }
+
+    @AfterEach
+    void removeWorkFolderBestEffort() {
+        TestWorkDirs.deleteQuietly(tempDir);
+    }
 
     private int run(String... args) {
         return ImportDiagnostic.run(args, out, err);

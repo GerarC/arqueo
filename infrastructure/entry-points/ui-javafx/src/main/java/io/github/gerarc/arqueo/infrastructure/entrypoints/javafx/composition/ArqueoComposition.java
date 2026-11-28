@@ -1,16 +1,29 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition;
 
+import io.github.gerarc.arqueo.application.account.usecase.UpdateAccountAliasUseCase;
 import io.github.gerarc.arqueo.application.coverage.usecase.GetCoverageReportUseCase;
+import io.github.gerarc.arqueo.application.coverage.usecase.GetYearOverviewUseCase;
+import io.github.gerarc.arqueo.application.coverage.usecase.ListYearsUseCase;
 import io.github.gerarc.arqueo.application.importing.usecase.ImportStatementsUseCase;
+import io.github.gerarc.arqueo.application.movement.usecase.GetBalanceHistoryUseCase;
+import io.github.gerarc.arqueo.application.movement.usecase.QueryMovementsUseCase;
 import io.github.gerarc.arqueo.application.statement.utils.StatementParserRegistry;
+import io.github.gerarc.arqueo.domain.account.api.UpdateAccountAliasServicePort;
 import io.github.gerarc.arqueo.domain.coverage.api.GetCoverageReportServicePort;
+import io.github.gerarc.arqueo.domain.coverage.api.GetYearOverviewServicePort;
+import io.github.gerarc.arqueo.domain.coverage.api.ListYearsServicePort;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.importing.api.ImportStatementsServicePort;
+import io.github.gerarc.arqueo.domain.movement.api.GetBalanceHistoryServicePort;
+import io.github.gerarc.arqueo.domain.movement.api.QueryMovementsServicePort;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.adapter.PdfBoxTextExtractor;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.source.adapter.PdfFileSourceAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.account.adapter.AccountCommandAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.account.adapter.AccountQueryAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.adapter.DocumentCommandAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.adapter.DocumentQueryAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.adapter.MovementQueryAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.adapter.StatementQueryAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.BancolombiaSavingsParser;
@@ -26,6 +39,11 @@ public final class ArqueoComposition {
 
     private final ImportStatementsServicePort importStatements;
     private final GetCoverageReportServicePort coverage;
+    private final ListYearsServicePort listYears;
+    private final GetYearOverviewServicePort yearOverview;
+    private final QueryMovementsServicePort queryMovements;
+    private final GetBalanceHistoryServicePort balanceHistory;
+    private final UpdateAccountAliasServicePort updateAccountAlias;
 
     /**
      * Opens (and migrates) the database and wires the use cases.
@@ -38,6 +56,9 @@ public final class ArqueoComposition {
         DocumentCommandAdapter documentCommands = new DocumentCommandAdapter(database);
         DocumentQueryAdapter documentQueries = new DocumentQueryAdapter(database);
         StatementQueryAdapter statementQueries = new StatementQueryAdapter(database);
+        MovementQueryAdapter movementQueries = new MovementQueryAdapter(database);
+        AccountCommandAdapter accountCommands = new AccountCommandAdapter(database);
+        AccountQueryAdapter accountQueries = new AccountQueryAdapter(database);
 
         this.importStatements = new ImportStatementsUseCase(
                 new PdfFileSourceAdapter(),
@@ -47,6 +68,11 @@ public final class ArqueoComposition {
                 documentCommands,
                 ClockPort.system());
         this.coverage = new GetCoverageReportUseCase(statementQueries, documentQueries);
+        this.listYears = new ListYearsUseCase(statementQueries, accountQueries);
+        this.yearOverview = new GetYearOverviewUseCase(statementQueries, documentQueries, accountQueries);
+        this.queryMovements = new QueryMovementsUseCase(movementQueries);
+        this.balanceHistory = new GetBalanceHistoryUseCase(movementQueries, statementQueries);
+        this.updateAccountAlias = new UpdateAccountAliasUseCase(accountCommands, accountQueries, ClockPort.system());
     }
 
     /** The statement strategies are listed here and nowhere else (ADR 0012). */
@@ -60,5 +86,25 @@ public final class ArqueoComposition {
 
     public GetCoverageReportServicePort coverage() {
         return coverage;
+    }
+
+    public ListYearsServicePort listYears() {
+        return listYears;
+    }
+
+    public GetYearOverviewServicePort yearOverview() {
+        return yearOverview;
+    }
+
+    public QueryMovementsServicePort queryMovements() {
+        return queryMovements;
+    }
+
+    public GetBalanceHistoryServicePort balanceHistory() {
+        return balanceHistory;
+    }
+
+    public UpdateAccountAliasServicePort updateAccountAlias() {
+        return updateAccountAlias;
     }
 }

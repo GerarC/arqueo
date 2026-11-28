@@ -1,5 +1,6 @@
 plugins {
-    id("arqueo.java-conventions")
+    id("arqueo.javafx-conventions")
+    application
 }
 
 // Entry adapter + composition root: the only module that wires adapters together.
@@ -10,9 +11,23 @@ dependencies {
     implementation(project(":infrastructure:driven-adapters:persistence-sqlite"))
     implementation(project(":infrastructure:driven-adapters:secrets"))
     implementation(project(":infrastructure:driven-adapters:statement-parsers"))
+    implementation(project(":libs:ui-kit"))
     testImplementation(libs.archunit)
     // Test-only: reads the synthetic extraction fixtures of the statement parsers (end-to-end import test).
     testImplementation(project(":tools:fixtures"))
+}
+
+application {
+    // The launcher is a plain class: starting from an Application subclass fails without the module path.
+    mainClass = "io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.ArqueoLauncher"
+    // sqlite-jdbc and JavaFX load native libraries; Java 25 warns unless native access is enabled explicitly.
+    applicationDefaultJvmArgs = listOf("--enable-native-access=ALL-UNNAMED")
+}
+
+tasks.named<JavaExec>("run") {
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    workingDir = rootProject.projectDir
+    standardInput = System.`in`
 }
 
 // Phase 1 diagnostic: prints the lines of a PDF with word coordinates.
@@ -54,9 +69,5 @@ tasks.register<JavaExec>("importDiagnostic") {
     standardInput = System.`in`
     javaLauncher = javaToolchains.launcherFor(java.toolchain)
     // sqlite-jdbc loads a native library; Java 25 warns unless native access is enabled explicitly.
-    jvmArgs("--enable-native-access=ALL-UNNAMED")
-}
-
-tasks.withType<Test>().configureEach {
     jvmArgs("--enable-native-access=ALL-UNNAMED")
 }

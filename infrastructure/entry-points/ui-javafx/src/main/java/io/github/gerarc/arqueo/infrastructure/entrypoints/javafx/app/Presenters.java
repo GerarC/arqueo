@@ -1,0 +1,38 @@
+package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
+
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.presenter.UpdateAccountAliasPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.presenter.GetBalanceHistoryPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.presenter.GetAccountDocumentsPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.ArqueoComposition;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.presenter.ImportStatementsPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter.QueryMovementsPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.ListYearsPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.presenter.GetYearOverviewPresenter;
+import java.util.concurrent.Executor;
+
+/**
+ * The presenters of the window. They outlive the window: a language change builds a new window that attaches to
+ * the same presenters, which show their last answers and filters again.
+ */
+record Presenters(
+        ListYearsPresenter listYears,
+        GetYearOverviewPresenter yearOverview,
+        QueryMovementsPresenter combinedMovements,
+        QueryMovementsPresenter accountMovements,
+        GetBalanceHistoryPresenter balance,
+        GetAccountDocumentsPresenter documents,
+        UpdateAccountAliasPresenter alias,
+        ImportStatementsPresenter importing) {
+
+    static Presenters create(ArqueoComposition composition, Executor background, Executor ui) {
+        return new Presenters(
+                new ListYearsPresenter(composition.listYears(), background, ui),
+                new GetYearOverviewPresenter(composition.yearOverview(), background, ui),
+                new QueryMovementsPresenter(composition.queryMovements(), background, ui),
+                new QueryMovementsPresenter(composition.queryMovements(), background, ui),
+                new GetBalanceHistoryPresenter(composition.balanceHistory(), background, ui),
+                new GetAccountDocumentsPresenter(composition.yearOverview(), background, ui),
+                new UpdateAccountAliasPresenter(composition.updateAccountAlias(), background, ui),
+                new ImportStatementsPresenter(composition.importStatements(), background, ui));
+    }
+}

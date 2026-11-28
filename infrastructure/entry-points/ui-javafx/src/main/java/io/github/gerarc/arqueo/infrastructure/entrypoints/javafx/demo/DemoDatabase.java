@@ -1,0 +1,49 @@
+package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo;
+
+import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.adapter.DocumentCommandAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.stream.Stream;
+
+/** Creates a throwaway database filled with synthetic data, so the user's real database is never touched. */
+public final class DemoDatabase {
+
+    private static final String FOLDER_PREFIX = "arqueo-demo";
+    private static final String FILE_NAME = "arqueo-demo.db";
+
+    private DemoDatabase() {
+    }
+
+    /** A new temporary folder holding a seeded database; the folder is removed at exit, best effort. */
+    public static Path createSeeded() {
+        try {
+            Path folder = Files.createTempDirectory(FOLDER_PREFIX);
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> deleteQuietly(folder), "demo-cleanup"));
+            Path file = folder.resolve(FILE_NAME);
+            SqliteDatabase database = SqliteDatabase.open(file);
+            new DemoDataSeeder(new DocumentCommandAdapter(database), ClockPort.system()).seed();
+            return file;
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot create the demo database", e);
+        }
+    }
+
+    private static void deleteQuietly(Path folder) {
+        try (Stream<Path> paths = Files.walk(folder)) {
+            paths.sorted(Comparator.reverseOrder()).forEach(path -> {
+                try {
+                    Files.deleteIfExists(path);
+                } catch (IOException ignored) {
+                    // Best effort: the operating system cleans the temporary folder eventually.
+                }
+            });
+        } catch (IOException ignored) {
+            // Best effort, see above.
+        }
+    }
+}

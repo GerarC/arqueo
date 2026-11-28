@@ -1,0 +1,83 @@
+package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.mapper;
+
+import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue;
+import io.github.gerarc.arqueo.domain.importing.model.FileImportResult;
+import io.github.gerarc.arqueo.domain.importing.model.ImportReport;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.viewmodel.ImportRowVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.viewmodel.ImportSummaryVm;
+import io.github.gerarc.arqueo.uikit.theme.Tone;
+import java.util.stream.Collectors;
+
+/** Turns what happened to each file, and to the whole run, into texts of the current language. */
+public final class ImportResultMapper {
+
+    private final Messages messages;
+    private final DisplayFormats formats;
+    private final EnumLabels labels;
+    private final CodeMessages codes;
+
+    public ImportResultMapper(Messages messages, DisplayFormats formats, EnumLabels labels, CodeMessages codes) {
+        this.messages = messages;
+        this.formats = formats;
+        this.labels = labels;
+        this.codes = codes;
+    }
+
+    /** The row of one file; {@code fileName} is for the screen only. */
+    public ImportRowVm row(int position, String fileName, FileImportResult result) {
+        return new ImportRowVm(position, fileName, labels.importStatus(result), tone(result), detail(result));
+    }
+
+    public ImportSummaryVm summary(ImportReport report) {
+        int imported = report.importedCount();
+        int already = report.alreadyImportedCount();
+        int failed = report.failedCount();
+        int unsupported = report.unsupportedCount();
+        int total = report.results().size();
+        String text = total == 0
+                ? messages.get("import.summary.none")
+                : messages.get("import.summary", String.valueOf(imported), String.valueOf(already),
+                        String.valueOf(failed), String.valueOf(unsupported));
+        Tone tone = failed > 0 ? Tone.DANGER : unsupported > 0 ? Tone.WARNING : Tone.SUCCESS;
+        return new ImportSummaryVm(text, tone, total, imported, already, failed, unsupported);
+    }
+
+    private static Tone tone(FileImportResult result) {
+        return switch (result) {
+            case FileImportResult.Imported imported -> Tone.SUCCESS;
+            case FileImportResult.AlreadyImported already -> Tone.NEUTRAL;
+            case FileImportResult.Failed failed -> Tone.DANGER;
+            case FileImportResult.Unsupported unsupported -> Tone.WARNING;
+        };
+    }
+
+    private String detail(FileImportResult result) {
+        return switch (result) {
+            case FileImportResult.Imported imported -> imported(imported);
+            case FileImportResult.AlreadyImported already -> messages.get("import.detail.alreadyImported");
+            case FileImportResult.Failed failed -> codes.describe(failed.code(), failed.params());
+            case FileImportResult.Unsupported unsupported -> switch (unsupported.reason()) {
+                case NO_PARSER -> messages.get("import.unsupported.noParser");
+                case NOT_A_PDF -> messages.get("import.unsupported.notAPdf");
+            };
+        };
+    }
+
+    private String imported(FileImportResult.Imported imported) {
+        String text = messages.get("import.detail.imported", labels.account(imported.account()),
+                formats.date(imported.period().from()), formats.date(imported.period().to()),
+                String.valueOf(imported.newMovements()), String.valueOf(imported.matchedMovements()));
+        if (imported.issues().isEmpty()) {
+            return text;
+        }
+        String warnings = imported.issues().stream()
+                .map((DocumentIssue issue) -> codes.describe(issue.code(), issue.params()))
+                .distinct()
+                .collect(Collectors.joining(" "));
+        return text + " " + messages.get("import.detail.warnings", warnings);
+    }
+}
