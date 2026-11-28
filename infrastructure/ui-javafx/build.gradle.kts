@@ -6,4 +6,20 @@ plugins {
 dependencies {
     implementation(project(":domain"))
     implementation(project(":application"))
+    implementation(project(":infrastructure:pdf-pdfbox"))
+    implementation(project(":infrastructure:secrets"))
+}
+
+// Phase 1 diagnostic: prints the lines of a PDF with word coordinates.
+// Usage: gradlew :infrastructure:ui-javafx:extractionDiagnostic --args="path/to/file.pdf --page 2"
+// The PDF password comes from the FINANCIAL_PDF_PASSWORD environment variable (never from a file).
+tasks.register<JavaExec>("extractionDiagnostic") {
+    group = "diagnostics"
+    description = "Prints the lines of a PDF with the coordinates of each word."
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass = "io.github.gerarc.arqueo.infrastructure.ui.diagnostics.PdfExtractionDiagnostic"
+    // Relative paths in --args are resolved from the repository root.
+    workingDir = rootProject.projectDir
+    standardInput = System.`in`
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
 }
