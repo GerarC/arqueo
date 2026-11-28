@@ -4,10 +4,11 @@ import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
+import io.github.gerarc.arqueo.domain.extraction.model.NumberedLine;
 import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
 import io.github.gerarc.arqueo.domain.extraction.model.TextLine;
 import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
-import io.github.gerarc.arqueo.domain.extraction.utils.LineGrouper;
+import io.github.gerarc.arqueo.domain.extraction.utils.DocumentLines;
 import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
@@ -26,15 +27,11 @@ import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Currency;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -118,7 +115,7 @@ public final class BancolombiaSavingsParser implements StatementParser {
         boolean product = false;
         boolean header = false;
         boolean footer = false;
-        for (Line line : linesOf(document)) {
+        for (NumberedLine line : DocumentLines.of(document)) {
             String key = keyOf(line.text());
             title |= key.contains(KEY_TITLE);
             product |= key.contains(KEY_PRODUCT);
@@ -131,7 +128,7 @@ public final class BancolombiaSavingsParser implements StatementParser {
     @Override
     public SourceDocument parse(ExtractedDocument document) {
         String sha = document.sha256();
-        List<Line> lines = linesOf(document);
+        List<NumberedLine> lines = DocumentLines.of(document);
 
         StatementPeriod period = readPeriod(lines);
         Account account = readAccount(lines);
@@ -146,14 +143,15 @@ public final class BancolombiaSavingsParser implements StatementParser {
         reconcile(opening, credits, debits, closing, transactions);
 
         return new AccountStatement(sha, account, period, opening, closing, transactions,
-                new AccountStatementSummary(credits, debits, interestPaid, withholding),
+                new AccountStatementSummary(credits, debits, interestPaid, withholding,
+                        Optional.empty(), Optional.empty()),
                 ReconciliationStatus.RECONCILED);
     }
 
     // ---------------------------------------------------------------- header
 
-    private static StatementPeriod readPeriod(List<Line> lines) {
-        for (Line line : lines) {
+    private static StatementPeriod readPeriod(List<NumberedLine> lines) {
+        for (NumberedLine line : lines) {
             List<TextWord> words = line.text().words();
             Optional<TextWord> from = wordAfter(words, KEY_PERIOD_FROM);
             Optional<TextWord> to = wordAfter(words, KEY_PERIOD_TO);
@@ -169,17 +167,15 @@ public final class BancolombiaSavingsParser implements StatementParser {
         throw new StatementParseException("periodNotFound", 0, 0);
     }
 
-    private static Account readAccount(List<Line> lines) {
-        for (Line line : lines) {
+    private static Account readAccount(List<NumberedLine> lines) {
+        for (NumberedLine line : lines) {
             for (TextWord word : line.text().words()) {
                 if (word.x() >= SUMMARY_RIGHT_BLOCK_X && keyOf(word).equals(KEY_ACCOUNT_NUMBER)) {
                     String number = wordAfter(line.text().words(), KEY_ACCOUNT_NUMBER).map(TextWord::text).orElse("");
                     if (!DIGITS.matcher(number).matches()) {
                         throw new StatementParseException("invalidAccountNumber", line.page(), line.number());
                     }
-                    String last4 = number.substring(Math.max(0, number.length() - 4));
-                    return new Account(INSTITUTION, AccountKind.SAVINGS, last4,
-                            sha256Hex(INSTITUTION.code() + ":" + number));
+                    return Account.identify(INSTITUTION, AccountKind.SAVINGS, number);
                 }
             }
         }
@@ -188,15 +184,15 @@ public final class BancolombiaSavingsParser implements StatementParser {
 
     // ---------------------------------------------------------------- summary box
 
-    private static SourcedMoney requiredFigure(List<Line> lines, String sha, String label, boolean leftBlock) {
+    private static SourcedMoney requiredFigure(List<NumberedLine> lines, String sha, String label, boolean leftBlock) {
         return figure(lines, sha, label, leftBlock).orElseThrow(() ->
                 new StatementParseException("summaryFieldMissing", 0, 0, Map.of("field", label)));
     }
 
     /** Finds {@code label} in the left or right block of the summary box and reads the amount after it. */
-    private static Optional<SourcedMoney> figure(List<Line> lines, String sha, String label, boolean leftBlock) {
+    private static Optional<SourcedMoney> figure(List<NumberedLine> lines, String sha, String label, boolean leftBlock) {
         List<String> labelKeys = List.of(label.split(" ")).stream().map(TextNormalizer::key).toList();
-        for (Line line : lines) {
+        for (NumberedLine line : lines) {
             List<TextWord> block = line.text().words().stream()
                     .filter(word -> (word.x() < SUMMARY_RIGHT_BLOCK_X) == leftBlock)
                     .toList();
@@ -228,14 +224,14 @@ public final class BancolombiaSavingsParser implements StatementParser {
         boolean endFound = false;
         int lastPage = 0;
         for (PageContent page : document.pages()) {
-            List<Line> lines = linesOfPage(page);
+            List<NumberedLine> lines = DocumentLines.ofPage(page);
             int headerIndex = indexOfHeader(lines);
             if (headerIndex < 0) {
                 continue;
             }
             lastPage = page.pageNumber();
             Columns columns = columnsOf(lines.get(headerIndex).text());
-            for (Line line : lines.subList(headerIndex + 1, lines.size())) {
+            for (NumberedLine line : lines.subList(headerIndex + 1, lines.size())) {
                 String key = keyOf(line.text());
                 if (key.startsWith(KEY_FOOTER) || key.startsWith(KEY_PAGE)) {
                     continue;
@@ -261,7 +257,7 @@ public final class BancolombiaSavingsParser implements StatementParser {
         return transactions;
     }
 
-    private static Transaction readRow(Line line, Columns columns, StatementPeriod period, String sha) {
+    private static Transaction readRow(NumberedLine line, Columns columns, StatementPeriod period, String sha) {
         List<TextWord> words = line.text().words();
         Matcher date = ROW_DATE.matcher(words.get(0).text());
         date.matches();
@@ -365,27 +361,7 @@ public final class BancolombiaSavingsParser implements StatementParser {
 
     // ---------------------------------------------------------------- helpers
 
-    private record Line(int page, int number, TextLine text) {
-    }
-
-    private static List<Line> linesOf(ExtractedDocument document) {
-        List<Line> lines = new ArrayList<>();
-        for (PageContent page : document.pages()) {
-            lines.addAll(linesOfPage(page));
-        }
-        return lines;
-    }
-
-    private static List<Line> linesOfPage(PageContent page) {
-        List<TextLine> grouped = LineGrouper.group(page.words());
-        List<Line> lines = new ArrayList<>(grouped.size());
-        for (int i = 0; i < grouped.size(); i++) {
-            lines.add(new Line(page.pageNumber(), i + 1, grouped.get(i)));
-        }
-        return lines;
-    }
-
-    private static int indexOfHeader(List<Line> lines) {
+    private static int indexOfHeader(List<NumberedLine> lines) {
         for (int i = 0; i < lines.size(); i++) {
             if (isHeader(lines.get(i).text())) {
                 return i;
@@ -426,7 +402,7 @@ public final class BancolombiaSavingsParser implements StatementParser {
     }
 
     private static String keyOf(TextLine line) {
-        return TextNormalizer.key(line.words().stream().map(TextWord::text).toList());
+        return DocumentLines.key(line);
     }
 
     private static String stripCurrencySymbol(String text) {
@@ -441,12 +417,4 @@ public final class BancolombiaSavingsParser implements StatementParser {
         }
     }
 
-    private static String sha256Hex(String text) {
-        try {
-            return HexFormat.of().formatHex(
-                    MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 is required by the Java platform", e);
-        }
-    }
 }

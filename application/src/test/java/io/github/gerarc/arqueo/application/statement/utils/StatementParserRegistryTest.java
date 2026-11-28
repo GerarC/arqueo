@@ -36,7 +36,8 @@ class StatementParserRegistryTest {
                 new Account(new Institution(institution), AccountKind.SAVINGS, "1234", HASH),
                 new StatementPeriod(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31)),
                 zero, zero, List.of(),
-                new AccountStatementSummary(zero, zero, Optional.empty(), Optional.empty()),
+                new AccountStatementSummary(zero, zero, Optional.empty(), Optional.empty(),
+                        Optional.empty(), Optional.empty()),
                 ReconciliationStatus.RECONCILED);
     }
 

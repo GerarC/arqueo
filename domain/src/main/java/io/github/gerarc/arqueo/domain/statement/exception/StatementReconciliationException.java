@@ -18,9 +18,13 @@ public class StatementReconciliationException extends DomainException {
         CLOSING_BALANCE,
         /** The movements that came in do not add up to the printed total. */
         TOTAL_CREDITS,
-        /** The movements that went out do not add up to the printed total. */
+        /** The movements that went out do not add up to the printed total (as that format groups them). */
         TOTAL_DEBITS,
-        /** Opening balance plus credits minus debits is not the closing balance. */
+        /** The financial transaction tax lines do not add up to the printed tax total. */
+        FINANCIAL_TRANSACTION_TAX,
+        /** The yield or interest movements do not match the printed interest figure. */
+        INTEREST,
+        /** Opening balance plus the printed components is not the closing balance. */
         BALANCE_EQUATION
     }
 
