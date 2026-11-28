@@ -10,6 +10,8 @@ import io.github.gerarc.arqueo.domain.importing.model.DocumentOverview;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
 import io.github.gerarc.arqueo.domain.importing.spi.DocumentQueryPort;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
+import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
+import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
@@ -29,11 +31,15 @@ class GetCoverageReportUseCaseTest {
     private static final Account SAVINGS =
             Account.identify(new Institution("example-bank"), AccountKind.SAVINGS, "900011112222");
 
+    private static SourcedMoney sourced(String sha, String amount) {
+        return new SourcedMoney(Money.of(amount, "COP"), new SourceRef(sha, 1, 1));
+    }
+
     private static StatementOverview january(String sha) {
         UUID documentId = FactIds.document(sha);
         return new StatementOverview(FactIds.statement(documentId, 1), documentId, sha, "example-parser", SAVINGS,
                 new StatementPeriod(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31)),
-                Money.of("100", "COP"), Money.of("150", "COP"), ReconciliationStatus.RECONCILED);
+                sourced(sha, "100"), sourced(sha, "150"), ReconciliationStatus.RECONCILED);
     }
 
     /** In-memory stand-in for the statement reads; it only hands back what it was given. */

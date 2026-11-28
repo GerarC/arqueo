@@ -9,7 +9,9 @@ import java.util.List;
 public final class Migrations {
 
     private static final List<Migration> ALL =
-            List.of(new Migration(1, "initial schema", "db/migration/V0001__initial_schema.sql"));
+            List.of(
+                    new Migration(1, "initial schema", "db/migration/V0001__initial_schema.sql"),
+                    new Migration(2, "account alias", "db/migration/V0002__account_alias.sql"));
 
     private Migrations() {
     }

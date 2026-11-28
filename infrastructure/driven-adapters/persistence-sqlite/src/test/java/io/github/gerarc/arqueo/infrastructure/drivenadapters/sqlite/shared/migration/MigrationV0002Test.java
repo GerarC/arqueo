@@ -1,0 +1,143 @@
+package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.migration;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.SyntheticData.account;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.SyntheticData.importOf;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.SyntheticData.newWorkingDirectory;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.SyntheticData.removeWorkingDirectory;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.SyntheticData.sha256Of;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.SyntheticData.statement;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.SyntheticData.transaction;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
+import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
+import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
+import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
+import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+import io.github.gerarc.arqueo.domain.account.model.AccountSummary;
+import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.account.adapter.AccountQueryAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.adapter.DocumentCommandAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.adapter.MovementQueryAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.adapter.StatementQueryAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.Sql;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Upgrading a database that holds data from V0001 to V0002. The V0001-only state is reproduced from a real open
+ * by dropping the V0002 table and its schema_version row, because the SqliteDatabase constructor is private and
+ * open always applies every migration. Every name, number and amount is invented.
+ */
+class MigrationV0002Test {
+
+    private static final String V1_RESOURCE = "db/migration/V0001__initial_schema.sql";
+    private static final String SHA = sha256Of("synthetic statement for the V0002 upgrade");
+    private static final StatementPeriod APRIL =
+            new StatementPeriod(LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30));
+    private static final DateRange APRIL_RANGE =
+            new DateRange(LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30));
+
+    private Path directory;
+    private Path file;
+
+    @BeforeEach
+    void newDirectory() {
+        directory = newWorkingDirectory();
+        file = directory.resolve("arqueo.db");
+    }
+
+    @AfterEach
+    void removeDirectory() {
+        removeWorkingDirectory(directory);
+    }
+
+    @Test
+    void upgradeFromV0001KeepsTheStoredStatementAndMovementsAndAddsAnEmptyAliasTable() throws IOException {
+        AccountStatement statement = statement(SHA, account(), APRIL, List.of(
+                transaction(SHA, LocalDate.of(2026, 4, 3), "-20000.00", "Compra Tienda Ejemplo",
+                        TransactionType.PURCHASE, "480000.00", 1, 5),
+                transaction(SHA, LocalDate.of(2026, 4, 9), "150000.00", "Abono Ejemplo",
+                        TransactionType.INTERNAL_TRANSFER, null, 2, 1)));
+        SqliteDatabase database = atVersionOne(statement);
+        StatementQueryAdapter statements = new StatementQueryAdapter(database);
+        MovementQueryAdapter movements = new MovementQueryAdapter(database);
+        List<StatementLine> linesBefore = movements.findLines(Optional.empty(), APRIL_RANGE);
+        var readBefore = statements.findBySha256(SHA);
+        String checksumBefore = Sql.text(database, "SELECT checksum_sha256 FROM schema_version WHERE version = 1");
+
+        SqliteDatabase upgraded = SqliteDatabase.open(file);
+
+        assertThat(Sql.column(upgraded, "SELECT version FROM schema_version ORDER BY version"))
+                .containsExactly("1", "2");
+        assertThat(Sql.text(upgraded, "SELECT description FROM schema_version WHERE version = 2"))
+                .isEqualTo("account alias");
+        assertThat(Sql.text(upgraded, "SELECT checksum_sha256 FROM schema_version WHERE version = 1"))
+                .isEqualTo(checksumBefore)
+                .isEqualTo(sha256Of(readResource(V1_RESOURCE)));
+        assertThat(new StatementQueryAdapter(upgraded).findBySha256(SHA)).isEqualTo(readBefore);
+        assertThat(readBefore).contains(statement);
+        assertThat(new MovementQueryAdapter(upgraded).findLines(Optional.empty(), APRIL_RANGE))
+                .isEqualTo(linesBefore)
+                .hasSize(2);
+        assertThat(linesBefore.get(0).source()).isEqualTo(new SourceRef(SHA, 1, 5));
+        assertThat(Sql.count(upgraded, "SELECT COUNT(*) FROM account_alias")).isZero();
+        assertThat(Sql.count(upgraded,
+                "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'account_alias'")).isEqualTo(1);
+        assertThat(new AccountQueryAdapter(upgraded).findAliases()).isEmpty();
+        AccountSummary summary = new AccountQueryAdapter(upgraded)
+                .findAccount(FactIds.account(account())).orElseThrow();
+        assertThat(summary.alias()).isEmpty();
+    }
+
+    @Test
+    void openingAnAlreadyUpgradedDatabaseAgainChangesNothing() {
+        AccountStatement statement = statement(SHA, account(), APRIL, List.of(
+                transaction(SHA, LocalDate.of(2026, 4, 3), "-20000.00", "Compra Tienda Ejemplo",
+                        TransactionType.PURCHASE, null, 1, 5)));
+        atVersionOne(statement);
+        SqliteDatabase upgraded = SqliteDatabase.open(file);
+        String versions = "SELECT version || '|' || checksum_sha256 || '|' || applied_at FROM schema_version"
+                + " ORDER BY version";
+        String tables = "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name";
+        List<String> versionsBefore = Sql.column(upgraded, versions);
+        List<String> tablesBefore = Sql.column(upgraded, tables);
+
+        SqliteDatabase.open(file);
+        new Migrator(upgraded, Migrations.all()).migrate();
+
+        assertThat(Sql.column(upgraded, versions)).isEqualTo(versionsBefore).hasSize(2);
+        assertThat(Sql.column(upgraded, tables)).isEqualTo(tablesBefore);
+        assertThat(new StatementQueryAdapter(upgraded).findBySha256(SHA)).contains(statement);
+    }
+
+    /**
+     * A database opened by the current code, with one imported statement, and then rolled back to the V0001
+     * state: no account_alias table and no schema_version row for version 2.
+     */
+    private SqliteDatabase atVersionOne(AccountStatement statement) {
+        SqliteDatabase database = SqliteDatabase.open(file);
+        new DocumentCommandAdapter(database).saveImported(importOf(SHA, statement));
+        Sql.execute(database, "DROP TABLE account_alias");
+        Sql.execute(database, "DELETE FROM schema_version WHERE version = ?", 2);
+        assertThat(Sql.column(database, "SELECT version FROM schema_version")).containsExactly("1");
+        return database;
+    }
+
+    private static String readResource(String resource) throws IOException {
+        try (InputStream in = MigrationV0002Test.class.getClassLoader().getResourceAsStream(resource)) {
+            assertThat(in).as("resource %s", resource).isNotNull();
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
+        }
+    }
+}

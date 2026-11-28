@@ -135,8 +135,8 @@ class DocumentCommandAdapterRoundTripTest {
         assertThat(overview.parserId()).isEqualTo(PARSER_ID);
         assertThat(overview.account()).isEqualTo(account());
         assertThat(overview.period()).isEqualTo(MARCH);
-        assertThat(overview.openingBalance()).isEqualTo(cop("500000.00"));
-        assertThat(overview.closingBalance()).isEqualTo(cop("464000.50"));
+        assertThat(overview.openingBalance().money()).isEqualTo(cop("500000.00"));
+        assertThat(overview.closingBalance().money()).isEqualTo(cop("464000.50"));
         assertThat(overview.reconciliation()).isEqualTo(ReconciliationStatus.RECONCILED);
     }
 

@@ -14,6 +14,7 @@ import io.github.gerarc.arqueo.domain.importing.model.DocumentRejection;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
 import io.github.gerarc.arqueo.domain.importing.model.FileImportResult;
 import io.github.gerarc.arqueo.domain.importing.model.ImportCounts;
+import io.github.gerarc.arqueo.domain.importing.model.ImportProgressListener;
 import io.github.gerarc.arqueo.domain.importing.model.ImportReport;
 import io.github.gerarc.arqueo.domain.importing.model.ImportRequest;
 import io.github.gerarc.arqueo.domain.importing.model.KnownDocument;
@@ -80,14 +81,32 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
     public ImportReport importStatements(ImportRequest request) {
         Set<String> seen = new HashSet<>();
         List<FileImportResult> results = new ArrayList<>();
-        for (SourceFile file : files.list(request.sources())) {
+        List<SourceFile> listed = files.list(request.sources());
+        ImportProgressListener listener = request.listener();
+        notifyListener(() -> listener.started(listed.size()));
+        int position = 0;
+        for (SourceFile file : listed) {
+            position++;
+            FileImportResult result;
             if (file.sha256().isPresent() && !seen.add(file.sha256().get())) {
-                results.add(new FileImportResult.AlreadyImported(file.sha256().get()));
-                continue;
+                result = new FileImportResult.AlreadyImported(file.sha256().get());
+            } else {
+                result = importFile(file);
             }
-            results.add(importFile(file));
+            results.add(result);
+            int number = position;
+            notifyListener(() -> listener.fileFinished(number, file.path(), result));
         }
         return new ImportReport(results);
+    }
+
+    /** A faulty listener must never stop the batch. */
+    private static void notifyListener(Runnable call) {
+        try {
+            call.run();
+        } catch (RuntimeException ignored) {
+            // progress is best effort
+        }
     }
 
     private FileImportResult importFile(SourceFile file) {

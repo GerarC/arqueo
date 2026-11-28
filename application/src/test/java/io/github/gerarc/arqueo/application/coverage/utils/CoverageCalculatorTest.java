@@ -11,6 +11,8 @@ import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentOverview;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
+import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
+import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
@@ -45,7 +47,8 @@ class CoverageCalculatorTest {
             Money opening, Money closing) {
         UUID documentId = FactIds.document(sha);
         return new StatementOverview(FactIds.statement(documentId, 1), documentId, sha, "example-parser",
-                account, new StatementPeriod(from, to), opening, closing, ReconciliationStatus.RECONCILED);
+                account, new StatementPeriod(from, to), new SourcedMoney(opening, new SourceRef(sha, 1, 1)),
+                new SourcedMoney(closing, new SourceRef(sha, 1, 2)), ReconciliationStatus.RECONCILED);
     }
 
     private static AccountCoverage only(CoverageReport report, Account account) {
