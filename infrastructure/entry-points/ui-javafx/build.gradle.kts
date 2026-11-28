@@ -8,6 +8,7 @@ dependencies {
     implementation(project(":application"))
     implementation(project(":infrastructure:driven-adapters:pdf-pdfbox"))
     implementation(project(":infrastructure:driven-adapters:secrets"))
+    implementation(project(":infrastructure:driven-adapters:statement-parsers"))
     testImplementation(libs.archunit)
 }
 
@@ -20,6 +21,19 @@ tasks.register<JavaExec>("extractionDiagnostic") {
     classpath = sourceSets["main"].runtimeClasspath
     mainClass = "io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.PdfExtractionDiagnostic"
     // Relative paths in --args are resolved from the repository root.
+    workingDir = rootProject.projectDir
+    standardInput = System.`in`
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+}
+
+// Phase 2 diagnostic: extracts a PDF, picks the parser strategy, parses it and prints the reconciliation outcome.
+// Usage: gradlew :infrastructure:entry-points:ui-javafx:statementDiagnostic --args="path/to/file.pdf"
+// Prints no descriptions or personal data. The password comes from FINANCIAL_PDF_PASSWORD (never from a file).
+tasks.register<JavaExec>("statementDiagnostic") {
+    group = "diagnostics"
+    description = "Parses a PDF with the matching parser strategy and prints the reconciliation outcome."
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass = "io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.StatementDiagnostic"
     workingDir = rootProject.projectDir
     standardInput = System.`in`
     javaLauncher = javaToolchains.launcherFor(java.toolchain)

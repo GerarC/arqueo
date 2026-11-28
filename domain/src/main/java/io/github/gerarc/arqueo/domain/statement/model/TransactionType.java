@@ -1,0 +1,22 @@
+package io.github.gerarc.arqueo.domain.statement.model;
+
+/**
+ * What a movement is, as far as the tax report and the financial profile need to tell. Parsers leave
+ * {@link #UNCLASSIFIED}; editable rules assign the rest (phase 6).
+ */
+public enum TransactionType {
+    PURCHASE,
+    CARD_PAYMENT,
+    INTERNAL_TRANSFER,
+    THIRD_PARTY_TRANSFER,
+    PAYROLL_INCOME,
+    INTEREST,
+    WITHHOLDING_TAX,
+    FINANCIAL_TRANSACTION_TAX,
+    MANAGEMENT_FEE,
+    COMMISSION,
+    CARD_INTEREST,
+    FUND_DEPOSIT,
+    FUND_WITHDRAWAL,
+    UNCLASSIFIED
+}

@@ -27,7 +27,6 @@ class ApplicationArchitectureTest {
     void applicationDoesNotDependOnInfrastructure() {
         noClasses().that().resideInAPackage(APPLICATION)
                 .should().dependOnClassesThat().resideInAPackage("io.github.gerarc.arqueo.infrastructure..")
-                .allowEmptyShould(true) // the module is still empty in phase 0
                 .check(applicationClasses);
     }
 
@@ -39,7 +38,6 @@ class ApplicationArchitectureTest {
                         "io.github.gerarc.arqueo.domain..",
                         "java.lang..", "java.util..", "java.math..", "java.time..",
                         "java.text..", "java.io..", "java.nio..", "java.security..")
-                .allowEmptyShould(true) // the module is still empty in phase 0
                 .check(applicationClasses);
     }
 

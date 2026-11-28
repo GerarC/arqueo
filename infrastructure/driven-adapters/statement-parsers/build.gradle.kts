@@ -4,4 +4,6 @@ plugins {
 
 dependencies {
     implementation(project(":domain"))
+    testImplementation(project(":tools:fixtures"))
+    testImplementation(libs.archunit)
 }

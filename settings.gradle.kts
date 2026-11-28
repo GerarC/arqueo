@@ -20,4 +20,5 @@ include(
     "infrastructure:driven-adapters:secrets",
     "infrastructure:driven-adapters:export",
     "infrastructure:entry-points:ui-javafx",
+    "tools:fixtures",
 )
