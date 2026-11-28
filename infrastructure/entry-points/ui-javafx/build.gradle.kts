@@ -7,9 +7,12 @@ dependencies {
     implementation(project(":domain"))
     implementation(project(":application"))
     implementation(project(":infrastructure:driven-adapters:pdf-pdfbox"))
+    implementation(project(":infrastructure:driven-adapters:persistence-sqlite"))
     implementation(project(":infrastructure:driven-adapters:secrets"))
     implementation(project(":infrastructure:driven-adapters:statement-parsers"))
     testImplementation(libs.archunit)
+    // Test-only: reads the synthetic extraction fixtures of the statement parsers (end-to-end import test).
+    testImplementation(project(":tools:fixtures"))
 }
 
 // Phase 1 diagnostic: prints the lines of a PDF with word coordinates.
@@ -37,4 +40,23 @@ tasks.register<JavaExec>("statementDiagnostic") {
     workingDir = rootProject.projectDir
     standardInput = System.`in`
     javaLauncher = javaToolchains.launcherFor(java.toolchain)
+}
+
+// Phase 4 diagnostic: imports PDFs into the local database and prints the outcome and the coverage report.
+// Usage: gradlew :infrastructure:entry-points:ui-javafx:importDiagnostic --args="[--db file] [--prompt] path..."
+// Prints no file names, descriptions or amounts. The password comes from FINANCIAL_PDF_PASSWORD (or --prompt).
+tasks.register<JavaExec>("importDiagnostic") {
+    group = "diagnostics"
+    description = "Imports PDFs into the local database and prints the outcome and the coverage report."
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass = "io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.ImportDiagnostic"
+    workingDir = rootProject.projectDir
+    standardInput = System.`in`
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    // sqlite-jdbc loads a native library; Java 25 warns unless native access is enabled explicitly.
+    jvmArgs("--enable-native-access=ALL-UNNAMED")
+}
+
+tasks.withType<Test>().configureEach {
+    jvmArgs("--enable-native-access=ALL-UNNAMED")
 }

@@ -6,16 +6,12 @@ import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
-import java.util.HexFormat;
 import java.util.Map;
 import java.util.Optional;
 
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.utils.Sha256;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.utils.WordCollector;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -33,7 +29,12 @@ public final class PdfBoxTextExtractor implements PdfTextExtractor {
 
     @Override
     public ExtractedDocument extract(Path file, PdfPasswordProvider passwords) {
-        String sha256 = sha256Of(file);
+        String sha256;
+        try {
+            sha256 = Sha256.of(file);
+        } catch (IOException e) {
+            throw new PdfExtractionException(Reason.UNREADABLE_PDF, params(file), e);
+        }
         try (PDDocument document = open(file, passwords)) {
             if (!document.getCurrentAccessPermission().canExtractContent()) {
                 throw new PdfExtractionException(Reason.EXTRACTION_NOT_PERMITTED, params(file));
@@ -89,22 +90,6 @@ public final class PdfBoxTextExtractor implements PdfTextExtractor {
             throw new PdfExtractionException(Reason.UNREADABLE_PDF, params(file), e);
         } finally {
             Arrays.fill(password, '\0');
-        }
-    }
-
-    private static String sha256Of(Path file) {
-        try (InputStream in = Files.newInputStream(file)) {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] buffer = new byte[8192];
-            int read;
-            while ((read = in.read(buffer)) != -1) {
-                digest.update(buffer, 0, read);
-            }
-            return HexFormat.of().formatHex(digest.digest());
-        } catch (IOException e) {
-            throw new PdfExtractionException(Reason.UNREADABLE_PDF, params(file), e);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 is required by the Java platform", e);
         }
     }
 
