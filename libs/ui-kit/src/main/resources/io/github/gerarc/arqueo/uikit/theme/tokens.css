@@ -1,0 +1,175 @@
+/*
+ * Design tokens and component styles of the UI kit, layered over the AtlantaFX theme.
+ * Restyle the whole application by editing the colour tokens on .root; component rules use only tokens.
+ * JavaFX CSS can only look up colours reliably, so sizes (spacing, radius, font sizes) are literals below.
+ */
+
+.root {
+    -uk-color-success: #1a7f37;
+    -uk-color-success-bg: #dafbe1;
+    -uk-color-warning: #9a6700;
+    -uk-color-warning-bg: #fff8c5;
+    -uk-color-danger: #cf222e;
+    -uk-color-danger-bg: #ffebe9;
+    -uk-color-info: #0969da;
+    -uk-color-info-bg: #ddf4ff;
+    -uk-color-neutral: #57606a;
+    -uk-color-neutral-bg: #eaeef2;
+    -uk-color-text-muted: #656d76;
+    -uk-color-border: #d0d7de;
+    -uk-color-surface: -color-bg-default;
+    -uk-color-hover: #f3f5f8;
+    -uk-color-selection: #e3effc;
+}
+
+/* Tone selectors: they only define which colours a component should use. */
+.uk-tone-success { -uk-tone: -uk-color-success; -uk-tone-bg: -uk-color-success-bg; }
+.uk-tone-warning { -uk-tone: -uk-color-warning; -uk-tone-bg: -uk-color-warning-bg; }
+.uk-tone-danger { -uk-tone: -uk-color-danger; -uk-tone-bg: -uk-color-danger-bg; }
+.uk-tone-info { -uk-tone: -uk-color-info; -uk-tone-bg: -uk-color-info-bg; }
+.uk-tone-neutral { -uk-tone: -uk-color-neutral; -uk-tone-bg: -uk-color-neutral-bg; }
+
+/* Text helpers */
+.uk-muted { -fx-text-fill: -uk-color-text-muted; }
+.uk-text-success { -fx-text-fill: -uk-color-success; }
+.uk-text-warning { -fx-text-fill: -uk-color-warning; }
+.uk-text-danger { -fx-text-fill: -uk-color-danger; }
+.uk-app-title { -fx-font-size: 18px; -fx-font-weight: bold; }
+.uk-section-title { -fx-font-size: 15px; -fx-font-weight: bold; }
+.uk-subtitle { -fx-font-weight: bold; -fx-padding: 6 0 0 0; }
+
+/* Badge */
+.uk-badge {
+    -fx-background-color: -uk-tone-bg;
+    -fx-text-fill: -uk-tone;
+    -fx-padding: 2 8 2 8;
+    -fx-background-radius: 10;
+    -fx-font-size: 11px;
+}
+
+/* AmountLabel */
+.uk-amount { -fx-font-family: "monospace"; }
+.uk-amount.uk-positive { -fx-text-fill: -uk-color-success; }
+.uk-amount.uk-negative { -fx-text-fill: -uk-color-danger; }
+.uk-amount.uk-zero { -fx-text-fill: -uk-color-text-muted; }
+
+/* Icons and the copy button */
+.uk-icon-button { -fx-background-color: transparent; -fx-padding: 2 4 2 4; -fx-cursor: hand; }
+.uk-icon-button:hover { -fx-background-color: -uk-color-neutral-bg; -fx-background-radius: 6; }
+.uk-icon { -fx-fill: -uk-color-text-muted; }
+
+/* Card */
+.uk-card {
+    -fx-background-color: -uk-color-surface;
+    -fx-border-color: -uk-color-border;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 12;
+    -fx-spacing: 8;
+}
+.uk-card.uk-accented { -fx-border-color: -uk-color-border -uk-color-border -uk-color-border -uk-tone; -fx-border-width: 1 1 1 4; }
+.uk-card-title { -fx-font-size: 14px; -fx-font-weight: bold; }
+
+/* Banner */
+.uk-banner {
+    -fx-background-color: -uk-tone-bg;
+    -fx-border-color: -uk-tone;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 8 12 8 12;
+    -fx-spacing: 12;
+    -fx-alignment: center-left;
+}
+.uk-banner-message { -fx-text-fill: -uk-tone; }
+
+/* EmptyState */
+.uk-empty-state { -fx-alignment: center; -fx-padding: 16; -fx-spacing: 4; }
+.uk-empty-title { -fx-font-weight: bold; -fx-text-fill: -uk-color-text-muted; }
+.uk-empty-hint { -fx-text-fill: -uk-color-text-muted; -fx-font-size: 11px; }
+
+/* SegmentedToggle */
+.uk-segmented { -fx-spacing: 0; }
+.uk-segmented > .toggle-button { -fx-background-radius: 0; }
+.uk-segmented > .toggle-button:selected { -fx-background-color: -uk-color-info; -fx-text-fill: white; }
+
+/* DateRangePicker and toolbars */
+.uk-date-range { -fx-spacing: 8; -fx-alignment: center-left; }
+.uk-toolbar {
+    -fx-padding: 10 16 10 16;
+    -fx-spacing: 12;
+    -fx-alignment: center-left;
+    -fx-border-color: transparent transparent -uk-color-border transparent;
+}
+.uk-side-panel { -fx-padding: 12; -fx-spacing: 8; }
+.uk-bottom-panel { -fx-border-color: -uk-color-border transparent transparent transparent; }
+.uk-hint-box {
+    -fx-padding: 10;
+    -fx-border-color: -uk-color-border;
+    -fx-border-style: dashed;
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+    -fx-background-radius: 6;
+    -fx-text-fill: -uk-color-text-muted;
+}
+
+/* DropOverlay: shown over the content while files are dragged over the window. */
+.uk-drop-overlay {
+    -fx-background-color: rgba(9, 105, 218, 0.10);
+    -fx-border-color: -uk-color-info;
+    -fx-border-style: dashed;
+    -fx-border-width: 3;
+}
+.uk-drop-overlay-message { -fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: -uk-color-info; }
+
+/* Tree dots and tables */
+.uk-tone-dot { -fx-fill: -uk-tone; }
+.uk-table-right { -fx-alignment: center-right; }
+.uk-table-center { -fx-alignment: center; }
+
+/* GenericTree (rich rows): no border or focus ring, soft hover and selection, small muted arrows. */
+.uk-tree,
+.uk-tree:focused {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-faint-focus-color: transparent;
+    -fx-focus-color: transparent;
+}
+.uk-tree .tree-cell {
+    -fx-cell-size: 38px;
+    -fx-indent: 16px;
+    -fx-padding: 0 6 0 4;
+    -fx-background-color: transparent;
+    -fx-background-insets: 1 2 1 2;
+    -fx-background-radius: 6;
+    -fx-text-fill: -color-fg-default;
+}
+.uk-tree .tree-cell:odd,
+.uk-tree .tree-cell:even { -fx-background-color: transparent; }
+.uk-tree .tree-cell:filled:hover { -fx-background-color: -uk-color-hover; }
+.uk-tree .tree-cell:filled:selected,
+.uk-tree .tree-cell:filled:selected:hover,
+.uk-tree:focused .tree-cell:filled:selected { -fx-background-color: -uk-color-selection; -fx-text-fill: -color-fg-default; }
+.uk-tree .tree-cell .tree-disclosure-node { -fx-padding: 0 4 0 6; }
+.uk-tree .tree-cell .tree-disclosure-node > .arrow {
+    -fx-background-color: -uk-color-text-muted;
+    -fx-scale-x: 0.75;
+    -fx-scale-y: 0.75;
+}
+.uk-tree-row { -fx-alignment: center-left; }
+.uk-tree-primary { -fx-font-weight: bold; -fx-text-fill: -color-fg-default; }
+.uk-tree-secondary { -fx-font-size: 11px; }
+.uk-tree-count {
+    -fx-background-color: -uk-color-neutral-bg;
+    -fx-text-fill: -uk-color-text-muted;
+    -fx-background-radius: 10;
+    -fx-padding: 1 7 1 7;
+    -fx-font-size: 11px;
+}
+.uk-tree .tree-cell:filled:selected .uk-tree-count { -fx-background-color: -uk-color-surface; }
+.uk-tree-action { -fx-opacity: 0.85; }
+
+/* Avatar: a round badge with an initial or a short text, coloured by tone. */
+.uk-avatar { -fx-background-color: -uk-tone-bg; -fx-background-radius: 13; }
+.uk-avatar-text { -fx-text-fill: -uk-tone; -fx-font-size: 11px; -fx-font-weight: bold; }
