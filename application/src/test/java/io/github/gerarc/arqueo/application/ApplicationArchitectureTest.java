@@ -42,6 +42,23 @@ class ApplicationArchitectureTest {
     }
 
     @Test
+    void applicationDoesNotDependOnSqlOrSqliteDrivers() {
+        noClasses().that().resideInAPackage(APPLICATION)
+                .should().dependOnClassesThat().resideInAnyPackage("java.sql..", "javax.sql..", "org.sqlite..")
+                .because("the application talks to storage only through ports")
+                .check(applicationClasses);
+    }
+
+    @Test
+    void applicationDoesNotCallTheFilesApi() {
+        // Reading and listing files is the job of the DocumentFileSource adapter; Path values are fine.
+        noClasses().that().resideInAPackage(APPLICATION)
+                .should().dependOnClassesThat().haveFullyQualifiedName("java.nio.file.Files")
+                .because("file access goes through DocumentFileSource and PdfTextExtractor")
+                .check(applicationClasses);
+    }
+
+    @Test
     void useCasesLiveInAUsecasePackage() {
         classes().that().haveSimpleNameEndingWith("UseCase")
                 .should().resideInAPackage("..application..usecase..")

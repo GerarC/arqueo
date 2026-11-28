@@ -1,0 +1,31 @@
+package io.github.gerarc.arqueo.domain.importing.spi;
+
+import io.github.gerarc.arqueo.domain.importing.model.DocumentImport;
+import io.github.gerarc.arqueo.domain.importing.model.DocumentRejection;
+import io.github.gerarc.arqueo.domain.importing.model.ImportCounts;
+import io.github.gerarc.arqueo.domain.importing.model.KnownDocument;
+import io.github.gerarc.arqueo.domain.importing.model.OverlappingStatement;
+import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/** Writes of the importing feature, and the reads that decide a write. */
+public interface DocumentCommandPort {
+
+    /** The live document with this file hash, if any (a soft-deleted one counts as unknown). */
+    Optional<KnownDocument> findBySha256(String sha256);
+
+    /**
+     * Live statements of the account whose period overlaps the given one.
+     *
+     * @param accountId deterministic id of the account ({@code FactIds.account})
+     */
+    List<OverlappingStatement> findOverlapping(UUID accountId, StatementPeriod period);
+
+    /** Stores a document, its statement and its movements in one transaction (all or nothing). */
+    ImportCounts saveImported(DocumentImport document);
+
+    /** Records a failed or unsupported document in one transaction; a repeated attempt updates it. */
+    void saveRejected(DocumentRejection rejection);
+}

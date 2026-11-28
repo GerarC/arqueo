@@ -1,0 +1,49 @@
+package io.github.gerarc.arqueo.domain.statement.model;
+
+import io.github.gerarc.arqueo.domain.account.model.Account;
+import io.github.gerarc.arqueo.domain.shared.model.Money;
+import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
+import java.util.Objects;
+import java.util.UUID;
+
+/**
+ * What the coverage calculation needs to know about a stored (live) statement.
+ *
+ * @param statementId    id of the statement
+ * @param documentId     id of the document it came from
+ * @param sha256         SHA-256 of the file
+ * @param parserId       id of the parser that read it
+ * @param account        the account it belongs to
+ * @param period         the days it covers
+ * @param openingBalance balance at the start of the period
+ * @param closingBalance balance at the end of the period
+ * @param reconciliation outcome of the checks
+ */
+public record StatementOverview(
+        UUID statementId,
+        UUID documentId,
+        String sha256,
+        String parserId,
+        Account account,
+        StatementPeriod period,
+        Money openingBalance,
+        Money closingBalance,
+        ReconciliationStatus reconciliation) {
+
+    public StatementOverview {
+        Objects.requireNonNull(statementId, "statementId");
+        Objects.requireNonNull(documentId, "documentId");
+        Objects.requireNonNull(sha256, "sha256");
+        Objects.requireNonNull(parserId, "parserId");
+        Objects.requireNonNull(account, "account");
+        Objects.requireNonNull(period, "period");
+        Objects.requireNonNull(openingBalance, "openingBalance");
+        Objects.requireNonNull(closingBalance, "closingBalance");
+        Objects.requireNonNull(reconciliation, "reconciliation");
+    }
+
+    /** Deterministic id of the account. */
+    public UUID accountId() {
+        return FactIds.account(account);
+    }
+}

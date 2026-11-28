@@ -1,0 +1,522 @@
+package io.github.gerarc.arqueo.application.importing.usecase;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import io.github.gerarc.arqueo.application.importing.utils.OverlapCheck;
+import io.github.gerarc.arqueo.application.statement.utils.StatementParserRegistry;
+import io.github.gerarc.arqueo.domain.account.model.Account;
+import io.github.gerarc.arqueo.domain.account.model.AccountKind;
+import io.github.gerarc.arqueo.domain.account.model.Institution;
+import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionException;
+import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
+import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
+import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
+import io.github.gerarc.arqueo.domain.importing.model.DocumentImport;
+import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue;
+import io.github.gerarc.arqueo.domain.importing.model.DocumentRejection;
+import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
+import io.github.gerarc.arqueo.domain.importing.model.FileImportResult;
+import io.github.gerarc.arqueo.domain.importing.model.ImportCounts;
+import io.github.gerarc.arqueo.domain.importing.model.ImportReport;
+import io.github.gerarc.arqueo.domain.importing.model.ImportRequest;
+import io.github.gerarc.arqueo.domain.importing.model.KnownDocument;
+import io.github.gerarc.arqueo.domain.importing.model.OverlappingStatement;
+import io.github.gerarc.arqueo.domain.importing.model.SourceFile;
+import io.github.gerarc.arqueo.domain.importing.model.SourceFileKind;
+import io.github.gerarc.arqueo.domain.importing.spi.DocumentCommandPort;
+import io.github.gerarc.arqueo.domain.shared.model.Money;
+import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
+import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
+import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
+import io.github.gerarc.arqueo.domain.statement.exception.StatementParseException;
+import io.github.gerarc.arqueo.domain.statement.exception.StatementReconciliationException;
+import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
+import io.github.gerarc.arqueo.domain.statement.model.AccountStatementSummary;
+import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
+import io.github.gerarc.arqueo.domain.statement.model.SourceDocument;
+import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
+import io.github.gerarc.arqueo.domain.statement.model.Transaction;
+import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
+import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class ImportStatementsUseCaseTest {
+
+    private static final String SHA = "a".repeat(64);
+    private static final String OTHER_SHA = "b".repeat(64);
+    private static final Path FILE = Path.of("inbox", "first-statement.pdf");
+    private static final Path OTHER_FILE = Path.of("inbox", "second-statement.pdf");
+    private static final Instant NOW = Instant.parse("2026-06-01T10:00:00Z");
+    private static final ImportRequest REQUEST = new ImportRequest(List.of(Path.of("inbox")));
+    private static final ExtractedDocument DOCUMENT = new ExtractedDocument(SHA, List.of());
+    private static final Account ACCOUNT =
+            Account.identify(new Institution("example-bank"), AccountKind.SAVINGS, "900011112222");
+    private static final StatementPeriod JANUARY =
+            new StatementPeriod(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31));
+
+    private FakeDocumentFileSource files;
+    private FakePdfTextExtractor extractor;
+    private FakeDocumentCommandPort store;
+
+    @BeforeEach
+    void setUp() {
+        files = new FakeDocumentFileSource();
+        extractor = new FakePdfTextExtractor();
+        store = new FakeDocumentCommandPort();
+    }
+
+    private ImportStatementsUseCase useCase(StatementParser... parsers) {
+        return new ImportStatementsUseCase(files, extractor, PdfPasswordProvider.none(),
+                new StatementParserRegistry(List.of(parsers)), store, new FakeClock(NOW));
+    }
+
+    private static SourceFile pdf(Path path, String sha) {
+        return new SourceFile(path, Optional.of(sha), SourceFileKind.PDF);
+    }
+
+    private static FileImportResult onlyResult(ImportReport report) {
+        assertThat(report.results()).hasSize(1);
+        return report.results().get(0);
+    }
+
+    private static LocalDate day(int dayOfJanuary) {
+        return LocalDate.of(2026, 1, dayOfJanuary);
+    }
+
+    private static Transaction movement(LocalDate date, String amount, String description, int line) {
+        return new Transaction(date, Money.of(amount, "COP"), description, TransactionType.PURCHASE,
+                Optional.empty(), Optional.empty(), new SourceRef(SHA, 1, line));
+    }
+
+    private static List<Transaction> twoMovements() {
+        return List.of(
+                movement(day(5), "-12000", "Compra Tienda Ejemplo", 5),
+                movement(day(20), "50000", "Deposito Ejemplo", 6));
+    }
+
+    private static AccountStatement statement(List<Transaction> transactions, ReconciliationStatus status) {
+        SourceRef ref = new SourceRef(SHA, 1, 1);
+        SourcedMoney opening = new SourcedMoney(Money.of("100000", "COP"), ref);
+        SourcedMoney closing = new SourcedMoney(Money.of("138000", "COP"), ref);
+        return new AccountStatement(SHA, ACCOUNT, JANUARY, opening, closing, transactions,
+                new AccountStatementSummary(closing, opening, Optional.empty(), Optional.empty(),
+                        Optional.empty(), Optional.empty()),
+                status);
+    }
+
+    private static StatementParser parserReturning(String id, List<Transaction> transactions) {
+        return FakeStatementParser.parsing(id, statement(transactions, ReconciliationStatus.RECONCILED));
+    }
+
+    @Test
+    void importsANewStatementAndReportsItsNewAndMatchedMovements() {
+        files.add(pdf(FILE, SHA));
+        extractor.prepare(FILE, DOCUMENT);
+        store.withCountsToReturn(new ImportCounts(2, 1));
+
+        ImportReport report = useCase(parserReturning("example-parser", twoMovements())).importStatements(REQUEST);
+
+        assertThat(report.importedCount()).isEqualTo(1);
+        assertThat(onlyResult(report)).isInstanceOfSatisfying(FileImportResult.Imported.class, imported -> {
+            assertThat(imported.sha256()).isEqualTo(SHA);
+            assertThat(imported.parserId()).isEqualTo("example-parser");
+            assertThat(imported.account()).isEqualTo(ACCOUNT);
+            assertThat(imported.period()).isEqualTo(JANUARY);
+            assertThat(imported.newMovements()).isEqualTo(2);
+            assertThat(imported.matchedMovements()).isEqualTo(1);
+            assertThat(imported.issues()).isEmpty();
+        });
+        assertThat(store.savedImports()).singleElement().satisfies(saved -> {
+            assertThat(saved.documentId()).isEqualTo(FactIds.document(SHA));
+            assertThat(saved.keys()).hasSize(2);
+            assertThat(saved.keys()).isEqualTo(MovementKeys.of(twoMovements()));
+        });
+    }
+
+    @Test
+    void aFileAlreadyImportedIsSkippedWithoutReadingItAgain() {
+        store.withKnown(new KnownDocument(FactIds.document(SHA), SHA, DocumentStatus.IMPORTED,
+                Optional.of("example-parser"), 1));
+        files.add(pdf(FILE, SHA));
+        extractor.prepare(FILE, DOCUMENT);
+
+        ImportReport report = useCase(parserReturning("example-parser", twoMovements())).importStatements(REQUEST);
+
+        assertThat(onlyResult(report)).isEqualTo(new FileImportResult.AlreadyImported(SHA));
+        assertThat(extractor.calls()).isZero();
+        assertThat(store.savedImports()).isEmpty();
+    }
+
+    @Test
+    void theSameFileTwiceInOneRunIsReadOnceAndTheSecondCopyIsAlreadyImported() {
+        files.add(pdf(FILE, SHA)).add(pdf(OTHER_FILE, SHA));
+        extractor.prepare(FILE, DOCUMENT).prepare(OTHER_FILE, DOCUMENT);
+
+        ImportReport report = useCase(parserReturning("example-parser", twoMovements())).importStatements(REQUEST);
+
+        assertThat(report.results()).hasSize(2);
+        assertThat(report.results().get(0)).isInstanceOf(FileImportResult.Imported.class);
+        assertThat(report.results().get(1)).isEqualTo(new FileImportResult.AlreadyImported(SHA));
+        assertThat(extractor.calls()).isEqualTo(1);
+        assertThat(store.savedImports()).hasSize(1);
+    }
+
+    @Test
+    void aWrongPasswordIsAFailedImportAndIsRecordedByItsHash() {
+        files.add(pdf(FILE, SHA));
+        extractor.fail(FILE, new PdfExtractionException(PdfExtractionException.Reason.WRONG_PASSWORD, Map.of()));
+
+        ImportReport report = useCase(parserReturning("example-parser", twoMovements())).importStatements(REQUEST);
+
+        assertThat(report.failedCount()).isEqualTo(1);
+        assertThat(onlyResult(report)).isEqualTo(new FileImportResult.Failed(
+                Optional.of(SHA), "pdf.extraction.WRONG_PASSWORD", Map.of()));
+        assertThat(store.savedRejections()).singleElement().satisfies(rejection -> {
+            assertThat(rejection.sha256()).isEqualTo(SHA);
+            assertThat(rejection.status()).isEqualTo(DocumentStatus.FAILED);
+            assertThat(rejection.code()).isEqualTo("pdf.extraction.WRONG_PASSWORD");
+            assertThat(rejection.at()).isEqualTo(NOW);
+        });
+        assertThat(store.savedImports()).isEmpty();
+    }
+
+    @Test
+    void fileNamesAndPathsAreStrippedFromThePersistedFailureParams() {
+        files.add(pdf(FILE, SHA));
+        extractor.fail(FILE, new PdfExtractionException(PdfExtractionException.Reason.UNREADABLE_PDF, Map.of(
+                "fileName", "first-statement.pdf",
+                "path", "C:\\Example\\Folder\\first-statement.pdf",
+                "page", "3")));
+
+        ImportReport report = useCase(parserReturning("example-parser", twoMovements())).importStatements(REQUEST);
+
+        assertThat(onlyResult(report)).isInstanceOfSatisfying(FileImportResult.Failed.class,
+                failed -> assertThat(failed.params()).containsOnly(Map.entry("page", "3")));
+        assertThat(store.savedRejections()).singleElement()
+                .satisfies(rejection -> assertThat(rejection.params()).containsOnly(Map.entry("page", "3")));
+    }
+
+    @Test
+    void aLayoutProblemIsAFailedImportWithItsPosition() {
+        files.add(pdf(FILE, SHA));
+        extractor.prepare(FILE, DOCUMENT);
+        StatementParser parser = FakeStatementParser.failing("example-parser",
+                new StatementParseException("layoutChanged", 1, 4, Map.of("label", "EXAMPLE-LABEL")));
+
+        ImportReport report = useCase(parser).importStatements(REQUEST);
+
+        assertThat(onlyResult(report)).isEqualTo(new FileImportResult.Failed(Optional.of(SHA),
+                "statement.parse.layoutChanged",
+                Map.of("page", "1", "line", "4", "label", "EXAMPLE-LABEL")));
+        assertThat(store.savedRejections()).singleElement()
+                .satisfies(rejection -> assertThat(rejection.status()).isEqualTo(DocumentStatus.FAILED));
+        assertThat(store.savedImports()).isEmpty();
+    }
+
+    @Test
+    void aFigureThatDoesNotAddUpIsAFailedImportWithTheCheckName() {
+        files.add(pdf(FILE, SHA));
+        extractor.prepare(FILE, DOCUMENT);
+        StatementParser parser = FakeStatementParser.failing("example-parser",
+                new StatementReconciliationException(StatementReconciliationException.Check.CLOSING_BALANCE,
+                        new SourceRef(SHA, 1, 9), Money.of("138000", "COP"), Money.of("130000", "COP")));
+
+        ImportReport report = useCase(parser).importStatements(REQUEST);
+
+        assertThat(onlyResult(report)).isInstanceOfSatisfying(FileImportResult.Failed.class, failed -> {
+            assertThat(failed.code()).isEqualTo("statement.reconciliation.CLOSING_BALANCE");
+            assertThat(failed.params()).containsEntry("check", "CLOSING_BALANCE")
+                    .containsEntry("page", "1")
+                    .containsEntry("line", "9");
+        });
+        assertThat(store.savedRejections()).singleElement()
+                .satisfies(rejection -> assertThat(rejection.status()).isEqualTo(DocumentStatus.FAILED));
+        assertThat(store.savedImports()).isEmpty();
+    }
+
+    @Test
+    void severalParsersMatchingTheSameFileIsAFailedImportNotAGuess() {
+        files.add(pdf(FILE, SHA));
+        extractor.prepare(FILE, DOCUMENT);
+
+        ImportReport report = useCase(
+                parserReturning("first-parser", twoMovements()),
+                parserReturning("second-parser", twoMovements())).importStatements(REQUEST);
+
+        assertThat(onlyResult(report)).isEqualTo(new FileImportResult.Failed(Optional.of(SHA),
+                "statement.ambiguous", Map.of("parsers", "first-parser,second-parser")));
+        assertThat(store.savedImports()).isEmpty();
+        assertThat(store.savedRejections()).singleElement()
+                .satisfies(rejection -> assertThat(rejection.status()).isEqualTo(DocumentStatus.FAILED));
+    }
+
+    @Test
+    void aPdfNoParserRecognisesIsUnsupportedAndRecordedAsUnsupported() {
+        files.add(pdf(FILE, SHA));
+        extractor.prepare(FILE, DOCUMENT);
+
+        ImportReport report = useCase().importStatements(REQUEST);
+
+        assertThat(report.unsupportedCount()).isEqualTo(1);
+        assertThat(onlyResult(report)).isEqualTo(new FileImportResult.Unsupported(
+                Optional.of(SHA), FileImportResult.UnsupportedReason.NO_PARSER));
+        assertThat(store.savedRejections()).singleElement().satisfies(rejection -> {
+            assertThat(rejection.status()).isEqualTo(DocumentStatus.UNSUPPORTED);
+            assertThat(rejection.code()).isEqualTo("statement.unsupported");
+        });
+    }
+
+    @Test
+    void aReadableFileThatIsNotAPdfIsUnsupportedWithoutBeingOpened() {
+        files.add(new SourceFile(FILE, Optional.of(SHA), SourceFileKind.NOT_PDF));
+
+        ImportReport report = useCase(parserReturning("example-parser", twoMovements())).importStatements(REQUEST);
+
+        assertThat(onlyResult(report)).isEqualTo(new FileImportResult.Unsupported(
+                Optional.of(SHA), FileImportResult.UnsupportedReason.NOT_A_PDF));
+        assertThat(extractor.calls()).isZero();
+        assertThat(store.savedRejections()).singleElement().satisfies(rejection -> {
+            assertThat(rejection.status()).isEqualTo(DocumentStatus.UNSUPPORTED);
+            assertThat(rejection.code()).isEqualTo("import.notAPdf");
+        });
+    }
+
+    @Test
+    void anUnreadableFileWithoutAHashIsUnsupportedAndNotRecorded() {
+        files.add(new SourceFile(FILE, Optional.empty(), SourceFileKind.UNREADABLE));
+
+        ImportReport report = useCase(parserReturning("example-parser", twoMovements())).importStatements(REQUEST);
+
+        assertThat(onlyResult(report)).isEqualTo(new FileImportResult.Unsupported(
+                Optional.empty(), FileImportResult.UnsupportedReason.NOT_A_PDF));
+        assertThat(extractor.calls()).isZero();
+        assertThat(store.savedRejections()).isEmpty();
+    }
+
+    @Test
+    void aFailedDocumentIsReadAgainOnTheNextRun() {
+        files.add(pdf(FILE, SHA));
+        extractor.fail(FILE, new PdfExtractionException(PdfExtractionException.Reason.WRONG_PASSWORD, Map.of()));
+        ImportStatementsUseCase useCase = useCase(parserReturning("example-parser", twoMovements()));
+
+        ImportReport firstRun = useCase.importStatements(REQUEST);
+        extractor.prepare(FILE, DOCUMENT);
+        ImportReport secondRun = useCase.importStatements(REQUEST);
+
+        assertThat(firstRun.failedCount()).isEqualTo(1);
+        assertThat(extractor.calls()).isEqualTo(2);
+        assertThat(onlyResult(secondRun)).isInstanceOf(FileImportResult.Imported.class);
+        assertThat(store.savedImports()).hasSize(1);
+    }
+
+    @Test
+    void anExtractedFileWhoseHashIsNotTheListedOneFailsTheImport() {
+        files.add(pdf(FILE, SHA));
+        extractor.prepare(FILE, new ExtractedDocument(OTHER_SHA, List.of()));
+
+        ImportReport report = useCase(parserReturning("example-parser", twoMovements())).importStatements(REQUEST);
+
+        assertThat(onlyResult(report)).isEqualTo(new FileImportResult.Failed(
+                Optional.of(SHA), "import.shaMismatch", Map.of()));
+        assertThat(store.savedImports()).isEmpty();
+        assertThat(store.savedRejections()).singleElement().satisfies(rejection -> {
+            assertThat(rejection.sha256()).isEqualTo(SHA);
+            assertThat(rejection.status()).isEqualTo(DocumentStatus.FAILED);
+        });
+    }
+
+    @Test
+    void aStatementMarkedNotReconciledIsNeverStored() {
+        files.add(pdf(FILE, SHA));
+        extractor.prepare(FILE, DOCUMENT);
+        StatementParser parser = FakeStatementParser.parsing("example-parser",
+                statement(twoMovements(), ReconciliationStatus.NOT_RECONCILED));
+
+        ImportReport report = useCase(parser).importStatements(REQUEST);
+
+        assertThat(onlyResult(report)).isEqualTo(new FileImportResult.Failed(
+                Optional.of(SHA), "import.notReconciled", Map.of()));
+        assertThat(store.savedImports()).isEmpty();
+        assertThat(store.savedRejections()).singleElement()
+                .satisfies(rejection -> assertThat(rejection.status()).isEqualTo(DocumentStatus.FAILED));
+    }
+
+    @Test
+    void aStoredOverlappingStatementThatDisagreesLeavesAWarningOnTheImportedDocument() {
+        files.add(pdf(FILE, SHA));
+        extractor.prepare(FILE, DOCUMENT);
+        UUID otherDocument = FactIds.document("e".repeat(64));
+        store.withOverlapping(new OverlappingStatement(FactIds.statement(otherDocument, 1), otherDocument,
+                new StatementPeriod(day(15), LocalDate.of(2026, 2, 15)), List.of()));
+        List<Transaction> inTheSharedWindow = List.of(
+                movement(day(20), "-7000", "Compra Ejemplo", 5),
+                movement(day(25), "-3000", "Retiro Ejemplo", 6));
+
+        ImportReport report = useCase(parserReturning("example-parser", inTheSharedWindow))
+                .importStatements(REQUEST);
+
+        assertThat(onlyResult(report)).isInstanceOfSatisfying(FileImportResult.Imported.class, imported -> {
+            assertThat(imported.issues()).singleElement().satisfies(issue -> {
+                assertThat(issue.severity()).isEqualTo(DocumentIssue.Severity.WARNING);
+                assertThat(issue.code()).isEqualTo(OverlapCheck.OVERLAP_MISMATCH);
+                assertThat(issue.params()).containsEntry("otherDocumentId", otherDocument.toString())
+                        .containsEntry("from", "2026-01-15")
+                        .containsEntry("to", "2026-01-31")
+                        .containsEntry("onlyInThis", "2")
+                        .containsEntry("onlyInOther", "0");
+            });
+        });
+        assertThat(store.savedImports()).singleElement()
+                .satisfies(saved -> assertThat(saved.issues()).hasSize(1));
+    }
+
+    @Test
+    void anOverlappingStatementThatAgreesLeavesNoWarning() {
+        files.add(pdf(FILE, SHA));
+        extractor.prepare(FILE, DOCUMENT);
+        UUID otherDocument = FactIds.document("e".repeat(64));
+        store.withOverlapping(new OverlappingStatement(FactIds.statement(otherDocument, 1), otherDocument,
+                new StatementPeriod(day(15), LocalDate.of(2026, 2, 15)),
+                MovementKeys.of(twoMovements())));
+
+        ImportReport report = useCase(parserReturning("example-parser", twoMovements())).importStatements(REQUEST);
+
+        assertThat(onlyResult(report)).isInstanceOfSatisfying(FileImportResult.Imported.class,
+                imported -> assertThat(imported.issues()).isEmpty());
+    }
+
+    private static final String INVENTED_DETAIL = "invented detail 123456789012 in the message";
+
+    private ImportStatementsUseCase useCaseWith(PdfTextExtractor extractor, DocumentCommandPort port,
+            StatementParser... parsers) {
+        return new ImportStatementsUseCase(files, extractor, PdfPasswordProvider.none(),
+                new StatementParserRegistry(List.of(parsers)), port, new FakeClock(NOW));
+    }
+
+    /** Throws for the first file only, and returns the prepared document for the second one. */
+    private static PdfTextExtractor throwsForFirstFileOnly(RuntimeException failure) {
+        return (file, passwords) -> {
+            if (file.equals(FILE)) {
+                throw failure;
+            }
+            return new ExtractedDocument(OTHER_SHA, List.of());
+        };
+    }
+
+    @Test
+    void anUnexpectedExtractorErrorIsAFailedImportWithoutTheMessageAndTheNextFileIsStillImported() {
+        files.add(pdf(FILE, SHA)).add(pdf(OTHER_FILE, OTHER_SHA));
+        store.withCountsToReturn(new ImportCounts(2, 0));
+        PdfTextExtractor extractor = throwsForFirstFileOnly(new IllegalStateException(INVENTED_DETAIL));
+
+        ImportReport report = useCaseWith(extractor, store, parserReturning("example-parser", twoMovements()))
+                .importStatements(REQUEST);
+
+        assertThat(report.results()).hasSize(2);
+        assertThat(report.results().get(0)).isEqualTo(new FileImportResult.Failed(
+                Optional.of(SHA), "import.unexpectedError", Map.of("exception", "IllegalStateException")));
+        assertThat(report.results().get(0)).isInstanceOfSatisfying(FileImportResult.Failed.class,
+                failed -> assertThat(failed.params().values()).noneMatch(value -> value.contains("123456789012")));
+        assertThat(report.results().get(1)).isInstanceOf(FileImportResult.Imported.class);
+        assertThat(store.savedRejections()).singleElement().satisfies(rejection -> {
+            assertThat(rejection.sha256()).isEqualTo(SHA);
+            assertThat(rejection.status()).isEqualTo(DocumentStatus.FAILED);
+            assertThat(rejection.code()).isEqualTo("import.unexpectedError");
+            assertThat(rejection.params()).containsOnly(Map.entry("exception", "IllegalStateException"));
+        });
+        assertThat(store.savedImports()).singleElement()
+                .satisfies(saved -> assertThat(saved.sha256()).isEqualTo(OTHER_SHA));
+    }
+
+    @Test
+    void anUnexpectedParserErrorIsAFailedImportWithoutTheMessage() {
+        files.add(pdf(FILE, SHA));
+        extractor.prepare(FILE, DOCUMENT);
+        StatementParser parser = FakeStatementParser.failing("example-parser",
+                new IllegalArgumentException(INVENTED_DETAIL));
+
+        ImportReport report = useCase(parser).importStatements(REQUEST);
+
+        assertThat(onlyResult(report)).isEqualTo(new FileImportResult.Failed(
+                Optional.of(SHA), "import.unexpectedError", Map.of("exception", "IllegalArgumentException")));
+        assertThat(store.savedRejections()).singleElement().satisfies(rejection -> {
+            assertThat(rejection.status()).isEqualTo(DocumentStatus.FAILED);
+            assertThat(rejection.params()).containsOnly(Map.entry("exception", "IllegalArgumentException"));
+            assertThat(rejection.params().values()).noneMatch(value -> value.contains("123456789012"));
+        });
+        assertThat(store.savedImports()).isEmpty();
+    }
+
+    @Test
+    void anUnexpectedErrorWhileChoosingTheParserIsAFailedImportWithoutTheMessage() {
+        files.add(pdf(FILE, SHA));
+        extractor.prepare(FILE, DOCUMENT);
+        StatementParser parser = new StatementParser() {
+            @Override
+            public String id() {
+                return "example-parser";
+            }
+
+            @Override
+            public boolean supports(ExtractedDocument document) {
+                throw new IllegalStateException(INVENTED_DETAIL);
+            }
+
+            @Override
+            public SourceDocument parse(ExtractedDocument document) {
+                throw new IllegalStateException("parse must not be reached");
+            }
+        };
+
+        ImportReport report = useCase(parser).importStatements(REQUEST);
+
+        assertThat(onlyResult(report)).isEqualTo(new FileImportResult.Failed(
+                Optional.of(SHA), "import.unexpectedError", Map.of("exception", "IllegalStateException")));
+        assertThat(store.savedRejections()).singleElement()
+                .satisfies(rejection -> assertThat(rejection.status()).isEqualTo(DocumentStatus.FAILED));
+        assertThat(store.savedImports()).isEmpty();
+    }
+
+    @Test
+    void aFailureOfTheStoreAbortsTheRunInsteadOfBeingReportedAsAFile() {
+        files.add(pdf(FILE, SHA));
+        extractor.prepare(FILE, DOCUMENT);
+        DocumentCommandPort brokenStore = new DocumentCommandPort() {
+            @Override
+            public Optional<KnownDocument> findBySha256(String sha256) {
+                return Optional.empty();
+            }
+
+            @Override
+            public List<OverlappingStatement> findOverlapping(UUID accountId, StatementPeriod period) {
+                return List.of();
+            }
+
+            @Override
+            public ImportCounts saveImported(DocumentImport document) {
+                throw new IllegalStateException("store is unavailable");
+            }
+
+            @Override
+            public void saveRejected(DocumentRejection rejection) {
+                // not reached in this test
+            }
+        };
+        ImportStatementsUseCase useCase = useCaseWith(extractor, brokenStore,
+                parserReturning("example-parser", twoMovements()));
+
+        assertThatThrownBy(() -> useCase.importStatements(REQUEST))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("store is unavailable");
+    }
+}

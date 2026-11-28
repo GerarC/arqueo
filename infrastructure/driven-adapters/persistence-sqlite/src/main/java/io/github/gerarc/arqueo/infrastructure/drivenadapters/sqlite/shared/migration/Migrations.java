@@ -1,0 +1,20 @@
+package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.migration;
+
+import java.util.List;
+
+/**
+ * The known migrations, in order. The list is hard-coded because classpath resources cannot be listed inside a
+ * jar. Never edit a script that has been applied: add a new one.
+ */
+public final class Migrations {
+
+    private static final List<Migration> ALL =
+            List.of(new Migration(1, "initial schema", "db/migration/V0001__initial_schema.sql"));
+
+    private Migrations() {
+    }
+
+    public static List<Migration> all() {
+        return ALL;
+    }
+}

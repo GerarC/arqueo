@@ -44,6 +44,15 @@ class DomainArchitectureTest {
     }
 
     @Test
+    void domainDoesNotDependOnSqlOrSqliteDrivers() {
+        // Persistence lives in an adapter module; the domain describes what it stores, never how.
+        noClasses().that().resideInAPackage(DOMAIN)
+                .should().dependOnClassesThat().resideInAnyPackage("java.sql..", "javax.sql..", "org.sqlite..")
+                .because("the domain must not know about JDBC or SQLite (persistence is an adapter)")
+                .check(domainClasses);
+    }
+
+    @Test
     void modelDoesNotDependOnPortsOrExceptionsOfTheFeature() {
         noClasses().that().resideInAPackage("..domain..model..")
                 .should().dependOnClassesThat().resideInAnyPackage("..domain..api..", "..domain..spi..")

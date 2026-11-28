@@ -12,15 +12,13 @@ import io.github.gerarc.arqueo.domain.statement.model.SourceDocument;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.adapter.PdfBoxTextExtractor;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.ArqueoComposition;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter.ChainedPdfPasswordProvider;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter.ConsolePasswordPrompter;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.BancolombiaSavingsParser;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.NuAccountParser;
 import java.io.PrintStream;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.util.List;
 
 /**
  * Development diagnostic (phase 2): extracts a real PDF, lets the registry pick the parser strategy, parses it
@@ -46,7 +44,7 @@ public final class StatementDiagnostic {
         }
 
         // Composition: the strategies are listed here and nowhere else (ADR 0012).
-        StatementParserRegistry registry = new StatementParserRegistry(List.of(new BancolombiaSavingsParser(), new NuAccountParser()));
+        StatementParserRegistry registry = ArqueoComposition.parserRegistry();
         PdfTextExtractor extractor = new PdfBoxTextExtractor();
         PdfPasswordProvider passwords = ChainedPdfPasswordProvider.fromEnvironment(new ConsolePasswordPrompter());
 

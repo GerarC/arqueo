@@ -1,0 +1,177 @@
+package io.github.gerarc.arqueo.application.importing.usecase;
+
+import io.github.gerarc.arqueo.domain.importing.utils.FailureParams;
+import io.github.gerarc.arqueo.application.importing.utils.OverlapCheck;
+import io.github.gerarc.arqueo.application.statement.utils.StatementParserRegistry;
+import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionException;
+import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
+import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
+import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
+import io.github.gerarc.arqueo.domain.importing.api.ImportStatementsServicePort;
+import io.github.gerarc.arqueo.domain.importing.model.DocumentImport;
+import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue;
+import io.github.gerarc.arqueo.domain.importing.model.DocumentRejection;
+import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
+import io.github.gerarc.arqueo.domain.importing.model.FileImportResult;
+import io.github.gerarc.arqueo.domain.importing.model.ImportCounts;
+import io.github.gerarc.arqueo.domain.importing.model.ImportReport;
+import io.github.gerarc.arqueo.domain.importing.model.ImportRequest;
+import io.github.gerarc.arqueo.domain.importing.model.KnownDocument;
+import io.github.gerarc.arqueo.domain.importing.model.OverlappingStatement;
+import io.github.gerarc.arqueo.domain.importing.model.SourceFile;
+import io.github.gerarc.arqueo.domain.importing.model.SourceFileKind;
+import io.github.gerarc.arqueo.domain.importing.spi.DocumentCommandPort;
+import io.github.gerarc.arqueo.domain.importing.spi.DocumentFileSource;
+import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
+import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
+import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
+import io.github.gerarc.arqueo.domain.statement.exception.UnsupportedStatementException;
+import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
+import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
+import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
+import io.github.gerarc.arqueo.domain.statement.model.SourceDocument;
+import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
+import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Imports statement PDFs one file at a time and idempotently by file hash (ADR 0018).
+ *
+ * <p>It never touches the file system (the {@link DocumentFileSource} does) and never prints or logs
+ * anything: what happened to each file travels in the report as codes and parameters.
+ */
+public final class ImportStatementsUseCase implements ImportStatementsServicePort {
+
+    static final String SHA_MISMATCH = "import.shaMismatch";
+    static final String UNEXPECTED_ERROR = "import.unexpectedError";
+    static final String NOT_RECONCILED = "import.notReconciled";
+    private static final String NO_PARSER_CODE = "statement.unsupported";
+    private static final String NOT_A_PDF_CODE = "import.notAPdf";
+
+    private final DocumentFileSource files;
+    private final PdfTextExtractor extractor;
+    private final PdfPasswordProvider passwords;
+    private final StatementParserRegistry registry;
+    private final DocumentCommandPort documents;
+    private final ClockPort clock;
+
+    public ImportStatementsUseCase(
+            DocumentFileSource files,
+            PdfTextExtractor extractor,
+            PdfPasswordProvider passwords,
+            StatementParserRegistry registry,
+            DocumentCommandPort documents,
+            ClockPort clock) {
+        this.files = files;
+        this.extractor = extractor;
+        this.passwords = passwords;
+        this.registry = registry;
+        this.documents = documents;
+        this.clock = clock;
+    }
+
+    @Override
+    public ImportReport importStatements(ImportRequest request) {
+        Set<String> seen = new HashSet<>();
+        List<FileImportResult> results = new ArrayList<>();
+        for (SourceFile file : files.list(request.sources())) {
+            if (file.sha256().isPresent() && !seen.add(file.sha256().get())) {
+                results.add(new FileImportResult.AlreadyImported(file.sha256().get()));
+                continue;
+            }
+            results.add(importFile(file));
+        }
+        return new ImportReport(results);
+    }
+
+    private FileImportResult importFile(SourceFile file) {
+        Optional<String> sha = file.sha256();
+        if (file.kind() != SourceFileKind.PDF) {
+            sha.ifPresent(hash -> reject(hash, DocumentStatus.UNSUPPORTED, NOT_A_PDF_CODE, Map.of()));
+            return new FileImportResult.Unsupported(sha, FileImportResult.UnsupportedReason.NOT_A_PDF);
+        }
+        if (sha.isPresent()) {
+            Optional<KnownDocument> known = documents.findBySha256(sha.get());
+            if (known.isPresent() && known.get().status() == DocumentStatus.IMPORTED) {
+                return new FileImportResult.AlreadyImported(sha.get());
+            }
+        }
+
+        ExtractedDocument extracted;
+        try {
+            extracted = extractor.extract(file.path(), passwords);
+        } catch (PdfExtractionException e) {
+            return failed(sha, e.code(), FailureParams.sanitize(e.params()));
+        } catch (RuntimeException e) {
+            return failed(sha, UNEXPECTED_ERROR, unexpected(e));
+        }
+        if (sha.isPresent() && !sha.get().equals(extracted.sha256())) {
+            return failed(sha, SHA_MISMATCH, Map.of());
+        }
+        String hash = extracted.sha256();
+        Optional<String> knownSha = Optional.of(hash);
+
+        StatementParser parser;
+        try {
+            parser = registry.select(extracted);
+        } catch (UnsupportedStatementException e) {
+            reject(hash, DocumentStatus.UNSUPPORTED, NO_PARSER_CODE, Map.of());
+            return new FileImportResult.Unsupported(knownSha, FileImportResult.UnsupportedReason.NO_PARSER);
+        } catch (DomainException e) {
+            return failed(knownSha, e.code(), FailureParams.sanitize(e.params()));
+        } catch (RuntimeException e) {
+            return failed(knownSha, UNEXPECTED_ERROR, unexpected(e));
+        }
+
+        SourceDocument parsed;
+        try {
+            parsed = parser.parse(extracted);
+        } catch (DomainException e) {
+            return failed(knownSha, e.code(), FailureParams.sanitize(e.params()));
+        } catch (RuntimeException e) {
+            return failed(knownSha, UNEXPECTED_ERROR, unexpected(e));
+        }
+
+        return switch (parsed) {
+            case AccountStatement statement -> store(hash, parser.id(), statement);
+        };
+    }
+
+    private FileImportResult store(String sha256, String parserId, AccountStatement statement) {
+        if (statement.reconciliation() == ReconciliationStatus.NOT_RECONCILED) {
+            return failed(Optional.of(sha256), NOT_RECONCILED, Map.of());
+        }
+        List<MovementKey> keys = MovementKeys.of(statement.transactions());
+        UUID accountId = FactIds.account(statement.account());
+        List<OverlappingStatement> overlapping = documents.findOverlapping(accountId, statement.period());
+        List<DocumentIssue> issues = OverlapCheck.check(statement.period(), keys, overlapping);
+
+        ImportCounts counts = documents.saveImported(new DocumentImport(
+                FactIds.document(sha256), sha256, parserId, statement, keys, issues, clock.now()));
+        return new FileImportResult.Imported(sha256, parserId, statement.account(), statement.period(),
+                counts.newMovements(), counts.matchedMovements(), issues);
+    }
+
+    /**
+     * Only the exception class is kept: its message could contain text of the document (personal data). A bug in
+     * one file must not stop the rest of the batch; failures of the store itself are not caught here and do abort.
+     */
+    private static Map<String, String> unexpected(RuntimeException e) {
+        return Map.of("exception", e.getClass().getSimpleName());
+    }
+
+    private FileImportResult failed(Optional<String> sha256, String code, Map<String, String> params) {
+        sha256.ifPresent(hash -> reject(hash, DocumentStatus.FAILED, code, params));
+        return new FileImportResult.Failed(sha256, code, params);
+    }
+
+    private void reject(String sha256, DocumentStatus status, String code, Map<String, String> params) {
+        documents.saveRejected(new DocumentRejection(sha256, status, code, params, clock.now()));
+    }
+}
