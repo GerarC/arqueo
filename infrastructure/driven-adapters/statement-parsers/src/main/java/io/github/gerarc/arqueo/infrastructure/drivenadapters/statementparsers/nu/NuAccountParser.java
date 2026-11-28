@@ -313,10 +313,10 @@ public final class NuAccountParser implements StatementParser {
                 continue;
             }
             if (state == State.ENDED) {
-                if (line.page() == endedOnPage && !key.equals(KEY_INTEREST_NOTE)) {
-                    throw new StatementParseException("contentAfterEnd", line.page(), line.number());
-                }
-                if (line.page() != endedOnPage && looksLikeRow(words)) {
+                // After the yield line only boilerplate may follow (the yield note and the customer-service block,
+                // which Nu prints on the same page when the statement has two pages, or on a third page).
+                // Text that looks like a movement row would be data we never read, so that fails loudly.
+                if (looksLikeRow(words)) {
                     throw new StatementParseException("contentAfterEnd", line.page(), line.number());
                 }
                 continue;
