@@ -15,6 +15,7 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.a
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter.ChainedPdfPasswordProvider;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter.ConsolePasswordPrompter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.BancolombiaSavingsParser;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.NuAccountParser;
 import java.io.PrintStream;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
@@ -45,7 +46,7 @@ public final class StatementDiagnostic {
         }
 
         // Composition: the strategies are listed here and nowhere else (ADR 0012).
-        StatementParserRegistry registry = new StatementParserRegistry(List.of(new BancolombiaSavingsParser()));
+        StatementParserRegistry registry = new StatementParserRegistry(List.of(new BancolombiaSavingsParser(), new NuAccountParser()));
         PdfTextExtractor extractor = new PdfBoxTextExtractor();
         PdfPasswordProvider passwords = ChainedPdfPasswordProvider.fromEnvironment(new ConsolePasswordPrompter());
 
@@ -82,6 +83,8 @@ public final class StatementDiagnostic {
             out.println("total debits:    " + money(statement.summary().totalDebits()));
             statement.summary().interestPaid().ifPresent(m -> out.println("interest paid:   " + money(m)));
             statement.summary().withholdingTax().ifPresent(m -> out.println("withholding tax: " + money(m)));
+            statement.summary().financialTransactionTax().ifPresent(m -> out.println("4x1000 tax:       " + money(m)));
+            statement.summary().withdrawalCosts().ifPresent(m -> out.println("withdrawal costs: " + money(m)));
             BigDecimal credits = BigDecimal.ZERO;
             BigDecimal debits = BigDecimal.ZERO;
             for (Transaction transaction : statement.transactions()) {

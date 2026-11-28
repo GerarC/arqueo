@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * Groups words into lines by vertical position. Columns are then assigned by the {@code x} of each word,
- * never by position in a plain-text dump (see ADR 0004).
+ * never by position in a plain-text dump
  */
 public final class LineGrouper {
 

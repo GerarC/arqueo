@@ -1,0 +1,310 @@
+{
+  "period": {
+    "from": "2025-09-01",
+    "to": "2025-09-30"
+  },
+  "account": {
+    "institution": "nu",
+    "kind": "SAVINGS",
+    "last4": "8264",
+    "numberHash": "f46bd13b3b01a1eca14c42deb5ee2ffa62257658934be19e5168acaff9398e9b"
+  },
+  "openingBalance": "2418560.40",
+  "closingBalance": "3473902.09",
+  "totalCredits": "2950800.00",
+  "totalDebits": "1906310.00",
+  "financialTransactionTax": "7625.24",
+  "withdrawalCosts": "0.00",
+  "interestPaid": "18476.93",
+  "sources": {
+    "openingBalance": {
+      "page": 1,
+      "line": 11
+    },
+    "totalCredits": {
+      "page": 1,
+      "line": 13
+    },
+    "totalDebits": {
+      "page": 1,
+      "line": 16
+    },
+    "financialTransactionTax": {
+      "page": 1,
+      "line": 18
+    },
+    "withdrawalCosts": {
+      "page": 1,
+      "line": 20
+    },
+    "interestPaid": {
+      "page": 1,
+      "line": 23
+    },
+    "closingBalance": {
+      "page": 1,
+      "line": 25
+    }
+  },
+  "transactions": [
+    {
+      "date": "2025-09-01",
+      "amount": "1850000.00",
+      "description": "Recibiste de Empresa Demo",
+      "page": 2,
+      "line": 3
+    },
+    {
+      "date": "2025-09-01",
+      "amount": "-86450.00",
+      "description": "Pago en Restaurante Demo",
+      "page": 2,
+      "line": 4
+    },
+    {
+      "date": "2025-09-01",
+      "amount": "-345.80",
+      "description": "Impuesto del 4x1000",
+      "page": 2,
+      "line": 5
+    },
+    {
+      "date": "2025-09-02",
+      "amount": "-320000.00",
+      "description": "Enviaste a Persona Uno",
+      "page": 2,
+      "line": 6
+    },
+    {
+      "date": "2025-09-02",
+      "amount": "-1280.00",
+      "description": "Impuesto del 4x1000",
+      "page": 2,
+      "line": 7
+    },
+    {
+      "date": "2025-09-04",
+      "amount": "45000.00",
+      "description": "Recibiste de Persona Tres",
+      "page": 2,
+      "line": 8
+    },
+    {
+      "date": "2025-09-05",
+      "amount": "-158900.00",
+      "description": "Compra en Tienda Ejemplo",
+      "page": 2,
+      "line": 9
+    },
+    {
+      "date": "2025-09-05",
+      "amount": "-635.60",
+      "description": "Impuesto del 4x1000",
+      "page": 2,
+      "line": 10
+    },
+    {
+      "date": "2025-09-05",
+      "amount": "-25000.00",
+      "description": "Recarga Ejemplo Movil",
+      "page": 2,
+      "line": 11
+    },
+    {
+      "date": "2025-09-05",
+      "amount": "-100.00",
+      "description": "Impuesto del 4x1000",
+      "page": 2,
+      "line": 12
+    },
+    {
+      "date": "2025-09-08",
+      "amount": "610300.00",
+      "description": "Transferencia desde Cuenta Demo",
+      "page": 2,
+      "line": 13
+    },
+    {
+      "date": "2025-09-09",
+      "amount": "-214760.00",
+      "description": "Pagaste servicio Demo",
+      "page": 2,
+      "line": 14
+    },
+    {
+      "date": "2025-09-09",
+      "amount": "-859.04",
+      "description": "Impuesto del 4x1000",
+      "page": 2,
+      "line": 15
+    },
+    {
+      "date": "2025-09-10",
+      "amount": "-90000.00",
+      "description": "Enviaste a Persona Cuatro",
+      "page": 2,
+      "line": 16
+    },
+    {
+      "date": "2025-09-10",
+      "amount": "-360.00",
+      "description": "Impuesto del 4x1000",
+      "page": 2,
+      "line": 17
+    },
+    {
+      "date": "2025-09-12",
+      "amount": "130500.00",
+      "description": "Recibiste de Persona Dos",
+      "page": 2,
+      "line": 18
+    },
+    {
+      "date": "2025-09-13",
+      "amount": "-200000.00",
+      "description": "Retiro en Cajero Demo",
+      "page": 2,
+      "line": 19
+    },
+    {
+      "date": "2025-09-13",
+      "amount": "-800.00",
+      "description": "Impuesto del 4x1000",
+      "page": 2,
+      "line": 20
+    },
+    {
+      "date": "2025-09-15",
+      "amount": "-47330.00",
+      "description": "Compra en Tienda Ejemplo",
+      "page": 2,
+      "line": 21
+    },
+    {
+      "date": "2025-09-15",
+      "amount": "-189.32",
+      "description": "Impuesto del 4x1000",
+      "page": 2,
+      "line": 22
+    },
+    {
+      "date": "2025-09-16",
+      "amount": "-19900.00",
+      "description": "Cobro de Suscripcion Demo",
+      "page": 2,
+      "line": 23
+    },
+    {
+      "date": "2025-09-16",
+      "amount": "-79.60",
+      "description": "Impuesto del 4x1000",
+      "page": 2,
+      "line": 24
+    },
+    {
+      "date": "2025-09-18",
+      "amount": "75000.00",
+      "description": "Recibiste de Persona Tres",
+      "page": 2,
+      "line": 25
+    },
+    {
+      "date": "2025-09-19",
+      "amount": "-62800.00",
+      "description": "Pago en Restaurante Demo",
+      "page": 2,
+      "line": 26
+    },
+    {
+      "date": "2025-09-19",
+      "amount": "-251.20",
+      "description": "Impuesto del 4x1000",
+      "page": 2,
+      "line": 27
+    },
+    {
+      "date": "2025-09-22",
+      "amount": "-15000.00",
+      "description": "Recarga Ejemplo Movil",
+      "page": 2,
+      "line": 28
+    },
+    {
+      "date": "2025-09-22",
+      "amount": "-60.00",
+      "description": "Impuesto del 4x1000",
+      "page": 2,
+      "line": 29
+    },
+    {
+      "date": "2025-09-24",
+      "amount": "-410000.00",
+      "description": "Enviaste a Persona Uno",
+      "page": 2,
+      "line": 30
+    },
+    {
+      "date": "2025-09-24",
+      "amount": "-1640.00",
+      "description": "Impuesto del 4x1000",
+      "page": 2,
+      "line": 31
+    },
+    {
+      "date": "2025-09-26",
+      "amount": "-133570.00",
+      "description": "Pagaste servicio Demo",
+      "page": 2,
+      "line": 32
+    },
+    {
+      "date": "2025-09-26",
+      "amount": "-534.28",
+      "description": "Impuesto del 4x1000",
+      "page": 3,
+      "line": 2
+    },
+    {
+      "date": "2025-09-27",
+      "amount": "240000.00",
+      "description": "Recibiste de Persona Tres",
+      "page": 3,
+      "line": 3
+    },
+    {
+      "date": "2025-09-29",
+      "amount": "-72600.00",
+      "description": "Compra en Tienda Ejemplo",
+      "page": 3,
+      "line": 4
+    },
+    {
+      "date": "2025-09-29",
+      "amount": "-290.40",
+      "description": "Impuesto del 4x1000",
+      "page": 3,
+      "line": 5
+    },
+    {
+      "date": "2025-09-30",
+      "amount": "-50000.00",
+      "description": "Enviaste a Persona Cuatro",
+      "page": 3,
+      "line": 6
+    },
+    {
+      "date": "2025-09-30",
+      "amount": "-200.00",
+      "description": "Impuesto del 4x1000",
+      "page": 3,
+      "line": 7
+    },
+    {
+      "date": "2025-09-30",
+      "amount": "18476.93",
+      "description": "Rendimiento total de tu cuenta",
+      "page": 3,
+      "line": 8
+    }
+  ]
+}

@@ -1,5 +1,9 @@
 package io.github.gerarc.arqueo.domain.account.model;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
@@ -16,6 +20,29 @@ public record Account(Institution institution, AccountKind kind, String last4, S
 
     private static final Pattern LAST4 = Pattern.compile("[0-9A-Za-z]{1,4}");
     private static final Pattern SHA256_HEX = Pattern.compile("[0-9a-f]{64}");
+
+    /**
+     * Builds the identity of an account from its full number, which is hashed and never kept (ADR 0015).
+     *
+     * @param fullNumber the complete account number as printed in the document
+     */
+    public static Account identify(Institution institution, AccountKind kind, String fullNumber) {
+        Objects.requireNonNull(institution, "institution");
+        if (fullNumber == null || fullNumber.isBlank()) {
+            throw new IllegalArgumentException("fullNumber must not be blank");
+        }
+        String last4 = fullNumber.substring(Math.max(0, fullNumber.length() - 4));
+        return new Account(institution, kind, last4, sha256Hex(institution.code() + ":" + fullNumber));
+    }
+
+    private static String sha256Hex(String text) {
+        try {
+            return HexFormat.of().formatHex(
+                    MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is required by the Java platform", e);
+        }
+    }
 
     public Account {
         Objects.requireNonNull(institution, "institution");
