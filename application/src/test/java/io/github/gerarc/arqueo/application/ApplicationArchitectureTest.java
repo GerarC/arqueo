@@ -42,4 +42,20 @@ class ApplicationArchitectureTest {
                 .allowEmptyShould(true) // the module is still empty in phase 0
                 .check(applicationClasses);
     }
+
+    @Test
+    void useCasesLiveInAUsecasePackage() {
+        classes().that().haveSimpleNameEndingWith("UseCase")
+                .should().resideInAPackage("..application..usecase..")
+                .allowEmptyShould(true) // no use cases exist yet
+                .check(applicationClasses);
+    }
+
+    @Test
+    void classesInUsecasePackagesAreNamedAsUseCases() {
+        classes().that().resideInAPackage("..application..usecase..")
+                .should().haveSimpleNameEndingWith("UseCase")
+                .allowEmptyShould(true) // no use cases exist yet
+                .check(applicationClasses);
+    }
 }

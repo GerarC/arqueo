@@ -1,13 +1,13 @@
 package io.github.gerarc.arqueo.infrastructure.ui.diagnostics;
 
-import io.github.gerarc.arqueo.domain.exceptions.PdfExtractionException;
-import io.github.gerarc.arqueo.domain.models.ExtractedDocument;
-import io.github.gerarc.arqueo.domain.models.PageContent;
-import io.github.gerarc.arqueo.domain.spi.PdfPasswordProvider;
-import io.github.gerarc.arqueo.domain.spi.PdfTextExtractor;
-import io.github.gerarc.arqueo.infrastructure.pdf.pdfbox.PdfBoxTextExtractor;
-import io.github.gerarc.arqueo.infrastructure.secrets.ChainedPdfPasswordProvider;
-import io.github.gerarc.arqueo.infrastructure.secrets.ConsolePasswordPrompter;
+import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionException;
+import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
+import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
+import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
+import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
+import io.github.gerarc.arqueo.infrastructure.pdf.pdfbox.extraction.adapter.PdfBoxTextExtractor;
+import io.github.gerarc.arqueo.infrastructure.secrets.pdfpassword.adapter.ChainedPdfPasswordProvider;
+import io.github.gerarc.arqueo.infrastructure.secrets.pdfpassword.adapter.ConsolePasswordPrompter;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;

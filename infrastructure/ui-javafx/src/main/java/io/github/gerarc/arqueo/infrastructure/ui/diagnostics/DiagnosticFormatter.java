@@ -1,10 +1,10 @@
 package io.github.gerarc.arqueo.infrastructure.ui.diagnostics;
 
-import io.github.gerarc.arqueo.domain.models.ExtractedDocument;
-import io.github.gerarc.arqueo.domain.models.PageContent;
-import io.github.gerarc.arqueo.domain.models.TextLine;
-import io.github.gerarc.arqueo.domain.models.TextWord;
-import io.github.gerarc.arqueo.domain.utils.LineGrouper;
+import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
+import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
+import io.github.gerarc.arqueo.domain.extraction.model.TextLine;
+import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
+import io.github.gerarc.arqueo.domain.extraction.utils.LineGrouper;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;

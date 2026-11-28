@@ -3,10 +3,10 @@ package io.github.gerarc.arqueo.infrastructure.ui.diagnostics;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import io.github.gerarc.arqueo.domain.models.ExtractedDocument;
-import io.github.gerarc.arqueo.domain.models.PageContent;
-import io.github.gerarc.arqueo.domain.models.TextLine;
-import io.github.gerarc.arqueo.domain.models.TextWord;
+import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
+import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
+import io.github.gerarc.arqueo.domain.extraction.model.TextLine;
+import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
