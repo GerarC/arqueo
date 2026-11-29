@@ -167,6 +167,7 @@ class UpdateAccountAliasUseCaseTest {
         private final Map<UUID, Account> accounts = new HashMap<>();
         private final Map<UUID, String> aliases = new HashMap<>();
         private final List<Saved> saved = new ArrayList<>();
+        private final Map<UUID, UUID> links = new HashMap<>();
 
         @Override
         public boolean accountExists(UUID accountId) {
@@ -187,6 +188,21 @@ class UpdateAccountAliasUseCaseTest {
         @Override
         public Map<UUID, String> findAliases() {
             return Map.copyOf(aliases);
+        }
+
+        @Override
+        public void saveLink(UUID accountId, UUID previousAccountId, Instant at) {
+            links.put(accountId, previousAccountId);
+        }
+
+        @Override
+        public void removeLink(UUID accountId, Instant at) {
+            links.remove(accountId);
+        }
+
+        @Override
+        public Map<UUID, UUID> findLinks() {
+            return Map.copyOf(links);
         }
 
         @Override

@@ -11,7 +11,7 @@ public final class AccountMapper {
 
     private final StatementMapper statements = new StatementMapper();
 
-    public AccountSummary toSummary(AccountRow row, Optional<String> alias) {
-        return new AccountSummary(UUID.fromString(row.id()), statements.toAccount(row), alias);
+    public AccountSummary toSummary(AccountRow row, Optional<String> alias, Optional<UUID> previousAccountId) {
+        return new AccountSummary(UUID.fromString(row.id()), statements.toAccount(row), alias, previousAccountId);
     }
 }

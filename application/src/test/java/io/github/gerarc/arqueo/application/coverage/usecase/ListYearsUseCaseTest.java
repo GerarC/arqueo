@@ -161,6 +161,11 @@ class ListYearsUseCaseTest {
             }
 
             @Override
+            public Map<UUID, UUID> findLinks() {
+                return Map.of();
+            }
+
+            @Override
             public Optional<AccountSummary> findAccount(UUID accountId) {
                 return Optional.empty();
             }

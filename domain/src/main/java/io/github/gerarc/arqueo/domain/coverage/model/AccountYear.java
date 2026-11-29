@@ -15,6 +15,7 @@ import java.util.UUID;
  * @param account       the account
  * @param currency      the currency of the ledger
  * @param alias         the user's own name for the account, if set
+ * @param previousAccountId the account this one continues, if the user linked one
  * @param statements    the statements whose period touches the year, by period then hash
  * @param covered       covered runs, clipped to the year
  * @param gaps          uncovered runs between covered runs, clipped to the year
@@ -26,17 +27,27 @@ public record AccountYear(
         Account account,
         Currency currency,
         Optional<String> alias,
+        Optional<UUID> previousAccountId,
         List<CoveredDocument> statements,
         List<DateRange> covered,
         List<DateRange> gaps,
         List<BalanceBreak> balanceBreaks,
         boolean coversYearEnd) {
 
+    /** An account year whose account has no previous account. */
+    public AccountYear(UUID accountId, Account account, Currency currency, Optional<String> alias,
+            List<CoveredDocument> statements, List<DateRange> covered, List<DateRange> gaps,
+            List<BalanceBreak> balanceBreaks, boolean coversYearEnd) {
+        this(accountId, account, currency, alias, Optional.empty(), statements, covered, gaps, balanceBreaks,
+                coversYearEnd);
+    }
+
     public AccountYear {
         Objects.requireNonNull(accountId, "accountId");
         Objects.requireNonNull(account, "account");
         Objects.requireNonNull(currency, "currency");
         Objects.requireNonNull(alias, "alias");
+        Objects.requireNonNull(previousAccountId, "previousAccountId");
         statements = List.copyOf(statements);
         covered = List.copyOf(covered);
         gaps = List.copyOf(gaps);

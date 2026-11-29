@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.AccountAliasController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.AccountLinkController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.AccountViewController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.mapper.AccountLabelMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmodel.AccountRef;
@@ -75,6 +76,7 @@ final class MainWindow {
     private final BalanceChartController balanceChart;
     private final DocumentsController documentsTab;
     private final AccountAliasController aliasDialog;
+    private final AccountLinkController linkDialog;
     private NavNode shown;
     private CompletableFuture<Void> navigationRefresh;
     private NavNode restoreTarget;
@@ -101,12 +103,14 @@ final class MainWindow {
                 combinedMovements, selection, this::openAccount);
         aliasDialog = new AccountAliasController(messages, presenters.alias(), accountLabels,
                 this::ownerWindow, this::aliasChanged);
+        linkDialog = new AccountLinkController(messages, presenters.link(), this::allAccounts,
+                this::ownerWindow, this::aliasChanged);
         balanceChart = new BalanceChartController(messages, formats, new BalanceMapper(messages, formats),
                 presenters.balance());
         documentsTab = new DocumentsController(messages, new DocumentsMapper(messages, formats, labels),
                 presenters.documents());
         accountView = new AccountViewController(messages, accountMovements, documentsTab, balanceChart, selection,
-                aliasDialog::rename);
+                aliasDialog::rename, linkDialog::link, this::accountLabel);
         navigation = new NavigationController(messages, new NavigationMapper(messages, labels, accountLabels), presenters.listYears(),
                 selection, this::selected, aliasDialog::rename, this::navigationLoaded);
 
@@ -126,6 +130,7 @@ final class MainWindow {
         documentsTab.start();
         yearView.start();
         aliasDialog.start();
+        linkDialog.start();
         importBar.start(new ImportResultMapper(messages, formats, labels, codes), this::importFinished);
         // Last: it shows the remembered tree and selection, which needs everything above to be connected.
         navigation.start();
@@ -267,6 +272,18 @@ final class MainWindow {
                     ? CompletableFuture.completedFuture(null) : navigationRefresh;
             return refreshed.thenApply(ignored -> observed);
         }, javafx.application.Platform::runLater);
+    }
+
+    private List<AccountNode> allAccounts() {
+        return navigation.allAccounts();
+    }
+
+    /** The name an account is shown with, when it is in the navigation. */
+    private java.util.Optional<String> accountLabel(UUID accountId) {
+        return navigation.allAccounts().stream()
+                .filter(account -> account.accountId().equals(accountId))
+                .map(AccountNode::label)
+                .findFirst();
     }
 
     private void aliasChanged() {

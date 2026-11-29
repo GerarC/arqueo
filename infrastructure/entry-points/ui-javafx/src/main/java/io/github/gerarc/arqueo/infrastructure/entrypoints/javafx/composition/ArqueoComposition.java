@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition;
 
+import io.github.gerarc.arqueo.application.account.usecase.LinkPreviousAccountUseCase;
 import io.github.gerarc.arqueo.application.account.usecase.UpdateAccountAliasUseCase;
 import io.github.gerarc.arqueo.application.coverage.usecase.GetCoverageReportUseCase;
 import io.github.gerarc.arqueo.application.coverage.usecase.GetYearOverviewUseCase;
@@ -8,6 +9,7 @@ import io.github.gerarc.arqueo.application.importing.usecase.ImportStatementsUse
 import io.github.gerarc.arqueo.application.movement.usecase.GetBalanceHistoryUseCase;
 import io.github.gerarc.arqueo.application.movement.usecase.QueryMovementsUseCase;
 import io.github.gerarc.arqueo.application.statement.utils.StatementParserRegistry;
+import io.github.gerarc.arqueo.domain.account.api.LinkPreviousAccountServicePort;
 import io.github.gerarc.arqueo.domain.account.api.UpdateAccountAliasServicePort;
 import io.github.gerarc.arqueo.domain.coverage.api.GetCoverageReportServicePort;
 import io.github.gerarc.arqueo.domain.coverage.api.GetYearOverviewServicePort;
@@ -47,6 +49,7 @@ public final class ArqueoComposition {
     private final QueryMovementsServicePort queryMovements;
     private final GetBalanceHistoryServicePort balanceHistory;
     private final UpdateAccountAliasServicePort updateAccountAlias;
+    private final LinkPreviousAccountServicePort linkPreviousAccount;
 
     /**
      * Opens (and migrates) the database and wires the use cases.
@@ -76,6 +79,7 @@ public final class ArqueoComposition {
         this.queryMovements = new QueryMovementsUseCase(movementQueries);
         this.balanceHistory = new GetBalanceHistoryUseCase(movementQueries, statementQueries);
         this.updateAccountAlias = new UpdateAccountAliasUseCase(accountCommands, accountQueries, ClockPort.system());
+        this.linkPreviousAccount = new LinkPreviousAccountUseCase(accountCommands, accountQueries, ClockPort.system());
     }
 
     /** The statement strategies are listed here and nowhere else (ADR 0012). */
@@ -110,5 +114,9 @@ public final class ArqueoComposition {
 
     public UpdateAccountAliasServicePort updateAccountAlias() {
         return updateAccountAlias;
+    }
+
+    public LinkPreviousAccountServicePort linkPreviousAccount() {
+        return linkPreviousAccount;
     }
 }

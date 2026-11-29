@@ -37,13 +37,15 @@ public final class ListYearsUseCase implements ListYearsServicePort {
     @Override
     public List<YearEntry> listYears() {
         Map<UUID, String> aliases = accounts.findAliases();
+        Map<UUID, UUID> links = accounts.findLinks();
         Map<Integer, Map<UUID, AccountSummary>> byYear = new TreeMap<>(Comparator.reverseOrder());
         for (StatementOverview statement : statements.findOverviews()) {
             for (int year : YearMembership.yearsOf(statement.period())) {
                 byYear.computeIfAbsent(year, y -> new LinkedHashMap<>())
                         .putIfAbsent(statement.accountId(),
                                 new AccountSummary(statement.accountId(), statement.account(),
-                                        Optional.ofNullable(aliases.get(statement.accountId()))));
+                                        Optional.ofNullable(aliases.get(statement.accountId())),
+                                        Optional.ofNullable(links.get(statement.accountId()))));
             }
         }
         return byYear.entrySet().stream()

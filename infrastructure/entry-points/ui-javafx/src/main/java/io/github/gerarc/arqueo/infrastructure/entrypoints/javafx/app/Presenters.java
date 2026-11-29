@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.presenter.LinkPreviousAccountPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.presenter.UpdateAccountAliasPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.presenter.GetBalanceHistoryPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.presenter.GetAccountDocumentsPresenter;
@@ -22,6 +23,7 @@ record Presenters(
         GetBalanceHistoryPresenter balance,
         GetAccountDocumentsPresenter documents,
         UpdateAccountAliasPresenter alias,
+        LinkPreviousAccountPresenter link,
         ImportStatementsPresenter importing) {
 
     static Presenters create(ArqueoComposition composition, Executor background, Executor ui) {
@@ -33,6 +35,7 @@ record Presenters(
                 new GetBalanceHistoryPresenter(composition.balanceHistory(), background, ui),
                 new GetAccountDocumentsPresenter(composition.yearOverview(), background, ui),
                 new UpdateAccountAliasPresenter(composition.updateAccountAlias(), background, ui),
+                new LinkPreviousAccountPresenter(composition.linkPreviousAccount(), background, ui),
                 new ImportStatementsPresenter(composition.importStatements(), background, ui));
     }
 }

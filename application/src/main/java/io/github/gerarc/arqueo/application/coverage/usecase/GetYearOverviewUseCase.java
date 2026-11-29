@@ -45,14 +45,16 @@ public final class GetYearOverviewUseCase implements GetYearOverviewServicePort 
         List<DocumentOverview> rejected = documents.findRejected();
         CoverageReport report = CoverageCalculator.calculate(all, rejected);
         Map<UUID, String> aliases = accounts.findAliases();
+        Map<UUID, UUID> links = accounts.findLinks();
         List<AccountYear> accountYears = report.accounts().stream()
-                .map(coverage -> accountYear(coverage, year, aliases))
+                .map(coverage -> accountYear(coverage, year, aliases, links))
                 .filter(accountYear -> !accountYear.statements().isEmpty())
                 .toList();
         return new YearOverview(year, accountYears, rejected);
     }
 
-    private static AccountYear accountYear(AccountCoverage coverage, int year, Map<UUID, String> aliases) {
+    private static AccountYear accountYear(AccountCoverage coverage, int year, Map<UUID, String> aliases,
+            Map<UUID, UUID> links) {
         List<DateRange> covered = coverage.covered().stream()
                 .flatMap(range -> YearMembership.clip(range, year).stream()).toList();
         List<DateRange> gaps = coverage.gaps().stream()
@@ -66,6 +68,7 @@ public final class GetYearOverviewUseCase implements GetYearOverviewServicePort 
                 coverage.account(),
                 coverage.currency(),
                 Optional.ofNullable(aliases.get(coverage.accountId())),
+                Optional.ofNullable(links.get(coverage.accountId())),
                 coverage.documents().stream()
                         .filter(document -> YearMembership.touches(document.period(), year))
                         .toList(),
