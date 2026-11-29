@@ -107,9 +107,12 @@ public final class BancolombiaCardParser implements StatementParser {
         return new Parsed(section.currency(), summary, rows, exactDebt(summary.figures(), section.currency()));
     }
 
-    /** Interest and advances never seen in a real statement fail loudly until a sample shows how they look. */
+    /**
+     * Late interest and advances never seen in a real statement fail loudly until a sample shows how they look. Current
+     * interest has been seen: it is part of the exact debt, so the reconciliation checks it.
+     */
     private static void rejectUnsupported(Map<CardFigure, SourcedMoney> figures) {
-        for (CardFigure figure : List.of(CardFigure.LATE_INTEREST, CardFigure.CURRENT_INTEREST, CardFigure.ADVANCES)) {
+        for (CardFigure figure : List.of(CardFigure.LATE_INTEREST, CardFigure.ADVANCES)) {
             SourcedMoney value = figures.get(figure);
             if (value.money().signum() != 0) {
                 throw new StatementParseException("unsupportedCharge", value.source().page(), value.source().line());
@@ -162,6 +165,7 @@ public final class BancolombiaCardParser implements StatementParser {
         return switch (row.kind()) {
             case PAYMENT -> TransactionType.CARD_PAYMENT;
             case FEE -> TransactionType.COMMISSION;
+            case INTEREST -> TransactionType.CARD_INTEREST;
             case CREDIT_BALANCE_MOVED_OUT, CREDIT_BALANCE_MOVED_IN -> TransactionType.INTERNAL_TRANSFER;
             case PURCHASE, CREDIT_BALANCE_REFUND -> TransactionType.UNCLASSIFIED;
         };
@@ -189,9 +193,11 @@ public final class BancolombiaCardParser implements StatementParser {
         Money debits = zero;
         Money credits = zero;
         Money fees = zero;
+        Money interest = zero;
         for (Row row : section.rows()) {
             switch (row.kind()) {
                 case FEE -> fees = fees.plus(row.printed());
+                case INTEREST -> interest = interest.plus(row.printed());
                 case PAYMENT, CREDIT_BALANCE_MOVED_IN -> credits = credits.plus(row.printed().negate());
                 case PURCHASE, CREDIT_BALANCE_MOVED_OUT -> debits = debits.plus(row.printed());
                 case CREDIT_BALANCE_REFUND -> {
@@ -209,6 +215,8 @@ public final class BancolombiaCardParser implements StatementParser {
         expect(Check.TOTAL_CREDITS, payments.source(), credits, paymentsMagnitude(figures));
         SourcedMoney otherCharges = figures.get(CardFigure.OTHER_CHARGES);
         expect(Check.FEES, otherCharges.source(), fees, otherCharges.money());
+        SourcedMoney currentInterest = figures.get(CardFigure.CURRENT_INTEREST);
+        expect(Check.FEES, currentInterest.source(), interest, currentInterest.money());
 
         SourcedMoney minimum = figures.get(CardFigure.MINIMUM_PAYMENT);
         SourcedMoney total = figures.get(CardFigure.TOTAL_PAYMENT);

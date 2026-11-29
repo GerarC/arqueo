@@ -92,6 +92,8 @@ public final class BancolombiaSavingsParser implements StatementParser {
     private static final String KEY_ACCOUNT_NUMBER = TextNormalizer.key(ACCOUNT_NUMBER_LABEL);
     private static final String KEY_END = TextNormalizer.key(END_OF_STATEMENT_LABEL);
     private static final String KEY_FOOTER = TextNormalizer.key(FOOTER_LABEL);
+    /** Newer statements print this note at the bottom of every page, addressed to the customer. */
+    private static final String KEY_AUDITOR_NOTE = TextNormalizer.key("En casos de inconsistencias");
     private static final String KEY_PAGE = TextNormalizer.key(PAGE_LABEL);
     private static final String KEY_BANK = TextNormalizer.key(BANK_NAME);
     private static final List<String> HEADER_KEYS = List.of(HEADER_DATE, HEADER_DESCRIPTION, HEADER_BRANCH,
@@ -120,7 +122,8 @@ public final class BancolombiaSavingsParser implements StatementParser {
             title |= key.contains(KEY_TITLE);
             product |= key.contains(KEY_PRODUCT);
             header |= isHeader(line.text());
-            footer |= key.startsWith(KEY_FOOTER) && key.contains(KEY_BANK);
+            // Older statements close each page with "DCF: ... BANCOLOMBIA"; newer ones have no footer, only the end marker.
+            footer |= (key.startsWith(KEY_FOOTER) && key.contains(KEY_BANK)) || key.startsWith(KEY_END);
         }
         return title && product && header && footer;
     }
@@ -237,7 +240,7 @@ public final class BancolombiaSavingsParser implements StatementParser {
             Columns columns = columnsOf(lines.get(headerIndex).text());
             for (NumberedLine line : lines.subList(headerIndex + 1, lines.size())) {
                 String key = keyOf(line.text());
-                if (key.startsWith(KEY_FOOTER) || key.startsWith(KEY_PAGE)) {
+                if (key.startsWith(KEY_FOOTER) || key.startsWith(KEY_PAGE) || key.startsWith(KEY_AUDITOR_NOTE)) {
                     continue;
                 }
                 if (endFound) {

@@ -114,9 +114,10 @@ final class BancolombiaCardSections {
     private static final double HEADER_MAX_Y = 100.0;
     /**
      * Words left of this x belong to the "Cupo de tu tarjeta" block, words from it on to the payment information block
-     * (its labels start near 287 and the credit block ends well before 270).
+     * (its labels start near 287, the period line near 260 when it prints both years, and the credit block ends well
+     * before 250).
      */
-    private static final double PAYMENT_BLOCK_X = 270.0;
+    private static final double PAYMENT_BLOCK_X = 250.0;
     /**
      * The summary box ("Resumen saldo total") lies between these x: its subtotals sit at about 44 (left of the box) and
      * the "Detalle del pago mínimo" block at 320 and beyond (right of it); both are ignored.
@@ -128,6 +129,7 @@ final class BancolombiaCardSections {
     private static final Pattern DAY = Pattern.compile("\\d{1,2}");
     private static final Pattern YEAR = Pattern.compile("\\d{4}");
     private static final int PERIOD_WORDS = 6;
+    private static final int PERIOD_WORDS_WITH_START_YEAR = 7;
 
     private BancolombiaCardSections() {
     }
@@ -359,24 +361,30 @@ final class BancolombiaCardSections {
             }
             words.add(word);
         }
-        if (words.size() != PERIOD_WORDS || !words.get(2).text().equals(PERIOD_SEPARATOR)
-                || !DAY.matcher(words.get(0).text()).matches() || !DAY.matcher(words.get(3).text()).matches()
-                || !YEAR.matcher(words.get(5).text()).matches()) {
+        // Newer statements print the start year too: "DD mon. YYYY - DD mon. YYYY".
+        boolean startYearPrinted = words.size() == PERIOD_WORDS_WITH_START_YEAR;
+        int offset = startYearPrinted ? 1 : 0;
+        if ((words.size() != PERIOD_WORDS && !startYearPrinted)
+                || !words.get(2 + offset).text().equals(PERIOD_SEPARATOR)
+                || !DAY.matcher(words.get(0).text()).matches() || !DAY.matcher(words.get(3 + offset).text()).matches()
+                || !YEAR.matcher(words.get(5 + offset).text()).matches()
+                || (startYearPrinted && !YEAR.matcher(words.get(2).text()).matches())) {
             throw new StatementParseException("invalidPeriod", line.page(), line.number());
         }
         OptionalInt fromMonth = BancolombiaCardAmounts.month(words.get(1).text());
-        OptionalInt toMonth = BancolombiaCardAmounts.month(words.get(4).text());
+        OptionalInt toMonth = BancolombiaCardAmounts.month(words.get(4 + offset).text());
         if (fromMonth.isEmpty() || toMonth.isEmpty()) {
             throw new StatementParseException("unknownMonth", line.page(), line.number());
         }
-        int toYear = Integer.parseInt(words.get(5).text());
-        int fromYear = fromMonth.getAsInt() > toMonth.getAsInt() ? toYear - 1 : toYear;
+        int toYear = Integer.parseInt(words.get(5 + offset).text());
+        int fromYear = startYearPrinted ? Integer.parseInt(words.get(2).text())
+                : fromMonth.getAsInt() > toMonth.getAsInt() ? toYear - 1 : toYear;
         try {
             // The printed start is the previous cut date, which the previous statement already covers: the billing cycle
             // starts the day after, so consecutive statements are adjacent and never overlap on the cut day.
             return new StatementPeriod(
                     LocalDate.of(fromYear, fromMonth.getAsInt(), Integer.parseInt(words.get(0).text())).plusDays(1),
-                    LocalDate.of(toYear, toMonth.getAsInt(), Integer.parseInt(words.get(3).text())));
+                    LocalDate.of(toYear, toMonth.getAsInt(), Integer.parseInt(words.get(3 + offset).text())));
         } catch (DateTimeException | IllegalArgumentException e) {
             throw new StatementParseException("invalidDate", line.page(), line.number());
         }

@@ -83,6 +83,8 @@ public final class NuAccountParser implements StatementParser {
     private static final String KEY_TAX = TextNormalizer.key(TAX_LABEL);
     private static final String KEY_INTEREST = TextNormalizer.key(INTEREST_LABEL);
     private static final String KEY_MOVEMENTS_TITLE = TextNormalizer.key(MOVEMENTS_TITLE);
+    private static final String KEY_NO_MOVEMENTS =
+            TextNormalizer.key("No hiciste movimientos con tu Cuenta Nu este mes");
     private static final String KEY_INTEREST_NOTE = TextNormalizer.key(INTEREST_NOTE);
     private static final String KEY_FOOTER_START = TextNormalizer.key(FOOTER_START);
     private static final String KEY_ACCOUNT_NUMBER = TextNormalizer.key(ACCOUNT_NUMBER_LABEL);
@@ -330,6 +332,9 @@ public final class NuAccountParser implements StatementParser {
             lastMovementPage = line.page();
             if (key.equals(KEY_MOVEMENTS_TITLE)) {
                 continue; // the title may be repeated on a continuation page
+            }
+            if (key.equals(KEY_NO_MOVEMENTS)) {
+                continue; // a month without movements prints this notice, then only the yield line
             }
             if (key.equals(KEY_INTEREST_NOTE)) {
                 state = State.ENDED;
