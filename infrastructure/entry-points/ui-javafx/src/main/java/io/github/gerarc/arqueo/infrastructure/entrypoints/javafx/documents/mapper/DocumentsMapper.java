@@ -76,6 +76,7 @@ public final class DocumentsMapper {
             case "bancolombia-savings" -> messages.get("parser.bancolombiaSavings");
             case "bancolombia-card" -> messages.get("parser.bancolombiaCard");
             case "bancolombia-fund" -> messages.get("parser.bancolombiaFund");
+            case "acciones-y-valores-unified" -> messages.get("parser.accionesYValoresUnified");
             case "nu-account" -> messages.get("parser.nuAccount");
             case "nu-card" -> messages.get("parser.nuCard");
             default -> messages.get("parser.unknown", parserId);
