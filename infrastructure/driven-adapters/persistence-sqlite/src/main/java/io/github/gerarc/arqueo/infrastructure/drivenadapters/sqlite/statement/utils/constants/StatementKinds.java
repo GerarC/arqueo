@@ -5,6 +5,8 @@ public final class StatementKinds {
 
     public static final String ACCOUNT_STATEMENT = "ACCOUNT_STATEMENT";
 
+    public static final String CARD_STATEMENT = "CARD_STATEMENT";
+
     private StatementKinds() {
     }
 }

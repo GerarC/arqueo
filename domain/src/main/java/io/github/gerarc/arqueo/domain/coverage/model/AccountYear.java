@@ -1,16 +1,19 @@
 package io.github.gerarc.arqueo.domain.coverage.model;
 
 import io.github.gerarc.arqueo.domain.account.model.Account;
+import java.util.Currency;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
 /**
- * What one account has for one calendar year.
+ * What one ledger of an account (one currency) has for one calendar year. An account with statements in several
+ * currencies has one entry per currency.
  *
  * @param accountId     deterministic id of the account
  * @param account       the account
+ * @param currency      the currency of the ledger
  * @param alias         the user's own name for the account, if set
  * @param statements    the statements whose period touches the year, by period then hash
  * @param covered       covered runs, clipped to the year
@@ -21,6 +24,7 @@ import java.util.UUID;
 public record AccountYear(
         UUID accountId,
         Account account,
+        Currency currency,
         Optional<String> alias,
         List<CoveredDocument> statements,
         List<DateRange> covered,
@@ -31,6 +35,7 @@ public record AccountYear(
     public AccountYear {
         Objects.requireNonNull(accountId, "accountId");
         Objects.requireNonNull(account, "account");
+        Objects.requireNonNull(currency, "currency");
         Objects.requireNonNull(alias, "alias");
         statements = List.copyOf(statements);
         covered = List.copyOf(covered);

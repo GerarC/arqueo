@@ -9,11 +9,12 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.E
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.Executor;
 
-/** Loads the balance history of one account over one calendar year off the UI thread and keeps the last answer. */
+/** Loads the balance history of one account (one per currency) over one calendar year off the UI thread and keeps the last answer. */
 public final class GetBalanceHistoryPresenter {
 
     /** What the screen must be able to show. */
@@ -21,7 +22,8 @@ public final class GetBalanceHistoryPresenter {
 
         void showLoading();
 
-        void showBalance(BalanceVm balance);
+        /** One chart per currency of the account; never empty (one chart means a single-currency account). */
+        void showBalances(List<BalanceVm> balances);
 
         void showError(ErrorVm error);
     }
@@ -34,7 +36,7 @@ public final class GetBalanceHistoryPresenter {
     private UUID accountId;
     private Integer year;
     private String label = "";
-    private BalanceHistory last;
+    private List<BalanceHistory> last;
     private long request;
 
     public GetBalanceHistoryPresenter(GetBalanceHistoryServicePort service, Executor background, Executor ui) {
@@ -96,7 +98,7 @@ public final class GetBalanceHistoryPresenter {
 
     private void publish() {
         if (view != null && last != null) {
-            view.showBalance(mapper.map(label, last));
+            view.showBalances(mapper.mapAll(label, last));
         }
     }
 }

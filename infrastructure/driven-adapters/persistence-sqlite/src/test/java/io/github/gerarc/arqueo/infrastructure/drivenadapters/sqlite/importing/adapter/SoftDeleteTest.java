@@ -22,6 +22,7 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.Sql;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.SyntheticData;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.Currency;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -32,6 +33,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class SoftDeleteTest {
+
+    private static final Currency COP = Currency.getInstance("COP");
 
     private static final String SHA = sha256Of("synthetic statement to be withdrawn");
     private static final StatementPeriod MARCH =
@@ -61,7 +64,7 @@ class SoftDeleteTest {
         assertThat(commands.findBySha256(SHA)).isEmpty();
         assertThat(new StatementQueryAdapter(database).findBySha256(SHA)).isEmpty();
         assertThat(new StatementQueryAdapter(database).findOverviews()).isEmpty();
-        assertThat(commands.findOverlapping(FactIds.account(account()), MARCH)).isEmpty();
+        assertThat(commands.findOverlapping(FactIds.account(account()), COP, MARCH)).isEmpty();
         // The rows are kept; only the document is hidden.
         assertThat(Sql.count(database, "SELECT COUNT(*) FROM statement")).isEqualTo(1);
         assertThat(Sql.count(database, "SELECT COUNT(*) FROM movement")).isEqualTo(2);
@@ -86,9 +89,9 @@ class SoftDeleteTest {
         assertThat(Sql.count(database,
                 "SELECT COUNT(*) FROM document WHERE sha256 = ? AND deleted_at IS NULL", SHA)).isEqualTo(1);
         assertThat(version(database)).isGreaterThan(versionBeforeDelete);
-        Optional<io.github.gerarc.arqueo.domain.statement.model.SourceDocument> revived =
+        List<io.github.gerarc.arqueo.domain.statement.model.Statement> revived =
                 new StatementQueryAdapter(database).findBySha256(SHA);
-        assertThat(revived).isEqualTo(Optional.of(statement));
+        assertThat(revived).containsExactly(statement);
         assertThat(new StatementQueryAdapter(database).findOverviews()).hasSize(1);
     }
 

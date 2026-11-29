@@ -25,7 +25,23 @@ public class StatementReconciliationException extends DomainException {
         /** The yield or interest movements do not match the printed interest figure. */
         INTEREST,
         /** Opening balance plus the printed components is not the closing balance. */
-        BALANCE_EQUATION
+        BALANCE_EQUATION,
+        /** On a card row, the value of the month plus the interest is not the row total. */
+        ROW_TOTAL,
+        /** On a card row, the value of the month plus the remaining amount is not the purchase value. */
+        INSTALLMENTS,
+        /** A card payment is not the sum of its parts, or its row total is not the capital paid. */
+        PAYMENT_SPLIT,
+        /** The row totals do not add up to the printed minimum payment. */
+        MINIMUM_PAYMENT,
+        /** The remaining amounts do not add up to the printed remaining debt. */
+        REMAINING_DEBT,
+        /** The fee rows do not add up to the printed fee figure. */
+        FEES,
+        /** Minimum payment plus remaining debt is not the printed total debt. */
+        TOTAL_DEBT,
+        /** The credit limit is not the used credit plus the available credit. */
+        CREDIT_LINE
     }
 
     private final Check check;

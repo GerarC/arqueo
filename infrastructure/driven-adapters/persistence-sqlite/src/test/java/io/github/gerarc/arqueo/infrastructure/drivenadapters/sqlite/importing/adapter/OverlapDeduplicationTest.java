@@ -20,6 +20,7 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.Sql;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.SyntheticData;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.Currency;
 import java.util.List;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.SyntheticData.newWorkingDirectory;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.SyntheticData.removeWorkingDirectory;
@@ -33,6 +34,8 @@ import org.junit.jupiter.api.Test;
  * does not. Every expectation below is invented data.
  */
 class OverlapDeduplicationTest {
+
+    private static final Currency COP = Currency.getInstance("COP");
 
     private static final String SHA_A = sha256Of("synthetic statement A, January first half");
     private static final String SHA_B = sha256Of("synthetic statement B, January second half");
@@ -129,7 +132,7 @@ class OverlapDeduplicationTest {
                 List.of(transaction(SHA_OTHER_ACCOUNT, LocalDate.of(2026, 1, 20), "-50000.00", PURCHASE,
                         TransactionType.PURCHASE, null, 1, 1)))));
 
-        List<OverlappingStatement> overlapping = commands.findOverlapping(FactIds.account(account()), PERIOD_B);
+        List<OverlappingStatement> overlapping = commands.findOverlapping(FactIds.account(account()), COP, PERIOD_B);
 
         assertThat(overlapping).hasSize(1);
         OverlappingStatement other = overlapping.get(0);
@@ -145,7 +148,7 @@ class OverlapDeduplicationTest {
         new DocumentCommandAdapter(database).saveImported(importOf(SHA_A, statementA()));
 
         assertThat(new DocumentCommandAdapter(database)
-                .findOverlapping(FactIds.account(otherAccount()), PERIOD_B)).isEmpty();
+                .findOverlapping(FactIds.account(otherAccount()), COP, PERIOD_B)).isEmpty();
     }
 
     private static io.github.gerarc.arqueo.domain.statement.model.AccountStatement statementA() {

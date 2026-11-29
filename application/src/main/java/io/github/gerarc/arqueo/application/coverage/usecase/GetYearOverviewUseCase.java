@@ -64,6 +64,7 @@ public final class GetYearOverviewUseCase implements GetYearOverviewServicePort 
         return new AccountYear(
                 coverage.accountId(),
                 coverage.account(),
+                coverage.currency(),
                 Optional.ofNullable(aliases.get(coverage.accountId())),
                 coverage.documents().stream()
                         .filter(document -> YearMembership.touches(document.period(), year))

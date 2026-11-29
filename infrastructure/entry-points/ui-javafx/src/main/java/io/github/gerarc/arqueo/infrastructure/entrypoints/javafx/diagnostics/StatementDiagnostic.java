@@ -8,7 +8,8 @@ import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
 import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
-import io.github.gerarc.arqueo.domain.statement.model.SourceDocument;
+import io.github.gerarc.arqueo.domain.statement.model.CardStatement;
+import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.adapter.PdfBoxTextExtractor;
@@ -19,6 +20,7 @@ import java.io.PrintStream;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.List;
 
 /**
  * Development diagnostic (phase 2): extracts a real PDF, lets the registry pick the parser strategy, parses it
@@ -59,9 +61,11 @@ public final class StatementDiagnostic {
 
         try {
             StatementParser parser = registry.select(document);
-            SourceDocument parsed = parser.parse(document);
-            out.println("parser: " + parser.id());
-            print(out, parsed);
+            List<Statement> parsed = parser.parse(document);
+            out.println("parser: " + parser.id() + ", statements: " + parsed.size());
+            for (Statement statement : parsed) {
+                print(out, statement);
+            }
         } catch (DomainException e) {
             // Domain exceptions carry only a code and parameters (page, line, amounts): no personal text.
             err.println("FAILED: " + e.getMessage());
@@ -69,7 +73,7 @@ public final class StatementDiagnostic {
         }
     }
 
-    private static void print(PrintStream out, SourceDocument parsed) {
+    private static void print(PrintStream out, Statement parsed) {
         out.println("file sha256: " + parsed.fileSha256().substring(0, 12) + "...");
         if (parsed instanceof AccountStatement statement) {
             out.println("institution: " + statement.institution().code() + ", account: " + statement.account().kind()
@@ -97,9 +101,26 @@ public final class StatementDiagnostic {
             out.println("movements: " + statement.transactions().size() + " (pages " + firstPage + " to " + lastPage
                     + "), sum of credits " + credits.toPlainString() + ", sum of debits " + debits.toPlainString());
             out.println("reconciliation: " + statement.reconciliation());
+        } else if (parsed instanceof CardStatement statement) {
+            printCard(out, statement);
         } else {
             out.println("document kind: " + parsed.getClass().getSimpleName());
         }
+    }
+
+    /** Card statements: counts, figure names and amounts, never descriptions or the card number. */
+    private static void printCard(PrintStream out, CardStatement statement) {
+        out.println("institution: " + statement.institution().code() + ", account: " + statement.account().kind()
+                + " ****" + statement.account().last4());
+        out.println("period: " + statement.period().from() + " .. " + statement.period().to());
+        out.println("opening balance (derived): " + money(statement.openingBalance()));
+        out.println("closing balance: " + money(statement.closingBalance()));
+        statement.figures().forEach((figure, value) -> out.println(figure + ": " + money(value)));
+        long firstPage = statement.transactions().stream().mapToInt(t -> t.source().page()).min().orElse(0);
+        long lastPage = statement.transactions().stream().mapToInt(t -> t.source().page()).max().orElse(0);
+        out.println("movements: " + statement.transactions().size() + " (pages " + firstPage + " to " + lastPage
+                + ")");
+        out.println("reconciliation: " + statement.reconciliation());
     }
 
     private static String money(SourcedMoney figure) {

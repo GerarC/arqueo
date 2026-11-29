@@ -3,6 +3,7 @@ package io.github.gerarc.arqueo.domain.statement.model;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
+import java.util.Currency;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -40,6 +41,11 @@ public record StatementOverview(
         Objects.requireNonNull(openingBalance, "openingBalance");
         Objects.requireNonNull(closingBalance, "closingBalance");
         Objects.requireNonNull(reconciliation, "reconciliation");
+    }
+
+    /** The currency of the statement: the ledger of the account it belongs to. */
+    public Currency currency() {
+        return closingBalance.money().currency();
     }
 
     /** Deterministic id of the account. */

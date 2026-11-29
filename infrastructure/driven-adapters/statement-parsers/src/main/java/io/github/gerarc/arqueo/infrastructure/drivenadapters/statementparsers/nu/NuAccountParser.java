@@ -19,7 +19,7 @@ import io.github.gerarc.arqueo.domain.statement.exception.StatementReconciliatio
 import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
 import io.github.gerarc.arqueo.domain.statement.model.AccountStatementSummary;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
-import io.github.gerarc.arqueo.domain.statement.model.SourceDocument;
+import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
@@ -122,7 +122,11 @@ public final class NuAccountParser implements StatementParser {
     }
 
     @Override
-    public SourceDocument parse(ExtractedDocument document) {
+    public List<Statement> parse(ExtractedDocument document) {
+        return List.of(parseStatement(document));
+    }
+
+    private Statement parseStatement(ExtractedDocument document) {
         String sha = document.sha256();
         List<NumberedLine> lines = DocumentLines.of(document);
 

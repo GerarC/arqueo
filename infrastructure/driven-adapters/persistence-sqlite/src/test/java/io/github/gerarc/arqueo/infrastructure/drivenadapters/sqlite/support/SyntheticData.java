@@ -5,6 +5,7 @@ import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentImport;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue;
+import io.github.gerarc.arqueo.domain.importing.model.ImportedStatement;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
@@ -12,6 +13,7 @@ import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
 import io.github.gerarc.arqueo.domain.statement.model.AccountStatementSummary;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
+import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
@@ -27,6 +29,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Currency;
 import java.util.HexFormat;
@@ -171,13 +174,17 @@ public final class SyntheticData {
     }
 
     public static DocumentImport importOf(String sha, AccountStatement statement, List<DocumentIssue> issues) {
-        return new DocumentImport(
-                FactIds.document(sha),
-                sha,
-                PARSER_ID,
-                statement,
-                MovementKeys.of(statement.transactions()),
-                issues,
-                AT);
+        return importOf(sha, List.of(statement), issues);
+    }
+
+    /** A document with one statement per currency section; the ordinal of each statement is its position. */
+    public static DocumentImport importOf(String sha, List<? extends Statement> statements,
+            List<DocumentIssue> issues) {
+        List<ImportedStatement> imported = new ArrayList<>();
+        for (int ordinal = 0; ordinal < statements.size(); ordinal++) {
+            Statement statement = statements.get(ordinal);
+            imported.add(new ImportedStatement(ordinal, statement, MovementKeys.of(statement.transactions())));
+        }
+        return new DocumentImport(FactIds.document(sha), sha, PARSER_ID, imported, issues, AT);
     }
 }

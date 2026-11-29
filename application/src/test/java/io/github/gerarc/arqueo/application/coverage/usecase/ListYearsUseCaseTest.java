@@ -143,8 +143,8 @@ class ListYearsUseCaseTest {
             }
 
             @Override
-            public Optional<io.github.gerarc.arqueo.domain.statement.model.SourceDocument> findBySha256(String sha256) {
-                return Optional.empty();
+            public List<io.github.gerarc.arqueo.domain.statement.model.Statement> findBySha256(String sha256) {
+                return List.of();
             }
         }
 

@@ -217,15 +217,46 @@ class CoverageCalculatorTest {
         assertThat(report.accounts().get(0).gaps()).containsExactly(new DateRange(d(2026, 2, 1), d(2026, 2, 1)));
     }
 
+    /** Each currency is its own ledger (ADR 0024 and the per-currency decision): a USD statement never breaks a COP one. */
     @Test
-    void aCurrencyChangeAtTheBoundaryIsABreakEvenWhenTheAmountsMatch() {
+    void aStatementInAnotherCurrencyIsAnotherLedgerAndNeverABreakOfThisOne() {
         CoverageReport report = CoverageCalculator.calculate(List.of(
                 statement(SAVINGS, d(2026, 1, 1), d(2026, 1, 31), SHA_1,
                         Money.of("100", "COP"), Money.of("100", "COP")),
                 statement(SAVINGS, d(2026, 2, 1), d(2026, 2, 28), SHA_2,
                         Money.of("100", "USD"), Money.of("120", "USD"))), List.of());
 
-        assertThat(report.accounts().get(0).balanceBreaks()).hasSize(1);
+        assertThat(report.accounts()).hasSize(2);
+        assertThat(report.accounts()).allSatisfy(coverage -> assertThat(coverage.balanceBreaks()).isEmpty());
+    }
+
+    @Test
+    void theUsdLedgerHasItsOwnGapAndBreakWhileThePesoLedgerIsUnaffected() {
+        String sha5 = "5".repeat(64);
+        String sha6 = "6".repeat(64);
+        CoverageReport report = CoverageCalculator.calculate(List.of(
+                statement(SAVINGS, d(2026, 1, 1), d(2026, 1, 31), SHA_1, "10", "100"),
+                statement(SAVINGS, d(2026, 2, 1), d(2026, 2, 28), SHA_2, "100", "130"),
+                statement(SAVINGS, d(2026, 3, 1), d(2026, 3, 31), SHA_3, "130", "150"),
+                statement(SAVINGS, d(2026, 1, 1), d(2026, 1, 31), SHA_4,
+                        Money.of("5", "USD"), Money.of("50", "USD")),
+                statement(SAVINGS, d(2026, 2, 1), d(2026, 2, 28), sha5,
+                        Money.of("60", "USD"), Money.of("70", "USD")),
+                statement(SAVINGS, d(2026, 4, 1), d(2026, 4, 30), sha6,
+                        Money.of("70", "USD"), Money.of("80", "USD"))), List.of());
+
+        assertThat(report.accounts()).extracting(coverage -> coverage.currency().getCurrencyCode())
+                .containsExactly("COP", "USD");
+        AccountCoverage pesos = report.accounts().get(0);
+        AccountCoverage dollars = report.accounts().get(1);
+        assertThat(pesos.covered()).containsExactly(new DateRange(d(2026, 1, 1), d(2026, 3, 31)));
+        assertThat(pesos.gaps()).isEmpty();
+        assertThat(pesos.balanceBreaks()).isEmpty();
+        assertThat(dollars.gaps()).containsExactly(new DateRange(d(2026, 3, 1), d(2026, 3, 31)));
+        assertThat(dollars.balanceBreaks()).singleElement().satisfies(breakPoint -> {
+            assertThat(breakPoint.previousClosing()).isEqualTo(Money.of("50", "USD"));
+            assertThat(breakPoint.nextOpening()).isEqualTo(Money.of("60", "USD"));
+        });
     }
 
     @Test

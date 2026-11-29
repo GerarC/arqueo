@@ -21,10 +21,27 @@ public final class BalanceMapper {
         this.formats = formats;
     }
 
+    /**
+     * One chart per currency of the account. Never empty: an account with no history gets one empty chart. The line
+     * is named after the account alone, or after the account and the currency when there are several currencies.
+     */
+    public List<BalanceVm> mapAll(String accountLabel, List<BalanceHistory> histories) {
+        if (histories.isEmpty()) {
+            return List.of(new BalanceVm(accountLabel, "", List.of(), "", "", ""));
+        }
+        boolean several = histories.size() > 1;
+        return histories.stream()
+                .map(history -> map(several
+                        ? messages.get("account.ledger.title", accountLabel, history.currency().getCurrencyCode())
+                        : accountLabel, history))
+                .toList();
+    }
+
     public BalanceVm map(String seriesName, BalanceHistory history) {
         List<BalancePoint> points = history.points();
+        String currency = history.currency().getCurrencyCode();
         if (points.isEmpty()) {
-            return new BalanceVm(seriesName, List.of(), "", "", "");
+            return new BalanceVm(seriesName, currency, List.of(), "", "", "");
         }
         List<PointVm> mapped = points.stream()
                 .map(point -> new PointVm(point.date(), point.balance().amount().doubleValue(),
@@ -34,7 +51,7 @@ public final class BalanceMapper {
                 .min(Comparator.comparing(Money::amount)).orElseThrow();
         Money max = points.stream().map(BalancePoint::balance)
                 .max(Comparator.comparing(Money::amount)).orElseThrow();
-        return new BalanceVm(seriesName, mapped, messages.get("balance.points", String.valueOf(points.size())),
+        return new BalanceVm(seriesName, currency, mapped, messages.get("balance.points", String.valueOf(points.size())),
                 formats.money(min), formats.money(max));
     }
 }

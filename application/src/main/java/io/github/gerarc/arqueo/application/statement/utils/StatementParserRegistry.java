@@ -3,14 +3,14 @@ package io.github.gerarc.arqueo.application.statement.utils;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.statement.exception.AmbiguousStatementException;
 import io.github.gerarc.arqueo.domain.statement.exception.UnsupportedStatementException;
-import io.github.gerarc.arqueo.domain.statement.model.SourceDocument;
+import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 /**
- * Picks the parser strategy that recognises a document (ADR 0012). The strategies are handed in by the
+ * Picks the parser strategy that recognizes a document (ADR 0012). The strategies are handed in by the
  * composition root, so adding a format never changes this class.
  */
 public final class StatementParserRegistry {
@@ -28,7 +28,7 @@ public final class StatementParserRegistry {
     }
 
     /**
-     * @throws UnsupportedStatementException if no parser recognises the document
+     * @throws UnsupportedStatementException if no parser recognizes the document
      * @throws AmbiguousStatementException   if more than one does (none is picked silently)
      */
     public StatementParser select(ExtractedDocument document) {
@@ -39,10 +39,10 @@ public final class StatementParserRegistry {
         if (matches.size() > 1) {
             throw new AmbiguousStatementException(matches.stream().map(StatementParser::id).toList());
         }
-        return matches.get(0);
+        return matches.getFirst();
     }
 
-    public SourceDocument parse(ExtractedDocument document) {
+    public List<Statement> parse(ExtractedDocument document) {
         return select(document).parse(document);
     }
 }

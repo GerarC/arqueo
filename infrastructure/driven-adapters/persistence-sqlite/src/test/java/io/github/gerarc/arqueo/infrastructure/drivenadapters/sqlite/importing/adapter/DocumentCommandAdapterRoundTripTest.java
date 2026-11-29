@@ -15,7 +15,7 @@ import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
 import io.github.gerarc.arqueo.domain.statement.model.AccountStatementSummary;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
-import io.github.gerarc.arqueo.domain.statement.model.SourceDocument;
+import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
@@ -57,10 +57,10 @@ class DocumentCommandAdapterRoundTripTest {
         AccountStatement statement = statement(SHA, account(), MARCH, transactions());
 
         new DocumentCommandAdapter(database).saveImported(importOf(SHA, statement));
-        Optional<SourceDocument> readBack = new StatementQueryAdapter(database).findBySha256(SHA);
+        List<Statement> readBack = new StatementQueryAdapter(database).findBySha256(SHA);
 
-        assertThat(readBack).isEqualTo(Optional.of(statement));
-        AccountStatement stored = (AccountStatement) readBack.orElseThrow();
+        assertThat(readBack).containsExactly(statement);
+        AccountStatement stored = (AccountStatement) readBack.get(0);
         assertThat(stored.transactions()).hasSize(4);
         assertThat(stored.transactions().get(0).amount().amount().toPlainString()).isEqualTo("-138000.00");
         assertThat(stored.transactions().get(1).amount().amount().toPlainString()).isEqualTo("250000.50");
@@ -77,7 +77,7 @@ class DocumentCommandAdapterRoundTripTest {
 
         new DocumentCommandAdapter(database).saveImported(importOf(SHA, statement));
         AccountStatement stored = (AccountStatement) new StatementQueryAdapter(database)
-                .findBySha256(SHA).orElseThrow();
+                .findBySha256(SHA).get(0);
 
         assertThat(stored.transactions()).extracting(Transaction::description)
                 .containsExactly("Compra Tienda Ejemplo", "Abono  Nomina Ejemplo", "Cuota Préstamo Ejemplo",
@@ -98,7 +98,7 @@ class DocumentCommandAdapterRoundTripTest {
 
         new DocumentCommandAdapter(database).saveImported(importOf(SHA, statement));
         AccountStatement stored = (AccountStatement) new StatementQueryAdapter(database)
-                .findBySha256(SHA).orElseThrow();
+                .findBySha256(SHA).get(0);
 
         assertThat(stored.summary()).isEqualTo(full);
         assertThat(stored).isEqualTo(statement);
@@ -111,7 +111,7 @@ class DocumentCommandAdapterRoundTripTest {
 
         new DocumentCommandAdapter(database).saveImported(importOf(SHA, statement));
         AccountStatement stored = (AccountStatement) new StatementQueryAdapter(database)
-                .findBySha256(SHA).orElseThrow();
+                .findBySha256(SHA).get(0);
 
         assertThat(stored.summary().interestPaid()).isEmpty();
         assertThat(stored.summary().withholdingTax()).isEmpty();

@@ -18,7 +18,6 @@ import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
-import io.github.gerarc.arqueo.domain.statement.model.SourceDocument;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
@@ -200,8 +199,8 @@ class GetYearOverviewUseCaseTest {
         }
 
         @Override
-        public Optional<SourceDocument> findBySha256(String sha256) {
-            return Optional.empty();
+        public List<io.github.gerarc.arqueo.domain.statement.model.Statement> findBySha256(String sha256) {
+            return List.of();
         }
     }
 

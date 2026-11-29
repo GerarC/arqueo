@@ -10,6 +10,7 @@ import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Currency;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -18,7 +19,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * Rebuilds the balance of an account day by day from its statements. Pure, and it does not care what
+ * Rebuilds the balance of one ledger (an account in one currency) day by day from its statements. Pure, and it does not care what
  * kind of account it is.
  *
  * <p>For each statement, in order of period start then file hash, the points are: the opening balance at
@@ -39,14 +40,17 @@ public final class BalanceHistoryCalculator {
 
     /**
      * @param accountId the account
+     * @param currency  the ledger: only the statements of the account in this currency count
      * @param range     inclusive days to return
      * @param overviews statements of any account; those of other accounts are ignored
      * @param lines     lines of the statements that overlap the range (those of other statements are ignored)
      */
     public static BalanceHistory calculate(
-            UUID accountId, DateRange range, List<StatementOverview> overviews, List<StatementLine> lines) {
+            UUID accountId, Currency currency, DateRange range, List<StatementOverview> overviews,
+            List<StatementLine> lines) {
         List<StatementOverview> statements = overviews.stream()
                 .filter(s -> s.accountId().equals(accountId))
+                .filter(s -> s.currency().equals(currency))
                 .filter(s -> overlaps(s.period(), range))
                 .sorted(STATEMENT_ORDER)
                 .toList();
@@ -75,7 +79,7 @@ public final class BalanceHistoryCalculator {
         List<BalancePoint> points = merged.values().stream()
                 .filter(point -> range.contains(point.date()))
                 .toList();
-        return new BalanceHistory(accountId, points);
+        return new BalanceHistory(accountId, currency, points);
     }
 
     private static Map<LocalDate, BalancePoint> pointsOf(StatementOverview statement, List<StatementLine> lines) {

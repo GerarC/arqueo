@@ -14,6 +14,7 @@ import io.github.gerarc.arqueo.domain.statement.exception.StatementParseExceptio
 import io.github.gerarc.arqueo.domain.statement.exception.StatementReconciliationException;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementReconciliationException.Check;
 import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
+import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
@@ -81,7 +82,7 @@ class BancolombiaSavingsParserTest {
 
     @Test
     void parsesTheSyntheticStatementIntoTheExpectedModel() {
-        AccountStatement statement = (AccountStatement) parser.parse(fixture);
+        AccountStatement statement = (AccountStatement) single(parser.parse(fixture));
 
         assertThat(statement.reconciliation()).isEqualTo(ReconciliationStatus.RECONCILED);
         assertThat(statement.fileSha256()).isEqualTo(fixture.sha256());
@@ -102,7 +103,7 @@ class BancolombiaSavingsParserTest {
 
     @Test
     void parsesEveryMovementWithItsSignedAmountDescriptionBalanceAndYear() {
-        AccountStatement statement = (AccountStatement) parser.parse(fixture);
+        AccountStatement statement = (AccountStatement) single(parser.parse(fixture));
 
         assertThat(statement.transactions()).hasSameSizeAs(expected.transactions());
         for (int i = 0; i < expected.transactions().size(); i++) {
@@ -119,7 +120,7 @@ class BancolombiaSavingsParserTest {
 
     @Test
     void givesDecemberTheOldYearAndJanuaryTheNewOneBecauseThePeriodCrossesTheNewYear() {
-        AccountStatement statement = (AccountStatement) parser.parse(fixture);
+        AccountStatement statement = (AccountStatement) single(parser.parse(fixture));
 
         assertThat(statement.transactions().get(0).date()).isEqualTo(LocalDate.of(2025, 12, 31));
         assertThat(statement.transactions().get(2).date()).isEqualTo(LocalDate.of(2026, 1, 2));
@@ -128,7 +129,7 @@ class BancolombiaSavingsParserTest {
 
     @Test
     void readsAmountsPrintedWithoutIntegerDigitsAndNegativeFractions() {
-        AccountStatement statement = (AccountStatement) parser.parse(fixture);
+        AccountStatement statement = (AccountStatement) single(parser.parse(fixture));
 
         List<Money> amounts = statement.transactions().stream().map(Transaction::amount).toList();
         assertThat(amounts).contains(cop("0.07"), cop("-0.03"));
@@ -136,7 +137,7 @@ class BancolombiaSavingsParserTest {
 
     @Test
     void keepsNumbersThatAreInsideADescription() {
-        AccountStatement statement = (AccountStatement) parser.parse(fixture);
+        AccountStatement statement = (AccountStatement) single(parser.parse(fixture));
 
         assertThat(statement.transactions()).extracting(Transaction::description)
                 .contains("C MANEJO TARJ DEB 2000 01 01");
@@ -144,7 +145,7 @@ class BancolombiaSavingsParserTest {
 
     @Test
     void everyFigureCarriesTheFilePageAndLineItWasReadFrom() {
-        AccountStatement statement = (AccountStatement) parser.parse(fixture);
+        AccountStatement statement = (AccountStatement) single(parser.parse(fixture));
 
         for (int i = 0; i < expected.transactions().size(); i++) {
             SourceRef ref = statement.transactions().get(i).source();
@@ -166,7 +167,7 @@ class BancolombiaSavingsParserTest {
 
     @Test
     void theSourceLineCanBeFoundAgainWithTheSameGrouping() {
-        AccountStatement statement = (AccountStatement) parser.parse(fixture);
+        AccountStatement statement = (AccountStatement) single(parser.parse(fixture));
         Transaction first = statement.transactions().get(0);
 
         PageContent page = fixture.pages().get(first.source().page() - 1);
@@ -177,7 +178,7 @@ class BancolombiaSavingsParserTest {
 
     @Test
     void identifiesTheAccountWithoutKeepingItsFullNumber() {
-        AccountStatement statement = (AccountStatement) parser.parse(fixture);
+        AccountStatement statement = (AccountStatement) single(parser.parse(fixture));
 
         assertThat(statement.account().last4()).isEqualTo("5678");
         assertThat(statement.account().toString()).doesNotContain("00012345678");
@@ -408,5 +409,11 @@ class BancolombiaSavingsParserTest {
 
     private static boolean onPage(ExtractedDocument document, int page, TextWord word) {
         return document.pages().get(page - 1).words().contains(word);
+    }
+
+    /** Every parser of a single-currency document returns exactly one statement. */
+    private static Statement single(List<Statement> statements) {
+        assertThat(statements).hasSize(1);
+        return statements.get(0);
     }
 }

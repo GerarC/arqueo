@@ -17,10 +17,12 @@ import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
@@ -28,17 +30,19 @@ class DocumentImportTest {
 
     private static final String HASH = "c".repeat(64);
     private static final Instant AT = Instant.parse("2026-06-01T10:00:00Z");
+    private static final Account ACCOUNT =
+            Account.identify(new Institution("example-bank"), AccountKind.SAVINGS, "900011112222");
 
-    private static AccountStatement statementWithRows(int rows) {
+    /** A statement with the given number of movements in one currency; every amount is invented. */
+    private static AccountStatement statementWithRows(int rows, String currency) {
         SourceRef ref = new SourceRef(HASH, 1, 1);
-        SourcedMoney zero = new SourcedMoney(Money.of("0", "COP"), ref);
+        SourcedMoney zero = new SourcedMoney(Money.of("0", currency), ref);
         List<Transaction> transactions = new ArrayList<>();
         for (int i = 0; i < rows; i++) {
-            transactions.add(new Transaction(LocalDate.of(2026, 2, 1 + i), Money.of("-10", "COP"), "Compra " + i,
+            transactions.add(new Transaction(LocalDate.of(2026, 2, 1 + i), Money.of("-10", currency), "Compra " + i,
                     TransactionType.PURCHASE, Optional.empty(), Optional.empty(), new SourceRef(HASH, 1, i + 2)));
         }
-        Account account = Account.identify(new Institution("example-bank"), AccountKind.SAVINGS, "900011112222");
-        return new AccountStatement(HASH, account,
+        return new AccountStatement(HASH, ACCOUNT,
                 new StatementPeriod(LocalDate.of(2026, 2, 1), LocalDate.of(2026, 2, 28)),
                 zero, zero, transactions,
                 new AccountStatementSummary(zero, zero, Optional.empty(), Optional.empty(),
@@ -46,64 +50,86 @@ class DocumentImportTest {
                 ReconciliationStatus.RECONCILED);
     }
 
-    private static List<MovementKey> keys(int count) {
+    private static List<MovementKey> keys(int count, String currency) {
         List<MovementKey> keys = new ArrayList<>();
         for (int i = 0; i < count; i++) {
-            keys.add(new MovementKey(LocalDate.of(2026, 2, 1 + i), new java.math.BigDecimal("-10"), "COP",
+            keys.add(new MovementKey(LocalDate.of(2026, 2, 1 + i), new BigDecimal("-10"), currency,
                     "COMPRA" + i, 1));
         }
         return keys;
     }
 
-    @Test
-    void acceptsOneKeyPerTransaction() {
-        DocumentImport document = new DocumentImport(FactIds.document(HASH), HASH, "example-parser",
-                statementWithRows(2), keys(2), List.of(), AT);
+    private static ImportedStatement imported(int ordinal, int rows, String currency) {
+        return new ImportedStatement(ordinal, statementWithRows(rows, currency), keys(rows, currency));
+    }
 
-        assertThat(document.keys()).hasSize(2);
+    private static DocumentImport document(List<ImportedStatement> statements, List<DocumentIssue> issues) {
+        return new DocumentImport(FactIds.document(HASH), HASH, "example-parser", statements, issues, AT);
+    }
+
+    @Test
+    void acceptsOneStatementAndKeepsItsOrdinalAndKeys() {
+        DocumentImport document = document(List.of(imported(0, 2, "COP")), List.of());
+
+        assertThat(document.statements()).singleElement().satisfies(statement -> {
+            assertThat(statement.ordinal()).isZero();
+            assertThat(statement.keys()).hasSize(2);
+        });
         assertThat(document.documentId()).isEqualTo(FactIds.document(HASH));
     }
 
     @Test
-    void rejectsFewerOrMoreKeysThanTransactions() {
-        assertThatThrownBy(() -> new DocumentImport(FactIds.document(HASH), HASH, "example-parser",
-                statementWithRows(2), keys(1), List.of(), AT))
-                .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new DocumentImport(FactIds.document(HASH), HASH, "example-parser",
-                statementWithRows(2), keys(3), List.of(), AT))
-                .isInstanceOf(IllegalArgumentException.class);
+    void acceptsSeveralStatementsOfDifferentCurrenciesInOrder() {
+        DocumentImport document = document(List.of(imported(0, 2, "COP"), imported(1, 1, "USD")), List.of());
+
+        assertThat(document.statements()).extracting(ImportedStatement::ordinal).containsExactly(0, 1);
+        assertThat(document.statements()).extracting(statement -> statement.statement().currency().getCurrencyCode())
+                .containsExactly("COP", "USD");
+    }
+
+    @Test
+    void rejectsADocumentWithoutStatements() {
+        assertThatThrownBy(() -> document(List.of(), List.of()))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("at least one statement");
+    }
+
+    @Test
+    void rejectsTwoStatementsWithTheSameOrdinal() {
+        assertThatThrownBy(() -> document(List.of(imported(0, 1, "COP"), imported(0, 1, "USD")), List.of()))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("share the ordinal 0");
     }
 
     @Test
     void acceptsAStatementWithoutMovements() {
-        DocumentImport document = new DocumentImport(FactIds.document(HASH), HASH, "example-parser",
-                statementWithRows(0), List.of(), List.of(), AT);
+        DocumentImport document = document(List.of(imported(0, 0, "COP")), List.of());
 
-        assertThat(document.keys()).isEmpty();
+        assertThat(document.statements().get(0).keys()).isEmpty();
     }
 
     @Test
-    void copiesKeysAndIssuesSoLaterChangesDoNotLeakIn() {
-        List<MovementKey> keys = new ArrayList<>(keys(1));
+    void copiesStatementsAndIssuesSoLaterChangesDoNotLeakIn() {
+        List<ImportedStatement> statements = new ArrayList<>(List.of(imported(0, 1, "COP")));
         List<DocumentIssue> issues = new ArrayList<>(List.of(
-                new DocumentIssue(DocumentIssue.Severity.WARNING, "OVERLAP_MISMATCH", java.util.Map.of())));
-        DocumentImport document = new DocumentImport(FactIds.document(HASH), HASH, "example-parser",
-                statementWithRows(1), keys, issues, AT);
+                new DocumentIssue(DocumentIssue.Severity.WARNING, "OVERLAP_MISMATCH", Map.of())));
+        DocumentImport document = document(statements, issues);
 
-        keys.clear();
+        statements.clear();
         issues.clear();
 
-        assertThat(document.keys()).hasSize(1);
+        assertThat(document.statements()).hasSize(1);
         assertThat(document.issues()).hasSize(1);
     }
 
     @Test
     void rejectsMissingParts() {
-        assertThatThrownBy(() -> new DocumentImport(null, HASH, "example-parser", statementWithRows(0),
-                List.of(), List.of(), AT)).isInstanceOf(NullPointerException.class);
+        List<ImportedStatement> one = List.of(imported(0, 0, "COP"));
+        assertThatThrownBy(() -> new DocumentImport(null, HASH, "example-parser", one, List.of(), AT))
+                .isInstanceOf(NullPointerException.class);
         assertThatThrownBy(() -> new DocumentImport(FactIds.document(HASH), HASH, "example-parser", null,
-                List.of(), List.of(), AT)).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new DocumentImport(FactIds.document(HASH), HASH, "example-parser",
-                statementWithRows(0), List.of(), List.of(), null)).isInstanceOf(NullPointerException.class);
+                List.of(), AT)).isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> new DocumentImport(FactIds.document(HASH), HASH, "example-parser", one,
+                List.of(), null)).isInstanceOf(NullPointerException.class);
     }
 }

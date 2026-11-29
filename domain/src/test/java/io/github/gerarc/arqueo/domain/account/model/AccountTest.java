@@ -8,6 +8,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class AccountTest {
 
@@ -117,5 +119,67 @@ class AccountTest {
 
         assertThat(account.last4()).isEqualTo("4567");
         assertThat(account.numberHash()).isEqualTo(validHash());
+    }
+
+    // ------------------------------------------------------------------ identifyByLast4 (cards, ADR 0024)
+
+    @Test
+    void identifyByLast4KeepsTheFourDigitsAndHashesInstitutionKindAndDigits() throws NoSuchAlgorithmException {
+        Account card = Account.identifyByLast4(BANK, AccountKind.CREDIT_CARD, "1234");
+
+        assertThat(card.last4()).isEqualTo("1234");
+        assertThat(card.institution()).isEqualTo(BANK);
+        assertThat(card.kind()).isEqualTo(AccountKind.CREDIT_CARD);
+        assertThat(card.numberHash()).isEqualTo(expectedHash("testbank:CREDIT_CARD:1234"));
+    }
+
+    @Test
+    void identifyByLast4IsDeterministicForTheSameInputs() {
+        assertThat(Account.identifyByLast4(BANK, AccountKind.CREDIT_CARD, "1234"))
+                .isEqualTo(Account.identifyByLast4(BANK, AccountKind.CREDIT_CARD, "1234"));
+    }
+
+    @Test
+    void identifyByLast4GivesDifferentIdentitiesForDifferentDigits() {
+        Account first = Account.identifyByLast4(BANK, AccountKind.CREDIT_CARD, "1234");
+        Account second = Account.identifyByLast4(BANK, AccountKind.CREDIT_CARD, "5678");
+
+        assertThat(first.numberHash()).isNotEqualTo(second.numberHash());
+    }
+
+    @Test
+    void identifyByLast4GivesDifferentIdentitiesForDifferentKindsWithTheSameDigits() {
+        Account card = Account.identifyByLast4(BANK, AccountKind.CREDIT_CARD, "1234");
+        Account savings = Account.identifyByLast4(BANK, AccountKind.SAVINGS, "1234");
+
+        assertThat(card.numberHash()).isNotEqualTo(savings.numberHash());
+    }
+
+    @Test
+    void identifyByLast4GivesDifferentIdentitiesAtDifferentInstitutions() {
+        assertThat(Account.identifyByLast4(BANK, AccountKind.CREDIT_CARD, "1234").numberHash())
+                .isNotEqualTo(Account.identifyByLast4(OTHER_BANK, AccountKind.CREDIT_CARD, "1234").numberHash());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "123", "12345", "12A4", "abcd", " 123", "1234 "})
+    void identifyByLast4RejectsAnythingThatIsNotExactlyFourDigits(String digits) {
+        assertThatThrownBy(() -> Account.identifyByLast4(BANK, AccountKind.CREDIT_CARD, digits))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void identifyByLast4RejectsNullDigitsAndNullInstitutionOrKind() {
+        assertThatThrownBy(() -> Account.identifyByLast4(BANK, AccountKind.CREDIT_CARD, null))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> Account.identifyByLast4(null, AccountKind.CREDIT_CARD, "1234"))
+                .isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> Account.identifyByLast4(BANK, null, "1234"))
+                .isInstanceOf(NullPointerException.class);
+    }
+
+    private static String expectedHash(String text) throws NoSuchAlgorithmException {
+        byte[] digest = MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8));
+        return HexFormat.of().formatHex(digest);
     }
 }

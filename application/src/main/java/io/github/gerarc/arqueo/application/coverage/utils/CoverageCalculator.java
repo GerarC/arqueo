@@ -10,6 +10,7 @@ import io.github.gerarc.arqueo.domain.importing.model.DocumentOverview;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import java.time.LocalDate;
+import java.util.Currency;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -18,7 +19,9 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Works out, per account, which days are covered by stored statements (ADR 0019). Pure.
+ * Works out, per ledger (account and currency), which days are covered by stored statements (ADR 0019). Pure.
+ * An account with statements in several currencies has one coverage per currency: the covered days, gaps and balance
+ * breaks of one currency never depend on another.
  *
  * <p>Covered runs are the union of the inclusive periods, merging overlapping and adjacent ones
  * ({@code next.from <= previous.to + 1}). A gap is an uncovered run between two covered runs; the days
@@ -26,6 +29,10 @@ import java.util.UUID;
  * break is reported only for statements that follow each other day by day and do not chain.
  */
 public final class CoverageCalculator {
+
+    /** One ledger: an account and one of its currencies. */
+    private record LedgerKey(UUID accountId, Currency currency) {
+    }
 
     private static final Comparator<StatementOverview> BY_PERIOD_THEN_HASH = Comparator
             .comparing((StatementOverview s) -> s.period().from())
@@ -43,18 +50,20 @@ public final class CoverageCalculator {
     }
 
     public static CoverageReport calculate(List<StatementOverview> statements, List<DocumentOverview> rejected) {
-        Map<UUID, List<StatementOverview>> byAccount = new LinkedHashMap<>();
+        Map<LedgerKey, List<StatementOverview>> byLedger = new LinkedHashMap<>();
         for (StatementOverview statement : statements) {
-            byAccount.computeIfAbsent(statement.accountId(), id -> new ArrayList<>()).add(statement);
+            byLedger.computeIfAbsent(new LedgerKey(statement.accountId(), statement.currency()),
+                    key -> new ArrayList<>()).add(statement);
         }
-        List<AccountCoverage> accounts = byAccount.entrySet().stream()
+        List<AccountCoverage> accounts = byLedger.entrySet().stream()
                 .map(entry -> coverageOf(entry.getKey(), entry.getValue()))
-                .sorted(Comparator.comparing(AccountCoverage::account, BY_ACCOUNT))
+                .sorted(Comparator.comparing(AccountCoverage::account, BY_ACCOUNT)
+                        .thenComparing(coverage -> coverage.currency().getCurrencyCode()))
                 .toList();
         return new CoverageReport(accounts, rejected);
     }
 
-    private static AccountCoverage coverageOf(UUID accountId, List<StatementOverview> statements) {
+    private static AccountCoverage coverageOf(LedgerKey ledger, List<StatementOverview> statements) {
         List<StatementOverview> sorted = statements.stream().sorted(BY_PERIOD_THEN_HASH).toList();
 
         List<DateRange> covered = new ArrayList<>();
@@ -92,7 +101,7 @@ public final class CoverageCalculator {
         }
         breaks.sort(Comparator.comparing(BalanceBreak::nextFrom).thenComparing(BalanceBreak::previousTo));
 
-        return new AccountCoverage(accountId, sorted.get(0).account(), covered.get(0).from(),
+        return new AccountCoverage(ledger.accountId(), sorted.get(0).account(), ledger.currency(), covered.get(0).from(),
                 last(covered).to(), covered, gaps, documents, breaks);
     }
 

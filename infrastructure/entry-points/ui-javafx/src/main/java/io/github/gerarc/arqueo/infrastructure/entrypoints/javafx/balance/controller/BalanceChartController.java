@@ -10,6 +10,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
+import io.github.gerarc.arqueo.uikit.component.molecule.SegmentedToggle;
 import io.github.gerarc.arqueo.uikit.component.organism.LineChartView;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import java.time.LocalDate;
@@ -20,12 +21,13 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import javafx.scene.control.Label;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-/** The balance line of one account over one year. The logic lives in the {@link GetBalanceHistoryPresenter}. */
+/** The balance line of one account over one year (one per currency, with a selector when there are several). The logic lives in the {@link GetBalanceHistoryPresenter}. */
 public final class BalanceChartController implements GetBalanceHistoryPresenter.View {
 
     private final Messages messages;
@@ -40,6 +42,10 @@ public final class BalanceChartController implements GetBalanceHistoryPresenter.
     private final StackPane content = new StackPane();
     private final VBox root = new VBox(8);
     private final Map<LocalDate, String> balanceTexts = new HashMap<>();
+    private final HBox currencyRow = new HBox();
+    private List<BalanceVm> balances = List.of();
+    private String selectedCurrency = "";
+    private boolean updatingToggle;
     private CompletableFuture<Void> expected;
 
     public BalanceChartController(Messages messages, DisplayFormats formats, BalanceMapper mapper,
@@ -56,7 +62,9 @@ public final class BalanceChartController implements GetBalanceHistoryPresenter.
         count.getStyleClass().add("uk-muted");
         FlowPane summary = new FlowPane(16, 4, stats, count);
         VBox.setVgrow(content, Priority.ALWAYS);
-        root.getChildren().addAll(notice, summary, content);
+        currencyRow.setManaged(false);
+        currencyRow.setVisible(false);
+        root.getChildren().addAll(notice, currencyRow, summary, content);
     }
 
     public Region root() {
@@ -92,8 +100,46 @@ public final class BalanceChartController implements GetBalanceHistoryPresenter.
     }
 
     @Override
-    public void showBalance(BalanceVm balance) {
+    public void showBalances(List<BalanceVm> newBalances) {
         notice.getChildren().clear();
+        balances = List.copyOf(newBalances);
+        if (balances.stream().noneMatch(balance -> balance.currency().equals(selectedCurrency))) {
+            selectedCurrency = balances.get(0).currency();
+        }
+        showCurrencyToggle();
+        showBalance(selected());
+        complete(null);
+    }
+
+    private BalanceVm selected() {
+        return balances.stream().filter(balance -> balance.currency().equals(selectedCurrency)).findFirst()
+                .orElse(balances.get(0));
+    }
+
+    /** A selector of the currency, only for an account that has several; one chart per currency. */
+    private void showCurrencyToggle() {
+        boolean several = balances.size() > 1;
+        currencyRow.getChildren().clear();
+        currencyRow.setManaged(several);
+        currencyRow.setVisible(several);
+        if (!several) {
+            return;
+        }
+        SegmentedToggle<String> toggle = new SegmentedToggle<>(
+                balances.stream().map(BalanceVm::currency).toList(), code -> code);
+        updatingToggle = true;
+        toggle.setSelected(selectedCurrency);
+        updatingToggle = false;
+        toggle.selectedProperty().addListener((observable, previous, code) -> {
+            if (!updatingToggle && code != null) {
+                selectedCurrency = code;
+                showBalance(selected());
+            }
+        });
+        currencyRow.getChildren().add(toggle);
+    }
+
+    private void showBalance(BalanceVm balance) {
         count.setText(balance.pointsText());
         if (balance.empty()) {
             stats.setText("");
@@ -106,7 +152,6 @@ public final class BalanceChartController implements GetBalanceHistoryPresenter.
                     .map(this::point).toList())));
             content.getChildren().setAll(chart);
         }
-        complete(null);
     }
 
     @Override

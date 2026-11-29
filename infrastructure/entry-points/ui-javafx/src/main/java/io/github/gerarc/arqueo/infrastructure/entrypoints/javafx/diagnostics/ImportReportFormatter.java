@@ -60,6 +60,7 @@ public final class ImportReportFormatter {
         lines.add("Coverage: accounts=" + coverage.accounts().size());
         for (AccountCoverage account : coverage.accounts()) {
             lines.add("Account " + label(account.account()));
+            lines.add("  currency: " + account.currency().getCurrencyCode());
             lines.add("  documents: " + account.documents().size());
             lines.add("  covered: " + ranges(account.covered()));
             lines.add("  gaps: " + ranges(account.gaps()));

@@ -20,7 +20,6 @@ import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -50,8 +49,8 @@ class GetCoverageReportUseCaseTest {
         }
 
         @Override
-        public Optional<io.github.gerarc.arqueo.domain.statement.model.SourceDocument> findBySha256(String sha256) {
-            return Optional.empty();
+        public List<io.github.gerarc.arqueo.domain.statement.model.Statement> findBySha256(String sha256) {
+            return List.of();
         }
     }
 

@@ -137,7 +137,7 @@ class RejectedDocumentTest {
         assertThat(Sql.count(database,
                 "SELECT COUNT(*) FROM document_issue WHERE deleted_at IS NULL")).isZero();
         assertThat(new DocumentQueryAdapter(database).findRejected()).isEmpty();
-        assertThat(new StatementQueryAdapter(database).findBySha256(SHA)).isPresent();
+        assertThat(new StatementQueryAdapter(database).findBySha256(SHA)).isNotEmpty();
     }
 
 }

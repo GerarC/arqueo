@@ -19,6 +19,7 @@ import java.util.regex.Pattern;
 public record Account(Institution institution, AccountKind kind, String last4, String numberHash) {
 
     private static final Pattern LAST4 = Pattern.compile("[0-9A-Za-z]{1,4}");
+    private static final Pattern CARD_LAST4 = Pattern.compile("[0-9]{4}");
     private static final Pattern SHA256_HEX = Pattern.compile("[0-9a-f]{64}");
 
     /**
@@ -33,6 +34,21 @@ public record Account(Institution institution, AccountKind kind, String last4, S
         }
         String last4 = fullNumber.substring(Math.max(0, fullNumber.length() - 4));
         return new Account(institution, kind, last4, sha256Hex(institution.code() + ":" + fullNumber));
+    }
+
+    /**
+     * Builds the identity of an account whose statements print no full number, such as a credit card that only
+     * shows its last four digits (ADR 0024): institution, kind and those digits identify it.
+     *
+     * @param last4 the last four digits of the physical card
+     */
+    public static Account identifyByLast4(Institution institution, AccountKind kind, String last4) {
+        Objects.requireNonNull(institution, "institution");
+        Objects.requireNonNull(kind, "kind");
+        if (last4 == null || !CARD_LAST4.matcher(last4).matches()) {
+            throw new IllegalArgumentException("last4 must be exactly four digits");
+        }
+        return new Account(institution, kind, last4, sha256Hex(institution.code() + ":" + kind.name() + ":" + last4));
     }
 
     private static String sha256Hex(String text) {

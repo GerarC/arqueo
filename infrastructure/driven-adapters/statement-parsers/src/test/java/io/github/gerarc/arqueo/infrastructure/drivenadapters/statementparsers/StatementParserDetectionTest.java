@@ -8,6 +8,7 @@ import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.BancolombiaSavingsParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.NuAccountParser;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.NuCardParser;
 import io.github.gerarc.arqueo.tools.fixtures.FixtureJson;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -29,13 +30,14 @@ class StatementParserDetectionTest {
     private static final String EXPECTED_SUFFIX = ".expected.json";
 
     private static final List<StatementParser> PARSERS = List.of(
-            new BancolombiaSavingsParser(), new NuAccountParser());
+            new BancolombiaSavingsParser(), new NuAccountParser(), new NuCardParser());
 
     @Test
     void everyFixtureIsSupportedByExactlyTheParserNamedByItsFileNamePrefix() throws IOException {
         Map<String, StatementParser> byId = Map.of(
                 BancolombiaSavingsParser.ID, PARSERS.get(0),
-                NuAccountParser.ID, PARSERS.get(1));
+                NuAccountParser.ID, PARSERS.get(1),
+                NuCardParser.ID, PARSERS.get(2));
         List<Path> fixtures = fixtureFiles();
         assertThat(fixtures).as("fixtures found in %s", FIXTURES.toAbsolutePath()).hasSizeGreaterThanOrEqualTo(2);
 

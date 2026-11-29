@@ -9,10 +9,13 @@ import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import java.time.LocalDate;
+import java.util.Currency;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class AccountCoverageTest {
+
+    private static final Currency CURRENCY = Currency.getInstance("COP");
 
     private static final Account ACCOUNT =
             Account.identify(new Institution("example-bank"), AccountKind.SAVINGS, "900011112222");
@@ -31,6 +34,7 @@ class AccountCoverageTest {
         return new AccountCoverage(
                 FactIds.account(ACCOUNT),
                 ACCOUNT,
+                CURRENCY,
                 LocalDate.of(2026, 1, 1),
                 LocalDate.of(2026, 3, 31),
                 List.of(new DateRange(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 2, 5)),
@@ -74,7 +78,7 @@ class AccountCoverageTest {
         CoveredDocument december = new CoveredDocument(FactIds.document("d".repeat(64)), "d".repeat(64),
                 "example-parser", new StatementPeriod(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31)),
                 ReconciliationStatus.RECONCILED);
-        AccountCoverage coverage = new AccountCoverage(FactIds.account(ACCOUNT), ACCOUNT,
+        AccountCoverage coverage = new AccountCoverage(FactIds.account(ACCOUNT), ACCOUNT, CURRENCY,
                 LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31),
                 List.of(new DateRange(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31))), List.of(),
                 List.of(december), List.of());

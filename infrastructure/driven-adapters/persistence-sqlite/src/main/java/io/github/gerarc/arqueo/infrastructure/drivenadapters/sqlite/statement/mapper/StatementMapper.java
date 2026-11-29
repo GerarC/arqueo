@@ -4,6 +4,7 @@ import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentImport;
+import io.github.gerarc.arqueo.domain.importing.model.ImportedStatement;
 import io.github.gerarc.arqueo.domain.importing.model.OverlappingStatement;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
@@ -11,9 +12,11 @@ import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
 import io.github.gerarc.arqueo.domain.statement.model.AccountStatementSummary;
+import io.github.gerarc.arqueo.domain.statement.model.CardFigure;
+import io.github.gerarc.arqueo.domain.statement.model.CardStatement;
 import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
-import io.github.gerarc.arqueo.domain.statement.model.SourceDocument;
+import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
@@ -33,46 +36,36 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Currency;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Maps statements between the domain and the statement tables. Only account statements exist so far. */
+/** Maps statements between the domain and the statement tables. Account and card statements. */
 public final class StatementMapper {
 
-    private static final int STATEMENT_ORDINAL = 0;
+    /** Builds the rows to write for an imported document, one set per statement, in ordinal order. */
+    public List<StatementRows> toRows(DocumentImport imported) {
+        return imported.statements().stream()
+                .sorted(java.util.Comparator.comparingInt(ImportedStatement::ordinal))
+                .map(entry -> toRows(imported, entry))
+                .toList();
+    }
 
-    /** Builds the rows to write for an imported document; fails to compile when a new document kind appears. */
-    public StatementRows toRows(DocumentImport imported) {
-        return switch (imported.document()) {
-            case AccountStatement statement -> accountStatementRows(imported, statement);
+    /** Fails to compile when a new statement kind appears. */
+    private StatementRows toRows(DocumentImport imported, ImportedStatement entry) {
+        return switch (entry.statement()) {
+            case AccountStatement statement -> accountStatementRows(imported, entry, statement);
+            case CardStatement statement -> cardStatementRows(imported, entry, statement);
         };
     }
 
-    private StatementRows accountStatementRows(DocumentImport imported, AccountStatement statement) {
-        UUID accountId = FactIds.account(statement.account());
-        UUID statementId = FactIds.statement(imported.documentId(), STATEMENT_ORDINAL);
-        Account account = statement.account();
-        AccountRow accountRow = new AccountRow(
-                accountId.toString(),
-                account.institution().code(),
-                account.kind().name(),
-                account.last4(),
-                account.numberHash());
-        StatementRow statementRow = new StatementRow(
-                statementId.toString(),
-                imported.documentId().toString(),
-                STATEMENT_ORDINAL,
-                accountId.toString(),
-                StatementKinds.ACCOUNT_STATEMENT,
-                imported.parserId(),
-                statement.period().from().toString(),
-                statement.period().to().toString(),
-                statement.reconciliation().name());
-
+    private StatementRows accountStatementRows(
+            DocumentImport imported, ImportedStatement entry, AccountStatement statement) {
         List<FigureRow> figures = new ArrayList<>();
+        UUID statementId = statementId(imported, entry);
         figures.add(figure(statementId, FigureNames.OPENING_BALANCE, statement.openingBalance()));
         figures.add(figure(statementId, FigureNames.CLOSING_BALANCE, statement.closingBalance()));
         AccountStatementSummary summary = statement.summary();
@@ -85,13 +78,54 @@ public final class StatementMapper {
                 .ifPresent(value -> figures.add(figure(statementId, FigureNames.FINANCIAL_TRANSACTION_TAX, value)));
         summary.withdrawalCosts()
                 .ifPresent(value -> figures.add(figure(statementId, FigureNames.WITHDRAWAL_COSTS, value)));
+        return rows(imported, entry, StatementKinds.ACCOUNT_STATEMENT, figures);
+    }
+
+    /** The opening balance is stored as a recomputed figure; the printed figures go under {@code CARD_<FIGURE>}. */
+    private StatementRows cardStatementRows(
+            DocumentImport imported, ImportedStatement entry, CardStatement statement) {
+        List<FigureRow> figures = new ArrayList<>();
+        UUID statementId = statementId(imported, entry);
+        figures.add(figure(statementId, FigureNames.OPENING_BALANCE, statement.openingBalance()));
+        figures.add(figure(statementId, FigureNames.CLOSING_BALANCE, statement.closingBalance()));
+        statement.figures().forEach((name, value) ->
+                figures.add(figure(statementId, FigureNames.CARD_PREFIX + name.name(), value)));
+        return rows(imported, entry, StatementKinds.CARD_STATEMENT, figures);
+    }
+
+    private static UUID statementId(DocumentImport imported, ImportedStatement entry) {
+        return FactIds.statement(imported.documentId(), entry.ordinal());
+    }
+
+    private StatementRows rows(
+            DocumentImport imported, ImportedStatement entry, String kind, List<FigureRow> figures) {
+        Statement statement = entry.statement();
+        UUID accountId = FactIds.account(statement.account());
+        UUID statementId = statementId(imported, entry);
+        Account account = statement.account();
+        AccountRow accountRow = new AccountRow(
+                accountId.toString(),
+                account.institution().code(),
+                account.kind().name(),
+                account.last4(),
+                account.numberHash());
+        StatementRow statementRow = new StatementRow(
+                statementId.toString(),
+                imported.documentId().toString(),
+                entry.ordinal(),
+                accountId.toString(),
+                kind,
+                imported.parserId(),
+                statement.period().from().toString(),
+                statement.period().to().toString(),
+                statement.reconciliation().name());
 
         List<MovementRow> movements = new ArrayList<>();
         List<MovementSourceRow> sources = new ArrayList<>();
         List<Transaction> transactions = statement.transactions();
         for (int index = 0; index < transactions.size(); index++) {
             Transaction transaction = transactions.get(index);
-            MovementKey key = imported.keys().get(index);
+            MovementKey key = entry.keys().get(index);
             UUID movementId = FactIds.movement(accountId, key.value());
             movements.add(new MovementRow(
                     movementId.toString(),
@@ -170,25 +204,44 @@ public final class StatementMapper {
     }
 
     /** Rebuilds the stored document; an unknown kind fails with a clear exception. */
-    public SourceDocument toDocument(
+    public Statement toDocument(
             StatementHeadRow head, List<FigureRow> figures, List<TransactionRow> transactions) {
         return switch (head.kind()) {
             case StatementKinds.ACCOUNT_STATEMENT -> toAccountStatement(head, figures, transactions);
+            case StatementKinds.CARD_STATEMENT -> toCardStatement(head, figures, transactions);
             default -> throw new IllegalStateException("Unknown statement kind in the database: " + head.kind());
         };
     }
 
-    private AccountStatement toAccountStatement(
+    private CardStatement toCardStatement(
             StatementHeadRow head, List<FigureRow> figures, List<TransactionRow> rows) {
         String sha = head.sha256();
-        Map<String, FigureRow> byName = byName(figures);
-        AccountStatementSummary summary = new AccountStatementSummary(
-                sourced(sha, required(byName, FigureNames.TOTAL_CREDITS)),
-                sourced(sha, required(byName, FigureNames.TOTAL_DEBITS)),
-                optional(sha, byName, FigureNames.INTEREST_PAID),
-                optional(sha, byName, FigureNames.WITHHOLDING_TAX),
-                optional(sha, byName, FigureNames.FINANCIAL_TRANSACTION_TAX),
-                optional(sha, byName, FigureNames.WITHDRAWAL_COSTS));
+        Map<CardFigure, SourcedMoney> printed = new EnumMap<>(CardFigure.class);
+        for (FigureRow row : figures) {
+            String name = row.name();
+            if (name.equals(FigureNames.OPENING_BALANCE) || name.equals(FigureNames.CLOSING_BALANCE)) {
+                continue; // the opening balance is recomputed from the closing balance and the movements
+            }
+            if (!name.startsWith(FigureNames.CARD_PREFIX)) {
+                throw new IllegalStateException("Unknown card statement figure in the database: " + name);
+            }
+            try {
+                printed.put(CardFigure.valueOf(name.substring(FigureNames.CARD_PREFIX.length())), sourced(sha, row));
+            } catch (IllegalArgumentException e) {
+                throw new IllegalStateException("Unknown card statement figure in the database: " + name, e);
+            }
+        }
+        return new CardStatement(
+                sha,
+                toAccount(head.account()),
+                toPeriod(head),
+                sourced(sha, required(byName(figures), FigureNames.CLOSING_BALANCE)),
+                toTransactions(sha, rows),
+                printed,
+                ReconciliationStatus.valueOf(head.reconciliation()));
+    }
+
+    private static List<Transaction> toTransactions(String sha, List<TransactionRow> rows) {
         List<Transaction> transactions = new ArrayList<>();
         for (TransactionRow row : rows) {
             Optional<Money> balance = row.balanceAfter() == null
@@ -203,6 +256,21 @@ public final class StatementMapper {
                     balance,
                     new SourceRef(sha, row.page(), row.line())));
         }
+        return transactions;
+    }
+
+    private AccountStatement toAccountStatement(
+            StatementHeadRow head, List<FigureRow> figures, List<TransactionRow> rows) {
+        String sha = head.sha256();
+        Map<String, FigureRow> byName = byName(figures);
+        AccountStatementSummary summary = new AccountStatementSummary(
+                sourced(sha, required(byName, FigureNames.TOTAL_CREDITS)),
+                sourced(sha, required(byName, FigureNames.TOTAL_DEBITS)),
+                optional(sha, byName, FigureNames.INTEREST_PAID),
+                optional(sha, byName, FigureNames.WITHHOLDING_TAX),
+                optional(sha, byName, FigureNames.FINANCIAL_TRANSACTION_TAX),
+                optional(sha, byName, FigureNames.WITHDRAWAL_COSTS));
+        List<Transaction> transactions = toTransactions(sha, rows);
         return new AccountStatement(
                 sha,
                 toAccount(head.account()),

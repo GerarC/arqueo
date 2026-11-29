@@ -14,7 +14,7 @@ import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
-import io.github.gerarc.arqueo.domain.statement.model.SourceDocument;
+import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
@@ -28,40 +28,84 @@ class GetBalanceHistoryUseCaseTest {
 
     private static final Account SAVINGS =
             Account.identify(new Institution("example-bank"), AccountKind.SAVINGS, "900011112222");
+    private static final UUID ACCOUNT_ID = FactIds.account(SAVINGS);
+    private static final DateRange JANUARY =
+            new DateRange(LocalDate.of(2025, 1, 1), LocalDate.of(2025, 1, 31));
 
-    @Test
-    void theHistoryOfTheAccountIsBuiltFromItsStatementsAndMovements() {
-        UUID accountId = FactIds.account(SAVINGS);
-        String sha = "a".repeat(64);
+    /** One statement of the account in a currency, covering January 2025, with invented figures. */
+    private static StatementOverview january(String sha, String currency, String opening, String closing) {
         UUID documentId = FactIds.document(sha);
-        UUID statementId = FactIds.statement(documentId, 1);
-        StatementOverview statement = new StatementOverview(statementId, documentId, sha, "example-parser", SAVINGS,
+        return new StatementOverview(FactIds.statement(documentId, 1), documentId, sha, "example-parser", SAVINGS,
                 new StatementPeriod(LocalDate.of(2025, 1, 1), LocalDate.of(2025, 1, 31)),
-                new SourcedMoney(Money.of("100.00", "COP"), new SourceRef(sha, 1, 1)),
-                new SourcedMoney(Money.of("70.00", "COP"), new SourceRef(sha, 1, 2)),
+                new SourcedMoney(Money.of(opening, currency), new SourceRef(sha, 1, 1)),
+                new SourcedMoney(Money.of(closing, currency), new SourceRef(sha, 1, 2)),
                 ReconciliationStatus.RECONCILED);
-        StatementLine movement = new StatementLine(statementId, documentId, sha, LocalDate.of(2025, 1, 1), 1,
-                FactIds.movement(accountId, "rent"), accountId, LocalDate.of(2025, 1, 5),
-                Money.of("-30.00", "COP"), "Rent", Optional.empty(), new SourceRef(sha, 1, 1));
+    }
 
-        BalanceHistory history = new GetBalanceHistoryUseCase(
-                new FakeMovements(List.of(movement)), new FakeStatements(List.of(statement)))
-                .getBalanceHistory(accountId, new DateRange(LocalDate.of(2025, 1, 1), LocalDate.of(2025, 1, 31)));
-
-        assertThat(history.accountId()).isEqualTo(accountId);
-        assertThat(history.points()).extracting(point -> point.date())
-                .containsExactly(LocalDate.of(2025, 1, 1), LocalDate.of(2025, 1, 5), LocalDate.of(2025, 1, 31));
-        assertThat(history.points().get(1).balance().amount().toPlainString()).isEqualTo("70.00");
+    /** One movement of a statement, on January 5th, in the statement's currency. */
+    private static StatementLine movement(StatementOverview statement, String amount, String currency) {
+        return new StatementLine(statement.statementId(), statement.documentId(), statement.sha256(),
+                LocalDate.of(2025, 1, 1), 1, FactIds.movement(ACCOUNT_ID, "movement-" + currency), ACCOUNT_ID,
+                LocalDate.of(2025, 1, 5), Money.of(amount, currency), "Invented movement", Optional.empty(),
+                new SourceRef(statement.sha256(), 1, 3));
     }
 
     @Test
-    void anAccountWithoutStatementsHasAnEmptyHistory() {
-        BalanceHistory history = new GetBalanceHistoryUseCase(
-                new FakeMovements(List.of()), new FakeStatements(List.of()))
-                .getBalanceHistory(FactIds.account(SAVINGS),
-                        new DateRange(LocalDate.of(2025, 1, 1), LocalDate.of(2025, 1, 31)));
+    void theAccountHasOneHistoryPerCurrencyOfItsStatementsSortedByCode() {
+        StatementOverview pesos = january("a".repeat(64), "COP", "100.00", "70.00");
+        StatementOverview dollars = january("b".repeat(64), "USD", "50.00", "45.00");
+        List<StatementLine> lines = List.of(
+                movement(pesos, "-30.00", "COP"),
+                movement(dollars, "-5.00", "USD"));
 
-        assertThat(history.points()).isEmpty();
+        List<BalanceHistory> histories = new GetBalanceHistoryUseCase(
+                new FakeMovements(lines), new FakeStatements(List.of(dollars, pesos)))
+                .getBalanceHistory(ACCOUNT_ID, JANUARY);
+
+        assertThat(histories).extracting(history -> history.currency().getCurrencyCode())
+                .containsExactly("COP", "USD");
+        BalanceHistory pesosHistory = histories.get(0);
+        assertThat(pesosHistory.accountId()).isEqualTo(ACCOUNT_ID);
+        assertThat(pesosHistory.points()).extracting(point -> point.date())
+                .containsExactly(LocalDate.of(2025, 1, 1), LocalDate.of(2025, 1, 5), LocalDate.of(2025, 1, 31));
+        assertThat(pesosHistory.points().get(1).balance().amount().toPlainString()).isEqualTo("70.00");
+        BalanceHistory dollarsHistory = histories.get(1);
+        assertThat(dollarsHistory.points().get(0).balance().amount().toPlainString()).isEqualTo("50.00");
+        assertThat(dollarsHistory.points().get(1).balance().amount().toPlainString()).isEqualTo("45.00");
+        assertThat(dollarsHistory.points().get(2).balance().currency().getCurrencyCode()).isEqualTo("USD");
+    }
+
+    @Test
+    void aUsdOnlyAccountHasASingleUsdHistory() {
+        StatementOverview dollars = january("c".repeat(64), "USD", "20.00", "18.00");
+
+        List<BalanceHistory> histories = new GetBalanceHistoryUseCase(
+                new FakeMovements(List.of(movement(dollars, "-2.00", "USD"))),
+                new FakeStatements(List.of(dollars)))
+                .getBalanceHistory(ACCOUNT_ID, JANUARY);
+
+        assertThat(histories).singleElement()
+                .satisfies(history -> assertThat(history.currency().getCurrencyCode()).isEqualTo("USD"));
+    }
+
+    @Test
+    void anAccountWithoutStatementsHasNoHistory() {
+        List<BalanceHistory> histories = new GetBalanceHistoryUseCase(
+                new FakeMovements(List.of()), new FakeStatements(List.of()))
+                .getBalanceHistory(ACCOUNT_ID, JANUARY);
+
+        assertThat(histories).isEmpty();
+    }
+
+    @Test
+    void statementsOutsideTheRangeGiveNoHistory() {
+        StatementOverview pesos = january("d".repeat(64), "COP", "100.00", "70.00");
+
+        List<BalanceHistory> histories = new GetBalanceHistoryUseCase(
+                new FakeMovements(List.of()), new FakeStatements(List.of(pesos)))
+                .getBalanceHistory(ACCOUNT_ID, new DateRange(LocalDate.of(2026, 6, 1), LocalDate.of(2026, 6, 30)));
+
+        assertThat(histories).isEmpty();
     }
 
     /** In-memory movement store: returns the lines it was given. */
@@ -80,8 +124,8 @@ class GetBalanceHistoryUseCaseTest {
         }
 
         @Override
-        public Optional<SourceDocument> findBySha256(String sha256) {
-            return Optional.empty();
+        public List<Statement> findBySha256(String sha256) {
+            return List.of();
         }
     }
 }
