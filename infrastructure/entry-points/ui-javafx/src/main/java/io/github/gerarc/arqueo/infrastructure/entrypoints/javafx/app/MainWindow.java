@@ -1,6 +1,12 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.controller.AuditViewsController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.mapper.AuditMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm;
+import io.github.gerarc.arqueo.uikit.component.atom.Badge;
+import io.github.gerarc.arqueo.uikit.theme.Tone;
+import javafx.scene.Node;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.AccountAliasController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.AccountLinkController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.AccountViewController;
@@ -79,8 +85,8 @@ import javafx.util.StringConverter;
  */
 final class MainWindow {
 
-    /** What the centre area shows: the selection of the tree, or the summary of the global filter. */
-    private enum ViewMode { ACCOUNTS, SUMMARY }
+    /** What the centre area shows: the selection of the tree, or one of the views of the global filter. */
+    private enum ViewMode { ACCOUNTS, SUMMARY, DOCUMENTS, RECONCILIATION, AUDIT }
 
     private final Messages messages;
     private final EnumLabels labels;
@@ -102,6 +108,10 @@ final class MainWindow {
     private final AccountLinkController linkDialog;
     private final InternalTransfersController transfersWindow;
     private final SummaryController summaryView;
+    private final AuditViewsController auditViews;
+    /** Holds the health pill; a tone change builds a new badge instead of restyling the old one. */
+    private final StackPane healthPill = new StackPane();
+    private NavMenu<ViewMode> viewMenu;
     private ViewMode mode = ViewMode.ACCOUNTS;
     private List<javafx.scene.Node> accountsCenter = List.of();
     private NavNode shown;
@@ -150,6 +160,9 @@ final class MainWindow {
         transfersWindow.onMatchesChanged(this::reloadSummary);
         summaryView = new SummaryController(messages, formats,
                 new SummaryMapper(messages, formats, this::accountLabel), presenters.summary());
+        showHealth(messages.get("health.checking"), Tone.NEUTRAL);
+        auditViews = new AuditViewsController(messages, new AuditMapper(messages, formats, labels, this::accountLabel),
+                presenters.audit(), transfersWindow::open, this::healthChanged);
 
         importBar = new ImportBarController(messages, presenters.importing(), this::ownerWindow);
         filterBar = new FilterBarController(messages, filter);
@@ -174,6 +187,7 @@ final class MainWindow {
         linkDialog.start();
         transfersWindow.start();
         summaryView.start();
+        auditViews.start();
         importBar.start(new ImportResultMapper(messages, formats, labels, codes), this::importFinished);
         // The views obey the global filter: they get its current state now and every later change.
         applyFilter();
@@ -213,7 +227,25 @@ final class MainWindow {
         presenters.balance().setGlobalRange(range);
         Currency currency = filter.currencyProperty().get();
         balanceChart.preferCurrency(currency == null ? null : currency.getCurrencyCode());
+        presenters.audit().load(range);
         reloadSummary();
+    }
+
+    /** Shows the state of the data in the health pill and the badge of the Audit view. */
+    private void healthChanged(AuditVm report) {
+        int alerts = report.alerts();
+        showHealth(alerts == 0 ? messages.get("health.ok") : messages.get("health.alerts", alerts),
+                alerts == 0 ? Tone.SUCCESS : report.severe() ? Tone.DANGER : Tone.WARNING);
+        viewMenu.setBadge(ViewMode.AUDIT, alerts == 0 ? null : String.valueOf(alerts));
+        viewMenu.setBadge(ViewMode.DOCUMENTS, String.valueOf(report.documents().size()));
+    }
+
+    private void showHealth(String text, Tone tone) {
+        Badge badge = new Badge(text, tone);
+        badge.setCursor(javafx.scene.Cursor.HAND);
+        badge.setOnMouseClicked(event -> viewMenu.select(ViewMode.AUDIT));
+        Tooltip.install(badge, new Tooltip(messages.get("health.tooltip")));
+        healthPill.getChildren().setAll(badge);
     }
 
     /** Asks the summary for the currency and range of the global filter; only while it is the one on screen. */
@@ -228,14 +260,38 @@ final class MainWindow {
         if (chosen == null || chosen == mode) {
             return;
         }
+        boolean leavingAccounts = mode == ViewMode.ACCOUNTS;
         mode = chosen;
-        if (mode == ViewMode.SUMMARY) {
-            accountsCenter = List.copyOf(centerHost.getChildren());
-            centerHost.getChildren().setAll(summaryView.root());
-            reloadSummary();
-        } else {
+        if (mode == ViewMode.ACCOUNTS) {
             centerHost.getChildren().setAll(accountsCenter);
+            return;
         }
+        if (leavingAccounts) {
+            accountsCenter = List.copyOf(centerHost.getChildren());
+        }
+        centerHost.getChildren().setAll(viewRoot(mode));
+        reloadSummary();
+    }
+
+    /** The root of a view that obeys the global filter. */
+    private Node viewRoot(ViewMode viewMode) {
+        return switch (viewMode) {
+            case SUMMARY -> summaryView.root();
+            case DOCUMENTS -> auditViews.documentsRoot();
+            case RECONCILIATION -> auditViews.reconciliationRoot();
+            case AUDIT -> auditViews.auditRoot();
+            case ACCOUNTS -> throw new IllegalArgumentException("the accounts content is not a filter view");
+        };
+    }
+
+    private String viewLabel(ViewMode viewMode) {
+        return messages.get(switch (viewMode) {
+            case ACCOUNTS -> "view.mode.accounts";
+            case SUMMARY -> "view.mode.summary";
+            case DOCUMENTS -> "view.mode.documents";
+            case RECONCILIATION -> "view.mode.reconciliation";
+            case AUDIT -> "view.mode.audit";
+        });
     }
 
     // ------------------------------------------------------------------------ startup check
@@ -316,10 +372,10 @@ final class MainWindow {
                 }
             }
         }
-        if (mode == ViewMode.SUMMARY) {
-            // The selection still updates the accounts content, but the centre keeps showing the summary.
+        if (mode != ViewMode.ACCOUNTS) {
+            // The selection still updates the accounts content, but the centre keeps showing the chosen view.
             accountsCenter = List.copyOf(centerHost.getChildren());
-            centerHost.getChildren().setAll(summaryView.root());
+            centerHost.getChildren().setAll(viewRoot(mode));
         }
     }
 
@@ -349,6 +405,7 @@ final class MainWindow {
         navigation.load();
         refreshCurrencies();
         reloadSummary();
+        presenters.audit().refresh();
         if (shown instanceof YearNode || shown instanceof InstitutionNode) {
             yearView.reload();
             presenters.combinedMovements().refresh();
@@ -455,7 +512,7 @@ final class MainWindow {
         HBox.setHgrow(spacer, Priority.ALWAYS);
         Button transfers = new Button(messages.get("transfers.action.open"));
         transfers.setOnAction(event -> transfersWindow.open());
-        HBox bar = new HBox(12, title, filterBar.root(), spacer, theme, transfers, importBar.toolbarMenu(),
+        HBox bar = new HBox(12, title, filterBar.root(), spacer, healthPill, theme, transfers, importBar.toolbarMenu(),
                 new Label(messages.get("settings.language.label")), language,
                 new WindowControls(stage, messages.get("window.minimize"), messages.get("window.maximize"),
                         messages.get("window.restore"), messages.get("window.close")));
@@ -477,8 +534,7 @@ final class MainWindow {
         heading.getStyleClass().addAll("uk-muted", "arqueo-sidebar-title");
         Label viewsHeading = new Label(messages.get("sidebar.views"));
         viewsHeading.getStyleClass().addAll("uk-muted", "arqueo-sidebar-title");
-        NavMenu<ViewMode> viewMenu = new NavMenu<>(List.of(ViewMode.values()),
-                value -> messages.get(value == ViewMode.ACCOUNTS ? "view.mode.accounts" : "view.mode.summary"));
+        viewMenu = new NavMenu<>(List.of(ViewMode.values()), this::viewLabel);
         viewMenu.selectedProperty().addListener((observable, previous, chosen) -> modeChosen(chosen));
         VBox nav = new VBox(8, viewsHeading, viewMenu, new Separator(), heading, navigation.root());
         VBox.setVgrow(navigation.root(), Priority.ALWAYS);

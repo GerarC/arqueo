@@ -6,6 +6,7 @@ import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
 import io.github.gerarc.arqueo.domain.importing.model.FileImportResult;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
+import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 
 /** Translated names of the domain enumerations, each with an exhaustive switch so a new value cannot be missed. */
 public final class EnumLabels {
@@ -28,6 +29,25 @@ public final class EnumLabels {
             case RECONCILED -> messages.get("reconciliation.status.reconciled");
             case NOT_RECONCILED -> messages.get("reconciliation.status.notReconciled");
             case UNVERIFIABLE -> messages.get("reconciliation.status.unverifiable");
+        };
+    }
+
+    public String transactionType(TransactionType type) {
+        return switch (type) {
+            case PURCHASE -> messages.get("movement.type.purchase");
+            case CARD_PAYMENT -> messages.get("movement.type.cardPayment");
+            case INTERNAL_TRANSFER -> messages.get("movement.type.internalTransfer");
+            case THIRD_PARTY_TRANSFER -> messages.get("movement.type.thirdPartyTransfer");
+            case PAYROLL_INCOME -> messages.get("movement.type.payrollIncome");
+            case INTEREST -> messages.get("movement.type.interest");
+            case WITHHOLDING_TAX -> messages.get("movement.type.withholdingTax");
+            case FINANCIAL_TRANSACTION_TAX -> messages.get("movement.type.financialTransactionTax");
+            case MANAGEMENT_FEE -> messages.get("movement.type.managementFee");
+            case COMMISSION -> messages.get("movement.type.commission");
+            case CARD_INTEREST -> messages.get("movement.type.cardInterest");
+            case FUND_DEPOSIT -> messages.get("movement.type.fundDeposit");
+            case FUND_WITHDRAWAL -> messages.get("movement.type.fundWithdrawal");
+            case UNCLASSIFIED -> messages.get("movement.type.unclassified");
         };
     }
 

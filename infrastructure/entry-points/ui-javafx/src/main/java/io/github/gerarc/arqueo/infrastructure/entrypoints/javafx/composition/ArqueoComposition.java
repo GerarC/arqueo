@@ -3,6 +3,9 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition;
 import io.github.gerarc.arqueo.application.account.usecase.LinkPreviousAccountUseCase;
 import io.github.gerarc.arqueo.application.account.usecase.UpdateAccountAliasUseCase;
 import io.github.gerarc.arqueo.application.analytics.usecase.GetSummaryReportUseCase;
+import io.github.gerarc.arqueo.application.audit.usecase.GetAuditReportUseCase;
+import io.github.gerarc.arqueo.domain.audit.api.GetAuditReportServicePort;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.audit.adapter.AuditQueryAdapter;
 import io.github.gerarc.arqueo.application.coverage.usecase.GetCoverageReportUseCase;
 import io.github.gerarc.arqueo.application.coverage.usecase.GetYearOverviewUseCase;
 import io.github.gerarc.arqueo.application.coverage.usecase.ListYearsUseCase;
@@ -66,6 +69,7 @@ public final class ArqueoComposition {
     private final ListInternalTransfersServicePort listInternalTransfers;
     private final RemoveInternalTransferServicePort removeInternalTransfer;
     private final GetSummaryReportServicePort summaryReport;
+    private final GetAuditReportServicePort auditReport;
 
     /**
      * Opens (and migrates) the database and wires the use cases.
@@ -105,6 +109,8 @@ public final class ArqueoComposition {
         this.removeInternalTransfer =
                 new RemoveInternalTransferUseCase(transferCommands, transferQueries, ClockPort.system());
         this.summaryReport = new GetSummaryReportUseCase(new AnalyticsQueryAdapter(database));
+        this.auditReport = new GetAuditReportUseCase(new AuditQueryAdapter(database), statementQueries,
+                movementQueries);
     }
 
     /** The statement strategies are listed here and nowhere else (ADR 0012). */
@@ -156,6 +162,10 @@ public final class ArqueoComposition {
 
     public RemoveInternalTransferServicePort removeInternalTransfer() {
         return removeInternalTransfer;
+    }
+
+    public GetAuditReportServicePort auditReport() {
+        return auditReport;
     }
 
     public GetSummaryReportServicePort summaryReport() {

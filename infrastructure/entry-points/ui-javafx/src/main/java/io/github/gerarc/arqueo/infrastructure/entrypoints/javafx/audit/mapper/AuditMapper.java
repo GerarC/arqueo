@@ -1,0 +1,126 @@
+package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.mapper;
+
+import io.github.gerarc.arqueo.domain.audit.model.AuditDocument;
+import io.github.gerarc.arqueo.domain.audit.model.AuditIssue;
+import io.github.gerarc.arqueo.domain.audit.model.AuditReport;
+import io.github.gerarc.arqueo.domain.audit.model.BalanceJump;
+import io.github.gerarc.arqueo.domain.audit.model.DuplicateGroup;
+import io.github.gerarc.arqueo.domain.audit.model.FlaggedMovement;
+import io.github.gerarc.arqueo.domain.audit.model.StatementCheck;
+import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue.Severity;
+import io.github.gerarc.arqueo.domain.shared.model.Money;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm.DocumentVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm.DuplicateVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm.FlaggedVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm.IssueVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm.JumpVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm.StatementVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.coverage.mapper.ToneMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+import io.github.gerarc.arqueo.uikit.theme.Tone;
+import java.math.BigDecimal;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Function;
+
+/** Turns an audit report into the view model of the Documents, Reconciliation and Audit views. */
+public final class AuditMapper {
+
+    private static final int HASH_PREFIX = 10;
+
+    private final Messages messages;
+    private final DisplayFormats formats;
+    private final EnumLabels labels;
+    private final CodeMessages codes;
+    private final Function<UUID, Optional<String>> accountLabel;
+
+    public AuditMapper(Messages messages, DisplayFormats formats, EnumLabels labels,
+            Function<UUID, Optional<String>> accountLabel) {
+        this.messages = messages;
+        this.formats = formats;
+        this.labels = labels;
+        this.codes = new CodeMessages(messages);
+        this.accountLabel = accountLabel;
+    }
+
+    public AuditVm map(AuditReport report) {
+        return new AuditVm(
+                report.documents().stream().map(this::document).toList(),
+                report.issues().stream().map(this::issue).toList(),
+                report.statements().stream().map(this::statement).toList(),
+                report.jumps().stream().map(this::jump).toList(),
+                report.duplicates().stream().map(this::duplicate).toList(),
+                report.unclassified().stream().map(this::flagged).toList(),
+                report.withoutLiveSource().stream().map(this::flagged).toList(),
+                report.alerts(), report.errorIssues(), report.rejectedDocuments(), report.unchainedStatements(),
+                report.severe());
+    }
+
+    private DocumentVm document(AuditDocument document) {
+        return new DocumentVm(prefix(document.sha256()), labels.documentStatus(document.status()),
+                ToneMapper.tone(document.status()), document.parserId() == null ? "" : document.parserId(),
+                document.attempts());
+    }
+
+    private IssueVm issue(AuditIssue issue) {
+        boolean error = issue.severity() == Severity.ERROR;
+        return new IssueVm(prefix(issue.sha256()),
+                messages.get(error ? "audit.severity.error" : "audit.severity.warning"),
+                error ? Tone.DANGER : Tone.WARNING, codes.describe(issue.code(), issue.params()));
+    }
+
+    private StatementVm statement(StatementCheck check) {
+        Optional<BigDecimal> difference = check.difference();
+        String chainText;
+        Tone chainTone;
+        if (difference.isEmpty()) {
+            chainText = messages.get("audit.chain.none");
+            chainTone = Tone.NEUTRAL;
+        } else if (check.chains()) {
+            chainText = messages.get("audit.chain.ok");
+            chainTone = Tone.SUCCESS;
+        } else {
+            chainText = messages.get("audit.chain.broken");
+            chainTone = Tone.WARNING;
+        }
+        return new StatementVm(
+                formats.date(check.period().from()) + " - " + formats.date(check.period().to()),
+                label(check.accountId()), labels.accountKind(check.kind()), check.parserId(),
+                labels.reconciliation(check.reconciliation()), ToneMapper.tone(check.reconciliation()),
+                prefix(check.sha256()),
+                check.opening().map(value -> money(value, check)).orElse("-"),
+                money(check.net(), check), money(check.closing(), check),
+                difference.map(value -> money(value, check)).orElse("-"), chainText, chainTone);
+    }
+
+    private JumpVm jump(BalanceJump jump) {
+        return new JumpVm(formats.date(jump.date()), label(jump.accountId()), jump.description(),
+                formats.money(jump.expected()), formats.money(jump.printed()), formats.money(jump.difference()));
+    }
+
+    private DuplicateVm duplicate(DuplicateGroup group) {
+        return new DuplicateVm(formats.date(group.date()), label(group.accountId()), group.description(),
+                formats.money(group.amount()), group.count());
+    }
+
+    private FlaggedVm flagged(FlaggedMovement movement) {
+        return new FlaggedVm(formats.date(movement.date()), label(movement.accountId()), movement.description(),
+                labels.transactionType(movement.type()), formats.money(movement.amount()));
+    }
+
+    private String money(BigDecimal value, StatementCheck check) {
+        return formats.money(new Money(value, check.currency()));
+    }
+
+    private String label(UUID accountId) {
+        return accountLabel.apply(accountId).orElseGet(() -> messages.get("transfers.account.unknown"));
+    }
+
+    private static String prefix(String sha256) {
+        return sha256.length() <= HASH_PREFIX ? sha256 : sha256.substring(0, HASH_PREFIX);
+    }
+}
