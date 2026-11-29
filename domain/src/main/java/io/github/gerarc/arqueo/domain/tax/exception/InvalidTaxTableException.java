@@ -20,6 +20,10 @@ public class InvalidTaxTableException extends DomainException {
         return new InvalidTaxTableException("tax.table.duplicateBracket");
     }
 
+    public static InvalidTaxTableException noSuggestion() {
+        return new InvalidTaxTableException("tax.table.noSuggestion");
+    }
+
     public static InvalidTaxTableException invalidRate() {
         return new InvalidTaxTableException("tax.table.invalidRate");
     }

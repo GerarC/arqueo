@@ -70,6 +70,9 @@ public final class TaxCalculator {
                 warnings.add(warning);
             }
         }
+        if (base.signum() > 0) {
+            warnings.add(TaxWarning.of("tax.simulation.tableCheck"));
+        }
         warnings.add(TaxWarning.of("tax.simulation.notOfficial"));
         warnings.add(TaxWarning.of("tax.simulation.employeeOnly"));
         warnings.add(TaxWarning.of("tax.simulation.advanceNotComputed"));

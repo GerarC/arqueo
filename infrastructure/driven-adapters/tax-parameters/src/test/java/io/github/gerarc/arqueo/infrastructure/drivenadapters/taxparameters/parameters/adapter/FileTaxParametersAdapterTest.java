@@ -56,7 +56,10 @@ class FileTaxParametersAdapterTest {
         assertThat(Files.exists(directory.resolve("tax-parameters-2025.properties"))).isTrue();
         assertThat(read.get(TaxParameterKey.UVT).status()).isEqualTo(ParameterStatus.CONFIRMED);
         assertThat(read.get(TaxParameterKey.VOLUNTARY_PENSION_CAP_UVT).status()).isEqualTo(ParameterStatus.UNCONFIRMED);
-        assertThat(read.brackets()).isEmpty();
+        // the bundled table is a suggestion: it is in the file, and also offered apart to load on demand
+        assertThat(read.brackets()).hasSize(7);
+        assertThat(adapter.bundledBrackets(2025)).hasValueSatisfying(rows -> assertThat(rows).hasSize(7));
+        assertThat(adapter.bundledBrackets(1999)).isEmpty();
         assertThat(Files.readString(directory.resolve("tax-parameters-2025.properties")))
                 .contains("patrimonio.threshold.uvt=4500");
     }

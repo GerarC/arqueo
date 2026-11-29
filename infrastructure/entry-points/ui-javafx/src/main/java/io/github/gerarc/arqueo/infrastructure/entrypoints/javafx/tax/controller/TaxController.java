@@ -437,10 +437,19 @@ public final class TaxController {
         VBox.setVgrow(parameters, Priority.ALWAYS);
         VBox.setVgrow(numeric, Priority.ALWAYS);
 
-        HBox tables = new HBox(16, bracketsPanel(), trmPanel());
-        tables.setPrefHeight(250);
-        tables.setMinHeight(250);
-        VBox box = new VBox(8, folder, numeric, tables);
+        // Three sub-tabs so that no panel is lost below the fold on a small window.
+        Node bracketsNode = bracketsPanel();
+        Node trmNode = trmPanel();
+        bracketsNode.setStyle("-fx-padding: 10 0 0 0;");
+        trmNode.setStyle("-fx-padding: 10 0 0 0;");
+        numeric.setStyle("-fx-padding: 10 0 0 0;");
+        TabPane inner = new TabPane(
+                new Tab(messages.get("tax.parameters.tabValues"), numeric),
+                new Tab(messages.get("tax.parameters.tabTable"), bracketsNode),
+                new Tab(messages.get("tax.parameters.tabTrm"), trmNode));
+        inner.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+        VBox.setVgrow(inner, Priority.ALWAYS);
+        VBox box = new VBox(8, folder, inner);
         box.setPadding(new Insets(10, 0, 0, 0));
         return box;
     }
@@ -512,9 +521,11 @@ public final class TaxController {
         Label help = new Label(messages.get("tax.brackets.help"));
         help.setWrapText(true);
         help.getStyleClass().add("uk-muted");
+        Button suggest = new Button(messages.get("tax.brackets.suggest"));
+        suggest.setOnAction(event -> presenter.loadSuggestedBrackets(year.getValue(), this::reload, this::showError));
         HBox form = new HBox(8, from, rate, add, delete);
         form.setAlignment(Pos.CENTER_LEFT);
-        VBox panel = new VBox(6, sectionTitle("tax.brackets.title"), help, form, brackets);
+        VBox panel = new VBox(6, sectionTitle("tax.brackets.title"), help, suggest, form, brackets);
         VBox.setVgrow(brackets, Priority.ALWAYS);
         HBox.setHgrow(panel, Priority.ALWAYS);
         return panel;

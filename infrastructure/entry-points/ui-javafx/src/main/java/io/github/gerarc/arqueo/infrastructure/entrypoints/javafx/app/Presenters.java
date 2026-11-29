@@ -74,7 +74,7 @@ record Presenters(
                         ui),
                 ClassificationPresenters.create(composition, background, ui),
                 new TaxPresenter(composition.taxReport(), composition.setTaxParameter(),
-                        composition.setTaxBrackets(), composition.setTrm(), composition.addTaxEntry(),
+                        composition.setTaxBrackets(), composition.loadSuggestedBrackets(), composition.setTrm(), composition.addTaxEntry(),
                         composition.updateTaxEntry(), composition.removeTaxEntry(), composition.exportTable(), composition.taxDirectory(), background,
                         ui));
     }

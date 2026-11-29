@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.taxparameters.parameters.adapter;
 
+import io.github.gerarc.arqueo.domain.tax.model.TaxBracket;
 import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
 import io.github.gerarc.arqueo.domain.tax.spi.TaxParametersPort;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.taxparameters.parameters.mapper.ParametersFileMapper;
@@ -9,6 +10,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -41,6 +43,20 @@ public final class FileTaxParametersAdapter implements TaxParametersPort {
                 Files.writeString(file, text, StandardCharsets.UTF_8);
                 return Optional.of(ParametersFileMapper.parse(year, text));
             }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    @Override
+    public Optional<List<TaxBracket>> bundledBrackets(int year) {
+        try (InputStream bundled = getClass().getResourceAsStream("/tax/tax-parameters-" + year + ".properties")) {
+            if (bundled == null) {
+                return Optional.empty();
+            }
+            List<TaxBracket> brackets = ParametersFileMapper.parse(year,
+                    new String(bundled.readAllBytes(), StandardCharsets.UTF_8)).brackets();
+            return brackets.isEmpty() ? Optional.empty() : Optional.of(brackets);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
