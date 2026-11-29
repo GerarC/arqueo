@@ -32,6 +32,14 @@
 
 /* Text helpers */
 .uk-muted { -fx-text-fill: -uk-color-text-muted; }
+
+/* Calendar heat map: level 0 is "nothing", then four steps of the danger colour (more spending, stronger). */
+.uk-heat-cell { -fx-background-radius: 3; }
+.uk-heat-0 { -fx-background-color: -uk-color-neutral-bg; }
+.uk-heat-1 { -fx-background-color: -uk-color-danger; -fx-opacity: 0.25; }
+.uk-heat-2 { -fx-background-color: -uk-color-danger; -fx-opacity: 0.5; }
+.uk-heat-3 { -fx-background-color: -uk-color-danger; -fx-opacity: 0.75; }
+.uk-heat-4 { -fx-background-color: -uk-color-danger; -fx-opacity: 1; }
 .uk-text-success { -fx-text-fill: -uk-color-success; }
 .uk-text-warning { -fx-text-fill: -uk-color-warning; }
 .uk-text-danger { -fx-text-fill: -uk-color-danger; }

@@ -4,6 +4,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.present
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.presenter.UpdateAccountAliasPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.presenter.GetAuditReportPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.presenter.GetBalanceHistoryPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.presenter.GetBehaviourReportPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.presenter.GetAccountDocumentsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.ArqueoComposition;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.presenter.ListAvailableCurrenciesPresenter;
@@ -36,7 +37,8 @@ record Presenters(
         RemoveInternalTransferPresenter transfersRemove,
         ListAvailableCurrenciesPresenter currencies,
         GetSummaryReportPresenter summary,
-        GetAuditReportPresenter audit) {
+        GetAuditReportPresenter audit,
+        GetBehaviourReportPresenter behaviour) {
 
     static Presenters create(ArqueoComposition composition, Executor background, Executor ui) {
         return new Presenters(
@@ -54,6 +56,7 @@ record Presenters(
                 new RemoveInternalTransferPresenter(composition.removeInternalTransfer(), background, ui),
                 new ListAvailableCurrenciesPresenter(composition.listYears(), composition.yearOverview(), background, ui),
                 new GetSummaryReportPresenter(composition.summaryReport(), background, ui),
-                new GetAuditReportPresenter(composition.auditReport(), background, ui));
+                new GetAuditReportPresenter(composition.auditReport(), background, ui),
+                new GetBehaviourReportPresenter(composition.behaviourReport(), background, ui));
     }
 }

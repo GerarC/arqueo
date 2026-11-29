@@ -2,6 +2,8 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.controller.AuditViewsController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller.BehaviourController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.mapper.BehaviourMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.mapper.AuditMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm;
 import io.github.gerarc.arqueo.uikit.component.atom.Badge;
@@ -86,7 +88,7 @@ import javafx.util.StringConverter;
 final class MainWindow {
 
     /** What the centre area shows: the selection of the tree, or one of the views of the global filter. */
-    private enum ViewMode { ACCOUNTS, SUMMARY, DOCUMENTS, RECONCILIATION, AUDIT }
+    private enum ViewMode { ACCOUNTS, SUMMARY, BEHAVIOUR, DOCUMENTS, RECONCILIATION, AUDIT }
 
     private final Messages messages;
     private final EnumLabels labels;
@@ -109,6 +111,7 @@ final class MainWindow {
     private final InternalTransfersController transfersWindow;
     private final SummaryController summaryView;
     private final AuditViewsController auditViews;
+    private final BehaviourController behaviourView;
     /** Holds the health pill; a tone change builds a new badge instead of restyling the old one. */
     private final StackPane healthPill = new StackPane();
     private NavMenu<ViewMode> viewMenu;
@@ -160,6 +163,8 @@ final class MainWindow {
         transfersWindow.onMatchesChanged(this::reloadSummary);
         summaryView = new SummaryController(messages, formats,
                 new SummaryMapper(messages, formats, this::accountLabel), presenters.summary());
+        behaviourView = new BehaviourController(messages, formats, new BehaviourMapper(messages, formats),
+                presenters.behaviour());
         showHealth(messages.get("health.checking"), Tone.NEUTRAL);
         auditViews = new AuditViewsController(messages, new AuditMapper(messages, formats, labels, this::accountLabel),
                 presenters.audit(), transfersWindow::open, this::healthChanged);
@@ -188,6 +193,7 @@ final class MainWindow {
         transfersWindow.start();
         summaryView.start();
         auditViews.start();
+        behaviourView.start();
         importBar.start(new ImportResultMapper(messages, formats, labels, codes), this::importFinished);
         // The views obey the global filter: they get its current state now and every later change.
         applyFilter();
@@ -252,6 +258,8 @@ final class MainWindow {
     private void reloadSummary() {
         if (mode == ViewMode.SUMMARY) {
             summaryView.load(filter.currencyProperty().get(), filter.toDateRange());
+        } else if (mode == ViewMode.BEHAVIOUR) {
+            behaviourView.load(filter.currencyProperty().get(), filter.toDateRange());
         }
     }
 
@@ -277,6 +285,7 @@ final class MainWindow {
     private Node viewRoot(ViewMode viewMode) {
         return switch (viewMode) {
             case SUMMARY -> summaryView.root();
+            case BEHAVIOUR -> behaviourView.root();
             case DOCUMENTS -> auditViews.documentsRoot();
             case RECONCILIATION -> auditViews.reconciliationRoot();
             case AUDIT -> auditViews.auditRoot();
@@ -288,6 +297,7 @@ final class MainWindow {
         return messages.get(switch (viewMode) {
             case ACCOUNTS -> "view.mode.accounts";
             case SUMMARY -> "view.mode.summary";
+            case BEHAVIOUR -> "view.mode.behaviour";
             case DOCUMENTS -> "view.mode.documents";
             case RECONCILIATION -> "view.mode.reconciliation";
             case AUDIT -> "view.mode.audit";
