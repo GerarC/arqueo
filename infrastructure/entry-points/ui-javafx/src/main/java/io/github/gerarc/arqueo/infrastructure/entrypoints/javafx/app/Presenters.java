@@ -8,6 +8,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.presenter.GetMovementDetailPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter.ExportMovementsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.presenter.GetBehaviourReportPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.presenter.GetFinancialProfilePresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.presenter.GetRecurringReportPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.presenter.GetAccountDocumentsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.ArqueoComposition;
@@ -44,6 +45,7 @@ record Presenters(
         GetSummaryReportPresenter summary,
         GetAuditReportPresenter audit,
         GetBehaviourReportPresenter behaviour,
+        GetFinancialProfilePresenter profile,
         GetRecurringReportPresenter recurring,
         GetMovementDetailPresenter movementDetail,
         ExportMovementsPresenter exportMovements,
@@ -68,6 +70,8 @@ record Presenters(
                 new GetSummaryReportPresenter(composition.summaryReport(), background, ui),
                 new GetAuditReportPresenter(composition.auditReport(), background, ui),
                 new GetBehaviourReportPresenter(composition.behaviourReport(), background, ui),
+                new GetFinancialProfilePresenter(composition.financialProfile(), composition.listCategories(),
+                        background, ui),
                 new GetRecurringReportPresenter(composition.recurringReport(), background, ui),
                 new GetMovementDetailPresenter(composition.movementDetail(), background, ui),
                 new ExportMovementsPresenter(composition.listAllMovements(), composition.exportTable(), background,

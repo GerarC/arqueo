@@ -34,6 +34,8 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classificati
 import io.github.gerarc.arqueo.application.account.usecase.LinkPreviousAccountUseCase;
 import io.github.gerarc.arqueo.application.account.usecase.UpdateAccountAliasUseCase;
 import io.github.gerarc.arqueo.application.analytics.usecase.GetBehaviourReportUseCase;
+import io.github.gerarc.arqueo.application.profile.usecase.GetFinancialProfileUseCase;
+import io.github.gerarc.arqueo.domain.profile.api.GetFinancialProfileServicePort;
 import io.github.gerarc.arqueo.application.analytics.usecase.GetRecurringReportUseCase;
 import io.github.gerarc.arqueo.application.export.usecase.ExportTableUseCase;
 import io.github.gerarc.arqueo.application.movement.usecase.GetMovementDetailUseCase;
@@ -144,6 +146,7 @@ public final class ArqueoComposition {
     private final GetSummaryReportServicePort summaryReport;
     private final GetAuditReportServicePort auditReport;
     private final GetBehaviourReportServicePort behaviourReport;
+    private final GetFinancialProfileServicePort financialProfile;
     private final GetRecurringReportServicePort recurringReport;
     private final GetMovementDetailServicePort movementDetail;
     private final ListAllMovementsServicePort listAllMovements;
@@ -242,6 +245,7 @@ public final class ArqueoComposition {
         AnalyticsQueryAdapter analyticsQueries = new AnalyticsQueryAdapter(database);
         this.summaryReport = new GetSummaryReportUseCase(analyticsQueries);
         this.behaviourReport = new GetBehaviourReportUseCase(analyticsQueries);
+        this.financialProfile = new GetFinancialProfileUseCase(analyticsQueries, statementQueries);
         this.recurringReport = new GetRecurringReportUseCase(analyticsQueries, statementQueries);
         this.movementDetail = new GetMovementDetailUseCase(movementQueries, analyticsQueries);
         this.listAllMovements = new ListAllMovementsUseCase(movementQueries);
@@ -394,6 +398,10 @@ public final class ArqueoComposition {
 
     public GetBehaviourReportServicePort behaviourReport() {
         return behaviourReport;
+    }
+
+    public GetFinancialProfileServicePort financialProfile() {
+        return financialProfile;
     }
 
     public GetAuditReportServicePort auditReport() {
