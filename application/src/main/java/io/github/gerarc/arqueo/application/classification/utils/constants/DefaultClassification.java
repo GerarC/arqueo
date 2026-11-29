@@ -87,7 +87,7 @@ public final class DefaultClassification {
                 TransactionType.THIRD_PARTY_TRANSFER, TRANSFERS_OUT);
         rule(list, "TRANSF QR", MatchMode.PREFIX, RuleSign.OUT, TransactionType.THIRD_PARTY_TRANSFER, TRANSFERS_OUT);
         // Cash.
-        rule(list, "RETIRO CAJERO ATM", MatchMode.PREFIX, RuleSign.OUT, null, CASH);
+        rule(list, "RETIRO CAJERO ATM", MatchMode.PREFIX, RuleSign.OUT, TransactionType.CASH_WITHDRAWAL, CASH);
         // Generic keywords (no merchant names).
         rule(list, "PARQUEADERO", MatchMode.CONTAINS, RuleSign.OUT, TransactionType.PURCHASE, PARKING);
         rule(list, "ESTACIONAMIENTO", MatchMode.CONTAINS, RuleSign.OUT, TransactionType.PURCHASE, PARKING);

@@ -35,6 +35,7 @@ public final class EnumLabels {
     public String transactionType(TransactionType type) {
         return switch (type) {
             case PURCHASE -> messages.get("movement.type.purchase");
+            case CASH_WITHDRAWAL -> messages.get("movement.type.cashWithdrawal");
             case CARD_PAYMENT -> messages.get("movement.type.cardPayment");
             case INTERNAL_TRANSFER -> messages.get("movement.type.internalTransfer");
             case THIRD_PARTY_TRANSFER -> messages.get("movement.type.thirdPartyTransfer");

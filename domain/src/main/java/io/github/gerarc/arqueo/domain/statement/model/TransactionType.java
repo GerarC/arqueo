@@ -6,6 +6,8 @@ package io.github.gerarc.arqueo.domain.statement.model;
  */
 public enum TransactionType {
     PURCHASE,
+    /** Cash taken out of an account (an ATM, a branch). */
+    CASH_WITHDRAWAL,
     CARD_PAYMENT,
     INTERNAL_TRANSFER,
     THIRD_PARTY_TRANSFER,
