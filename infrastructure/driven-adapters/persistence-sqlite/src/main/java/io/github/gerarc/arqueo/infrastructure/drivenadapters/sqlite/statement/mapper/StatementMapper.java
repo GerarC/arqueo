@@ -8,12 +8,15 @@ import io.github.gerarc.arqueo.domain.importing.model.ImportedStatement;
 import io.github.gerarc.arqueo.domain.importing.model.OverlappingStatement;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
+import io.github.gerarc.arqueo.domain.shared.model.SourcedDecimal;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
 import io.github.gerarc.arqueo.domain.statement.model.AccountStatementSummary;
 import io.github.gerarc.arqueo.domain.statement.model.CardFigure;
 import io.github.gerarc.arqueo.domain.statement.model.CardStatement;
+import io.github.gerarc.arqueo.domain.statement.model.FundFigure;
+import io.github.gerarc.arqueo.domain.statement.model.FundStatement;
 import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.Statement;
@@ -41,10 +44,19 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
-/** Maps statements between the domain and the statement tables. Account and card statements. */
+/** Maps statements between the domain and the statement tables. Account, card and fund statements. */
 public final class StatementMapper {
+
+    /** ISO 4217 code for "no currency", the currency column of figures that are numbers and not money. */
+    private static final String NO_CURRENCY = "XXX";
+
+    /** The fund figures that are numbers, not money. */
+    private static final Set<String> FUND_DECIMALS = Set.of(FigureNames.FUND_UNIT_VALUE,
+            FigureNames.FUND_OPENING_UNITS, FigureNames.FUND_CLOSING_UNITS, FigureNames.FUND_NET_RETURN_PERCENT,
+            FigureNames.FUND_ANNUAL_FEE_PERCENT);
 
     /** Builds the rows to write for an imported document, one set per statement, in ordinal order. */
     public List<StatementRows> toRows(DocumentImport imported) {
@@ -59,6 +71,7 @@ public final class StatementMapper {
         return switch (entry.statement()) {
             case AccountStatement statement -> accountStatementRows(imported, entry, statement);
             case CardStatement statement -> cardStatementRows(imported, entry, statement);
+            case FundStatement statement -> fundStatementRows(imported, entry, statement);
         };
     }
 
@@ -91,6 +104,26 @@ public final class StatementMapper {
         statement.figures().forEach((name, value) ->
                 figures.add(figure(statementId, FigureNames.CARD_PREFIX + name.name(), value)));
         return rows(imported, entry, StatementKinds.CARD_STATEMENT, figures);
+    }
+
+    /**
+     * The fund figures go under {@code FUND_<NAME>}. Units and percentages are not money: they are stored with the ISO
+     * "no currency" code, which is used only here, and keep every decimal.
+     */
+    private StatementRows fundStatementRows(
+            DocumentImport imported, ImportedStatement entry, FundStatement statement) {
+        List<FigureRow> figures = new ArrayList<>();
+        UUID statementId = statementId(imported, entry);
+        figures.add(figure(statementId, FigureNames.OPENING_BALANCE, statement.openingBalance()));
+        figures.add(figure(statementId, FigureNames.CLOSING_BALANCE, statement.closingBalance()));
+        statement.figures().forEach((name, value) ->
+                figures.add(figure(statementId, FigureNames.FUND_PREFIX + name.name(), value)));
+        figures.add(decimal(statementId, FigureNames.FUND_UNIT_VALUE, statement.unitValue()));
+        figures.add(decimal(statementId, FigureNames.FUND_OPENING_UNITS, statement.openingUnits()));
+        figures.add(decimal(statementId, FigureNames.FUND_CLOSING_UNITS, statement.closingUnits()));
+        figures.add(decimal(statementId, FigureNames.FUND_NET_RETURN_PERCENT, statement.netReturnPercent()));
+        figures.add(decimal(statementId, FigureNames.FUND_ANNUAL_FEE_PERCENT, statement.annualFeePercent()));
+        return rows(imported, entry, StatementKinds.FUND_STATEMENT, figures);
     }
 
     private static UUID statementId(DocumentImport imported, ImportedStatement entry) {
@@ -163,6 +196,17 @@ public final class StatementMapper {
                 value.source().line());
     }
 
+    private FigureRow decimal(UUID statementId, String name, SourcedDecimal value) {
+        return new FigureRow(
+                FactIds.figure(statementId, name).toString(),
+                statementId.toString(),
+                name,
+                value.value().toPlainString(),
+                NO_CURRENCY,
+                value.source().page(),
+                value.source().line());
+    }
+
     public Account toAccount(AccountRow row) {
         return new Account(
                 new Institution(row.institutionCode()), AccountKind.valueOf(row.kind()), row.last4(), row.numberHash());
@@ -209,6 +253,7 @@ public final class StatementMapper {
         return switch (head.kind()) {
             case StatementKinds.ACCOUNT_STATEMENT -> toAccountStatement(head, figures, transactions);
             case StatementKinds.CARD_STATEMENT -> toCardStatement(head, figures, transactions);
+            case StatementKinds.FUND_STATEMENT -> toFundStatement(head, figures, transactions);
             default -> throw new IllegalStateException("Unknown statement kind in the database: " + head.kind());
         };
     }
@@ -239,6 +284,46 @@ public final class StatementMapper {
                 toTransactions(sha, rows),
                 printed,
                 ReconciliationStatus.valueOf(head.reconciliation()));
+    }
+
+    private FundStatement toFundStatement(
+            StatementHeadRow head, List<FigureRow> figures, List<TransactionRow> rows) {
+        String sha = head.sha256();
+        Map<String, FigureRow> byName = byName(figures);
+        Map<FundFigure, SourcedMoney> printed = new EnumMap<>(FundFigure.class);
+        for (FigureRow row : figures) {
+            String name = row.name();
+            if (name.equals(FigureNames.OPENING_BALANCE) || name.equals(FigureNames.CLOSING_BALANCE)
+                    || FUND_DECIMALS.contains(name)) {
+                continue;
+            }
+            if (!name.startsWith(FigureNames.FUND_PREFIX)) {
+                throw new IllegalStateException("Unknown fund statement figure in the database: " + name);
+            }
+            try {
+                printed.put(FundFigure.valueOf(name.substring(FigureNames.FUND_PREFIX.length())), sourced(sha, row));
+            } catch (IllegalArgumentException e) {
+                throw new IllegalStateException("Unknown fund statement figure in the database: " + name, e);
+            }
+        }
+        return new FundStatement(
+                sha,
+                toAccount(head.account()),
+                toPeriod(head),
+                sourced(sha, required(byName, FigureNames.OPENING_BALANCE)),
+                sourced(sha, required(byName, FigureNames.CLOSING_BALANCE)),
+                sourcedDecimal(sha, required(byName, FigureNames.FUND_OPENING_UNITS)),
+                sourcedDecimal(sha, required(byName, FigureNames.FUND_CLOSING_UNITS)),
+                sourcedDecimal(sha, required(byName, FigureNames.FUND_UNIT_VALUE)),
+                printed,
+                sourcedDecimal(sha, required(byName, FigureNames.FUND_NET_RETURN_PERCENT)),
+                sourcedDecimal(sha, required(byName, FigureNames.FUND_ANNUAL_FEE_PERCENT)),
+                toTransactions(sha, rows),
+                ReconciliationStatus.valueOf(head.reconciliation()));
+    }
+
+    private static SourcedDecimal sourcedDecimal(String sha, FigureRow row) {
+        return new SourcedDecimal(new BigDecimal(row.amount()), new SourceRef(sha, row.page(), row.line()));
     }
 
     private static List<Transaction> toTransactions(String sha, List<TransactionRow> rows) {

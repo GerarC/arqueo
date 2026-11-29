@@ -9,7 +9,7 @@ import java.util.List;
  * A periodic statement issued by an institution. More kinds (funds, portfolio) are added to the
  * {@code permits} clause together with their parsers.
  */
-public sealed interface Statement extends SourceDocument permits AccountStatement, CardStatement {
+public sealed interface Statement extends SourceDocument permits AccountStatement, CardStatement, FundStatement {
 
     /** The account the statement belongs to. */
     Account account();

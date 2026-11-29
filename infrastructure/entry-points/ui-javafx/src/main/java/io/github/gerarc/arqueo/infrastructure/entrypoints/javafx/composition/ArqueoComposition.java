@@ -27,6 +27,7 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.ada
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.adapter.StatementQueryAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.BancolombiaCardParser;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.BancolombiaFundParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.BancolombiaSavingsParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.NuAccountParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.NuCardParser;
@@ -80,7 +81,7 @@ public final class ArqueoComposition {
     /** The statement strategies are listed here and nowhere else (ADR 0012). */
     public static StatementParserRegistry parserRegistry() {
         return new StatementParserRegistry(List.of(new BancolombiaSavingsParser(), new NuAccountParser(),
-                new NuCardParser(), new BancolombiaCardParser()));
+                new NuCardParser(), new BancolombiaCardParser(), new BancolombiaFundParser()));
     }
 
     public ImportStatementsServicePort importStatements() {

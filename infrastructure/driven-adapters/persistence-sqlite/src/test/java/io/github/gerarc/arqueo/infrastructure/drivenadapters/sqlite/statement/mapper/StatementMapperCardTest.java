@@ -203,10 +203,10 @@ class StatementMapperCardTest {
     void anUnknownStatementKindFailsWithAClearException() {
         StatementRows rows = mapper.toRows(importOf(card())).get(0);
 
-        assertThatThrownBy(() -> mapper.toDocument(headOf(rows, "FUND_STATEMENT"), rows.figures(),
+        assertThatThrownBy(() -> mapper.toDocument(headOf(rows, "PORTFOLIO_STATEMENT"), rows.figures(),
                 transactionRows()))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("FUND_STATEMENT");
+                .hasMessageContaining("PORTFOLIO_STATEMENT");
     }
 
     @Test

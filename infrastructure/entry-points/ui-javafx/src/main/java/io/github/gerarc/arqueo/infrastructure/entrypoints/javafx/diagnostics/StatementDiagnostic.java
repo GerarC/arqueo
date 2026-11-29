@@ -6,9 +6,11 @@ import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
 import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
+import io.github.gerarc.arqueo.domain.shared.model.SourcedDecimal;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
 import io.github.gerarc.arqueo.domain.statement.model.CardStatement;
+import io.github.gerarc.arqueo.domain.statement.model.FundStatement;
 import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
@@ -103,6 +105,8 @@ public final class StatementDiagnostic {
             out.println("reconciliation: " + statement.reconciliation());
         } else if (parsed instanceof CardStatement statement) {
             printCard(out, statement);
+        } else if (parsed instanceof FundStatement statement) {
+            printFund(out, statement);
         } else {
             out.println("document kind: " + parsed.getClass().getSimpleName());
         }
@@ -121,6 +125,28 @@ public final class StatementDiagnostic {
         out.println("movements: " + statement.transactions().size() + " (pages " + firstPage + " to " + lastPage
                 + ")");
         out.println("reconciliation: " + statement.reconciliation());
+    }
+
+    /** Fund statements: balances, units, figures and percentages, never descriptions or the investment number. */
+    private static void printFund(PrintStream out, FundStatement statement) {
+        out.println("institution: " + statement.institution().code() + ", account: " + statement.account().kind()
+                + " ****" + statement.account().last4());
+        out.println("period: " + statement.period().from() + " .. " + statement.period().to());
+        out.println("opening balance: " + money(statement.openingBalance()));
+        out.println("closing balance: " + money(statement.closingBalance()));
+        out.println("opening units: " + decimal(statement.openingUnits()));
+        out.println("closing units: " + decimal(statement.closingUnits()));
+        out.println("unit value: " + decimal(statement.unitValue()));
+        statement.figures().forEach((figure, value) -> out.println(figure + ": " + money(value)));
+        out.println("net return percent: " + decimal(statement.netReturnPercent()));
+        out.println("annual fee percent: " + decimal(statement.annualFeePercent()));
+        out.println("movements: " + statement.transactions().size());
+        out.println("reconciliation: " + statement.reconciliation());
+    }
+
+    private static String decimal(SourcedDecimal figure) {
+        return figure.value().toPlainString() + " (page " + figure.source().page() + ", line "
+                + figure.source().line() + ")";
     }
 
     private static String money(SourcedMoney figure) {
