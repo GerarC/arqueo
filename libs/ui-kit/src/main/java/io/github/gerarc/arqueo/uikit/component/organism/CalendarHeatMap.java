@@ -13,7 +13,7 @@ import javafx.scene.layout.Region;
 
 /**
  * The days of one calendar year as a grid of small squares: one column per week, one row per day of the week
- * (Monday on top, with the name of Monday, Wednesday and Friday on the left), and a month name above the week each
+ * (Monday on top, with the short name of every day on the left), and a month name above the week each
  * month starts. The colour of a square is one of {@link #LEVELS} steps chosen by the caller (0 is "nothing"); the
  * colours come from the theme. Every square has a tooltip, also the days with nothing.
  */
@@ -47,9 +47,12 @@ public final class CalendarHeatMap extends GridPane {
         setHgap(3);
         setVgap(3);
         setPadding(new Insets(4, 0, 4, 0));
-        for (DayOfWeek day : new DayOfWeek[] {DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY}) {
+        for (DayOfWeek day : DayOfWeek.values()) {
             Label label = new Label(weekdayLabel.apply(day));
-            label.getStyleClass().add("uk-muted");
+            label.getStyleClass().addAll("uk-muted", "uk-heat-weekday");
+            label.setMinHeight(CELL);
+            label.setPrefHeight(CELL);
+            label.setMaxHeight(CELL);
             add(label, 0, day.getValue());
         }
         LocalDate first = LocalDate.of(year, 1, 1);

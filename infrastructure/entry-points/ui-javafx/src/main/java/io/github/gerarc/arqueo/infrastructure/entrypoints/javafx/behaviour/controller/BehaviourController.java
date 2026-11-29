@@ -189,13 +189,26 @@ public final class BehaviourController implements GetBehaviourReportPresenter.Vi
         }
         CalendarHeatMap map = new CalendarHeatMap(year.year(), cells,
                 month -> month.getDisplayName(TextStyle.SHORT, formats.formatLocale()),
-                day -> day.getDisplayName(TextStyle.SHORT, formats.formatLocale()),
+                this::weekdayInitial,
                 date -> messages.get("behaviour.tooltip.noSpending", formats.dateWithWeekday(date)));
         ScrollPane scroll = new ScrollPane(map);
         scroll.setFitToHeight(true);
         scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scroll.getStyleClass().add("arqueo-summary");
         return scroll;
+    }
+
+    /** The one-letter name of a day of the week, as people write it in the language of the window. */
+    private String weekdayInitial(java.time.DayOfWeek day) {
+        return switch (day) {
+            case MONDAY -> messages.get("behaviour.weekday.monday");
+            case TUESDAY -> messages.get("behaviour.weekday.tuesday");
+            case WEDNESDAY -> messages.get("behaviour.weekday.wednesday");
+            case THURSDAY -> messages.get("behaviour.weekday.thursday");
+            case FRIDAY -> messages.get("behaviour.weekday.friday");
+            case SATURDAY -> messages.get("behaviour.weekday.saturday");
+            case SUNDAY -> messages.get("behaviour.weekday.sunday");
+        };
     }
 
     private String money(BigDecimal value, Currency currency) {

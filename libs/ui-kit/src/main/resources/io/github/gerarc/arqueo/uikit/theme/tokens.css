@@ -34,6 +34,7 @@
 .uk-muted { -fx-text-fill: -uk-color-text-muted; }
 
 /* Calendar heat map: level 0 is "nothing", then four steps of the danger colour (more spending, stronger). */
+.uk-heat-weekday { -fx-font-size: 10px; }
 .uk-heat-cell { -fx-background-radius: 3; }
 .uk-heat-cell:hover { -fx-border-color: -uk-color-text-muted; -fx-border-radius: 3; -fx-border-width: 1; }
 .uk-heat-0 { -fx-background-color: -uk-color-neutral-bg; }
