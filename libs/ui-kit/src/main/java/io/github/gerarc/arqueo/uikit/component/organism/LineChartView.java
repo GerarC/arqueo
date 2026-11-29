@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
+import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -105,6 +106,10 @@ public final class LineChartView extends StackPane {
 
     /** Shows the value of every line on the day nearest to the mouse. */
     private void showValues(MouseEvent event) {
+        if (!QuickTooltip.isEnabled()) {
+            hover.hide();
+            return;
+        }
         double x = xAxis.sceneToLocal(event.getSceneX(), event.getSceneY()).getX();
         double day = xAxis.getValueForDisplay(x).doubleValue();
         if (day < xAxis.getLowerBound() - 1 || day > xAxis.getUpperBound() + 1) {

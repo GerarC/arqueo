@@ -16,6 +16,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmod
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmodel.SummaryVm.RankedVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
@@ -47,7 +48,13 @@ public final class SummaryMapper {
                 report.positions().stream().map(this::position).toList(),
                 report.topOutflows().stream().map(this::ranked).toList(),
                 report.topInflows().stream().map(this::ranked).toList(),
-                report.volumeByKind().stream().map(this::kind).toList());
+                report.volumeByKind().stream().map(this::kind).toList(),
+                new SummaryVm.InsightsVm(percent(report.savingsRate()), percent(report.incomeChange()),
+                        percent(report.expenseChange()), percent(report.netChange())));
+    }
+
+    private static Double percent(Optional<BigDecimal> fraction) {
+        return fraction.map(value -> value.movePointRight(2).doubleValue()).orElse(null);
     }
 
     private MonthVm month(MonthlyFlow flow) {

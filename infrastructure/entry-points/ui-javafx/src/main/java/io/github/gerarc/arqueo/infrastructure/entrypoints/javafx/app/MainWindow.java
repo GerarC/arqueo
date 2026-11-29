@@ -2,6 +2,8 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.controller.AuditViewsController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.ActiveFiltersController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.controller.PrivacyController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller.BehaviourController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.mapper.BehaviourMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.controller.RecurringController;
@@ -118,7 +120,8 @@ final class MainWindow {
     /** Holds the health pill; a tone change builds a new badge instead of restyling the old one. */
     private final StackPane healthPill = new StackPane();
     private NavMenu<ViewMode> viewMenu;
-    private final Label scopeLabel = new Label();
+    private final PrivacyController privacy;
+    private final ActiveFiltersController activeFilters;
     private Set<UUID> appliedScope = Set.of();
     private ViewMode mode = ViewMode.ACCOUNTS;
     private List<javafx.scene.Node> accountsCenter = List.of();
@@ -178,6 +181,8 @@ final class MainWindow {
 
         importBar = new ImportBarController(messages, presenters.importing(), this::ownerWindow);
         filterBar = new FilterBarController(messages, filter);
+        privacy = new PrivacyController(messages);
+        activeFilters = new ActiveFiltersController(messages, formats, filter, this::clearScope);
 
         centerHost.getChildren().add(new EmptyState(messages.get("center.selectHint")));
         Region bar = topBar(demo, current, onLanguageChosen, stage);
@@ -189,6 +194,7 @@ final class MainWindow {
         // The window has no native frame: the top bar is its title bar and the root handles drag and resize.
         WindowChrome.install(stage, stack, bar);
         root = stack;
+        privacy.attach(stack);
 
         combinedMovements.start();
         accountMovements.start();
@@ -258,18 +264,25 @@ final class MainWindow {
         };
     }
 
-    /** Says in words what the filter views are limited to; only visible while one of them is on screen. */
+    /**
+     * Tells the chips strip which account or institution limits the filter views. While the accounts content is on
+     * screen the tree itself shows the selection, so no chip is needed.
+     */
     private void updateScopeLabel() {
         String text = switch (shown) {
-            case null -> messages.get("scope.all");
-            case YearNode ignored -> messages.get("scope.all");
-            case InstitutionNode institution -> messages.get("scope.institution", institution.label());
-            case AccountNode account -> messages.get("scope.account", account.label());
+            case null -> null;
+            case YearNode ignored -> null;
+            case InstitutionNode institution -> messages.get("filters.chip.institution", institution.label());
+            case AccountNode account -> messages.get("filters.chip.account", account.label());
         };
-        scopeLabel.setText(text);
-        boolean visible = mode != ViewMode.ACCOUNTS;
-        scopeLabel.setVisible(visible);
-        scopeLabel.setManaged(visible);
+        activeFilters.setScope(mode == ViewMode.ACCOUNTS ? null : text);
+    }
+
+    /** Removes the account or institution limit by selecting the year of the current selection. */
+    private void clearScope() {
+        if (shown != null) {
+            navigation.select(new YearNode(shown.year()));
+        }
     }
 
     /** Reloads the views when the selection of the tree changed the accounts they are limited to. */
@@ -576,7 +589,7 @@ final class MainWindow {
         HBox.setHgrow(spacer, Priority.ALWAYS);
         Button transfers = new Button(messages.get("transfers.action.open"));
         transfers.setOnAction(event -> transfersWindow.open());
-        HBox bar = new HBox(12, title, filterBar.root(), spacer, healthPill, theme, transfers, importBar.toolbarMenu(),
+        HBox bar = new HBox(12, title, filterBar.root(), spacer, healthPill, privacy.button(), theme, transfers, importBar.toolbarMenu(),
                 new Label(messages.get("settings.language.label")), language,
                 new WindowControls(stage, messages.get("window.minimize"), messages.get("window.maximize"),
                         messages.get("window.restore"), messages.get("window.close")));
@@ -614,10 +627,7 @@ final class MainWindow {
         dropHint.setMaxWidth(Double.MAX_VALUE);
         dropHint.setAlignment(Pos.CENTER);
 
-        scopeLabel.getStyleClass().add("uk-muted");
-        scopeLabel.setVisible(false);
-        scopeLabel.setManaged(false);
-        VBox box = new VBox(8, dropHint, scopeLabel, centerHost);
+        VBox box = new VBox(8, dropHint, activeFilters.root(), centerHost);
         box.setPadding(new Insets(12, 0, 0, 0));
         VBox.setVgrow(centerHost, Priority.ALWAYS);
         return box;

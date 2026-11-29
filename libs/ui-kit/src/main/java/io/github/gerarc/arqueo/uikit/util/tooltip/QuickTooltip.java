@@ -4,12 +4,25 @@ import javafx.scene.Node;
 import javafx.scene.control.Tooltip;
 import javafx.util.Duration;
 
-/** Tooltips that appear almost at once and stay while the mouse is over the node (the default waits one second). */
+/**
+ * Tooltips that appear almost at once and stay while the mouse is over the node (the default waits one second).
+ * They can be switched off all together (privacy mode hides the values they would show).
+ */
 public final class QuickTooltip {
 
     private static final Duration SHOW_DELAY = Duration.millis(50);
+    private static volatile boolean enabled = true;
 
     private QuickTooltip() {
+    }
+
+    /** Whether quick tooltips are shown; false makes every one of them hide itself as soon as it opens. */
+    public static void setEnabled(boolean value) {
+        enabled = value;
+    }
+
+    public static boolean isEnabled() {
+        return enabled;
     }
 
     /** A tooltip with the quick timings. */
@@ -18,6 +31,11 @@ public final class QuickTooltip {
         tooltip.setShowDelay(SHOW_DELAY);
         tooltip.setHideDelay(Duration.ZERO);
         tooltip.setShowDuration(Duration.INDEFINITE);
+        tooltip.setOnShowing(event -> {
+            if (!enabled) {
+                tooltip.hide();
+            }
+        });
         return tooltip;
     }
 

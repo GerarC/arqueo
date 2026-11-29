@@ -12,7 +12,9 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmod
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmodel.SummaryVm.KindVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmodel.SummaryVm.RankedVm;
 import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
+import io.github.gerarc.arqueo.uikit.component.atom.Badge;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
+import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.component.molecule.Card;
 import io.github.gerarc.arqueo.uikit.component.molecule.ResponsiveGrid;
@@ -110,10 +112,15 @@ public final class SummaryController implements GetSummaryReportPresenter.View {
         }
         Currency currency = summary.currency();
         ResponsiveGrid kpis = new ResponsiveGrid(200, GAP);
+        SummaryVm.InsightsVm insights = summary.insights();
         kpis.getChildren().addAll(
-                new Card(messages.get("summary.kpi.income"), amount(summary.income(), currency)),
-                new Card(messages.get("summary.kpi.expense"), amount(summary.expense(), currency)),
-                new Card(messages.get("summary.kpi.net"), amount(summary.net(), currency)),
+                new Card(messages.get("summary.kpi.income"),
+                        withChange(amount(summary.income(), currency), insights.incomeChangePercent(), true)),
+                new Card(messages.get("summary.kpi.expense"),
+                        withChange(amount(summary.expense(), currency), insights.expenseChangePercent(), false)),
+                new Card(messages.get("summary.kpi.net"),
+                        withChange(amount(summary.net(), currency), insights.netChangePercent(), true)),
+                savingsRateCard(insights.savingsRatePercent()),
                 internalCard(summary.internalCount()));
         ResponsiveGrid cards = new ResponsiveGrid(440, GAP);
         cards.maxColumnsProperty().set(2);
@@ -136,6 +143,34 @@ public final class SummaryController implements GetSummaryReportPresenter.View {
         AmountLabel label = new AmountLabel(value, amount -> money(amount, currency));
         label.getStyleClass().add("arqueo-kpi-value");
         return label;
+    }
+
+    /** The amount with, under it, how much it changed in the last month against the one before (when known). */
+    private Node withChange(AmountLabel amount, Double changePercent, boolean upIsGood) {
+        if (changePercent == null) {
+            return amount;
+        }
+        Tone tone;
+        if (changePercent == 0) {
+            tone = Tone.NEUTRAL;
+        } else if ((changePercent > 0) == upIsGood) {
+            tone = Tone.SUCCESS;
+        } else {
+            tone = Tone.DANGER;
+        }
+        Badge badge = new Badge(String.format(formats.formatLocale(), "%+.1f %%", changePercent), tone);
+        QuickTooltip.install(badge, messages.get("summary.change.tooltip"));
+        return new VBox(4, amount, badge);
+    }
+
+    private Card savingsRateCard(Double ratePercent) {
+        Label value = new Label(ratePercent == null ? "-"
+                : String.format(formats.formatLocale(), "%.1f %%", ratePercent));
+        value.getStyleClass().add("arqueo-kpi-value");
+        Tone accent = ratePercent == null ? Tone.NEUTRAL : ratePercent >= 0 ? Tone.SUCCESS : Tone.DANGER;
+        Card card = new Card(messages.get("summary.kpi.savingsRate"), value, accent);
+        QuickTooltip.install(card, messages.get("summary.savingsRate.tooltip"));
+        return card;
     }
 
     private Card internalCard(int count) {

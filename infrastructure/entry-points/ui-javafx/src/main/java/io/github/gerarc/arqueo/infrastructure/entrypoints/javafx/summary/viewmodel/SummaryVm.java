@@ -11,7 +11,7 @@ import java.util.List;
  */
 public record SummaryVm(Currency currency, boolean empty, BigDecimal income, BigDecimal expense, BigDecimal net,
         int internalCount, List<MonthVm> months, List<DayVm> days, List<PositionVm> positions,
-        List<RankedVm> outflows, List<RankedVm> inflows, List<KindVm> kinds) {
+        List<RankedVm> outflows, List<RankedVm> inflows, List<KindVm> kinds, InsightsVm insights) {
 
     public SummaryVm {
         months = List.copyOf(months);
@@ -20,6 +20,14 @@ public record SummaryVm(Currency currency, boolean empty, BigDecimal income, Big
         outflows = List.copyOf(outflows);
         inflows = List.copyOf(inflows);
         kinds = List.copyOf(kinds);
+    }
+
+    /**
+     * Figures derived from the totals, in percent; null when they cannot be worked out (no income, or fewer than two
+     * months to compare).
+     */
+    public record InsightsVm(Double savingsRatePercent, Double incomeChangePercent, Double expenseChangePercent,
+            Double netChangePercent) {
     }
 
     /** One month: its label and its income, expense (negative) and net. */
