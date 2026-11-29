@@ -20,6 +20,7 @@ import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -38,7 +39,7 @@ class GetCoverageReportUseCaseTest {
         UUID documentId = FactIds.document(sha);
         return new StatementOverview(FactIds.statement(documentId, 1), documentId, sha, "example-parser", SAVINGS,
                 new StatementPeriod(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31)),
-                sourced(sha, "100"), sourced(sha, "150"), ReconciliationStatus.RECONCILED);
+                Optional.of(sourced(sha, "100")), sourced(sha, "150"), ReconciliationStatus.RECONCILED);
     }
 
     /** In-memory stand-in for the statement reads; it only hands back what it was given. */

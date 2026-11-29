@@ -38,7 +38,7 @@ class ListYearsUseCaseTest {
         UUID documentId = FactIds.document(sha);
         return new StatementOverview(FactIds.statement(documentId, 1), documentId, sha, "example-parser",
                 account, new StatementPeriod(from, to),
-                new SourcedMoney(Money.of("100.00", "COP"), new SourceRef(sha, 1, 1)),
+                Optional.of(new SourcedMoney(Money.of("100.00", "COP"), new SourceRef(sha, 1, 1))),
                 new SourcedMoney(Money.of("120.00", "COP"), new SourceRef(sha, 1, 2)),
                 ReconciliationStatus.RECONCILED);
     }

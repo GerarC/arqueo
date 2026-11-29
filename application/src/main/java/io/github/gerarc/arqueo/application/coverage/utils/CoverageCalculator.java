@@ -91,11 +91,13 @@ public final class CoverageCalculator {
         List<BalanceBreak> breaks = new ArrayList<>();
         for (StatementOverview previous : sorted) {
             for (StatementOverview next : sorted) {
+                // A statement without an opening balance (a snapshot) takes no part in the balance chain.
                 if (next.period().from().equals(previous.period().to().plusDays(1))
+                        && previous.openingBalance().isPresent() && next.openingBalance().isPresent()
                         && !chains(previous, next)) {
                     breaks.add(new BalanceBreak(previous.documentId(), next.documentId(),
                             previous.period().to(), next.period().from(),
-                            previous.closingBalance().money(), next.openingBalance().money()));
+                            previous.closingBalance().money(), next.openingBalance().orElseThrow().money()));
                 }
             }
         }
@@ -107,7 +109,7 @@ public final class CoverageCalculator {
 
     private static boolean chains(StatementOverview previous, StatementOverview next) {
         Money closing = previous.closingBalance().money();
-        Money opening = next.openingBalance().money();
+        Money opening = next.openingBalance().orElseThrow().money();
         return closing.currency().equals(opening.currency()) && closing.amount().compareTo(opening.amount()) == 0;
     }
 

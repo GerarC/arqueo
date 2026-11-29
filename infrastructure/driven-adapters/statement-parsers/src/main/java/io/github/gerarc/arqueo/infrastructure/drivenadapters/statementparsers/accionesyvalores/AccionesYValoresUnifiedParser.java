@@ -33,8 +33,8 @@ import java.util.stream.Stream;
 
 /**
  * Strategy for the unified investment statement of Acciones y Valores (Trii platform). In this batch it reads only
- * the per-fund extracts ("Extracto Fondos" pages): one {@link FundStatement} per fund page, in page order, in
- * pesos. The portfolio summary and the landscape detail page are ignored.
+ * the portfolio summary and detail pages into one portfolio snapshot (returned first) and the per-fund
+ * extracts ("Extracto Fondos" pages) into one {@link FundStatement} per fund page, in page order, in pesos.
  *
  * <p>The investor block of each page (name, ID, address, advisor) is never read. The trust number printed under
  * "Encargo" identifies the account (ADR 0015) and is never kept. Movement amounts are unsigned: deposits
@@ -100,7 +100,11 @@ public final class AccionesYValoresUnifiedParser implements StatementParser {
         if (statements.isEmpty()) {
             throw new StatementParseException("summaryNotFound", 0, 0);
         }
-        return List.copyOf(statements);
+        List<FundStatement> funds = statements.stream().map(FundStatement.class::cast).toList();
+        List<Statement> result = new ArrayList<>();
+        result.add(AccionesYValoresPortfolioPages.read(document.pages(), sha, funds));
+        result.addAll(statements);
+        return List.copyOf(result);
     }
 
     /** A fund page prints both the "Extracto Fondos" title and the "Nuevo saldo" row. */

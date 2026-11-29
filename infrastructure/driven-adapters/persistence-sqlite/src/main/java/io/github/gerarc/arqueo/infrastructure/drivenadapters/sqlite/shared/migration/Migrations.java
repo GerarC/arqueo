@@ -13,7 +13,8 @@ public final class Migrations {
                     new Migration(1, "initial schema", "db/migration/V0001__initial_schema.sql"),
                     new Migration(2, "account alias", "db/migration/V0002__account_alias.sql"),
                     new Migration(3, "account link", "db/migration/V0003__account_link.sql"),
-                    new Migration(4, "transfer match", "db/migration/V0004__transfer_match.sql"));
+                    new Migration(4, "transfer match", "db/migration/V0004__transfer_match.sql"),
+                    new Migration(5, "portfolio position", "db/migration/V0005__portfolio_position.sql"));
 
     private Migrations() {
     }

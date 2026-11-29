@@ -7,6 +7,7 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.datab
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.mapper.StatementMapper;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.repository.StatementReader;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.utils.constants.StatementKinds;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
@@ -40,7 +41,10 @@ public final class StatementQueryAdapter implements StatementQueryPort {
             StatementReader reader = new StatementReader(connection);
             return reader.findHeadsBySha256(sha256).stream()
                     .map(head -> mapper.toDocument(
-                            head, reader.findFigures(head.statementId()), reader.findTransactions(head.statementId())))
+                            head, reader.findFigures(head.statementId()), reader.findTransactions(head.statementId()),
+                            // Only a portfolio snapshot has positions; the other kinds skip the extra query.
+                            StatementKinds.PORTFOLIO_SNAPSHOT.equals(head.kind())
+                                    ? reader.findPositions(head.statementId()) : List.of()))
                     .toList();
         } catch (SQLException e) {
             throw Jdbc.failure(e);

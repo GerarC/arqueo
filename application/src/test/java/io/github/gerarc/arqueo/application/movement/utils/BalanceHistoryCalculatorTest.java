@@ -40,7 +40,7 @@ class BalanceHistoryCalculatorTest {
         UUID documentId = FactIds.document(sha);
         return new StatementOverview(FactIds.statement(documentId, 1), documentId, sha, "example-parser",
                 account, new StatementPeriod(from, to),
-                new SourcedMoney(Money.of(opening, "COP"), new SourceRef(sha, 1, 1)),
+                Optional.of(new SourcedMoney(Money.of(opening, "COP"), new SourceRef(sha, 1, 1))),
                 new SourcedMoney(Money.of(closing, "COP"), new SourceRef(sha, 1, 2)),
                 ReconciliationStatus.RECONCILED);
     }
@@ -74,7 +74,7 @@ class BalanceHistoryCalculatorTest {
         UUID documentId = FactIds.document(sha);
         return new StatementOverview(FactIds.statement(documentId, 1), documentId, sha, "example-parser",
                 account, new StatementPeriod(from, to),
-                new SourcedMoney(Money.of(opening, currency), new SourceRef(sha, 1, 1)),
+                Optional.of(new SourcedMoney(Money.of(opening, currency), new SourceRef(sha, 1, 1))),
                 new SourcedMoney(Money.of(closing, currency), new SourceRef(sha, 1, 2)),
                 ReconciliationStatus.RECONCILED);
     }

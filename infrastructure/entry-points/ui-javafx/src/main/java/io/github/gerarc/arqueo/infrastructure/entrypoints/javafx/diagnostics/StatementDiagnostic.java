@@ -11,6 +11,8 @@ import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
 import io.github.gerarc.arqueo.domain.statement.model.CardStatement;
 import io.github.gerarc.arqueo.domain.statement.model.FundStatement;
+import io.github.gerarc.arqueo.domain.statement.model.PortfolioSnapshot;
+import io.github.gerarc.arqueo.domain.statement.model.PositionKind;
 import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
@@ -107,6 +109,8 @@ public final class StatementDiagnostic {
             printCard(out, statement);
         } else if (parsed instanceof FundStatement statement) {
             printFund(out, statement);
+        } else if (parsed instanceof PortfolioSnapshot statement) {
+            printPortfolio(out, statement);
         } else {
             out.println("document kind: " + parsed.getClass().getSimpleName());
         }
@@ -141,6 +145,20 @@ public final class StatementDiagnostic {
         out.println("net return percent: " + decimal(statement.netReturnPercent()));
         out.println("annual fee percent: " + decimal(statement.annualFeePercent()));
         out.println("movements: " + statement.transactions().size());
+        out.println("reconciliation: " + statement.reconciliation());
+    }
+
+    /** Portfolio snapshots: figures and the number of positions per kind, never the labels of the positions. */
+    private static void printPortfolio(PrintStream out, PortfolioSnapshot statement) {
+        out.println("institution: " + statement.institution().code() + ", account: " + statement.account().kind()
+                + " ****" + statement.account().last4());
+        out.println("as of: " + statement.asOf());
+        out.println("period: " + statement.period().from() + " .. " + statement.period().to());
+        statement.figures().forEach((figure, value) -> out.println(figure + ": " + money(value)));
+        for (PositionKind kind : PositionKind.values()) {
+            long count = statement.positions().stream().filter(p -> p.kind() == kind).count();
+            out.println("positions " + kind + ": " + count);
+        }
         out.println("reconciliation: " + statement.reconciliation());
     }
 

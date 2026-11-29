@@ -23,6 +23,9 @@ public final class FigureNames {
     public static final String FUND_NET_RETURN_PERCENT = "FUND_NET_RETURN_PERCENT";
     public static final String FUND_ANNUAL_FEE_PERCENT = "FUND_ANNUAL_FEE_PERCENT";
 
+    /** Portfolio snapshot figures are stored as {@code PORTFOLIO_<FIGURE>}; the total is also the closing balance. */
+    public static final String PORTFOLIO_PREFIX = "PORTFOLIO_";
+
     private FigureNames() {
     }
 }

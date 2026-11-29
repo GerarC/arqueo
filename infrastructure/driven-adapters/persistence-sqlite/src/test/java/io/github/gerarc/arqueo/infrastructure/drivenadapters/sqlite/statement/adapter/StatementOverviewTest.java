@@ -69,7 +69,7 @@ class StatementOverviewTest {
         assertThat(overview.period()).isEqualTo(APRIL);
         // The opening balance is printed on page 1, line 4, and the closing balance on page 2, line 40
         // (see SyntheticData.statement).
-        assertThat(overview.openingBalance())
+        assertThat(overview.openingBalance().orElseThrow())
                 .isEqualTo(new SourcedMoney(cop(OPENING_BALANCE), new SourceRef(SHA, 1, 4)));
         assertThat(overview.closingBalance())
                 .isEqualTo(new SourcedMoney(cop("630000.00"), new SourceRef(SHA, 2, 40)));
@@ -88,8 +88,8 @@ class StatementOverviewTest {
         StatementOverview overview = new StatementQueryAdapter(database).findOverviews().get(0);
 
         assertThat(overview.closingBalance().money().amount().compareTo(
-                overview.openingBalance().money().amount().add(new java.math.BigDecimal("130000.00"))))
+                overview.openingBalance().orElseThrow().money().amount().add(new java.math.BigDecimal("130000.00"))))
                 .isZero();
-        assertThat(overview.openingBalance().money().amount().scale()).isEqualTo(2);
+        assertThat(overview.openingBalance().orElseThrow().money().amount().scale()).isEqualTo(2);
     }
 }

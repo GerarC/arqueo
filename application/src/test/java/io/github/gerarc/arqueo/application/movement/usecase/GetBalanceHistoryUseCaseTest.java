@@ -37,7 +37,7 @@ class GetBalanceHistoryUseCaseTest {
         UUID documentId = FactIds.document(sha);
         return new StatementOverview(FactIds.statement(documentId, 1), documentId, sha, "example-parser", SAVINGS,
                 new StatementPeriod(LocalDate.of(2025, 1, 1), LocalDate.of(2025, 1, 31)),
-                new SourcedMoney(Money.of(opening, currency), new SourceRef(sha, 1, 1)),
+                Optional.of(new SourcedMoney(Money.of(opening, currency), new SourceRef(sha, 1, 1))),
                 new SourcedMoney(Money.of(closing, currency), new SourceRef(sha, 1, 2)),
                 ReconciliationStatus.RECONCILED);
     }

@@ -6,6 +6,7 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.ro
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.FigureRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.MovementRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.MovementSourceRow;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.PositionRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.StatementRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.StatementRows;
 import java.sql.Connection;
@@ -43,6 +44,9 @@ public final class StatementWriter {
         for (MovementSourceRow source : rows.sources()) {
             insertSource(source, now);
         }
+        for (PositionRow position : rows.positions()) {
+            insertPosition(position, now);
+        }
         return new ImportCounts(created, matched);
     }
 
@@ -75,6 +79,16 @@ public final class StatementWriter {
                         + " created_at, updated_at, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1) ON CONFLICT DO NOTHING",
                 row.id(), row.statementId(), row.name(), row.amount(), row.currency(), row.page(), row.line(),
                 now, now);
+    }
+
+    private void insertPosition(PositionRow row, String now) {
+        Jdbc.execute(connection,
+                "INSERT INTO portfolio_position (id, statement_id, ordinal, kind, label, quantity, unit_price,"
+                        + " acquired_on, amount, currency, page, line, created_at, updated_at, version)"
+                        + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1) ON CONFLICT DO NOTHING",
+                row.id(), row.statementId(), row.ordinal(), row.kind(), row.label(), row.quantity(),
+                row.unitPrice(), row.acquiredOn(), row.amount(), row.currency(), row.page(), row.line(), now,
+                now);
     }
 
     private int insertMovement(MovementRow row, String now) {

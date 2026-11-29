@@ -20,6 +20,7 @@ import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -47,7 +48,7 @@ class CoverageCalculatorTest {
             Money opening, Money closing) {
         UUID documentId = FactIds.document(sha);
         return new StatementOverview(FactIds.statement(documentId, 1), documentId, sha, "example-parser",
-                account, new StatementPeriod(from, to), new SourcedMoney(opening, new SourceRef(sha, 1, 1)),
+                account, new StatementPeriod(from, to), Optional.of(new SourcedMoney(opening, new SourceRef(sha, 1, 1))),
                 new SourcedMoney(closing, new SourceRef(sha, 1, 2)), ReconciliationStatus.RECONCILED);
     }
 

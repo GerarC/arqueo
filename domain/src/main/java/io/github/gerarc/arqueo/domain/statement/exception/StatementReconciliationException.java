@@ -52,7 +52,19 @@ public class StatementReconciliationException extends DomainException {
         /** The units after times the unit value is not the closing balance. */
         UNIT_VALUE,
         /** The withholding rows do not add up to the printed withholding. */
-        WITHHOLDING
+        WITHHOLDING,
+        /** The assets of the summary do not add up to the total assets. */
+        ASSETS_TOTAL,
+        /** The liabilities of the summary do not add up to the total liabilities. */
+        LIABILITIES_TOTAL,
+        /** Total assets minus total liabilities is not the total portfolio. */
+        PORTFOLIO_TOTAL,
+        /** The positions of the detail page do not add up to the figures of the summary. */
+        POSITIONS_TOTAL,
+        /** A position value is not what its parts imply. */
+        POSITION_VALUE,
+        /** A fund position of the portfolio does not match the balance of its fund page. */
+        FUND_CROSS_CHECK
     }
 
     private final Check check;

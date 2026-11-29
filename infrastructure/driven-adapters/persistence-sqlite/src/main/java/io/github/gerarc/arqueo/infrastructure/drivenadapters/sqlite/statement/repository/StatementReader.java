@@ -4,6 +4,7 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.datab
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.AccountRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.FigureRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.KeyRow;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.PositionRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.StatementHeadRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.TransactionRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.utils.constants.FigureNames;
@@ -61,6 +62,18 @@ public final class StatementReader {
                         + " WHERE statement_id = ? AND deleted_at IS NULL ORDER BY name",
                 rs -> new FigureRow(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
                         rs.getString(5), rs.getInt(6), rs.getInt(7)),
+                statementId);
+    }
+
+    /** The positions of a portfolio snapshot, in document order (none for other statements). */
+    public List<PositionRow> findPositions(String statementId) {
+        return Jdbc.query(connection,
+                "SELECT id, statement_id, ordinal, kind, label, quantity, unit_price, acquired_on, amount,"
+                        + " currency, page, line FROM portfolio_position"
+                        + " WHERE statement_id = ? AND deleted_at IS NULL ORDER BY ordinal",
+                rs -> new PositionRow(rs.getString(1), rs.getString(2), rs.getInt(3), rs.getString(4),
+                        rs.getString(5), rs.getString(6), rs.getString(7), rs.getString(8), rs.getString(9),
+                        rs.getString(10), rs.getInt(11), rs.getInt(12)),
                 statementId);
     }
 

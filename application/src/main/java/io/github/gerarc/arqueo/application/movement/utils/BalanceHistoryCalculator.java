@@ -84,9 +84,12 @@ public final class BalanceHistoryCalculator {
 
     private static Map<LocalDate, BalancePoint> pointsOf(StatementOverview statement, List<StatementLine> lines) {
         TreeMap<LocalDate, BalancePoint> points = new TreeMap<>();
-        Money running = statement.openingBalance().money();
-        points.put(statement.period().from(),
-                new BalancePoint(statement.period().from(), running, statement.openingBalance().source()));
+        Money running = statement.closingBalance().money();
+        if (statement.openingBalance().isPresent()) {
+            running = statement.openingBalance().get().money();
+            points.put(statement.period().from(), new BalancePoint(
+                    statement.period().from(), running, statement.openingBalance().get().source()));
+        }
         for (StatementLine line : lines) {
             running = line.balanceAfter().isPresent() ? line.balanceAfter().get() : running.plus(line.amount());
             points.put(line.date(), new BalancePoint(line.date(), running, line.source()));

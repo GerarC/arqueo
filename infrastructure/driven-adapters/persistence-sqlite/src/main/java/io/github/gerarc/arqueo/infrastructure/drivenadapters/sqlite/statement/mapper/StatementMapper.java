@@ -18,6 +18,10 @@ import io.github.gerarc.arqueo.domain.statement.model.CardStatement;
 import io.github.gerarc.arqueo.domain.statement.model.FundFigure;
 import io.github.gerarc.arqueo.domain.statement.model.FundStatement;
 import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
+import io.github.gerarc.arqueo.domain.statement.model.PortfolioFigure;
+import io.github.gerarc.arqueo.domain.statement.model.PortfolioPosition;
+import io.github.gerarc.arqueo.domain.statement.model.PortfolioSnapshot;
+import io.github.gerarc.arqueo.domain.statement.model.PositionKind;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
@@ -29,6 +33,7 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.ro
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.KeyRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.MovementRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.MovementSourceRow;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.PositionRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.StatementHeadRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.StatementRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.StatementRows;
@@ -47,7 +52,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-/** Maps statements between the domain and the statement tables. Account, card and fund statements. */
+/** Maps statements between the domain and the statement tables. Account, card, fund and portfolio statements. */
 public final class StatementMapper {
 
     /** ISO 4217 code for "no currency", the currency column of figures that are numbers and not money. */
@@ -72,6 +77,7 @@ public final class StatementMapper {
             case AccountStatement statement -> accountStatementRows(imported, entry, statement);
             case CardStatement statement -> cardStatementRows(imported, entry, statement);
             case FundStatement statement -> fundStatementRows(imported, entry, statement);
+            case PortfolioSnapshot statement -> portfolioRows(imported, entry, statement);
         };
     }
 
@@ -124,6 +130,43 @@ public final class StatementMapper {
         figures.add(decimal(statementId, FigureNames.FUND_NET_RETURN_PERCENT, statement.netReturnPercent()));
         figures.add(decimal(statementId, FigureNames.FUND_ANNUAL_FEE_PERCENT, statement.annualFeePercent()));
         return rows(imported, entry, StatementKinds.FUND_STATEMENT, figures);
+    }
+
+    /**
+     * A snapshot has no opening balance and no movements. The total portfolio is stored twice: as the closing
+     * balance and under its {@code PORTFOLIO_} name. The positions go to their own table, in order.
+     */
+    private StatementRows portfolioRows(
+            DocumentImport imported, ImportedStatement entry, PortfolioSnapshot statement) {
+        List<FigureRow> figures = new ArrayList<>();
+        UUID statementId = statementId(imported, entry);
+        figures.add(figure(statementId, FigureNames.CLOSING_BALANCE, statement.closingBalance()));
+        statement.figures().forEach((name, value) ->
+                figures.add(figure(statementId, FigureNames.PORTFOLIO_PREFIX + name.name(), value)));
+        List<PositionRow> positions = new ArrayList<>();
+        List<PortfolioPosition> held = statement.positions();
+        for (int index = 0; index < held.size(); index++) {
+            positions.add(position(statementId, index, held.get(index)));
+        }
+        StatementRows base = rows(imported, entry, StatementKinds.PORTFOLIO_SNAPSHOT, figures);
+        return new StatementRows(base.account(), base.statement(), base.figures(), base.movements(),
+                base.sources(), positions);
+    }
+
+    private PositionRow position(UUID statementId, int ordinal, PortfolioPosition position) {
+        return new PositionRow(
+                FactIds.figure(statementId, "POSITION_" + ordinal).toString(),
+                statementId.toString(),
+                ordinal,
+                position.kind().name(),
+                position.label(),
+                position.quantity().map(BigDecimal::toPlainString).orElse(null),
+                position.unitPrice().map(price -> price.amount().toPlainString()).orElse(null),
+                position.acquiredOn().map(LocalDate::toString).orElse(null),
+                position.value().amount().toPlainString(),
+                position.value().currency().getCurrencyCode(),
+                position.source().page(),
+                position.source().line());
     }
 
     private static UUID statementId(DocumentImport imported, ImportedStatement entry) {
@@ -242,7 +285,7 @@ public final class StatementMapper {
                 head.parserId(),
                 toAccount(head.account()),
                 toPeriod(head),
-                sourced(head.sha256(), required(byName, FigureNames.OPENING_BALANCE)),
+                optional(head.sha256(), byName, FigureNames.OPENING_BALANCE),
                 sourced(head.sha256(), required(byName, FigureNames.CLOSING_BALANCE)),
                 ReconciliationStatus.valueOf(head.reconciliation()));
     }
@@ -250,10 +293,17 @@ public final class StatementMapper {
     /** Rebuilds the stored document; an unknown kind fails with a clear exception. */
     public Statement toDocument(
             StatementHeadRow head, List<FigureRow> figures, List<TransactionRow> transactions) {
+        return toDocument(head, figures, transactions, List.of());
+    }
+
+    /** Rebuilds the stored document, including the positions of a portfolio snapshot. */
+    public Statement toDocument(StatementHeadRow head, List<FigureRow> figures,
+            List<TransactionRow> transactions, List<PositionRow> positions) {
         return switch (head.kind()) {
             case StatementKinds.ACCOUNT_STATEMENT -> toAccountStatement(head, figures, transactions);
             case StatementKinds.CARD_STATEMENT -> toCardStatement(head, figures, transactions);
             case StatementKinds.FUND_STATEMENT -> toFundStatement(head, figures, transactions);
+            case StatementKinds.PORTFOLIO_SNAPSHOT -> toPortfolioSnapshot(head, figures, positions);
             default -> throw new IllegalStateException("Unknown statement kind in the database: " + head.kind());
         };
     }
@@ -283,6 +333,48 @@ public final class StatementMapper {
                 sourced(sha, required(byName(figures), FigureNames.CLOSING_BALANCE)),
                 toTransactions(sha, rows),
                 printed,
+                ReconciliationStatus.valueOf(head.reconciliation()));
+    }
+
+    private PortfolioSnapshot toPortfolioSnapshot(
+            StatementHeadRow head, List<FigureRow> figures, List<PositionRow> rows) {
+        String sha = head.sha256();
+        Map<PortfolioFigure, SourcedMoney> printed = new EnumMap<>(PortfolioFigure.class);
+        for (FigureRow row : figures) {
+            String name = row.name();
+            if (name.equals(FigureNames.CLOSING_BALANCE)) {
+                continue; // the total portfolio, stored again under its own name
+            }
+            if (!name.startsWith(FigureNames.PORTFOLIO_PREFIX)) {
+                throw new IllegalStateException("Unknown portfolio statement figure in the database: " + name);
+            }
+            try {
+                printed.put(PortfolioFigure.valueOf(name.substring(FigureNames.PORTFOLIO_PREFIX.length())),
+                        sourced(sha, row));
+            } catch (IllegalArgumentException e) {
+                throw new IllegalStateException("Unknown portfolio statement figure in the database: " + name, e);
+            }
+        }
+        List<PortfolioPosition> positions = new ArrayList<>();
+        for (PositionRow row : rows) {
+            Money value = money(row.amount(), row.currency());
+            positions.add(new PortfolioPosition(
+                    PositionKind.valueOf(row.kind()),
+                    row.label(),
+                    Optional.ofNullable(row.quantity()).map(BigDecimal::new),
+                    Optional.ofNullable(row.unitPrice()).map(price -> money(price, row.currency())),
+                    Optional.ofNullable(row.acquiredOn()).map(LocalDate::parse),
+                    value,
+                    new SourceRef(sha, row.page(), row.line())));
+        }
+        StatementPeriod period = toPeriod(head);
+        return new PortfolioSnapshot(
+                sha,
+                toAccount(head.account()),
+                period,
+                period.to(),
+                printed,
+                positions,
                 ReconciliationStatus.valueOf(head.reconciliation()));
     }
 
