@@ -148,6 +148,20 @@ public final class MovementsController implements QueryMovementsPresenter.View {
         restoring = false;
     }
 
+    /** What happens when the user chooses a row (the window opens the inspector on it). */
+    public void setOnRowChosen(java.util.function.Consumer<MovementRowVm> handler) {
+        table.selectedProperty().addListener((observable, previous, chosen) -> {
+            if (chosen != null) {
+                handler.accept(chosen);
+            }
+        });
+    }
+
+    /** Chooses the direction filter from outside (a click on a chart of the summary); the table queries again. */
+    public void applyDirection(MovementDirection chosen) {
+        direction.setSelected(chosen);
+    }
+
     /** A future that completes with the next answer of the presenter (used by the startup check). */
     public CompletableFuture<Void> expectResult() {
         expected = new CompletableFuture<>();

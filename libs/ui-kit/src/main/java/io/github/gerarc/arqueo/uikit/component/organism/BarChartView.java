@@ -36,6 +36,18 @@ public final class BarChartView extends StackPane {
     private final NumberAxis yAxis = new NumberAxis();
     private final BarChart<String, Number> chart = new BarChart<>(xAxis, yAxis);
     private final TooltipFormatter tooltip;
+    private BarClickHandler onBarClicked;
+
+    /** What happens when a bar is clicked. */
+    @FunctionalInterface
+    public interface BarClickHandler {
+        void clicked(String seriesName, String category);
+    }
+
+    /** Makes the bars clickable (the pointer turns into a hand over them); null makes them inert again. */
+    public void setOnBarClicked(BarClickHandler handler) {
+        this.onBarClicked = handler;
+    }
 
     public BarChartView(String xLabel, String yLabel, TooltipFormatter tooltip) {
         this.tooltip = tooltip;
@@ -58,6 +70,16 @@ public final class BarChartView extends StackPane {
                 data.nodeProperty().addListener((observable, previous, node) -> {
                     if (node != null) {
                         QuickTooltip.install(node, tooltip.format(group.name(), bar.category(), bar.value()));
+                        node.setOnMouseClicked(event -> {
+                            if (onBarClicked != null) {
+                                onBarClicked.clicked(group.name(), bar.category());
+                            }
+                        });
+                        node.setOnMouseEntered(event -> {
+                            if (onBarClicked != null) {
+                                node.setCursor(javafx.scene.Cursor.HAND);
+                            }
+                        });
                     }
                 });
                 series.getData().add(data);

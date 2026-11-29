@@ -4,6 +4,8 @@ import io.github.gerarc.arqueo.application.account.usecase.LinkPreviousAccountUs
 import io.github.gerarc.arqueo.application.account.usecase.UpdateAccountAliasUseCase;
 import io.github.gerarc.arqueo.application.analytics.usecase.GetBehaviourReportUseCase;
 import io.github.gerarc.arqueo.application.analytics.usecase.GetRecurringReportUseCase;
+import io.github.gerarc.arqueo.application.movement.usecase.GetMovementDetailUseCase;
+import io.github.gerarc.arqueo.domain.movement.api.GetMovementDetailServicePort;
 import io.github.gerarc.arqueo.application.analytics.usecase.GetSummaryReportUseCase;
 import io.github.gerarc.arqueo.domain.analytics.api.GetRecurringReportServicePort;
 import io.github.gerarc.arqueo.domain.analytics.api.GetBehaviourReportServicePort;
@@ -76,6 +78,7 @@ public final class ArqueoComposition {
     private final GetAuditReportServicePort auditReport;
     private final GetBehaviourReportServicePort behaviourReport;
     private final GetRecurringReportServicePort recurringReport;
+    private final GetMovementDetailServicePort movementDetail;
 
     /**
      * Opens (and migrates) the database and wires the use cases.
@@ -118,6 +121,7 @@ public final class ArqueoComposition {
         this.summaryReport = new GetSummaryReportUseCase(analyticsQueries);
         this.behaviourReport = new GetBehaviourReportUseCase(analyticsQueries);
         this.recurringReport = new GetRecurringReportUseCase(analyticsQueries, statementQueries);
+        this.movementDetail = new GetMovementDetailUseCase(movementQueries, analyticsQueries);
         this.auditReport = new GetAuditReportUseCase(new AuditQueryAdapter(database), statementQueries,
                 movementQueries);
     }
@@ -171,6 +175,10 @@ public final class ArqueoComposition {
 
     public RemoveInternalTransferServicePort removeInternalTransfer() {
         return removeInternalTransfer;
+    }
+
+    public GetMovementDetailServicePort movementDetail() {
+        return movementDetail;
     }
 
     public GetRecurringReportServicePort recurringReport() {

@@ -23,3 +23,7 @@
 .arqueo-summary { -fx-background-color: transparent; -fx-background: transparent; }
 .arqueo-summary-content { -fx-padding: 4 16 16 4; }
 .arqueo-kpi-value { -fx-font-size: 22px; -fx-font-weight: bold; }
+
+/* The movement inspector: a card that slides over the right side of the centre. */
+.arqueo-inspector { -fx-border-width: 1 0 1 1; -fx-border-radius: 12 0 0 12; -fx-background-radius: 12 0 0 12; }
+.arqueo-inspector-description { -fx-font-size: 15px; -fx-font-weight: bold; }

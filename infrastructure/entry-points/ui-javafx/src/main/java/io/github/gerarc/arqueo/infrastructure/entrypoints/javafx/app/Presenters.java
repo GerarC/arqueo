@@ -4,6 +4,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.present
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.presenter.UpdateAccountAliasPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.presenter.GetAuditReportPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.presenter.GetBalanceHistoryPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.presenter.GetMovementDetailPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.presenter.GetBehaviourReportPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.presenter.GetRecurringReportPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.presenter.GetAccountDocumentsPresenter;
@@ -40,7 +41,8 @@ record Presenters(
         GetSummaryReportPresenter summary,
         GetAuditReportPresenter audit,
         GetBehaviourReportPresenter behaviour,
-        GetRecurringReportPresenter recurring) {
+        GetRecurringReportPresenter recurring,
+        GetMovementDetailPresenter movementDetail) {
 
     static Presenters create(ArqueoComposition composition, Executor background, Executor ui) {
         return new Presenters(
@@ -60,6 +62,7 @@ record Presenters(
                 new GetSummaryReportPresenter(composition.summaryReport(), background, ui),
                 new GetAuditReportPresenter(composition.auditReport(), background, ui),
                 new GetBehaviourReportPresenter(composition.behaviourReport(), background, ui),
-                new GetRecurringReportPresenter(composition.recurringReport(), background, ui));
+                new GetRecurringReportPresenter(composition.recurringReport(), background, ui),
+                new GetMovementDetailPresenter(composition.movementDetail(), background, ui));
     }
 }

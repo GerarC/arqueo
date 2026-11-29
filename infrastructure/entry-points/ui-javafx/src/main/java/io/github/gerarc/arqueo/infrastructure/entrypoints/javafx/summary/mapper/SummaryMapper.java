@@ -58,7 +58,8 @@ public final class SummaryMapper {
     }
 
     private MonthVm month(MonthlyFlow flow) {
-        return new MonthVm(monthFormat.format(flow.month().atDay(1)), flow.totals().income().amount().doubleValue(),
+        return new MonthVm(flow.month(), monthFormat.format(flow.month().atDay(1)),
+                flow.totals().income().amount().doubleValue(),
                 flow.totals().expense().amount().doubleValue(), flow.totals().net().amount().doubleValue());
     }
 
@@ -75,12 +76,13 @@ public final class SummaryMapper {
     }
 
     private RankedVm ranked(RankedMovement movement) {
-        return new RankedVm(formats.date(movement.date()), label(movement.accountId()), movement.description(),
+        return new RankedVm(movement.movementId(), movement.accountId(), movement.date(),
+                formats.date(movement.date()), label(movement.accountId()), movement.description(),
                 movement.amount().amount());
     }
 
     private KindVm kind(KindVolume volume) {
-        return new KindVm(kindLabel(volume.kind()), volume.count(),
+        return new KindVm(volume.kind(), kindLabel(volume.kind()), volume.count(),
                 volume.volume().amount());
     }
 

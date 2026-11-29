@@ -31,7 +31,7 @@ public record SummaryVm(Currency currency, boolean empty, BigDecimal income, Big
     }
 
     /** One month: its label and its income, expense (negative) and net. */
-    public record MonthVm(String label, double income, double expense, double net) {
+    public record MonthVm(java.time.YearMonth month, String label, double income, double expense, double net) {
     }
 
     /** One day: income and the magnitude of the expense (both zero or more). */
@@ -51,10 +51,12 @@ public record SummaryVm(Currency currency, boolean empty, BigDecimal income, Big
     }
 
     /** A row of a top list. */
-    public record RankedVm(String dateText, String accountLabel, String description, BigDecimal amount) {
+    public record RankedVm(java.util.UUID movementId, java.util.UUID accountId, LocalDate date, String dateText,
+            String accountLabel, String description, BigDecimal amount) {
     }
 
     /** A row of the volume by kind table. */
-    public record KindVm(String kindLabel, int count, BigDecimal volume) {
+    public record KindVm(io.github.gerarc.arqueo.domain.analytics.model.FlowKind kind, String kindLabel, int count,
+            BigDecimal volume) {
     }
 }

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.controller;
 
+import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
@@ -51,6 +52,9 @@ public final class SummaryController implements GetSummaryReportPresenter.View {
     private final Label loading = new Label();
     private final VBox content = new VBox(GAP);
     private final ScrollPane root;
+    private java.util.function.Consumer<RankedVm> onMovementChosen = ignored -> { };
+    private java.util.function.BiConsumer<java.time.YearMonth, FlowKind> onMonthChosen = (month, kind) -> { };
+    private java.util.function.Consumer<FlowKind> onKindChosen = ignored -> { };
 
     public SummaryController(Messages messages, DisplayFormats formats, SummaryMapper mapper,
             GetSummaryReportPresenter presenter) {
@@ -70,6 +74,24 @@ public final class SummaryController implements GetSummaryReportPresenter.View {
 
     public ScrollPane root() {
         return root;
+    }
+
+    /** What happens when the user chooses a movement of a top list (the window opens the inspector). */
+    public void setOnMovementChosen(java.util.function.Consumer<RankedVm> handler) {
+        this.onMovementChosen = handler;
+    }
+
+    /**
+     * What happens when the user clicks a bar of the monthly chart: the month and the kind of bar (income, expense
+     * or net; null for net).
+     */
+    public void setOnMonthChosen(java.util.function.BiConsumer<java.time.YearMonth, FlowKind> handler) {
+        this.onMonthChosen = handler;
+    }
+
+    /** What happens when the user chooses a row of the volume by kind table. */
+    public void setOnKindChosen(java.util.function.Consumer<FlowKind> handler) {
+        this.onKindChosen = handler;
     }
 
     /** Connects to the presenter and shows its last answer again. */
@@ -193,6 +215,12 @@ public final class SummaryController implements GetSummaryReportPresenter.View {
                 new BarChartView.Series(messages.get("summary.series.net"), summary.months().stream()
                         .map(month -> new BarChartView.Bar(month.label(), month.net())).toList())));
         chart.setPrefHeight(CHART_HEIGHT);
+        chart.setOnBarClicked((series, category) -> summary.months().stream()
+                .filter(month -> month.label().equals(category)).findFirst().ifPresent(month -> {
+                    FlowKind kind = series.equals(messages.get("summary.series.income")) ? FlowKind.INCOME
+                            : series.equals(messages.get("summary.series.expense")) ? FlowKind.EXPENSE : null;
+                    onMonthChosen.accept(month.month(), kind);
+                }));
         return chart;
     }
 
@@ -233,6 +261,11 @@ public final class SummaryController implements GetSummaryReportPresenter.View {
                 .placeholder(messages.get("summary.empty"), null);
         table.setItems(rows);
         table.setPrefHeight(CHART_HEIGHT);
+        table.selectedProperty().addListener((observable, previous, chosen) -> {
+            if (chosen != null) {
+                onMovementChosen.accept(chosen);
+            }
+        });
         return table;
     }
 
@@ -246,6 +279,11 @@ public final class SummaryController implements GetSummaryReportPresenter.View {
                 .placeholder(messages.get("summary.empty"), null);
         table.setItems(summary.kinds());
         table.setPrefHeight(CHART_HEIGHT);
+        table.selectedProperty().addListener((observable, previous, chosen) -> {
+            if (chosen != null) {
+                onKindChosen.accept(chosen.kind());
+            }
+        });
         return table;
     }
 

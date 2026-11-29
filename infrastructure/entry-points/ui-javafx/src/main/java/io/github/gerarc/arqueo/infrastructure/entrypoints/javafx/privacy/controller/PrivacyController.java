@@ -25,7 +25,8 @@ public final class PrivacyController {
 
     /** Style classes of the nodes that show figures or names. */
     private static final String[] SENSITIVE = {
-            ".table-view", ".chart", ".arqueo-kpi-value", ".uk-amount", ".uk-heat-map", ".tree-view"};
+            ".table-view", ".chart", ".arqueo-kpi-value", ".uk-amount", ".uk-heat-map", ".tree-view",
+            ".arqueo-inspector-description"};
     private static final double BLUR_RADIUS = 14;
     private static final Duration SWEEP = Duration.millis(300);
 

@@ -93,6 +93,10 @@ public final class YearOverviewController implements GetYearOverviewPresenter.Vi
     }
 
     /** Connects to the presenter and shows its last answer again. */
+    public void showMovementsTab() {
+        tabs.getSelectionModel().select(1);
+    }
+
     public void start() {
         presenter.attach(this, mapper);
     }

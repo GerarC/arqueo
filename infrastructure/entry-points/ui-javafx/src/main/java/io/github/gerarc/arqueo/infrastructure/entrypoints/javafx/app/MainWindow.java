@@ -3,7 +3,14 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.controller.AuditViewsController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.ActiveFiltersController;
+import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
+import io.github.gerarc.arqueo.domain.movement.model.MovementDetailQuery;
+import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.controller.MovementInspectorController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.mapper.MovementDetailMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.viewmodel.MovementRowVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.controller.PrivacyController;
+import java.time.LocalDate;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller.BehaviourController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.mapper.BehaviourMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.controller.RecurringController;
@@ -121,6 +128,7 @@ final class MainWindow {
     private final StackPane healthPill = new StackPane();
     private NavMenu<ViewMode> viewMenu;
     private final PrivacyController privacy;
+    private final MovementInspectorController inspector;
     private final ActiveFiltersController activeFilters;
     private Set<UUID> appliedScope = Set.of();
     private ViewMode mode = ViewMode.ACCOUNTS;
@@ -182,6 +190,19 @@ final class MainWindow {
         importBar = new ImportBarController(messages, presenters.importing(), this::ownerWindow);
         filterBar = new FilterBarController(messages, filter);
         privacy = new PrivacyController(messages);
+        inspector = new MovementInspectorController(messages,
+                new MovementDetailMapper(messages, formats, labels, this::accountLabel), presenters.movementDetail());
+        combinedMovements.setOnRowChosen(this::inspectRow);
+        accountMovements.setOnRowChosen(this::inspectRow);
+        summaryView.setOnMovementChosen(row -> inspector.inspect(
+                new MovementDetailQuery(row.movementId(), row.accountId(), row.date())));
+        summaryView.setOnMonthChosen((month, kind) -> jumpToMovements(month.atDay(1), month.atEndOfMonth(), kind));
+        // Only income and expense are a direction of the movements table; the other kinds have nothing to filter by yet.
+        summaryView.setOnKindChosen(kind -> {
+            if (kind == FlowKind.INCOME || kind == FlowKind.EXPENSE) {
+                jumpToMovements(filter.toDateRange().from(), filter.toDateRange().to(), kind);
+            }
+        });
         activeFilters = new ActiveFiltersController(messages, formats, filter, this::clearScope);
 
         centerHost.getChildren().add(new EmptyState(messages.get("center.selectHint")));
@@ -206,6 +227,7 @@ final class MainWindow {
         transfersWindow.start();
         summaryView.start();
         auditViews.start();
+        inspector.start();
         behaviourView.start();
         recurringView.start();
         importBar.start(new ImportResultMapper(messages, formats, labels, codes), this::importFinished);
@@ -276,6 +298,33 @@ final class MainWindow {
             case AccountNode account -> messages.get("filters.chip.account", account.label());
         };
         activeFilters.setScope(mode == ViewMode.ACCOUNTS ? null : text);
+    }
+
+    private void inspectRow(MovementRowVm row) {
+        inspector.inspect(new MovementDetailQuery(row.movementId(), row.accountId(), row.date()));
+    }
+
+    /**
+     * Cross-filtering: takes the user to the movements of a range, limited to the inflows or the outflows when the
+     * kind says so. The range becomes the one of the top bar, and the year of the range is selected in the tree unless
+     * what is selected already is of that year.
+     */
+    private void jumpToMovements(LocalDate from, LocalDate to, FlowKind kind) {
+        inspector.hide();
+        filter.setCustom(from, to);
+        if (shown == null || shown.year() != from.getYear()) {
+            navigation.select(new YearNode(from.getYear()));
+        }
+        viewMenu.select(ViewMode.ACCOUNTS);
+        if (shown instanceof AccountNode) {
+            accountView.showMovementsTab();
+        } else {
+            yearView.showMovementsTab();
+        }
+        MovementDirection direction = kind == FlowKind.INCOME ? MovementDirection.INFLOWS
+                : kind == FlowKind.EXPENSE ? MovementDirection.OUTFLOWS : MovementDirection.ALL;
+        combinedMovements.applyDirection(direction);
+        accountMovements.applyDirection(direction);
     }
 
     /** Removes the account or institution limit by selecting the year of the current selection. */
@@ -627,9 +676,12 @@ final class MainWindow {
         dropHint.setMaxWidth(Double.MAX_VALUE);
         dropHint.setAlignment(Pos.CENTER);
 
-        VBox box = new VBox(8, dropHint, activeFilters.root(), centerHost);
+        // The inspector slides over the right side of the centre.
+        StackPane centerStack = new StackPane(centerHost, inspector.root());
+        StackPane.setAlignment(inspector.root(), Pos.CENTER_RIGHT);
+        VBox box = new VBox(8, dropHint, activeFilters.root(), centerStack);
         box.setPadding(new Insets(12, 0, 0, 0));
-        VBox.setVgrow(centerHost, Priority.ALWAYS);
+        VBox.setVgrow(centerStack, Priority.ALWAYS);
         return box;
     }
 }
