@@ -53,7 +53,7 @@ public final class MovementListBuilder {
             MovementView view = new MovementView(primary.movementId(), primary.accountId(), primary.date(),
                     primary.amount(), primary.description(), primary.balanceAfter(),
                     ordered.stream().map(StatementLine::source).toList(), primary.type(), primary.internalTransfer(),
-                    false);
+                    false, primary.categoryId());
             all.add(new Group(view, primary));
         }
         Set<UUID> anomalies = AnomalyDetector.anomalies(all.stream().map(Group::view).toList());

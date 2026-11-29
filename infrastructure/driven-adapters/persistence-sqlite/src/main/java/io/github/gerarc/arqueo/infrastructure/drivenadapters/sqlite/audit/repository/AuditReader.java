@@ -3,6 +3,7 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.audit.repos
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.audit.row.AuditDocumentRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.audit.row.AuditIssueRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.audit.row.FlaggedRow;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.EffectiveClassification;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -21,10 +22,10 @@ public final class AuditReader {
                     + " WHERE ms.movement_id = m.id AND ms.deleted_at IS NULL AND s.deleted_at IS NULL"
                     + " AND d.deleted_at IS NULL AND d.status = 'IMPORTED'";
     private static final String FLAGGED_COLUMNS =
-            "SELECT m.account_id, m.booking_date, m.amount, m.currency, m.type,"
+            "SELECT m.account_id, m.booking_date, m.amount, m.currency, " + EffectiveClassification.TYPE + ","
                     + " COALESCE((SELECT ms.description" + LIVE_SOURCE
                     + " ORDER BY s.period_from, d.sha256, ms.row_ordinal LIMIT 1), '')"
-                    + " FROM movement m WHERE m.deleted_at IS NULL";
+                    + " FROM movement m" + EffectiveClassification.JOIN + " WHERE m.deleted_at IS NULL";
 
     private final Connection connection;
 
@@ -61,7 +62,7 @@ public final class AuditReader {
     /** Live movements of the inclusive range (ISO dates) typed UNCLASSIFIED that have a live source. */
     public List<FlaggedRow> findUnclassified(String from, String to) {
         return Jdbc.query(connection,
-                FLAGGED_COLUMNS + " AND m.type = 'UNCLASSIFIED' AND m.booking_date >= ? AND m.booking_date <= ?"
+                FLAGGED_COLUMNS + " AND " + EffectiveClassification.TYPE + " = 'UNCLASSIFIED' AND m.booking_date >= ? AND m.booking_date <= ?"
                         + " AND EXISTS (SELECT 1" + LIVE_SOURCE + ") ORDER BY m.booking_date DESC, m.id",
                 AuditReader::flagged, from, to);
     }

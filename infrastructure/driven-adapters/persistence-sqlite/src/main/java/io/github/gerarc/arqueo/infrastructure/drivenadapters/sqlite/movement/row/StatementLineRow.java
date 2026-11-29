@@ -21,5 +21,6 @@ public record StatementLineRow(
         int page,
         int line,
         String type,
-        boolean internalTransfer) {
+        boolean internalTransfer,
+        String categoryId) {
 }

@@ -22,6 +22,7 @@ import java.util.UUID;
  * @param type             its type ({@code UNCLASSIFIED} until classification exists)
  * @param internalTransfer whether it is one side of an active internal transfer
  * @param anomaly          whether its amount is unusually large for its kind (ADR 0027)
+ * @param categoryId       its effective category, when it has one
  */
 public record MovementView(
         UUID movementId,
@@ -33,7 +34,8 @@ public record MovementView(
         List<SourceRef> sources,
         TransactionType type,
         boolean internalTransfer,
-        boolean anomaly) {
+        boolean anomaly,
+        Optional<UUID> categoryId) {
 
     public MovementView {
         Objects.requireNonNull(movementId, "movementId");
@@ -43,22 +45,31 @@ public record MovementView(
         Objects.requireNonNull(description, "description");
         Objects.requireNonNull(balanceAfter, "balanceAfter");
         Objects.requireNonNull(type, "type");
+        Objects.requireNonNull(categoryId, "categoryId");
         sources = List.copyOf(sources);
         if (sources.isEmpty()) {
             throw new IllegalArgumentException("a movement has at least one source");
         }
     }
 
+    /** A movement with a type and no category. */
+    public MovementView(UUID movementId, UUID accountId, LocalDate date, Money amount, String description,
+            Optional<Money> balanceAfter, List<SourceRef> sources, TransactionType type, boolean internalTransfer,
+            boolean anomaly) {
+        this(movementId, accountId, date, amount, description, balanceAfter, sources, type, internalTransfer, anomaly,
+                Optional.empty());
+    }
+
     /** An unclassified movement that is not part of an internal transfer and is not an anomaly. */
     public MovementView(UUID movementId, UUID accountId, LocalDate date, Money amount, String description,
             Optional<Money> balanceAfter, List<SourceRef> sources) {
         this(movementId, accountId, date, amount, description, balanceAfter, sources, TransactionType.UNCLASSIFIED,
-                false, false);
+                false, false, Optional.empty());
     }
 
     /** The same movement marked (or not) as an anomaly. */
     public MovementView withAnomaly(boolean value) {
         return new MovementView(movementId, accountId, date, amount, description, balanceAfter, sources, type,
-                internalTransfer, value);
+                internalTransfer, value, categoryId);
     }
 }

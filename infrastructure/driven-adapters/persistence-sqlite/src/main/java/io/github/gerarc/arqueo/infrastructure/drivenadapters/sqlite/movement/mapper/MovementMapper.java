@@ -32,7 +32,8 @@ public final class MovementMapper {
                 balance,
                 new SourceRef(row.sha256(), row.page(), row.line()),
                 TransactionType.valueOf(row.type()),
-                row.internalTransfer());
+                row.internalTransfer(),
+                Optional.ofNullable(row.categoryId()).map(UUID::fromString));
     }
 
     private static Money money(String amount, String currency) {

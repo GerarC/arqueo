@@ -1,5 +1,36 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition;
 
+import io.github.gerarc.arqueo.application.classification.usecase.ApplyClassificationRulesUseCase;
+import io.github.gerarc.arqueo.application.classification.usecase.ClassifyMovementUseCase;
+import io.github.gerarc.arqueo.application.classification.usecase.CreateCategoryUseCase;
+import io.github.gerarc.arqueo.application.classification.usecase.CreateClassificationRuleUseCase;
+import io.github.gerarc.arqueo.application.classification.usecase.DeleteClassificationRuleUseCase;
+import io.github.gerarc.arqueo.application.classification.usecase.GetClassificationSummaryUseCase;
+import io.github.gerarc.arqueo.application.classification.usecase.ListCategoriesUseCase;
+import io.github.gerarc.arqueo.application.classification.usecase.ListClassificationRulesUseCase;
+import io.github.gerarc.arqueo.application.classification.usecase.ListUnclassifiedMovementsUseCase;
+import io.github.gerarc.arqueo.application.classification.usecase.ReorderClassificationRulesUseCase;
+import io.github.gerarc.arqueo.application.classification.usecase.SeedDefaultClassificationUseCase;
+import io.github.gerarc.arqueo.application.classification.usecase.UpdateClassificationRuleUseCase;
+import io.github.gerarc.arqueo.domain.classification.api.ApplyClassificationRulesServicePort;
+import io.github.gerarc.arqueo.domain.classification.api.ClassifyMovementServicePort;
+import io.github.gerarc.arqueo.domain.classification.api.CreateCategoryServicePort;
+import io.github.gerarc.arqueo.domain.classification.api.CreateClassificationRuleServicePort;
+import io.github.gerarc.arqueo.domain.classification.api.DeleteClassificationRuleServicePort;
+import io.github.gerarc.arqueo.domain.classification.api.GetClassificationSummaryServicePort;
+import io.github.gerarc.arqueo.domain.classification.api.ListCategoriesServicePort;
+import io.github.gerarc.arqueo.domain.classification.api.ListClassificationRulesServicePort;
+import io.github.gerarc.arqueo.domain.classification.api.ListUnclassifiedMovementsServicePort;
+import io.github.gerarc.arqueo.domain.classification.api.ReorderClassificationRulesServicePort;
+import io.github.gerarc.arqueo.domain.classification.api.SeedDefaultClassificationServicePort;
+import io.github.gerarc.arqueo.domain.classification.api.UpdateClassificationRuleServicePort;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.adapter.CategoryCommandAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.adapter.CategoryQueryAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.adapter.ClassificationRuleCommandAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.adapter.ClassificationRuleQueryAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.adapter.DefaultClassificationCommandAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.adapter.MovementClassificationCommandAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.adapter.MovementClassificationQueryAdapter;
 import io.github.gerarc.arqueo.application.account.usecase.LinkPreviousAccountUseCase;
 import io.github.gerarc.arqueo.application.account.usecase.UpdateAccountAliasUseCase;
 import io.github.gerarc.arqueo.application.analytics.usecase.GetBehaviourReportUseCase;
@@ -86,6 +117,18 @@ public final class ArqueoComposition {
     private final GetMovementDetailServicePort movementDetail;
     private final ListAllMovementsServicePort listAllMovements;
     private final ExportTableServicePort exportTable;
+    private final ApplyClassificationRulesServicePort applyClassificationRules;
+    private final ClassifyMovementServicePort classifyMovement;
+    private final CreateCategoryServicePort createCategory;
+    private final CreateClassificationRuleServicePort createClassificationRule;
+    private final DeleteClassificationRuleServicePort deleteClassificationRule;
+    private final GetClassificationSummaryServicePort getClassificationSummary;
+    private final ListCategoriesServicePort listCategories;
+    private final ListClassificationRulesServicePort listClassificationRules;
+    private final ListUnclassifiedMovementsServicePort listUnclassifiedMovements;
+    private final ReorderClassificationRulesServicePort reorderClassificationRules;
+    private final SeedDefaultClassificationServicePort seedDefaultClassification;
+    private final UpdateClassificationRuleServicePort updateClassificationRule;
 
     /**
      * Opens (and migrates) the database and wires the use cases.
@@ -104,6 +147,35 @@ public final class ArqueoComposition {
         TransferMatchCommandAdapter transferCommands = new TransferMatchCommandAdapter(database);
         TransferMatchQueryAdapter transferQueries = new TransferMatchQueryAdapter(database);
 
+        CategoryQueryAdapter categoryQueries = new CategoryQueryAdapter(database);
+        CategoryCommandAdapter categoryCommands = new CategoryCommandAdapter(database);
+        ClassificationRuleQueryAdapter ruleQueries = new ClassificationRuleQueryAdapter(database);
+        ClassificationRuleCommandAdapter ruleCommands = new ClassificationRuleCommandAdapter(database);
+        MovementClassificationQueryAdapter classificationQueries = new MovementClassificationQueryAdapter(database);
+        MovementClassificationCommandAdapter classificationCommands =
+                new MovementClassificationCommandAdapter(database);
+
+        this.applyClassificationRules = new ApplyClassificationRulesUseCase(ruleQueries, classificationQueries,
+                classificationCommands, ClockPort.system());
+        this.classifyMovement = new ClassifyMovementUseCase(classificationCommands, classificationQueries,
+                categoryQueries, applyClassificationRules, ClockPort.system());
+        this.createCategory = new CreateCategoryUseCase(categoryCommands, ClockPort.system());
+        this.createClassificationRule = new CreateClassificationRuleUseCase(ruleCommands, ruleQueries,
+                categoryQueries, applyClassificationRules, ClockPort.system());
+        this.updateClassificationRule = new UpdateClassificationRuleUseCase(ruleCommands, ruleQueries,
+                categoryQueries, applyClassificationRules, ClockPort.system());
+        this.deleteClassificationRule = new DeleteClassificationRuleUseCase(ruleCommands, ruleQueries,
+                applyClassificationRules, ClockPort.system());
+        this.reorderClassificationRules = new ReorderClassificationRulesUseCase(ruleCommands, ruleQueries,
+                applyClassificationRules, ClockPort.system());
+        this.listClassificationRules = new ListClassificationRulesUseCase(ruleQueries);
+        this.listCategories = new ListCategoriesUseCase(categoryQueries);
+        this.listUnclassifiedMovements = new ListUnclassifiedMovementsUseCase(classificationQueries);
+        this.getClassificationSummary = new GetClassificationSummaryUseCase(classificationQueries);
+        this.seedDefaultClassification = new SeedDefaultClassificationUseCase(categoryQueries,
+                new DefaultClassificationCommandAdapter(database), applyClassificationRules, ClockPort.system());
+        // The predefined categories and rules are inserted once, the first time this database is opened.
+        seedDefaultClassification.seedDefaultClassification();
         this.detectInternalTransfers =
                 new DetectInternalTransfersUseCase(transferCommands, transferQueries, ClockPort.system());
         this.importStatements = new ImportStatementsUseCase(
@@ -113,7 +185,8 @@ public final class ArqueoComposition {
                 parserRegistry(),
                 documentCommands,
                 ClockPort.system(),
-                detectInternalTransfers);
+                detectInternalTransfers,
+                applyClassificationRules);
         this.coverage = new GetCoverageReportUseCase(statementQueries, documentQueries);
         this.listYears = new ListYearsUseCase(statementQueries, accountQueries);
         this.yearOverview = new GetYearOverviewUseCase(statementQueries, documentQueries, accountQueries);
@@ -212,5 +285,53 @@ public final class ArqueoComposition {
 
     public GetSummaryReportServicePort summaryReport() {
         return summaryReport;
+    }
+
+    public ApplyClassificationRulesServicePort applyClassificationRules() {
+        return applyClassificationRules;
+    }
+
+    public ClassifyMovementServicePort classifyMovement() {
+        return classifyMovement;
+    }
+
+    public CreateCategoryServicePort createCategory() {
+        return createCategory;
+    }
+
+    public CreateClassificationRuleServicePort createClassificationRule() {
+        return createClassificationRule;
+    }
+
+    public DeleteClassificationRuleServicePort deleteClassificationRule() {
+        return deleteClassificationRule;
+    }
+
+    public GetClassificationSummaryServicePort getClassificationSummary() {
+        return getClassificationSummary;
+    }
+
+    public ListCategoriesServicePort listCategories() {
+        return listCategories;
+    }
+
+    public ListClassificationRulesServicePort listClassificationRules() {
+        return listClassificationRules;
+    }
+
+    public ListUnclassifiedMovementsServicePort listUnclassifiedMovements() {
+        return listUnclassifiedMovements;
+    }
+
+    public ReorderClassificationRulesServicePort reorderClassificationRules() {
+        return reorderClassificationRules;
+    }
+
+    public SeedDefaultClassificationServicePort seedDefaultClassification() {
+        return seedDefaultClassification;
+    }
+
+    public UpdateClassificationRuleServicePort updateClassificationRule() {
+        return updateClassificationRule;
     }
 }

@@ -26,6 +26,7 @@ import java.util.UUID;
  * @param source           page and line in the file
  * @param type             type of the movement ({@code UNCLASSIFIED} until classification exists)
  * @param internalTransfer whether the movement is one side of an active internal transfer
+ * @param categoryId       effective category of the movement, when it has one
  */
 public record StatementLine(
         UUID statementId,
@@ -41,7 +42,8 @@ public record StatementLine(
         Optional<Money> balanceAfter,
         SourceRef source,
         TransactionType type,
-        boolean internalTransfer) {
+        boolean internalTransfer,
+        Optional<UUID> categoryId) {
 
     public StatementLine {
         Objects.requireNonNull(statementId, "statementId");
@@ -56,6 +58,15 @@ public record StatementLine(
         Objects.requireNonNull(balanceAfter, "balanceAfter");
         Objects.requireNonNull(source, "source");
         Objects.requireNonNull(type, "type");
+        Objects.requireNonNull(categoryId, "categoryId");
+    }
+
+    /** A line with a type and no category. */
+    public StatementLine(UUID statementId, UUID documentId, String sha256, LocalDate periodFrom, int rowOrdinal,
+            UUID movementId, UUID accountId, LocalDate date, Money amount, String description,
+            Optional<Money> balanceAfter, SourceRef source, TransactionType type, boolean internalTransfer) {
+        this(statementId, documentId, sha256, periodFrom, rowOrdinal, movementId, accountId, date, amount,
+                description, balanceAfter, source, type, internalTransfer, Optional.empty());
     }
 
     /** A line of a movement that is unclassified and not part of an internal transfer. */
@@ -63,6 +74,6 @@ public record StatementLine(
             UUID movementId, UUID accountId, LocalDate date, Money amount, String description,
             Optional<Money> balanceAfter, SourceRef source) {
         this(statementId, documentId, sha256, periodFrom, rowOrdinal, movementId, accountId, date, amount,
-                description, balanceAfter, source, TransactionType.UNCLASSIFIED, false);
+                description, balanceAfter, source, TransactionType.UNCLASSIFIED, false, Optional.empty());
     }
 }
