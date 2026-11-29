@@ -227,6 +227,9 @@ public final class TaxController {
         cancelEdit.setOnAction(event -> leaveEdit());
         refreshFormState();
 
+        Button import220 = new Button(messages.get("tax.entries.import220"));
+        import220.setMaxWidth(Double.MAX_VALUE);
+        import220.setOnAction(event -> importCertificate());
         Button form220 = new Button(messages.get("tax.entries.form220"));
         form220.setMaxWidth(Double.MAX_VALUE);
         form220.setOnAction(event -> loadForm220());
@@ -237,7 +240,7 @@ public final class TaxController {
                 fieldLabel("tax.entries.amount"), new HBox(8, amount, currency),
                 fieldLabel("tax.entries.reference"), reference,
                 new HBox(8, submit, cancelEdit),
-                new Label(""), form220);
+                new Label(""), import220, form220);
         HBox.setHgrow(amount, Priority.ALWAYS);
         form.setPrefWidth(FORM_WIDTH);
         form.setMinWidth(FORM_WIDTH);
@@ -331,6 +334,25 @@ public final class TaxController {
             presenter.updateEntry(new UpdateTaxEntryCommand(editingId, year.getValue(), blockBox.getValue(),
                     concept.getText(), money, reference.getText()), done, this::showError);
         }
+    }
+
+    /** Reads a form 220 PDF, stores its figures as entries and moves the window to the year it certifies. */
+    private void importCertificate() {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle(messages.get("tax.import220.title"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(messages.get("tax.import220.filter"), "*.pdf"));
+        java.io.File chosen = chooser.showOpenDialog(stage);
+        if (chosen == null) {
+            return;
+        }
+        presenter.importCertificate(chosen.toPath(), result -> {
+            toasts.show(messages.get("tax.import220.done", result.entries(), result.year()), Tone.SUCCESS);
+            if (year.getValue() != result.year()) {
+                year.getValueFactory().setValue(result.year());
+            } else {
+                reload();
+            }
+        }, this::showError);
     }
 
     /** Asks for the figures of the employer certificate (form 220) and adds each one as an entry. */

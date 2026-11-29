@@ -89,7 +89,9 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.ba
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.BancolombiaFundParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.BancolombiaSavingsParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.NuAccountParser;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.certificate.Form220Parser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.NuCardParser;
+import io.github.gerarc.arqueo.application.certificate.usecase.ImportIncomeCertificateUseCase;
 import io.github.gerarc.arqueo.application.tax.usecase.AddTaxEntryUseCase;
 import io.github.gerarc.arqueo.application.tax.usecase.EvaluateFilingObligationUseCase;
 import io.github.gerarc.arqueo.application.tax.usecase.GetEquityReportUseCase;
@@ -104,6 +106,7 @@ import io.github.gerarc.arqueo.application.tax.usecase.SetTaxBracketsUseCase;
 import io.github.gerarc.arqueo.application.tax.usecase.SetTaxParameterUseCase;
 import io.github.gerarc.arqueo.application.tax.usecase.SetTrmUseCase;
 import io.github.gerarc.arqueo.application.tax.usecase.UpdateTaxEntryUseCase;
+import io.github.gerarc.arqueo.domain.certificate.api.ImportIncomeCertificateServicePort;
 import io.github.gerarc.arqueo.domain.tax.api.AddTaxEntryServicePort;
 import io.github.gerarc.arqueo.domain.tax.api.GetTaxParametersServicePort;
 import io.github.gerarc.arqueo.domain.tax.api.GetTaxReportServicePort;
@@ -152,6 +155,7 @@ public final class ArqueoComposition {
     private final UpdateTaxEntryServicePort updateTaxEntry;
     private final SetTaxBracketsServicePort setTaxBrackets;
     private final SetTrmServicePort setTrm;
+    private final ImportIncomeCertificateServicePort importIncomeCertificate;
     private final LoadSuggestedTaxBracketsServicePort loadSuggestedBrackets;
     private final RemoveTaxEntryServicePort removeTaxEntry;
     private final Path taxDirectory;
@@ -263,6 +267,8 @@ public final class ArqueoComposition {
         this.updateTaxEntry = new UpdateTaxEntryUseCase(taxEntryCommands, ClockPort.system());
         this.setTaxBrackets = new SetTaxBracketsUseCase(taxFiles);
         this.setTrm = new SetTrmUseCase(taxFiles);
+        this.importIncomeCertificate = new ImportIncomeCertificateUseCase(new PdfBoxTextExtractor(),
+                new Form220Parser(), taxEntryQueries, taxEntryCommands, ClockPort.system());
         this.loadSuggestedBrackets = new LoadSuggestedTaxBracketsUseCase(taxFiles, setTaxBrackets);
         this.taxReport = new GetTaxReportUseCase(taxParameters,
                 new EvaluateFilingObligationUseCase(statementQueries, analyticsQueries, taxEntryQueries, taxFiles),
@@ -363,6 +369,10 @@ public final class ArqueoComposition {
 
     public SetTrmServicePort setTrm() {
         return setTrm;
+    }
+
+    public ImportIncomeCertificateServicePort importIncomeCertificate() {
+        return importIncomeCertificate;
     }
 
     public LoadSuggestedTaxBracketsServicePort loadSuggestedBrackets() {

@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.presenter;
 
+import io.github.gerarc.arqueo.domain.certificate.api.ImportIncomeCertificateServicePort;
+import io.github.gerarc.arqueo.domain.certificate.model.CertificateImport;
 import io.github.gerarc.arqueo.domain.export.api.ExportTableServicePort;
 import io.github.gerarc.arqueo.domain.export.model.TabularExport;
 import io.github.gerarc.arqueo.domain.tax.api.AddTaxEntryServicePort;
@@ -35,6 +37,7 @@ public final class TaxPresenter {
     private final SetTaxBracketsServicePort setBrackets;
     private final LoadSuggestedTaxBracketsServicePort suggestedBrackets;
     private final SetTrmServicePort setTrm;
+    private final ImportIncomeCertificateServicePort importCertificate;
     private final AddTaxEntryServicePort addEntry;
     private final UpdateTaxEntryServicePort updateEntry;
     private final RemoveTaxEntryServicePort removeEntry;
@@ -45,7 +48,7 @@ public final class TaxPresenter {
 
     public TaxPresenter(GetTaxReportServicePort report, SetTaxParameterServicePort setParameter,
             SetTaxBracketsServicePort setBrackets, LoadSuggestedTaxBracketsServicePort suggestedBrackets,
-            SetTrmServicePort setTrm, AddTaxEntryServicePort addEntry,
+            SetTrmServicePort setTrm, ImportIncomeCertificateServicePort importCertificate, AddTaxEntryServicePort addEntry,
             UpdateTaxEntryServicePort updateEntry, RemoveTaxEntryServicePort removeEntry, ExportTableServicePort exporter,
             Path folder, Executor background, Executor ui) {
         this.report = Objects.requireNonNull(report, "report");
@@ -53,6 +56,7 @@ public final class TaxPresenter {
         this.setBrackets = Objects.requireNonNull(setBrackets, "setBrackets");
         this.suggestedBrackets = Objects.requireNonNull(suggestedBrackets, "suggestedBrackets");
         this.setTrm = Objects.requireNonNull(setTrm, "setTrm");
+        this.importCertificate = Objects.requireNonNull(importCertificate, "importCertificate");
         this.addEntry = Objects.requireNonNull(addEntry, "addEntry");
         this.updateEntry = Objects.requireNonNull(updateEntry, "updateEntry");
         this.removeEntry = Objects.requireNonNull(removeEntry, "removeEntry");
@@ -84,6 +88,11 @@ public final class TaxPresenter {
     public void loadSuggestedBrackets(int year, Runnable onSuccess, Consumer<ErrorVm> onError) {
         BackgroundCalls.run(background, ui, () -> suggestedBrackets.loadSuggestedTaxBrackets(year),
                 ignored -> onSuccess.run(), fail(onError));
+    }
+
+    public void importCertificate(Path file, Consumer<CertificateImport> onSuccess, Consumer<ErrorVm> onError) {
+        BackgroundCalls.run(background, ui, () -> importCertificate.importIncomeCertificate(file), onSuccess,
+                fail(onError));
     }
 
     public void setTrm(SetTrmCommand command, Runnable onSuccess, Consumer<ErrorVm> onError) {
