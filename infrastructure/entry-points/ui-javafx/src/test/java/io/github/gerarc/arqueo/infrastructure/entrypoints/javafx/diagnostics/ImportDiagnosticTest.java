@@ -86,7 +86,8 @@ class ImportDiagnosticTest {
         assertThat(stdout().lines()).containsExactly(
                 "Totals: files=0 imported=0 alreadyImported=0 failed=0 unsupported=0",
                 "Coverage: accounts=0",
-                "Rejected documents: 0");
+                "Rejected documents: 0",
+                "Internal transfers: created=0 active=0");
         assertThat(stderr()).isEmpty();
     }
 

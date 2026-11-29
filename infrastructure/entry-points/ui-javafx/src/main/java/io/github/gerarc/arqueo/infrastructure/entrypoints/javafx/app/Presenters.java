@@ -9,6 +9,9 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.prese
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter.QueryMovementsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.ListYearsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.presenter.GetYearOverviewPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.presenter.DetectInternalTransfersPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.presenter.ListInternalTransfersPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.presenter.RemoveInternalTransferPresenter;
 import java.util.concurrent.Executor;
 
 /**
@@ -24,7 +27,10 @@ record Presenters(
         GetAccountDocumentsPresenter documents,
         UpdateAccountAliasPresenter alias,
         LinkPreviousAccountPresenter link,
-        ImportStatementsPresenter importing) {
+        ImportStatementsPresenter importing,
+        ListInternalTransfersPresenter transfersList,
+        DetectInternalTransfersPresenter transfersDetect,
+        RemoveInternalTransferPresenter transfersRemove) {
 
     static Presenters create(ArqueoComposition composition, Executor background, Executor ui) {
         return new Presenters(
@@ -36,6 +42,9 @@ record Presenters(
                 new GetAccountDocumentsPresenter(composition.yearOverview(), background, ui),
                 new UpdateAccountAliasPresenter(composition.updateAccountAlias(), background, ui),
                 new LinkPreviousAccountPresenter(composition.linkPreviousAccount(), background, ui),
-                new ImportStatementsPresenter(composition.importStatements(), background, ui));
+                new ImportStatementsPresenter(composition.importStatements(), background, ui),
+                new ListInternalTransfersPresenter(composition.listInternalTransfers(), background, ui),
+                new DetectInternalTransfersPresenter(composition.detectInternalTransfers(), background, ui),
+                new RemoveInternalTransferPresenter(composition.removeInternalTransfer(), background, ui));
     }
 }

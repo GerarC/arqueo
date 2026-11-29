@@ -33,6 +33,7 @@ import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
 import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
+import io.github.gerarc.arqueo.domain.transfer.api.DetectInternalTransfersServicePort;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -61,6 +62,7 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
     private final StatementParserRegistry registry;
     private final DocumentCommandPort documents;
     private final ClockPort clock;
+    private final DetectInternalTransfersServicePort transferDetection;
 
     public ImportStatementsUseCase(
             DocumentFileSource files,
@@ -68,13 +70,15 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
             PdfPasswordProvider passwords,
             StatementParserRegistry registry,
             DocumentCommandPort documents,
-            ClockPort clock) {
+            ClockPort clock,
+            DetectInternalTransfersServicePort transferDetection) {
         this.files = files;
         this.extractor = extractor;
         this.passwords = passwords;
         this.registry = registry;
         this.documents = documents;
         this.clock = clock;
+        this.transferDetection = transferDetection;
     }
 
     @Override
@@ -97,7 +101,22 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
             int number = position;
             notifyListener(() -> listener.fileFinished(number, file.path(), result));
         }
+        if (results.stream().anyMatch(FileImportResult.Imported.class::isInstance)) {
+            detectTransfers();
+        }
         return new ImportReport(results);
+    }
+
+    /**
+     * Runs once per batch, after every statement is stored (a transfer has two sides that may come from different
+     * files). It is idempotent and best effort: its failure never changes the import result.
+     */
+    private void detectTransfers() {
+        try {
+            transferDetection.detectInternalTransfers();
+        } catch (RuntimeException _) {
+            // detection is best effort
+        }
     }
 
     /** A faulty listener must never stop the batch. */

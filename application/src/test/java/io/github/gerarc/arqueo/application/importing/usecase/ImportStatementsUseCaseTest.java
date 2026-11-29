@@ -13,6 +13,7 @@ import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentImport;
+import io.github.gerarc.arqueo.domain.transfer.model.TransferDetectionResult;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentRejection;
 import io.github.gerarc.arqueo.domain.importing.model.ImportedStatement;
@@ -82,7 +83,8 @@ class ImportStatementsUseCaseTest {
 
     private ImportStatementsUseCase useCase(StatementParser... parsers) {
         return new ImportStatementsUseCase(files, extractor, PdfPasswordProvider.none(),
-                new StatementParserRegistry(List.of(parsers)), store, new FakeClock(NOW));
+                new StatementParserRegistry(List.of(parsers)), store, new FakeClock(NOW),
+                () -> new TransferDetectionResult(0, 0));
     }
 
     private static SourceFile pdf(Path path, String sha) {
@@ -494,7 +496,8 @@ class ImportStatementsUseCaseTest {
     private ImportStatementsUseCase useCaseWith(PdfTextExtractor extractor, DocumentCommandPort port,
             StatementParser... parsers) {
         return new ImportStatementsUseCase(files, extractor, PdfPasswordProvider.none(),
-                new StatementParserRegistry(List.of(parsers)), port, new FakeClock(NOW));
+                new StatementParserRegistry(List.of(parsers)), port, new FakeClock(NOW),
+                () -> new TransferDetectionResult(0, 0));
     }
 
     /** Throws for the first file only, and returns the prepared document for the second one. */
