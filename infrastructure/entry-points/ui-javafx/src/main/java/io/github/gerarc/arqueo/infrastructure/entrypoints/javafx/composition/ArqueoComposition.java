@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition;
 
 import io.github.gerarc.arqueo.application.account.usecase.LinkPreviousAccountUseCase;
 import io.github.gerarc.arqueo.application.account.usecase.UpdateAccountAliasUseCase;
+import io.github.gerarc.arqueo.application.analytics.usecase.GetSummaryReportUseCase;
 import io.github.gerarc.arqueo.application.coverage.usecase.GetCoverageReportUseCase;
 import io.github.gerarc.arqueo.application.coverage.usecase.GetYearOverviewUseCase;
 import io.github.gerarc.arqueo.application.coverage.usecase.ListYearsUseCase;
@@ -14,6 +15,7 @@ import io.github.gerarc.arqueo.application.transfer.usecase.ListInternalTransfer
 import io.github.gerarc.arqueo.application.transfer.usecase.RemoveInternalTransferUseCase;
 import io.github.gerarc.arqueo.domain.account.api.LinkPreviousAccountServicePort;
 import io.github.gerarc.arqueo.domain.account.api.UpdateAccountAliasServicePort;
+import io.github.gerarc.arqueo.domain.analytics.api.GetSummaryReportServicePort;
 import io.github.gerarc.arqueo.domain.coverage.api.GetCoverageReportServicePort;
 import io.github.gerarc.arqueo.domain.coverage.api.GetYearOverviewServicePort;
 import io.github.gerarc.arqueo.domain.coverage.api.ListYearsServicePort;
@@ -29,6 +31,7 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.a
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.source.adapter.PdfFileSourceAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.account.adapter.AccountCommandAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.account.adapter.AccountQueryAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.analytics.adapter.AnalyticsQueryAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.adapter.DocumentCommandAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.adapter.DocumentQueryAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.adapter.MovementQueryAdapter;
@@ -62,6 +65,7 @@ public final class ArqueoComposition {
     private final DetectInternalTransfersServicePort detectInternalTransfers;
     private final ListInternalTransfersServicePort listInternalTransfers;
     private final RemoveInternalTransferServicePort removeInternalTransfer;
+    private final GetSummaryReportServicePort summaryReport;
 
     /**
      * Opens (and migrates) the database and wires the use cases.
@@ -100,6 +104,7 @@ public final class ArqueoComposition {
         this.listInternalTransfers = new ListInternalTransfersUseCase(transferQueries);
         this.removeInternalTransfer =
                 new RemoveInternalTransferUseCase(transferCommands, transferQueries, ClockPort.system());
+        this.summaryReport = new GetSummaryReportUseCase(new AnalyticsQueryAdapter(database));
     }
 
     /** The statement strategies are listed here and nowhere else (ADR 0012). */
@@ -151,5 +156,9 @@ public final class ArqueoComposition {
 
     public RemoveInternalTransferServicePort removeInternalTransfer() {
         return removeInternalTransfer;
+    }
+
+    public GetSummaryReportServicePort summaryReport() {
+        return summaryReport;
     }
 }

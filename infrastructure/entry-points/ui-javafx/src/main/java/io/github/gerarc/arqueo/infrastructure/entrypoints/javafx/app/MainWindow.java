@@ -32,9 +32,12 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.view
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavigationVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.controller.YearOverviewController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.mapper.YearOverviewMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.controller.SummaryController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.mapper.SummaryMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.controller.InternalTransfersController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.mapper.InternalTransferMapper;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
+import io.github.gerarc.arqueo.uikit.component.molecule.NavMenu;
 import io.github.gerarc.arqueo.uikit.component.template.AppShell;
 import io.github.gerarc.arqueo.uikit.component.molecule.DropOverlay;
 import io.github.gerarc.arqueo.uikit.util.window.WindowChrome;
@@ -58,6 +61,7 @@ import javafx.scene.Parent;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Separator;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -74,6 +78,9 @@ import javafx.util.StringConverter;
  * change builds a new instance, which attaches to the same presenters and selection state.
  */
 final class MainWindow {
+
+    /** What the centre area shows: the selection of the tree, or the summary of the global filter. */
+    private enum ViewMode { ACCOUNTS, SUMMARY }
 
     private final Messages messages;
     private final EnumLabels labels;
@@ -94,6 +101,9 @@ final class MainWindow {
     private final AccountAliasController aliasDialog;
     private final AccountLinkController linkDialog;
     private final InternalTransfersController transfersWindow;
+    private final SummaryController summaryView;
+    private ViewMode mode = ViewMode.ACCOUNTS;
+    private List<javafx.scene.Node> accountsCenter = List.of();
     private NavNode shown;
     private CompletableFuture<Void> navigationRefresh;
     private NavNode restoreTarget;
@@ -137,6 +147,10 @@ final class MainWindow {
                 presenters.transfersDetect(), presenters.transfersRemove(),
                 new InternalTransferMapper(messages, formats, this::accountLabel), this::ownerWindow);
 
+        transfersWindow.onMatchesChanged(this::reloadSummary);
+        summaryView = new SummaryController(messages, formats,
+                new SummaryMapper(messages, formats, this::accountLabel), presenters.summary());
+
         importBar = new ImportBarController(messages, presenters.importing(), this::ownerWindow);
         filterBar = new FilterBarController(messages, filter);
 
@@ -159,6 +173,7 @@ final class MainWindow {
         aliasDialog.start();
         linkDialog.start();
         transfersWindow.start();
+        summaryView.start();
         importBar.start(new ImportResultMapper(messages, formats, labels, codes), this::importFinished);
         // The views obey the global filter: they get its current state now and every later change.
         applyFilter();
@@ -198,6 +213,29 @@ final class MainWindow {
         presenters.balance().setGlobalRange(range);
         Currency currency = filter.currencyProperty().get();
         balanceChart.preferCurrency(currency == null ? null : currency.getCurrencyCode());
+        reloadSummary();
+    }
+
+    /** Asks the summary for the currency and range of the global filter; only while it is the one on screen. */
+    private void reloadSummary() {
+        if (mode == ViewMode.SUMMARY) {
+            summaryView.load(filter.currencyProperty().get(), filter.toDateRange());
+        }
+    }
+
+    /** Swaps the centre between the accounts content and the summary, keeping what the accounts content was. */
+    private void modeChosen(ViewMode chosen) {
+        if (chosen == null || chosen == mode) {
+            return;
+        }
+        mode = chosen;
+        if (mode == ViewMode.SUMMARY) {
+            accountsCenter = List.copyOf(centerHost.getChildren());
+            centerHost.getChildren().setAll(summaryView.root());
+            reloadSummary();
+        } else {
+            centerHost.getChildren().setAll(accountsCenter);
+        }
     }
 
     // ------------------------------------------------------------------------ startup check
@@ -278,6 +316,11 @@ final class MainWindow {
                 }
             }
         }
+        if (mode == ViewMode.SUMMARY) {
+            // The selection still updates the accounts content, but the centre keeps showing the summary.
+            accountsCenter = List.copyOf(centerHost.getChildren());
+            centerHost.getChildren().setAll(summaryView.root());
+        }
     }
 
     /** Called with every new navigation: keeps the account choices of the table of the shown year in step. */
@@ -305,6 +348,7 @@ final class MainWindow {
         navigationRefresh = new CompletableFuture<>();
         navigation.load();
         refreshCurrencies();
+        reloadSummary();
         if (shown instanceof YearNode || shown instanceof InstitutionNode) {
             yearView.reload();
             presenters.combinedMovements().refresh();
@@ -431,7 +475,12 @@ final class MainWindow {
     private Region navigationPanel() {
         Label heading = new Label(messages.get("sidebar.title"));
         heading.getStyleClass().addAll("uk-muted", "arqueo-sidebar-title");
-        VBox nav = new VBox(8, heading, navigation.root());
+        Label viewsHeading = new Label(messages.get("sidebar.views"));
+        viewsHeading.getStyleClass().addAll("uk-muted", "arqueo-sidebar-title");
+        NavMenu<ViewMode> viewMenu = new NavMenu<>(List.of(ViewMode.values()),
+                value -> messages.get(value == ViewMode.ACCOUNTS ? "view.mode.accounts" : "view.mode.summary"));
+        viewMenu.selectedProperty().addListener((observable, previous, chosen) -> modeChosen(chosen));
+        VBox nav = new VBox(8, viewsHeading, viewMenu, new Separator(), heading, navigation.root());
         VBox.setVgrow(navigation.root(), Priority.ALWAYS);
         nav.getStyleClass().add("uk-side-panel");
         nav.setMinWidth(200);

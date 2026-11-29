@@ -10,6 +10,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.prese
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter.QueryMovementsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.ListYearsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.presenter.GetYearOverviewPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.presenter.GetSummaryReportPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.presenter.DetectInternalTransfersPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.presenter.ListInternalTransfersPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.presenter.RemoveInternalTransferPresenter;
@@ -32,7 +33,8 @@ record Presenters(
         ListInternalTransfersPresenter transfersList,
         DetectInternalTransfersPresenter transfersDetect,
         RemoveInternalTransferPresenter transfersRemove,
-        ListAvailableCurrenciesPresenter currencies) {
+        ListAvailableCurrenciesPresenter currencies,
+        GetSummaryReportPresenter summary) {
 
     static Presenters create(ArqueoComposition composition, Executor background, Executor ui) {
         return new Presenters(
@@ -48,6 +50,7 @@ record Presenters(
                 new ListInternalTransfersPresenter(composition.listInternalTransfers(), background, ui),
                 new DetectInternalTransfersPresenter(composition.detectInternalTransfers(), background, ui),
                 new RemoveInternalTransferPresenter(composition.removeInternalTransfer(), background, ui),
-                new ListAvailableCurrenciesPresenter(composition.listYears(), composition.yearOverview(), background, ui));
+                new ListAvailableCurrenciesPresenter(composition.listYears(), composition.yearOverview(), background, ui),
+                new GetSummaryReportPresenter(composition.summaryReport(), background, ui));
     }
 }

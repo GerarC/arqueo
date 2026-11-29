@@ -1,0 +1,52 @@
+package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmodel;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Currency;
+import java.util.List;
+
+/**
+ * What the summary view shows for one currency and range. Chart values are plain doubles (the charts need them); the
+ * amounts of the cards and tables stay {@link BigDecimal} so the view formats them with its own formats.
+ */
+public record SummaryVm(Currency currency, boolean empty, BigDecimal income, BigDecimal expense, BigDecimal net,
+        int internalCount, List<MonthVm> months, List<DayVm> days, List<PositionVm> positions,
+        List<RankedVm> outflows, List<RankedVm> inflows, List<KindVm> kinds) {
+
+    public SummaryVm {
+        months = List.copyOf(months);
+        days = List.copyOf(days);
+        positions = List.copyOf(positions);
+        outflows = List.copyOf(outflows);
+        inflows = List.copyOf(inflows);
+        kinds = List.copyOf(kinds);
+    }
+
+    /** One month: its label and its income, expense (negative) and net. */
+    public record MonthVm(String label, double income, double expense, double net) {
+    }
+
+    /** One day: income and the magnitude of the expense (both zero or more). */
+    public record DayVm(LocalDate date, double income, double expense) {
+    }
+
+    /** The cumulative net of one account, one point per month (dated on the last day of the month). */
+    public record PositionVm(String accountLabel, List<PointVm> points) {
+
+        public PositionVm {
+            points = List.copyOf(points);
+        }
+    }
+
+    /** One point of a position line. */
+    public record PointVm(LocalDate date, double value) {
+    }
+
+    /** A row of a top list. */
+    public record RankedVm(String dateText, String accountLabel, String description, BigDecimal amount) {
+    }
+
+    /** A row of the volume by kind table. */
+    public record KindVm(String kindLabel, int count, BigDecimal volume) {
+    }
+}

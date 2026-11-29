@@ -1,7 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics;
 
 import io.github.gerarc.arqueo.domain.account.model.Account;
+import io.github.gerarc.arqueo.domain.analytics.model.RankedMovement;
+import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
+import io.github.gerarc.arqueo.domain.analytics.model.SummaryReport;
 import io.github.gerarc.arqueo.domain.coverage.model.CoverageReport;
+import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.importing.model.ImportReport;
 import io.github.gerarc.arqueo.domain.importing.model.ImportRequest;
@@ -14,7 +18,9 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.AppDataD
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Currency;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +41,8 @@ public final class ImportDiagnostic {
 
     private static final String DB_OPTION = "--db";
     private static final String PROMPT_OPTION = "--prompt";
+    private static final String SUMMARY_OPTION = "--summary";
+    private static final int SUMMARY_TOP_SHOWN = 3;
 
     private ImportDiagnostic() {
     }
@@ -48,6 +56,7 @@ public final class ImportDiagnostic {
     static int run(String[] args, PrintStream out, PrintStream err) {
         Path database = null;
         boolean prompt = false;
+        Currency summaryCurrency = null;
         List<Path> sources = new ArrayList<>();
         for (int i = 0; i < args.length; i++) {
             String arg = args[i];
@@ -56,6 +65,15 @@ public final class ImportDiagnostic {
                     return usage(err);
                 }
                 database = Path.of(args[++i]);
+            } else if (SUMMARY_OPTION.equals(arg)) {
+                if (i + 1 >= args.length) {
+                    return usage(err);
+                }
+                try {
+                    summaryCurrency = Currency.getInstance(args[++i]);
+                } catch (IllegalArgumentException e) {
+                    return usage(err);
+                }
             } else if (PROMPT_OPTION.equals(arg)) {
                 prompt = true;
             } else if (arg.startsWith("--")) {
@@ -86,12 +104,36 @@ public final class ImportDiagnostic {
             ImportReportFormatter.formatTransfers(transfers,
                     app.listInternalTransfers().listInternalTransfers(OptionalInt.empty()), accounts)
                     .forEach(out::println);
+            if (summaryCurrency != null) {
+                SummaryReport summary = app.summaryReport().getSummaryReport(new SummaryQuery(summaryCurrency,
+                        new DateRange(LocalDate.of(1900, 1, 1), LocalDate.of(9999, 12, 31))));
+                printSummary(summary, out);
+            }
             return 0;
         } catch (RuntimeException e) {
             // Only the type: messages may carry paths.
             err.println("Unexpected failure: " + e.getClass().getSimpleName());
             return 2;
         }
+    }
+
+    /** Prints the summary figures only: no descriptions, no account ids. */
+    private static void printSummary(SummaryReport s, PrintStream out) {
+        out.println("Summary " + s.currency().getCurrencyCode());
+        out.println("  income=" + s.totals().income().amount() + " expense=" + s.totals().expense().amount()
+                + " net=" + s.totals().net().amount());
+        out.println("  months=" + s.monthly().size() + " days=" + s.daily().size()
+                + " internalCount=" + s.internalCount());
+        s.volumeByKind().forEach(v -> out.println("  " + v.kind() + " count=" + v.count()
+                + " volume=" + v.volume().amount()));
+        printTop("topOutflows", s.topOutflows(), out);
+        printTop("topInflows", s.topInflows(), out);
+    }
+
+    private static void printTop(String title, List<RankedMovement> rows, PrintStream out) {
+        out.println("  " + title);
+        rows.stream().limit(SUMMARY_TOP_SHOWN)
+                .forEach(r -> out.println("    " + r.date() + " " + r.amount().amount()));
     }
 
     private static int usage(PrintStream err) {

@@ -93,6 +93,34 @@
 .uk-segmented > .toggle-button { -fx-background-radius: 0; }
 .uk-segmented > .toggle-button:selected { -fx-background-color: -uk-color-info; -fx-text-fill: -color-fg-emphasis; }
 
+/* NavMenu */
+.uk-nav-menu { -fx-spacing: 2; }
+.uk-nav-item {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-padding: 8 12;
+    -fx-alignment: center-left;
+    -fx-text-fill: -color-fg-default;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 0 3;
+    -fx-border-radius: 8;
+}
+.uk-nav-item:hover { -fx-background-color: -uk-color-hover; }
+.uk-nav-item:selected,
+.uk-nav-item:selected:hover {
+    -fx-background-color: -uk-color-selection;
+    -fx-border-color: transparent transparent transparent -uk-color-info;
+}
+.uk-nav-item .uk-nav-label { -fx-text-fill: -color-fg-default; }
+.uk-nav-item:selected .uk-nav-label { -fx-text-fill: -uk-color-info; }
+.uk-nav-badge {
+    -fx-background-color: -uk-color-info-bg;
+    -fx-text-fill: -uk-color-info;
+    -fx-background-radius: 9;
+    -fx-padding: 0 7;
+    -fx-font-size: 11px;
+}
+
 /* DateRangePicker and toolbars */
 .uk-date-range { -fx-spacing: 8; -fx-alignment: center-left; }
 .uk-toolbar {

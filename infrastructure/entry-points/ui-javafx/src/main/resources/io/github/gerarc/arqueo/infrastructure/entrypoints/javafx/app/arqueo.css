@@ -18,3 +18,8 @@
 
 /* An undecorated window has no frame, so the root draws a thin one. */
 .arqueo-window-root { -fx-border-color: -uk-color-border; -fx-border-width: 1; }
+
+/* Summary view: padding of the scrolled content, a transparent scroll pane and the big KPI numbers. */
+.arqueo-summary { -fx-background-color: transparent; -fx-background: transparent; }
+.arqueo-summary-content { -fx-padding: 4 16 16 4; }
+.arqueo-kpi-value { -fx-font-size: 22px; -fx-font-weight: bold; }

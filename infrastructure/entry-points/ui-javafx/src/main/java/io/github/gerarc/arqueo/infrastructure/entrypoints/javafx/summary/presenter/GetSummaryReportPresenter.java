@@ -1,0 +1,91 @@
+package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.presenter;
+
+import io.github.gerarc.arqueo.domain.analytics.api.GetSummaryReportServicePort;
+import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
+import io.github.gerarc.arqueo.domain.analytics.model.SummaryReport;
+import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.mapper.SummaryMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmodel.SummaryVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
+import java.util.Currency;
+import java.util.Objects;
+import java.util.concurrent.Executor;
+
+/** Loads the summary report of one currency and range off the UI thread and keeps the last answer. */
+public final class GetSummaryReportPresenter {
+
+    /** What the screen must be able to show. */
+    public interface View {
+
+        void showLoading();
+
+        void showNoCurrency();
+
+        void showSummary(SummaryVm summary);
+
+        void showError(ErrorVm error);
+    }
+
+    private final GetSummaryReportServicePort service;
+    private final Executor background;
+    private final Executor ui;
+    private View view;
+    private SummaryMapper mapper;
+    private Currency currency;
+    private DateRange range;
+    private SummaryReport last;
+    private long request;
+
+    public GetSummaryReportPresenter(GetSummaryReportServicePort service, Executor background, Executor ui) {
+        this.service = Objects.requireNonNull(service, "service");
+        this.background = Objects.requireNonNull(background, "background");
+        this.ui = Objects.requireNonNull(ui, "ui");
+    }
+
+    /** Connects the (new) view and mapper and shows the last answer again, if there is one. */
+    public void attach(View newView, SummaryMapper newMapper) {
+        this.view = Objects.requireNonNull(newView, "view");
+        this.mapper = Objects.requireNonNull(newMapper, "mapper");
+        if (last != null) {
+            view.showSummary(mapper.map(last));
+        }
+    }
+
+    /** Loads the summary of the currency (null: none chosen) and range. */
+    public void load(Currency newCurrency, DateRange newRange) {
+        this.currency = newCurrency;
+        this.range = newRange;
+        run();
+    }
+
+    /** Loads the same currency and range again (after an import or a change of transfer matches). */
+    public void refresh() {
+        run();
+    }
+
+    private void run() {
+        long mine = ++request;
+        if (view == null) {
+            return;
+        }
+        if (currency == null || range == null) {
+            last = null;
+            view.showNoCurrency();
+            return;
+        }
+        SummaryQuery query = new SummaryQuery(currency, range);
+        view.showLoading();
+        BackgroundCalls.run(background, ui, () -> service.getSummaryReport(query), report -> {
+            if (mine == request) {
+                last = report;
+                view.showSummary(mapper.map(report));
+            }
+        }, error -> {
+            if (mine == request) {
+                view.showError(ErrorMapper.toErrorVm(error));
+            }
+        });
+    }
+}
