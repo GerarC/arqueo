@@ -136,13 +136,15 @@ public final class ImportBarController implements ImportStatementsPresenter.View
         return own;
     }
 
-    private void chooseFiles() {
+    /** Asks for PDF files and imports them. */
+    public void chooseFiles() {
         List<Path> chosen = FilePickers.openFiles(owner.get(), messages.get("import.dialog.files.title"),
                 messages.get("import.dialog.files.filter"), "pdf");
         presenter.importPaths(chosen);
     }
 
-    private void chooseFolder() {
+    /** Asks for a folder and imports the PDFs inside it. */
+    public void chooseFolder() {
         FilePickers.chooseDirectory(owner.get(), messages.get("import.dialog.folder.title"))
                 .ifPresent(folder -> presenter.importPaths(List.of(folder)));
     }

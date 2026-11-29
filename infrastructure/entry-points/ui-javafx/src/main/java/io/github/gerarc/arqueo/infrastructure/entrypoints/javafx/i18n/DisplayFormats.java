@@ -54,4 +54,10 @@ public final class DisplayFormats {
     public String date(LocalDate date) {
         return dateFormatter.format(date);
     }
+
+    /** The date with the name of the day of the week in front ("Monday, Jan 6, 2025"). */
+    public String dateWithWeekday(LocalDate date) {
+        return date.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, formatLocale) + ", "
+                + dateFormatter.format(date);
+    }
 }

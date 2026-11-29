@@ -13,6 +13,7 @@ public final class SegmentedToggle<T> extends HBox {
 
     private final ObjectProperty<T> selected = new SimpleObjectProperty<>(this, "selected");
     private final ToggleGroup group = new ToggleGroup();
+    private boolean clearing;
 
     public SegmentedToggle(List<T> items, Function<T, String> label) {
         getStyleClass().add("uk-segmented");
@@ -24,8 +25,8 @@ public final class SegmentedToggle<T> extends HBox {
         }
         group.selectedToggleProperty().addListener((observable, previous, current) -> {
             if (current == null) {
-                // Never leave the control without a selection: put the previous one back.
-                if (previous != null) {
+                // Never leave the control without a selection (unless asked): put the previous one back.
+                if (previous != null && !clearing) {
                     group.selectToggle(previous);
                 }
                 return;
@@ -45,6 +46,17 @@ public final class SegmentedToggle<T> extends HBox {
 
     public ObjectProperty<T> selectedProperty() {
         return selected;
+    }
+
+    /** Shows no segment as chosen (the value stands for something no segment names); a click selects one again. */
+    public void clearSelection() {
+        clearing = true;
+        try {
+            group.selectToggle(null);
+            selected.set(null);
+        } finally {
+            clearing = false;
+        }
     }
 
     public T getSelected() {

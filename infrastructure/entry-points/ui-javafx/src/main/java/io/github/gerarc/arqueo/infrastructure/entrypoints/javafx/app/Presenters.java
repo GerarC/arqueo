@@ -2,13 +2,21 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.presenter.LinkPreviousAccountPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.presenter.UpdateAccountAliasPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.presenter.GetAuditReportPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.presenter.GetBalanceHistoryPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.presenter.ClassificationPresenters;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.presenter.GetMovementDetailPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter.ExportMovementsPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.presenter.GetBehaviourReportPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.presenter.GetRecurringReportPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.presenter.GetAccountDocumentsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.ArqueoComposition;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.presenter.ListAvailableCurrenciesPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.presenter.ImportStatementsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter.QueryMovementsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.ListYearsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.presenter.GetYearOverviewPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.presenter.GetSummaryReportPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.presenter.DetectInternalTransfersPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.presenter.ListInternalTransfersPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.presenter.RemoveInternalTransferPresenter;
@@ -30,7 +38,15 @@ record Presenters(
         ImportStatementsPresenter importing,
         ListInternalTransfersPresenter transfersList,
         DetectInternalTransfersPresenter transfersDetect,
-        RemoveInternalTransferPresenter transfersRemove) {
+        RemoveInternalTransferPresenter transfersRemove,
+        ListAvailableCurrenciesPresenter currencies,
+        GetSummaryReportPresenter summary,
+        GetAuditReportPresenter audit,
+        GetBehaviourReportPresenter behaviour,
+        GetRecurringReportPresenter recurring,
+        GetMovementDetailPresenter movementDetail,
+        ExportMovementsPresenter exportMovements,
+        ClassificationPresenters classification) {
 
     static Presenters create(ArqueoComposition composition, Executor background, Executor ui) {
         return new Presenters(
@@ -45,6 +61,15 @@ record Presenters(
                 new ImportStatementsPresenter(composition.importStatements(), background, ui),
                 new ListInternalTransfersPresenter(composition.listInternalTransfers(), background, ui),
                 new DetectInternalTransfersPresenter(composition.detectInternalTransfers(), background, ui),
-                new RemoveInternalTransferPresenter(composition.removeInternalTransfer(), background, ui));
+                new RemoveInternalTransferPresenter(composition.removeInternalTransfer(), background, ui),
+                new ListAvailableCurrenciesPresenter(composition.listYears(), composition.yearOverview(), background, ui),
+                new GetSummaryReportPresenter(composition.summaryReport(), background, ui),
+                new GetAuditReportPresenter(composition.auditReport(), background, ui),
+                new GetBehaviourReportPresenter(composition.behaviourReport(), background, ui),
+                new GetRecurringReportPresenter(composition.recurringReport(), background, ui),
+                new GetMovementDetailPresenter(composition.movementDetail(), background, ui),
+                new ExportMovementsPresenter(composition.listAllMovements(), composition.exportTable(), background,
+                        ui),
+                ClassificationPresenters.create(composition, background, ui));
     }
 }

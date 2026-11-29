@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.application.importing.usecase;
 
+import io.github.gerarc.arqueo.domain.classification.api.ApplyClassificationRulesServicePort;
+import io.github.gerarc.arqueo.domain.classification.model.ApplyResult;
 import io.github.gerarc.arqueo.domain.importing.utils.FailureParams;
 import io.github.gerarc.arqueo.application.importing.utils.OverlapCheck;
 import io.github.gerarc.arqueo.application.statement.utils.StatementParserRegistry;
@@ -63,7 +65,9 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
     private final DocumentCommandPort documents;
     private final ClockPort clock;
     private final DetectInternalTransfersServicePort transferDetection;
+    private final ApplyClassificationRulesServicePort classification;
 
+    /** Without classification rules: nothing is classified after the batch. */
     public ImportStatementsUseCase(
             DocumentFileSource files,
             PdfTextExtractor extractor,
@@ -72,6 +76,19 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
             DocumentCommandPort documents,
             ClockPort clock,
             DetectInternalTransfersServicePort transferDetection) {
+        this(files, extractor, passwords, registry, documents, clock, transferDetection,
+                () -> new ApplyResult(0, 0, 0));
+    }
+
+    public ImportStatementsUseCase(
+            DocumentFileSource files,
+            PdfTextExtractor extractor,
+            PdfPasswordProvider passwords,
+            StatementParserRegistry registry,
+            DocumentCommandPort documents,
+            ClockPort clock,
+            DetectInternalTransfersServicePort transferDetection,
+            ApplyClassificationRulesServicePort classification) {
         this.files = files;
         this.extractor = extractor;
         this.passwords = passwords;
@@ -79,6 +96,7 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
         this.documents = documents;
         this.clock = clock;
         this.transferDetection = transferDetection;
+        this.classification = classification;
     }
 
     @Override
@@ -103,6 +121,7 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
         }
         if (results.stream().anyMatch(FileImportResult.Imported.class::isInstance)) {
             detectTransfers();
+            classify();
         }
         return new ImportReport(results);
     }
@@ -116,6 +135,18 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
             transferDetection.detectInternalTransfers();
         } catch (RuntimeException _) {
             // detection is best effort
+        }
+    }
+
+    /**
+     * Runs once per batch after the transfer detection (the rules look at the stored movements). Idempotent and best
+     * effort like the detection: its failure never changes the import result.
+     */
+    private void classify() {
+        try {
+            classification.applyClassificationRules();
+        } catch (RuntimeException _) {
+            // classification is best effort
         }
     }
 

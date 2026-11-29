@@ -4,6 +4,7 @@ import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.row.StatementLineRow;
+import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Currency;
@@ -29,7 +30,10 @@ public final class MovementMapper {
                 money(row.amount(), row.currency()),
                 row.description(),
                 balance,
-                new SourceRef(row.sha256(), row.page(), row.line()));
+                new SourceRef(row.sha256(), row.page(), row.line()),
+                TransactionType.valueOf(row.type()),
+                row.internalTransfer(),
+                Optional.ofNullable(row.categoryId()).map(UUID::fromString));
     }
 
     private static Money money(String amount, String currency) {

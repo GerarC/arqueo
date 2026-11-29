@@ -102,6 +102,11 @@ public final class AccountViewController {
         return root;
     }
 
+    /** Brings the movements tab to the front. */
+    public void showMovementsTab() {
+        tabs.getSelectionModel().select(0);
+    }
+
     /** Shows an account of a year: queries its movements with no filters and loads the tab on screen. */
     public void show(AccountNode account) {
         label(account);

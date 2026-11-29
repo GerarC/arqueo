@@ -45,6 +45,8 @@ public final class BalanceChartController implements GetBalanceHistoryPresenter.
     private final HBox currencyRow = new HBox();
     private List<BalanceVm> balances = List.of();
     private String selectedCurrency = "";
+    /** The currency of the global filter: the toggle starts on it and follows it (it never writes back). */
+    private String preferredCurrency = "";
     private boolean updatingToggle;
     private CompletableFuture<Void> expected;
 
@@ -84,6 +86,17 @@ public final class BalanceChartController implements GetBalanceHistoryPresenter.
         presenter.refresh();
     }
 
+    /** The global currency changed: selects it in the toggle when the account has it. */
+    public void preferCurrency(String currencyCode) {
+        preferredCurrency = currencyCode == null ? "" : currencyCode;
+        if (balances.stream().anyMatch(balance -> balance.currency().equals(preferredCurrency))
+                && !preferredCurrency.equals(selectedCurrency)) {
+            selectedCurrency = preferredCurrency;
+            showCurrencyToggle();
+            showBalance(selected());
+        }
+    }
+
     public void relabel(String accountLabel) {
         presenter.relabel(accountLabel);
     }
@@ -104,7 +117,8 @@ public final class BalanceChartController implements GetBalanceHistoryPresenter.
         notice.getChildren().clear();
         balances = List.copyOf(newBalances);
         if (balances.stream().noneMatch(balance -> balance.currency().equals(selectedCurrency))) {
-            selectedCurrency = balances.get(0).currency();
+            selectedCurrency = balances.stream().map(BalanceVm::currency)
+                    .filter(preferredCurrency::equals).findFirst().orElse(balances.get(0).currency());
         }
         showCurrencyToggle();
         showBalance(selected());

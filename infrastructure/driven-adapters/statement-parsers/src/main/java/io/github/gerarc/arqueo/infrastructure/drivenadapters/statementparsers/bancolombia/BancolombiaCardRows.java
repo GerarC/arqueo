@@ -31,7 +31,7 @@ final class BancolombiaCardRows {
 
     /** What kind of movement a row is. */
     enum Kind {
-        PURCHASE, PAYMENT, FEE, CREDIT_BALANCE_MOVED_OUT, CREDIT_BALANCE_MOVED_IN, CREDIT_BALANCE_REFUND
+        PURCHASE, PAYMENT, FEE, INTEREST, CREDIT_BALANCE_MOVED_OUT, CREDIT_BALANCE_MOVED_IN, CREDIT_BALANCE_REFUND
     }
 
     /**
@@ -53,6 +53,7 @@ final class BancolombiaCardRows {
     // matched ignoring accents, case and spaces.
     private static final String PAYMENT_DESCRIPTION = "ABONO";
     private static final String FEE_DESCRIPTION = "CUOTA DE MANEJO";
+    private static final String INTEREST_DESCRIPTION = "INTERESES CORRIENTES";
     // The document cuts these descriptions short ("... SALDO A FAVO"), so only their first two words are matched.
     private static final String MOVED_OUT_DESCRIPTION = "TRASLADO SALDO";
     private static final String MOVED_IN_DESCRIPTION = "APLICACION SALDO";
@@ -60,6 +61,7 @@ final class BancolombiaCardRows {
 
     private static final String KEY_PAYMENT = TextNormalizer.key(PAYMENT_DESCRIPTION);
     private static final String KEY_FEE = TextNormalizer.key(FEE_DESCRIPTION);
+    private static final String KEY_INTEREST = TextNormalizer.key(INTEREST_DESCRIPTION);
     private static final String KEY_MOVED_OUT = TextNormalizer.key(MOVED_OUT_DESCRIPTION);
     private static final String KEY_MOVED_IN = TextNormalizer.key(MOVED_IN_DESCRIPTION);
     private static final String KEY_REFUND = TextNormalizer.key(REFUND_DESCRIPTION);
@@ -166,6 +168,9 @@ final class BancolombiaCardRows {
         if (descriptionKey.startsWith(KEY_FEE)) {
             return Kind.FEE;
         }
+        if (descriptionKey.startsWith(KEY_INTEREST)) {
+            return Kind.INTEREST;
+        }
         if (descriptionKey.startsWith(KEY_MOVED_OUT)) {
             return Kind.CREDIT_BALANCE_MOVED_OUT;
         }
@@ -220,7 +225,7 @@ final class BancolombiaCardRows {
     /** The sign must be the one the kind implies; a refund of a credit balance is taken as printed. */
     private static void checkSign(Kind kind, Money printed, NumberedLine line) {
         boolean ok = switch (kind) {
-            case PURCHASE, FEE, CREDIT_BALANCE_MOVED_OUT -> printed.signum() > 0;
+            case PURCHASE, FEE, INTEREST, CREDIT_BALANCE_MOVED_OUT -> printed.signum() > 0;
             case PAYMENT, CREDIT_BALANCE_MOVED_IN -> printed.signum() < 0;
             case CREDIT_BALANCE_REFUND -> printed.signum() != 0;
         };

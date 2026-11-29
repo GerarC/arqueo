@@ -12,6 +12,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.viewm
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.component.organism.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
+import io.github.gerarc.arqueo.uikit.theme.Theme;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import java.util.List;
 import java.util.UUID;
@@ -51,6 +52,7 @@ public final class InternalTransfersController implements ListInternalTransfersP
     private final Label status = new Label();
     private final Button detect;
     private Stage stage;
+    private Runnable onMatchesChanged = () -> { };
 
     public InternalTransfersController(Messages messages, ListInternalTransfersPresenter listing,
             DetectInternalTransfersPresenter detection, RemoveInternalTransferPresenter removal,
@@ -75,6 +77,11 @@ public final class InternalTransfersController implements ListInternalTransfersP
         detect = new Button(messages.get("transfers.button.detect"));
         detect.setOnAction(event -> detectNow());
         status.getStyleClass().add("uk-muted");
+    }
+
+    /** Runs after the user removed a transfer or detection finished (the matches changed). */
+    public void onMatchesChanged(Runnable listener) {
+        this.onMatchesChanged = listener;
     }
 
     public void start() {
@@ -111,10 +118,8 @@ public final class InternalTransfersController implements ListInternalTransfersP
         }
         created.setTitle(messages.get("transfers.window.title"));
         Scene scene = new Scene(content, WIDTH, HEIGHT);
-        if (parent != null && parent.getScene() != null) {
-            // The window shares the look of the main window.
-            scene.getStylesheets().setAll(parent.getScene().getStylesheets());
-        }
+        // The window follows the application theme live.
+        Theme.apply(scene);
         created.setScene(scene);
         return created;
     }
@@ -154,6 +159,7 @@ public final class InternalTransfersController implements ListInternalTransfersP
         status.setText(messages.get("transfers.status", String.valueOf(result.created()),
                 String.valueOf(result.active())));
         listing.list();
+        onMatchesChanged.run();
     }
 
     @Override
@@ -166,6 +172,7 @@ public final class InternalTransfersController implements ListInternalTransfersP
     public void transferRemoved(UUID matchId) {
         messageSlot.getChildren().clear();
         listing.list();
+        onMatchesChanged.run();
     }
 
     @Override

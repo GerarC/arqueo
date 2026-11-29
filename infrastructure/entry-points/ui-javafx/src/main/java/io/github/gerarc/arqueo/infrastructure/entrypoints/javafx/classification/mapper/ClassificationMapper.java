@@ -1,0 +1,95 @@
+package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper;
+
+import io.github.gerarc.arqueo.domain.classification.model.Category;
+import io.github.gerarc.arqueo.domain.classification.model.CategoryKind;
+import io.github.gerarc.arqueo.domain.classification.model.ClassificationRule;
+import io.github.gerarc.arqueo.domain.classification.model.MatchMode;
+import io.github.gerarc.arqueo.domain.classification.model.RuleSign;
+import io.github.gerarc.arqueo.domain.classification.model.UnclassifiedMovement;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.viewmodel.CategoryVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.viewmodel.RuleVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.viewmodel.UnclassifiedVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Function;
+
+/** Turns the classification models into rows with translated texts. */
+public final class ClassificationMapper {
+
+    private final Messages messages;
+    private final DisplayFormats formats;
+    private final EnumLabels labels;
+    private final CategoryNames names;
+    private final Function<UUID, Optional<String>> accountLabel;
+
+    public ClassificationMapper(Messages messages, DisplayFormats formats, EnumLabels labels, CategoryNames names,
+            Function<UUID, Optional<String>> accountLabel) {
+        this.messages = messages;
+        this.formats = formats;
+        this.labels = labels;
+        this.names = names;
+        this.accountLabel = accountLabel;
+    }
+
+    /** The rules ordered by priority. */
+    public List<RuleVm> rules(List<ClassificationRule> rules) {
+        return rules.stream().sorted(Comparator.comparingInt(ClassificationRule::priority)).map(this::rule).toList();
+    }
+
+    public RuleVm rule(ClassificationRule rule) {
+        return new RuleVm(rule.id(), rule.priority(), rule.pattern(), mode(rule.matchMode()), sign(rule.sign()),
+                rule.type().map(labels::transactionType).orElse(messages.get("classification.category.none")),
+                names.text(rule.categoryId()), rule.enabled(), rule);
+    }
+
+    public List<CategoryVm> categories(List<Category> categories) {
+        return categories.stream().map(this::category).toList();
+    }
+
+    private CategoryVm category(Category category) {
+        return new CategoryVm(category.id(), names.display(category), kind(category.kind()),
+                messages.get(category.builtin() ? "classification.category.builtin"
+                        : "classification.category.custom"), category.builtin());
+    }
+
+    public List<UnclassifiedVm> unclassified(List<UnclassifiedMovement> movements) {
+        return movements.stream().map(this::unclassified)
+                .sorted(Comparator.comparing(UnclassifiedVm::date).reversed()).toList();
+    }
+
+    private UnclassifiedVm unclassified(UnclassifiedMovement movement) {
+        return new UnclassifiedVm(movement.movementId(), movement.date(), formats.date(movement.date()),
+                movement.amount().amount(), formats.money(movement.amount()),
+                accountLabel.apply(movement.accountId()).orElseGet(() -> messages.get("transfers.account.unknown")),
+                movement.description(), movement);
+    }
+
+    public String mode(MatchMode mode) {
+        return switch (mode) {
+            case CONTAINS -> messages.get("classification.mode.contains");
+            case PREFIX -> messages.get("classification.mode.prefix");
+            case REGEX -> messages.get("classification.mode.regex");
+        };
+    }
+
+    public String sign(RuleSign sign) {
+        return switch (sign) {
+            case ANY -> messages.get("classification.sign.any");
+            case IN -> messages.get("classification.sign.in");
+            case OUT -> messages.get("classification.sign.out");
+        };
+    }
+
+    public String kind(CategoryKind kind) {
+        return switch (kind) {
+            case INCOME -> messages.get("classification.kind.income");
+            case EXPENSE -> messages.get("classification.kind.expense");
+            case NEUTRAL -> messages.get("classification.kind.neutral");
+        };
+    }
+}
