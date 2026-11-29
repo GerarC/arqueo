@@ -90,8 +90,28 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.ba
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.BancolombiaSavingsParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.NuAccountParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.NuCardParser;
+import io.github.gerarc.arqueo.application.tax.usecase.AddTaxEntryUseCase;
+import io.github.gerarc.arqueo.application.tax.usecase.EvaluateFilingObligationUseCase;
+import io.github.gerarc.arqueo.application.tax.usecase.GetEquityReportUseCase;
+import io.github.gerarc.arqueo.application.tax.usecase.GetTaxIncomeReportUseCase;
+import io.github.gerarc.arqueo.application.tax.usecase.GetTaxParametersUseCase;
+import io.github.gerarc.arqueo.application.tax.usecase.GetTaxReportUseCase;
+import io.github.gerarc.arqueo.application.tax.usecase.GetTaxSimulationUseCase;
+import io.github.gerarc.arqueo.application.tax.usecase.ListTaxEntriesUseCase;
+import io.github.gerarc.arqueo.application.tax.usecase.RemoveTaxEntryUseCase;
+import io.github.gerarc.arqueo.application.tax.usecase.SetTaxParameterUseCase;
+import io.github.gerarc.arqueo.domain.tax.api.AddTaxEntryServicePort;
+import io.github.gerarc.arqueo.domain.tax.api.GetTaxParametersServicePort;
+import io.github.gerarc.arqueo.domain.tax.api.GetTaxReportServicePort;
+import io.github.gerarc.arqueo.domain.tax.api.RemoveTaxEntryServicePort;
+import io.github.gerarc.arqueo.domain.tax.api.SetTaxParameterServicePort;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.export.table.adapter.XlsxTableExportAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.tax.adapter.TaxEntryCommandAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.tax.adapter.TaxEntryQueryAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.taxparameters.parameters.adapter.FileTaxParametersAdapter;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Builds the object graph of the application once. This is the only place that knows the adapters and
@@ -117,6 +137,12 @@ public final class ArqueoComposition {
     private final GetMovementDetailServicePort movementDetail;
     private final ListAllMovementsServicePort listAllMovements;
     private final ExportTableServicePort exportTable;
+    private final GetTaxReportServicePort taxReport;
+    private final GetTaxParametersServicePort taxParameters;
+    private final SetTaxParameterServicePort setTaxParameter;
+    private final AddTaxEntryServicePort addTaxEntry;
+    private final RemoveTaxEntryServicePort removeTaxEntry;
+    private final Path taxDirectory;
     private final ApplyClassificationRulesServicePort applyClassificationRules;
     private final ClassifyMovementServicePort classifyMovement;
     private final CreateCategoryServicePort createCategory;
@@ -203,7 +229,31 @@ public final class ArqueoComposition {
         this.recurringReport = new GetRecurringReportUseCase(analyticsQueries, statementQueries);
         this.movementDetail = new GetMovementDetailUseCase(movementQueries, analyticsQueries);
         this.listAllMovements = new ListAllMovementsUseCase(movementQueries);
-        this.exportTable = new ExportTableUseCase(new CsvTableExportAdapter());
+        CsvTableExportAdapter csv = new CsvTableExportAdapter();
+        XlsxTableExportAdapter xlsx = new XlsxTableExportAdapter();
+        // The file extension the user chose decides the writer; the adapters do not know each other.
+        this.exportTable = new ExportTableUseCase((target, table) -> {
+            if (target.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".xlsx")) {
+                xlsx.write(target, table);
+            } else {
+                csv.write(target, table);
+            }
+        });
+
+        this.taxDirectory = databaseFile.toAbsolutePath().getParent().resolve("tax");
+        FileTaxParametersAdapter taxFiles = new FileTaxParametersAdapter(taxDirectory);
+        TaxEntryQueryAdapter taxEntryQueries = new TaxEntryQueryAdapter(database);
+        TaxEntryCommandAdapter taxEntryCommands = new TaxEntryCommandAdapter(database);
+        this.taxParameters = new GetTaxParametersUseCase(taxFiles);
+        this.setTaxParameter = new SetTaxParameterUseCase(taxFiles);
+        this.addTaxEntry = new AddTaxEntryUseCase(taxEntryCommands, ClockPort.system());
+        this.removeTaxEntry = new RemoveTaxEntryUseCase(taxEntryCommands, ClockPort.system());
+        this.taxReport = new GetTaxReportUseCase(taxParameters,
+                new EvaluateFilingObligationUseCase(statementQueries, analyticsQueries, taxEntryQueries, taxFiles),
+                new GetEquityReportUseCase(statementQueries, taxEntryQueries, taxFiles),
+                new GetTaxIncomeReportUseCase(statementQueries, analyticsQueries, taxEntryQueries, taxFiles),
+                new GetTaxSimulationUseCase(statementQueries, analyticsQueries, taxEntryQueries, taxFiles),
+                new ListTaxEntriesUseCase(taxEntryQueries));
         this.auditReport = new GetAuditReportUseCase(new AuditQueryAdapter(database), statementQueries,
                 movementQueries);
     }
@@ -265,6 +315,31 @@ public final class ArqueoComposition {
 
     public ExportTableServicePort exportTable() {
         return exportTable;
+    }
+
+    public GetTaxReportServicePort taxReport() {
+        return taxReport;
+    }
+
+    public GetTaxParametersServicePort taxParameters() {
+        return taxParameters;
+    }
+
+    public SetTaxParameterServicePort setTaxParameter() {
+        return setTaxParameter;
+    }
+
+    public AddTaxEntryServicePort addTaxEntry() {
+        return addTaxEntry;
+    }
+
+    public RemoveTaxEntryServicePort removeTaxEntry() {
+        return removeTaxEntry;
+    }
+
+    /** The folder with the per-year tax parameter files, for the user to edit what the window cannot. */
+    public Path taxDirectory() {
+        return taxDirectory;
     }
 
     public GetMovementDetailServicePort movementDetail() {
