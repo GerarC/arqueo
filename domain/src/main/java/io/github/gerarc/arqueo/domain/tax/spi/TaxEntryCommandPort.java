@@ -9,5 +9,8 @@ public interface TaxEntryCommandPort {
 
     void save(TaxEntry entry, Instant at);
 
+    /** Replaces every field of a live entry. */
+    void update(TaxEntry entry, Instant at);
+
     void remove(UUID entryId, Instant at);
 }

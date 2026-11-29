@@ -1,0 +1,50 @@
+package io.github.gerarc.arqueo.application.tax.usecase;
+
+import io.github.gerarc.arqueo.domain.tax.api.SetTaxBracketsServicePort;
+import io.github.gerarc.arqueo.domain.tax.exception.InvalidTaxTableException;
+import io.github.gerarc.arqueo.domain.tax.model.SetTaxBracketsCommand;
+import io.github.gerarc.arqueo.domain.tax.model.TaxBracket;
+import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
+import io.github.gerarc.arqueo.domain.tax.spi.TaxParametersPort;
+import java.math.BigDecimal;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Replaces the income-tax table of a year. The rows are put in order of their starting UVT; a start below zero, a
+ * rate outside 0 to 100 or two rows with the same start are rejected. An empty table is accepted (it clears it).
+ */
+public final class SetTaxBracketsUseCase implements SetTaxBracketsServicePort {
+
+    private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
+
+    private final TaxParametersPort parameters;
+
+    public SetTaxBracketsUseCase(TaxParametersPort parameters) {
+        this.parameters = Objects.requireNonNull(parameters, "parameters");
+    }
+
+    @Override
+    public TaxParameters setTaxBrackets(SetTaxBracketsCommand command) {
+        List<TaxBracket> sorted = command.brackets().stream().sorted(Comparator.comparing(TaxBracket::fromUvt))
+                .toList();
+        for (int i = 0; i < sorted.size(); i++) {
+            TaxBracket row = sorted.get(i);
+            if (row.fromUvt().signum() < 0) {
+                throw InvalidTaxTableException.invalidBracket();
+            }
+            if (row.marginalPercent().signum() < 0 || row.marginalPercent().compareTo(HUNDRED) > 0) {
+                throw InvalidTaxTableException.invalidRate();
+            }
+            if (i > 0 && row.fromUvt().compareTo(sorted.get(i - 1).fromUvt()) == 0) {
+                throw InvalidTaxTableException.duplicateBracket();
+            }
+        }
+        TaxParameters current = parameters.find(command.year())
+                .orElseGet(() -> TaxParameters.blank(command.year()));
+        TaxParameters updated = new TaxParameters(current.year(), current.values(), sorted, current.trm());
+        parameters.save(updated);
+        return updated;
+    }
+}

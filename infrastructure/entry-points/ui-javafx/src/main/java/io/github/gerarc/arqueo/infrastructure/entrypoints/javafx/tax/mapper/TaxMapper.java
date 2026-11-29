@@ -17,9 +17,11 @@ import io.github.gerarc.arqueo.domain.tax.model.TaxReport;
 import io.github.gerarc.arqueo.domain.tax.model.TaxWarning;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.BracketVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.ParameterVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.TaxEntryVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.TaxRowVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.TrmVm;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -28,6 +30,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.UUID;
+import java.util.function.Function;
 
 /**
  * Turns the tax report into the lines of the window's tables and into the table of the exported file. A line keeps
@@ -44,10 +48,13 @@ public final class TaxMapper {
 
     private final Messages messages;
     private final DisplayFormats formats;
+    private final Function<UUID, Optional<String>> accountLabels;
 
-    public TaxMapper(Messages messages, DisplayFormats formats) {
+    /** @param accountLabels the name or alias the application shows for an account id, when it knows it */
+    public TaxMapper(Messages messages, DisplayFormats formats, Function<UUID, Optional<String>> accountLabels) {
         this.messages = messages;
         this.formats = formats;
+        this.accountLabels = accountLabels;
     }
 
     // ---------------------------------------------------------------------------------------------------- screen
@@ -57,26 +64,28 @@ public final class TaxMapper {
     }
 
     public List<TaxEntryVm> entries(List<TaxEntry> entries) {
-        return entries.stream().map(e -> new TaxEntryVm(e.id(), blockLabel(e.block()),
-                e.concept(), formats.money(e.amount()), e.reference())).toList();
+        return entries.stream().map(e -> new TaxEntryVm(e, blockLabel(e.block()), formats.money(e.amount()))).toList();
     }
 
+    /** The numeric parameters of the year; the income-tax table and the exchange rates have their own tables. */
     public List<ParameterVm> parameters(TaxParameters parameters) {
         List<ParameterVm> rows = new ArrayList<>();
         for (TaxParameterKey key : TaxParameterKey.values()) {
             var parameter = parameters.get(key);
-            rows.add(new ParameterVm(Optional.of(key), key.propertyName(),
+            rows.add(new ParameterVm(key, key.propertyName(),
                     parameter.value().map(BigDecimal::toPlainString).orElse("—"), status(parameter.status())));
         }
-        for (int i = 0; i < parameters.brackets().size(); i++) {
-            var bracket = parameters.brackets().get(i);
-            rows.add(new ParameterVm(Optional.empty(), "bracket." + (i + 1),
-                    bracket.fromUvt().toPlainString() + " UVT → " + bracket.marginalPercent().toPlainString() + " %",
-                    ""));
-        }
-        new TreeMap<>(Map.copyOf(byCode(parameters))).forEach((code, rate) ->
-                rows.add(new ParameterVm(Optional.empty(), "trm." + code, rate.toPlainString(), "")));
         return rows;
+    }
+
+    public List<BracketVm> brackets(TaxParameters parameters) {
+        return parameters.brackets().stream().map(b -> new BracketVm(b, b.fromUvt().toPlainString(),
+                b.marginalPercent().toPlainString() + " %")).toList();
+    }
+
+    public List<TrmVm> trm(TaxParameters parameters) {
+        return byCode(parameters).entrySet().stream().map(e -> new TrmVm(Currency.getInstance(e.getKey()),
+                e.getValue(), e.getKey(), e.getValue().toPlainString())).toList();
     }
 
     private static Map<String, BigDecimal> byCode(TaxParameters parameters) {
@@ -126,7 +135,8 @@ public final class TaxMapper {
         if (!line.original().currency().equals(COP)) {
             note += " · " + formats.money(line.original());
         }
-        return new Cell(line.label(), line.pesos(), line.pesos().isPresent() ? "" : "—", note);
+        String label = line.accountId().flatMap(accountLabels).orElse(line.label());
+        return new Cell(label, line.pesos(), line.pesos().isPresent() ? "" : "—", note);
     }
 
     public List<Cell> income(TaxIncomeReport income) {
@@ -173,8 +183,15 @@ public final class TaxMapper {
      * their names (for example {parameter, year} gives {0} = parameter, {1} = year).
      */
     public String warning(TaxWarning warning) {
-        Object[] args = new TreeMap<>(warning.params()).values().toArray();
-        return messages.find("warning." + warning.code(), args).orElse(warning.code());
+        TreeMap<String, String> params = new TreeMap<>(warning.params());
+        // the account of a warning is shown with the name the application gives it
+        Optional.ofNullable(params.get("id")).flatMap(this::accountLabel)
+                .ifPresent(label -> params.put("account", label));
+        // the income-tax table is not a key of the parameters file: it gets a name of its own
+        if ("bracket".equals(params.get("parameter"))) {
+            params.put("parameter", messages.get("tax.parameter.bracketName"));
+        }
+        return messages.find("warning." + warning.code(), params.values().toArray()).orElse(warning.code());
     }
 
     // ---------------------------------------------------------------------------------------------------- export
@@ -226,6 +243,19 @@ public final class TaxMapper {
 
     private String money(BigDecimal pesos) {
         return formats.money(new Money(pesos.setScale(0, RoundingMode.HALF_UP), COP));
+    }
+
+    private Optional<String> accountLabel(String id) {
+        try {
+            return accountLabels.apply(UUID.fromString(id));
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
+        }
+    }
+
+    /** What to type for an entry block (one sentence). */
+    public String blockHint(TaxEntryBlock block) {
+        return text("tax.blockHint.", camel(block.name()));
     }
 
     /** The label of an entry block. */

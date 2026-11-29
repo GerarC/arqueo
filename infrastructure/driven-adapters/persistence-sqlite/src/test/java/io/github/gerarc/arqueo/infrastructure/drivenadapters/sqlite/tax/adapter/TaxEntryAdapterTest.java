@@ -57,6 +57,18 @@ class TaxEntryAdapterTest {
     }
 
     @Test
+    void updatedEntryKeepsItsPlaceAndReplacesEveryField() {
+        TaxEntry original = entry(2030, TaxEntryBlock.ASSET, "before", "5");
+        commands.save(original, AT);
+        TaxEntry changed = new TaxEntry(original.id(), 2030, TaxEntryBlock.DEBT, "after",
+                new Money(new BigDecimal("7.25"), Currency.getInstance("COP")), "new note");
+
+        commands.update(changed, AT.plusSeconds(5));
+
+        assertThat(queries.findByYear(2030)).containsExactly(changed);
+    }
+
+    @Test
     void removedEntryDisappearsFromTheList() {
         TaxEntry kept = entry(2030, TaxEntryBlock.ASSET, "kept", "5");
         TaxEntry gone = entry(2030, TaxEntryBlock.ASSET, "gone", "6");

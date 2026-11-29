@@ -33,6 +33,17 @@ public final class TaxEntryCommandAdapter implements TaxEntryCommandPort {
     }
 
     @Override
+    public void update(TaxEntry entry, Instant at) {
+        try (Connection connection = database.connect()) {
+            new TaxEntryRepository(connection).update(new TaxEntryRecord(entry.id().toString(), entry.year(),
+                    entry.block().name(), entry.concept(), entry.amount().amount().toPlainString(),
+                    entry.amount().currency().getCurrencyCode(), entry.reference()), at);
+        } catch (SQLException e) {
+            throw Jdbc.failure(e);
+        }
+    }
+
+    @Override
     public void remove(UUID entryId, Instant at) {
         try (Connection connection = database.connect()) {
             new TaxEntryRepository(connection).softDelete(entryId.toString(), at);

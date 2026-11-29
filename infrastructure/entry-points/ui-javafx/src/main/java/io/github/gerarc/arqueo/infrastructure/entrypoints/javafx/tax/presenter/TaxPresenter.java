@@ -5,15 +5,22 @@ import io.github.gerarc.arqueo.domain.export.model.TabularExport;
 import io.github.gerarc.arqueo.domain.tax.api.AddTaxEntryServicePort;
 import io.github.gerarc.arqueo.domain.tax.api.GetTaxReportServicePort;
 import io.github.gerarc.arqueo.domain.tax.api.RemoveTaxEntryServicePort;
+import io.github.gerarc.arqueo.domain.tax.api.SetTaxBracketsServicePort;
 import io.github.gerarc.arqueo.domain.tax.api.SetTaxParameterServicePort;
+import io.github.gerarc.arqueo.domain.tax.api.SetTrmServicePort;
+import io.github.gerarc.arqueo.domain.tax.api.UpdateTaxEntryServicePort;
 import io.github.gerarc.arqueo.domain.tax.model.AddTaxEntryCommand;
+import io.github.gerarc.arqueo.domain.tax.model.SetTaxBracketsCommand;
 import io.github.gerarc.arqueo.domain.tax.model.SetTaxParameterCommand;
+import io.github.gerarc.arqueo.domain.tax.model.SetTrmCommand;
 import io.github.gerarc.arqueo.domain.tax.model.TaxReport;
 import io.github.gerarc.arqueo.domain.tax.model.TaxReportQuery;
+import io.github.gerarc.arqueo.domain.tax.model.UpdateTaxEntryCommand;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.Executor;
@@ -24,7 +31,10 @@ public final class TaxPresenter {
 
     private final GetTaxReportServicePort report;
     private final SetTaxParameterServicePort setParameter;
+    private final SetTaxBracketsServicePort setBrackets;
+    private final SetTrmServicePort setTrm;
     private final AddTaxEntryServicePort addEntry;
+    private final UpdateTaxEntryServicePort updateEntry;
     private final RemoveTaxEntryServicePort removeEntry;
     private final ExportTableServicePort exporter;
     private final Path folder;
@@ -32,11 +42,15 @@ public final class TaxPresenter {
     private final Executor ui;
 
     public TaxPresenter(GetTaxReportServicePort report, SetTaxParameterServicePort setParameter,
-            AddTaxEntryServicePort addEntry, RemoveTaxEntryServicePort removeEntry, ExportTableServicePort exporter,
+            SetTaxBracketsServicePort setBrackets, SetTrmServicePort setTrm, AddTaxEntryServicePort addEntry,
+            UpdateTaxEntryServicePort updateEntry, RemoveTaxEntryServicePort removeEntry, ExportTableServicePort exporter,
             Path folder, Executor background, Executor ui) {
         this.report = Objects.requireNonNull(report, "report");
         this.setParameter = Objects.requireNonNull(setParameter, "setParameter");
+        this.setBrackets = Objects.requireNonNull(setBrackets, "setBrackets");
+        this.setTrm = Objects.requireNonNull(setTrm, "setTrm");
         this.addEntry = Objects.requireNonNull(addEntry, "addEntry");
+        this.updateEntry = Objects.requireNonNull(updateEntry, "updateEntry");
         this.removeEntry = Objects.requireNonNull(removeEntry, "removeEntry");
         this.exporter = Objects.requireNonNull(exporter, "exporter");
         this.folder = Objects.requireNonNull(folder, "folder");
@@ -56,6 +70,28 @@ public final class TaxPresenter {
     public void setParameter(SetTaxParameterCommand command, Runnable onSuccess, Consumer<ErrorVm> onError) {
         BackgroundCalls.run(background, ui, () -> setParameter.setTaxParameter(command), ignored -> onSuccess.run(),
                 fail(onError));
+    }
+
+    public void setBrackets(SetTaxBracketsCommand command, Runnable onSuccess, Consumer<ErrorVm> onError) {
+        BackgroundCalls.run(background, ui, () -> setBrackets.setTaxBrackets(command), ignored -> onSuccess.run(),
+                fail(onError));
+    }
+
+    public void setTrm(SetTrmCommand command, Runnable onSuccess, Consumer<ErrorVm> onError) {
+        BackgroundCalls.run(background, ui, () -> setTrm.setTrm(command), ignored -> onSuccess.run(), fail(onError));
+    }
+
+    public void updateEntry(UpdateTaxEntryCommand command, Runnable onSuccess, Consumer<ErrorVm> onError) {
+        BackgroundCalls.run(background, ui, () -> updateEntry.updateTaxEntry(command), ignored -> onSuccess.run(),
+                fail(onError));
+    }
+
+    /** Adds several entries one after the other (the certificate 220 gives five at once). */
+    public void addEntries(List<AddTaxEntryCommand> commands, Runnable onSuccess, Consumer<ErrorVm> onError) {
+        BackgroundCalls.run(background, ui, () -> {
+            commands.forEach(addEntry::addTaxEntry);
+            return commands.size();
+        }, ignored -> onSuccess.run(), fail(onError));
     }
 
     public void addEntry(AddTaxEntryCommand command, Runnable onSuccess, Consumer<ErrorVm> onError) {

@@ -223,7 +223,7 @@ final class MainWindow {
                 new ClassificationErrors(messages), categoryNames, this::ownerWindow);
         // A rule or a classification changed: the movements, the audit and the summaries are read again.
         classificationWindow.onChanged(this::applyFilter);
-        taxWindow = new TaxController(messages, new TaxMapper(messages, formats), presenters.tax(),
+        taxWindow = new TaxController(messages, new TaxMapper(messages, formats, this::accountLabel), presenters.tax(),
                 this::ownerWindow);
         summaryView = new SummaryController(messages, formats,
                 new SummaryMapper(messages, formats, this::accountLabel), presenters.summary());

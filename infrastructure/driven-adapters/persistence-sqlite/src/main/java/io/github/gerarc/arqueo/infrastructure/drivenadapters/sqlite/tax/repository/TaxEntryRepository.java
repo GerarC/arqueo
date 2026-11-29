@@ -25,6 +25,14 @@ public final class TaxEntryRepository {
                 at.toString(), at.toString());
     }
 
+    public void update(TaxEntryRecord row, Instant at) {
+        Jdbc.update(connection,
+                "UPDATE tax_entry SET year = ?, block = ?, concept = ?, amount = ?, currency = ?, reference = ?,"
+                        + " updated_at = ?, version = version + 1 WHERE id = ? AND deleted_at IS NULL",
+                row.year(), row.block(), row.concept(), row.amount(), row.currency(), row.reference(), at.toString(),
+                row.id());
+    }
+
     public void softDelete(String id, Instant at) {
         Jdbc.update(connection,
                 "UPDATE tax_entry SET deleted_at = ?, updated_at = ?, version = version + 1"

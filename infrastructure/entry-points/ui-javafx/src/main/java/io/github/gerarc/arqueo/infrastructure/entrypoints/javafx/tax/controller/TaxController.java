@@ -3,18 +3,24 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.controller
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.tax.model.AddTaxEntryCommand;
 import io.github.gerarc.arqueo.domain.tax.model.ParameterStatus;
+import io.github.gerarc.arqueo.domain.tax.model.SetTaxBracketsCommand;
 import io.github.gerarc.arqueo.domain.tax.model.SetTaxParameterCommand;
+import io.github.gerarc.arqueo.domain.tax.model.SetTrmCommand;
+import io.github.gerarc.arqueo.domain.tax.model.TaxBracket;
 import io.github.gerarc.arqueo.domain.tax.model.TaxEntryBlock;
 import io.github.gerarc.arqueo.domain.tax.model.TaxReport;
 import io.github.gerarc.arqueo.domain.tax.model.TaxReportQuery;
+import io.github.gerarc.arqueo.domain.tax.model.UpdateTaxEntryCommand;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.mapper.TaxMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.presenter.TaxPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.BracketVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.ParameterVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.TaxEntryVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.TaxRowVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.TrmVm;
 import io.github.gerarc.arqueo.uikit.component.molecule.ToastHost;
 import io.github.gerarc.arqueo.uikit.component.organism.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
@@ -23,23 +29,29 @@ import io.github.gerarc.arqueo.uikit.theme.Tone;
 import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Currency;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Supplier;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TextField;
+import javafx.scene.input.MouseButton;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -52,30 +64,46 @@ import javafx.util.StringConverter;
 
 /**
  * The "Tax" window: the filing conditions, the equity, the income, the simulation of form 210, the manual entries,
- * the parameters of the year, the document checklist and the warnings, with CSV and XLSX export. It is a working
- * report, not tax advice and not the official form. It does not block the main window.
+ * the parameters of the year (numeric values, income-tax table and exchange rates, all editable here and kept in the
+ * year's file), the document checklist and the warnings, with CSV and XLSX export. It is a working report, not tax
+ * advice and not the official form. It does not block the main window.
  */
 public final class TaxController {
 
-    private static final double WIDTH = 1000;
-    private static final double HEIGHT = 620;
+    private static final double WIDTH = 1100;
+    private static final double HEIGHT = 700;
+    private static final double FORM_WIDTH = 330;
 
     private final Messages messages;
     private final TaxMapper mapper;
     private final TaxPresenter presenter;
     private final Supplier<Window> owner;
 
-    private final DataTable<TaxRowVm> filing = table();
-    private final DataTable<TaxRowVm> equity = table();
-    private final DataTable<TaxRowVm> income = table();
-    private final DataTable<TaxRowVm> simulation = table();
-    private final DataTable<TaxRowVm> checklist = table();
-    private final DataTable<TaxRowVm> warnings = table();
+    private final DataTable<TaxRowVm> filing = new DataTable<>();
+    private final DataTable<TaxRowVm> equity = new DataTable<>();
+    private final DataTable<TaxRowVm> income = new DataTable<>();
+    private final DataTable<TaxRowVm> simulation = new DataTable<>();
+    private final DataTable<TaxRowVm> checklist = new DataTable<>();
+    private final DataTable<TaxRowVm> warnings = new DataTable<>();
     private final DataTable<TaxEntryVm> entries = new DataTable<>();
     private final DataTable<ParameterVm> parameters = new DataTable<>();
+    private final DataTable<BracketVm> brackets = new DataTable<>();
+    private final DataTable<TrmVm> trm = new DataTable<>();
     private final Spinner<Integer> year = new Spinner<>(2000, 2100, LocalDate.now().getYear());
     private final CheckBox vat = new CheckBox();
     private final ToastHost toasts = new ToastHost();
+
+    // entry form
+    private final ComboBox<TaxEntryBlock> blockBox = new ComboBox<>();
+    private final Label blockHint = new Label();
+    private final TextField concept = new TextField();
+    private final TextField amount = new TextField();
+    private final TextField currency = new TextField("COP");
+    private final TextField reference = new TextField();
+    private final Button submit = new Button();
+    private final Button cancelEdit = new Button();
+    private UUID editingId;
+
     private Stage stage;
     private TaxReport report;
 
@@ -84,17 +112,11 @@ public final class TaxController {
         this.mapper = mapper;
         this.presenter = presenter;
         this.owner = owner;
-        entries.column(messages.get("tax.entries.block"), TaxEntryVm::blockText)
-                .column(messages.get("tax.entries.concept"), TaxEntryVm::concept)
-                .column(messages.get("tax.entries.amount"), TaxEntryVm::amountText, ColumnOption.RIGHT)
-                .column(messages.get("tax.entries.reference"), TaxEntryVm::reference)
-                .placeholder(messages.get("tax.entries.empty"), messages.get("tax.entries.hint"));
-        parameters.column(messages.get("tax.parameters.name"), ParameterVm::name)
-                .column(messages.get("tax.parameters.value"), ParameterVm::valueText, ColumnOption.RIGHT)
-                .column(messages.get("tax.parameters.status"), ParameterVm::statusText)
-                .placeholder(messages.get("tax.parameters.empty"), "");
         year.setEditable(true);
-        year.valueProperty().addListener((observable, before, after) -> reload());
+        year.valueProperty().addListener((observable, before, after) -> {
+            leaveEdit();
+            reload();
+        });
         vat.setText(messages.get("tax.vat"));
         vat.setOnAction(event -> reload());
     }
@@ -109,9 +131,7 @@ public final class TaxController {
         reload();
     }
 
-    private static DataTable<TaxRowVm> table() {
-        return new DataTable<TaxRowVm>();
-    }
+    // ----------------------------------------------------------------------------------------------- the window
 
     private Stage buildStage() {
         for (DataTable<TaxRowVm> rows : List.of(filing, equity, income, simulation)) {
@@ -167,11 +187,23 @@ public final class TaxController {
 
     // ----------------------------------------------------------------------------------------------- entries tab
 
+    /** A form on the left, the entries on the right; a double click on an entry edits it. */
     private Node entriesTab() {
-        ComboBox<TaxEntryBlock> block = new ComboBox<>();
-        block.getItems().addAll(TaxEntryBlock.values());
-        block.setValue(TaxEntryBlock.LABOR_INCOME);
-        block.setConverter(new StringConverter<>() {
+        entries.column(messages.get("tax.entries.block"), TaxEntryVm::blockText)
+                .column(messages.get("tax.entries.concept"), row -> row.entry().concept())
+                .column(messages.get("tax.entries.amount"), TaxEntryVm::amountText, ColumnOption.RIGHT)
+                .column(messages.get("tax.entries.reference"), row -> row.entry().reference())
+                .placeholder(messages.get("tax.entries.empty"), messages.get("tax.entries.hint"));
+        entries.tableView().setOnMouseClicked(event -> {
+            if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2) {
+                selectedEntry().ifPresent(this::startEdit);
+            }
+        });
+
+        blockBox.getItems().addAll(TaxEntryBlock.values());
+        blockBox.setValue(TaxEntryBlock.LABOR_INCOME);
+        blockBox.setMaxWidth(Double.MAX_VALUE);
+        blockBox.setConverter(new StringConverter<>() {
             @Override
             public String toString(TaxEntryBlock value) {
                 return value == null ? "" : mapper.blockLabel(value);
@@ -182,51 +214,187 @@ public final class TaxController {
                 return null;
             }
         });
-        TextField concept = new TextField();
-        concept.setPromptText(messages.get("tax.entries.concept"));
-        TextField amount = new TextField();
-        amount.setPromptText(messages.get("tax.entries.amount"));
-        TextField currency = new TextField("COP");
-        currency.setPrefColumnCount(4);
-        TextField reference = new TextField();
-        reference.setPromptText(messages.get("tax.entries.reference"));
-        HBox.setHgrow(concept, Priority.ALWAYS);
-        HBox.setHgrow(reference, Priority.ALWAYS);
-        Button add = new Button(messages.get("tax.entries.add"));
-        add.setOnAction(event -> addEntry(block.getValue(), concept, amount, currency, reference));
+        blockHint.setWrapText(true);
+        blockHint.getStyleClass().add("uk-muted");
+        blockBox.valueProperty().addListener((observable, before, after) -> showBlockHint());
+        showBlockHint();
+        currency.setPrefColumnCount(5);
+        submit.setDefaultButton(false);
+        submit.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(submit, Priority.ALWAYS);
+        submit.setOnAction(event -> submitEntry());
+        cancelEdit.setText(messages.get("tax.entries.cancel"));
+        cancelEdit.setOnAction(event -> leaveEdit());
+        refreshFormState();
+
+        Button form220 = new Button(messages.get("tax.entries.form220"));
+        form220.setMaxWidth(Double.MAX_VALUE);
+        form220.setOnAction(event -> loadForm220());
+
+        VBox form = new VBox(6,
+                fieldLabel("tax.entries.block"), blockBox, blockHint,
+                fieldLabel("tax.entries.concept"), concept,
+                fieldLabel("tax.entries.amount"), new HBox(8, amount, currency),
+                fieldLabel("tax.entries.reference"), reference,
+                new HBox(8, submit, cancelEdit),
+                new Label(""), form220);
+        HBox.setHgrow(amount, Priority.ALWAYS);
+        form.setPrefWidth(FORM_WIDTH);
+        form.setMinWidth(FORM_WIDTH);
+        form.setPadding(new Insets(0, 8, 0, 0));
+
+        Label help = new Label(messages.get("tax.entries.help"));
+        help.setWrapText(true);
+        help.getStyleClass().add("uk-muted");
+        Button edit = new Button(messages.get("tax.entries.edit"));
+        edit.disableProperty().bind(entries.selectedProperty().isNull());
+        edit.setOnAction(event -> selectedEntry().ifPresent(this::startEdit));
         Button delete = new Button(messages.get("tax.entries.delete"));
         delete.disableProperty().bind(entries.selectedProperty().isNull());
-        delete.setOnAction(event -> Optional.ofNullable(entries.selectedProperty().get()).ifPresent(row ->
-                presenter.removeEntry(row.id(), this::reload, this::showError)));
-        HBox form = new HBox(8, block, concept, amount, currency, reference, add, delete);
-        form.setAlignment(Pos.CENTER_LEFT);
-        Label hint = new Label(messages.get("tax.entries.help"));
-        hint.setWrapText(true);
-        hint.getStyleClass().add("uk-muted");
-        VBox box = new VBox(8, hint, form, entries);
-        box.setPadding(new Insets(8, 0, 0, 0));
+        delete.setOnAction(event -> selectedEntry().ifPresent(row -> {
+            if (row.entry().id().equals(editingId)) {
+                leaveEdit();
+            }
+            presenter.removeEntry(row.entry().id(), this::reload, this::showError);
+        }));
+        VBox list = new VBox(8, help, entries, new HBox(8, edit, delete));
         VBox.setVgrow(entries, Priority.ALWAYS);
+        HBox.setHgrow(list, Priority.ALWAYS);
+
+        HBox box = new HBox(12, form, list);
+        box.setPadding(new Insets(10, 0, 0, 0));
         return box;
     }
 
-    private void addEntry(TaxEntryBlock block, TextField concept, TextField amount, TextField currency,
-            TextField reference) {
+    private Label fieldLabel(String key) {
+        Label label = new Label(messages.get(key));
+        label.getStyleClass().add("uk-muted");
+        return label;
+    }
+
+    private void showBlockHint() {
+        TaxEntryBlock block = blockBox.getValue();
+        blockHint.setText(block == null ? "" : mapper.blockHint(block));
+    }
+
+    private Optional<TaxEntryVm> selectedEntry() {
+        return Optional.ofNullable(entries.selectedProperty().get());
+    }
+
+    private void startEdit(TaxEntryVm row) {
+        var entry = row.entry();
+        editingId = entry.id();
+        blockBox.setValue(entry.block());
+        concept.setText(entry.concept());
+        amount.setText(entry.amount().amount().toPlainString());
+        currency.setText(entry.amount().currency().getCurrencyCode());
+        reference.setText(entry.reference());
+        refreshFormState();
+        concept.requestFocus();
+    }
+
+    private void leaveEdit() {
+        editingId = null;
+        concept.clear();
+        amount.clear();
+        reference.clear();
+        currency.setText("COP");
+        refreshFormState();
+    }
+
+    private void refreshFormState() {
+        boolean editing = editingId != null;
+        submit.setText(messages.get(editing ? "tax.entries.save" : "tax.entries.add"));
+        cancelEdit.setVisible(editing);
+        cancelEdit.setManaged(editing);
+    }
+
+    private void submitEntry() {
         BigDecimal value;
         Currency code;
         try {
-            value = new BigDecimal(amount.getText().strip().replace(',', '.'));
+            value = parseNumber(amount.getText());
             code = Currency.getInstance(currency.getText().strip().toUpperCase(Locale.ROOT));
         } catch (RuntimeException e) {
             toasts.show(messages.get("tax.error.input"), Tone.WARNING);
             return;
         }
-        presenter.addEntry(new AddTaxEntryCommand(year.getValue(), block, concept.getText(), new Money(value, code),
-                reference.getText()), () -> {
-                    concept.clear();
-                    amount.clear();
-                    reference.clear();
-                    reload();
-                }, this::showError);
+        Money money = new Money(value, code);
+        Runnable done = () -> {
+            leaveEdit();
+            reload();
+        };
+        if (editingId == null) {
+            presenter.addEntry(new AddTaxEntryCommand(year.getValue(), blockBox.getValue(), concept.getText(), money,
+                    reference.getText()), done, this::showError);
+        } else {
+            presenter.updateEntry(new UpdateTaxEntryCommand(editingId, year.getValue(), blockBox.getValue(),
+                    concept.getText(), money, reference.getText()), done, this::showError);
+        }
+    }
+
+    /** Asks for the figures of the employer certificate (form 220) and adds each one as an entry. */
+    private void loadForm220() {
+        String[] labelKeys = {"tax.form220.gross", "tax.form220.health", "tax.form220.pension",
+                "tax.form220.voluntary", "tax.form220.withholding"};
+        TaxEntryBlock[] blocks = {TaxEntryBlock.LABOR_INCOME, TaxEntryBlock.MANDATORY_HEALTH,
+                TaxEntryBlock.MANDATORY_PENSION, TaxEntryBlock.VOLUNTARY_PENSION_AFC, TaxEntryBlock.LABOR_WITHHOLDING};
+        TextField[] fields = new TextField[labelKeys.length];
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(8);
+        grid.setPadding(new Insets(12));
+        Label help = new Label(messages.get("tax.form220.help"));
+        help.setWrapText(true);
+        help.setMaxWidth(440);
+        help.getStyleClass().add("uk-muted");
+        grid.add(help, 0, 0, 2, 1);
+        for (int i = 0; i < labelKeys.length; i++) {
+            fields[i] = new TextField();
+            fields[i].setPromptText("0");
+            grid.add(new Label(messages.get(labelKeys[i])), 0, i + 1);
+            grid.add(fields[i], 1, i + 1);
+        }
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.initOwner(stage);
+        dialog.setTitle(messages.get("tax.form220.title"));
+        dialog.getDialogPane().setContent(grid);
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        dialog.getDialogPane().sceneProperty().addListener((observable, before, scene) -> {
+            if (scene != null) {
+                Theme.apply(scene);
+            }
+        });
+        if (dialog.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+            return;
+        }
+        List<AddTaxEntryCommand> commands = new ArrayList<>();
+        Money zero = new Money(BigDecimal.ZERO, Currency.getInstance("COP"));
+        try {
+            for (int i = 0; i < labelKeys.length; i++) {
+                if (fields[i].getText().isBlank()) {
+                    continue;
+                }
+                BigDecimal value = parseNumber(fields[i].getText());
+                if (value.signum() != 0) {
+                    commands.add(new AddTaxEntryCommand(year.getValue(), blocks[i], messages.get("tax.form220.concept"),
+                            new Money(value, zero.currency()), messages.get("tax.form220.concept")));
+                }
+            }
+        } catch (NumberFormatException e) {
+            toasts.show(messages.get("tax.error.input"), Tone.WARNING);
+            return;
+        }
+        if (commands.isEmpty()) {
+            toasts.show(messages.get("tax.error.nothingToAdd"), Tone.WARNING);
+            return;
+        }
+        presenter.addEntries(commands, this::reload, this::showError);
+    }
+
+    /** Accepts 1234.5, 1234,5 and thousands separators written as spaces. */
+    private static BigDecimal parseNumber(String text) {
+        return new BigDecimal(text.strip().replace(" ", "").replace(',', '.'));
     }
 
     // -------------------------------------------------------------------------------------------- parameters tab
@@ -235,6 +403,11 @@ public final class TaxController {
         Label folder = new Label(messages.get("tax.parameters.folder", presenter.folder().toString()));
         folder.setWrapText(true);
         folder.getStyleClass().add("uk-muted");
+
+        parameters.column(messages.get("tax.parameters.name"), ParameterVm::name)
+                .column(messages.get("tax.parameters.value"), ParameterVm::valueText, ColumnOption.RIGHT)
+                .column(messages.get("tax.parameters.status"), ParameterVm::statusText)
+                .placeholder(messages.get("tax.parameters.empty"), "");
         TextField value = new TextField();
         value.setPromptText(messages.get("tax.parameters.value"));
         ComboBox<ParameterStatus> status = new ComboBox<>();
@@ -260,30 +433,140 @@ public final class TaxController {
         empty.setOnAction(event -> saveParameter(value, status.getValue(), true));
         HBox form = new HBox(8, value, status, save, empty);
         form.setAlignment(Pos.CENTER_LEFT);
-        VBox box = new VBox(8, folder, form, parameters);
-        box.setPadding(new Insets(8, 0, 0, 0));
+        VBox numeric = new VBox(6, sectionTitle("tax.parameters.title"), form, parameters);
         VBox.setVgrow(parameters, Priority.ALWAYS);
+        VBox.setVgrow(numeric, Priority.ALWAYS);
+
+        HBox tables = new HBox(16, bracketsPanel(), trmPanel());
+        tables.setPrefHeight(250);
+        tables.setMinHeight(250);
+        VBox box = new VBox(8, folder, numeric, tables);
+        box.setPadding(new Insets(10, 0, 0, 0));
         return box;
+    }
+
+    private Label sectionTitle(String key) {
+        Label title = new Label(messages.get(key));
+        title.getStyleClass().add("uk-section-title");
+        return title;
     }
 
     private void saveParameter(TextField value, ParameterStatus status, boolean emptyIt) {
         ParameterVm row = parameters.selectedProperty().get();
-        if (row == null || row.key().isEmpty()) {
-            toasts.show(messages.get("tax.parameters.editInFile"), Tone.WARNING);
+        if (row == null) {
             return;
         }
         Optional<BigDecimal> parsed;
         try {
-            parsed = emptyIt ? Optional.empty() : Optional.of(new BigDecimal(value.getText().strip().replace(',', '.')));
+            parsed = emptyIt ? Optional.empty() : Optional.of(parseNumber(value.getText()));
         } catch (NumberFormatException e) {
             toasts.show(messages.get("tax.error.input"), Tone.WARNING);
             return;
         }
-        presenter.setParameter(new SetTaxParameterCommand(year.getValue(), row.key().get(), parsed,
+        presenter.setParameter(new SetTaxParameterCommand(year.getValue(), row.key(), parsed,
                 emptyIt ? ParameterStatus.EMPTY : status), () -> {
                     value.clear();
                     reload();
                 }, this::showError);
+    }
+
+    /** The income-tax table (art. 241): one row per bracket, with the UVT where it starts and its marginal rate. */
+    private Node bracketsPanel() {
+        brackets.column(messages.get("tax.brackets.from"), BracketVm::fromText, ColumnOption.RIGHT)
+                .column(messages.get("tax.brackets.rate"), BracketVm::rateText, ColumnOption.RIGHT)
+                .placeholder(messages.get("tax.brackets.empty"), "");
+        TextField from = new TextField();
+        from.setPromptText(messages.get("tax.brackets.from"));
+        TextField rate = new TextField();
+        rate.setPromptText(messages.get("tax.brackets.rate"));
+        Button add = new Button(messages.get("tax.brackets.add"));
+        add.setOnAction(event -> {
+            try {
+                TaxBracket row = new TaxBracket(parseNumber(from.getText()), parseNumber(rate.getText()));
+                List<TaxBracket> next = new ArrayList<>(currentBrackets());
+                next.removeIf(existing -> existing.fromUvt().compareTo(row.fromUvt()) == 0);
+                next.add(row);
+                presenter.setBrackets(new SetTaxBracketsCommand(year.getValue(), next), () -> {
+                    from.clear();
+                    rate.clear();
+                    reload();
+                }, this::showError);
+            } catch (NumberFormatException e) {
+                toasts.show(messages.get("tax.error.input"), Tone.WARNING);
+            }
+        });
+        Button delete = new Button(messages.get("tax.brackets.delete"));
+        delete.disableProperty().bind(brackets.selectedProperty().isNull());
+        delete.setOnAction(event -> {
+            BracketVm selected = brackets.selectedProperty().get();
+            List<TaxBracket> next = new ArrayList<>(currentBrackets());
+            next.remove(selected.bracket());
+            presenter.setBrackets(new SetTaxBracketsCommand(year.getValue(), next), this::reload, this::showError);
+        });
+        brackets.selectedProperty().addListener((observable, before, row) -> {
+            if (row != null) {
+                from.setText(row.fromText());
+                rate.setText(row.bracket().marginalPercent().toPlainString());
+            }
+        });
+        Label help = new Label(messages.get("tax.brackets.help"));
+        help.setWrapText(true);
+        help.getStyleClass().add("uk-muted");
+        HBox form = new HBox(8, from, rate, add, delete);
+        form.setAlignment(Pos.CENTER_LEFT);
+        VBox panel = new VBox(6, sectionTitle("tax.brackets.title"), help, form, brackets);
+        VBox.setVgrow(brackets, Priority.ALWAYS);
+        HBox.setHgrow(panel, Priority.ALWAYS);
+        return panel;
+    }
+
+    private List<TaxBracket> currentBrackets() {
+        return report == null ? List.of() : report.parameters().brackets();
+    }
+
+    /** The exchange rate (TRM) of 31 December of each foreign currency. */
+    private Node trmPanel() {
+        trm.column(messages.get("tax.trm.currency"), TrmVm::currencyText)
+                .column(messages.get("tax.trm.rate"), TrmVm::rateText, ColumnOption.RIGHT)
+                .placeholder(messages.get("tax.trm.empty"), "");
+        TextField code = new TextField();
+        code.setPromptText(messages.get("tax.trm.currency"));
+        code.setPrefColumnCount(5);
+        TextField rate = new TextField();
+        rate.setPromptText(messages.get("tax.trm.rate"));
+        Button save = new Button(messages.get("tax.trm.save"));
+        save.setOnAction(event -> {
+            try {
+                Currency currencyCode = Currency.getInstance(code.getText().strip().toUpperCase(Locale.ROOT));
+                presenter.setTrm(new SetTrmCommand(year.getValue(), currencyCode, Optional.of(parseNumber(rate.getText()))),
+                        () -> {
+                            code.clear();
+                            rate.clear();
+                            reload();
+                        }, this::showError);
+            } catch (RuntimeException e) {
+                toasts.show(messages.get("tax.error.input"), Tone.WARNING);
+            }
+        });
+        Button delete = new Button(messages.get("tax.trm.delete"));
+        delete.disableProperty().bind(trm.selectedProperty().isNull());
+        delete.setOnAction(event -> presenter.setTrm(new SetTrmCommand(year.getValue(),
+                trm.selectedProperty().get().currency(), Optional.empty()), this::reload, this::showError));
+        trm.selectedProperty().addListener((observable, before, row) -> {
+            if (row != null) {
+                code.setText(row.currencyText());
+                rate.setText(row.rate().toPlainString());
+            }
+        });
+        Label help = new Label(messages.get("tax.trm.help"));
+        help.setWrapText(true);
+        help.getStyleClass().add("uk-muted");
+        HBox form = new HBox(8, code, rate, save, delete);
+        form.setAlignment(Pos.CENTER_LEFT);
+        VBox panel = new VBox(6, sectionTitle("tax.trm.title"), help, form, trm);
+        VBox.setVgrow(trm, Priority.ALWAYS);
+        HBox.setHgrow(panel, Priority.ALWAYS);
+        return panel;
     }
 
     // ----------------------------------------------------------------------------------------------- load / export
@@ -307,6 +590,8 @@ public final class TaxController {
         simulation.setItems(mapper.rows(mapper.simulation(loaded)));
         entries.setItems(mapper.entries(loaded.entries()));
         parameters.setItems(mapper.parameters(loaded.parameters()));
+        brackets.setItems(mapper.brackets(loaded.parameters()));
+        trm.setItems(mapper.trm(loaded.parameters()));
         checklist.setItems(mapper.rows(mapper.checklist(loaded.checklist())));
         warnings.setItems(mapper.rows(mapper.warnings(loaded.warnings())));
     }

@@ -1,9 +1,8 @@
 package io.github.gerarc.arqueo.application.tax.usecase;
 
-import io.github.gerarc.arqueo.domain.shared.model.Money;
+import io.github.gerarc.arqueo.application.tax.utils.TaxEntryValidation;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
 import io.github.gerarc.arqueo.domain.tax.api.AddTaxEntryServicePort;
-import io.github.gerarc.arqueo.domain.tax.exception.InvalidTaxEntryException;
 import io.github.gerarc.arqueo.domain.tax.model.AddTaxEntryCommand;
 import io.github.gerarc.arqueo.domain.tax.model.TaxEntry;
 import io.github.gerarc.arqueo.domain.tax.spi.TaxEntryCommandPort;
@@ -12,9 +11,6 @@ import java.util.UUID;
 
 /** Adds a manual entry after validating it: a concept, an amount that is not negative, short texts. */
 public final class AddTaxEntryUseCase implements AddTaxEntryServicePort {
-
-    /** Longest accepted concept or reference, in characters. */
-    public static final int MAX_TEXT_LENGTH = 120;
 
     private final TaxEntryCommandPort commands;
     private final ClockPort clock;
@@ -26,19 +22,9 @@ public final class AddTaxEntryUseCase implements AddTaxEntryServicePort {
 
     @Override
     public TaxEntry addTaxEntry(AddTaxEntryCommand command) {
-        String concept = command.concept().strip();
-        String reference = command.reference().strip();
-        if (concept.isEmpty()) {
-            throw InvalidTaxEntryException.blankConcept();
-        }
-        if (concept.length() > MAX_TEXT_LENGTH || reference.length() > MAX_TEXT_LENGTH) {
-            throw InvalidTaxEntryException.tooLong(MAX_TEXT_LENGTH);
-        }
-        Money amount = command.amount();
-        if (amount.amount().signum() < 0) {
-            throw InvalidTaxEntryException.negativeAmount();
-        }
-        TaxEntry entry = new TaxEntry(UUID.randomUUID(), command.year(), command.block(), concept, amount, reference);
+        TaxEntryValidation.check(command.concept(), command.reference(), command.amount());
+        TaxEntry entry = new TaxEntry(UUID.randomUUID(), command.year(), command.block(), command.concept().strip(),
+                command.amount(), command.reference().strip());
         commands.save(entry, clock.now());
         return entry;
     }

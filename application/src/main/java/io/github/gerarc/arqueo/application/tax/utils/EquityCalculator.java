@@ -55,10 +55,11 @@ public final class EquityCalculator {
             (debt ? debts : assets).add(line);
             if (!ledger.exact()) {
                 warnings.add(TaxWarning.of("tax.equity.notAtYearEnd", "account", label(ledger.account()), "asOf",
-                        ledger.asOf().toString()));
+                        ledger.asOf().toString(), "id", ledger.accountId().toString()));
             }
             if (!ledger.reconciled()) {
-                warnings.add(TaxWarning.of("tax.equity.notReconciled", "account", label(ledger.account())));
+                warnings.add(TaxWarning.of("tax.equity.notReconciled", "account", label(ledger.account()), "id",
+                        ledger.accountId().toString()));
             }
         }
         for (TaxEntry entry : entries) {

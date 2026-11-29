@@ -73,8 +73,9 @@ record Presenters(
                 new ExportMovementsPresenter(composition.listAllMovements(), composition.exportTable(), background,
                         ui),
                 ClassificationPresenters.create(composition, background, ui),
-                new TaxPresenter(composition.taxReport(), composition.setTaxParameter(), composition.addTaxEntry(),
-                        composition.removeTaxEntry(), composition.exportTable(), composition.taxDirectory(), background,
+                new TaxPresenter(composition.taxReport(), composition.setTaxParameter(),
+                        composition.setTaxBrackets(), composition.setTrm(), composition.addTaxEntry(),
+                        composition.updateTaxEntry(), composition.removeTaxEntry(), composition.exportTable(), composition.taxDirectory(), background,
                         ui));
     }
 }

@@ -28,7 +28,7 @@ class TaxMapperTest {
 
     private final Messages messages = new Messages(SupportedLanguage.ENGLISH);
     private final TaxMapper mapper = new TaxMapper(messages,
-            DisplayFormats.forLanguage(SupportedLanguage.ENGLISH, Locale.US));
+            DisplayFormats.forLanguage(SupportedLanguage.ENGLISH, Locale.US), id -> Optional.empty());
 
     private TaxReport report() {
         EquityReport equity = new EquityReport(2030, List.of(), List.of(), new BigDecimal("1234.5"), Z,

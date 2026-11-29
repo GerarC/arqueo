@@ -99,12 +99,18 @@ import io.github.gerarc.arqueo.application.tax.usecase.GetTaxReportUseCase;
 import io.github.gerarc.arqueo.application.tax.usecase.GetTaxSimulationUseCase;
 import io.github.gerarc.arqueo.application.tax.usecase.ListTaxEntriesUseCase;
 import io.github.gerarc.arqueo.application.tax.usecase.RemoveTaxEntryUseCase;
+import io.github.gerarc.arqueo.application.tax.usecase.SetTaxBracketsUseCase;
 import io.github.gerarc.arqueo.application.tax.usecase.SetTaxParameterUseCase;
+import io.github.gerarc.arqueo.application.tax.usecase.SetTrmUseCase;
+import io.github.gerarc.arqueo.application.tax.usecase.UpdateTaxEntryUseCase;
 import io.github.gerarc.arqueo.domain.tax.api.AddTaxEntryServicePort;
 import io.github.gerarc.arqueo.domain.tax.api.GetTaxParametersServicePort;
 import io.github.gerarc.arqueo.domain.tax.api.GetTaxReportServicePort;
 import io.github.gerarc.arqueo.domain.tax.api.RemoveTaxEntryServicePort;
+import io.github.gerarc.arqueo.domain.tax.api.SetTaxBracketsServicePort;
 import io.github.gerarc.arqueo.domain.tax.api.SetTaxParameterServicePort;
+import io.github.gerarc.arqueo.domain.tax.api.SetTrmServicePort;
+import io.github.gerarc.arqueo.domain.tax.api.UpdateTaxEntryServicePort;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.export.table.adapter.XlsxTableExportAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.tax.adapter.TaxEntryCommandAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.tax.adapter.TaxEntryQueryAdapter;
@@ -141,6 +147,9 @@ public final class ArqueoComposition {
     private final GetTaxParametersServicePort taxParameters;
     private final SetTaxParameterServicePort setTaxParameter;
     private final AddTaxEntryServicePort addTaxEntry;
+    private final UpdateTaxEntryServicePort updateTaxEntry;
+    private final SetTaxBracketsServicePort setTaxBrackets;
+    private final SetTrmServicePort setTrm;
     private final RemoveTaxEntryServicePort removeTaxEntry;
     private final Path taxDirectory;
     private final ApplyClassificationRulesServicePort applyClassificationRules;
@@ -248,6 +257,9 @@ public final class ArqueoComposition {
         this.setTaxParameter = new SetTaxParameterUseCase(taxFiles);
         this.addTaxEntry = new AddTaxEntryUseCase(taxEntryCommands, ClockPort.system());
         this.removeTaxEntry = new RemoveTaxEntryUseCase(taxEntryCommands, ClockPort.system());
+        this.updateTaxEntry = new UpdateTaxEntryUseCase(taxEntryCommands, ClockPort.system());
+        this.setTaxBrackets = new SetTaxBracketsUseCase(taxFiles);
+        this.setTrm = new SetTrmUseCase(taxFiles);
         this.taxReport = new GetTaxReportUseCase(taxParameters,
                 new EvaluateFilingObligationUseCase(statementQueries, analyticsQueries, taxEntryQueries, taxFiles),
                 new GetEquityReportUseCase(statementQueries, taxEntryQueries, taxFiles),
@@ -335,6 +347,18 @@ public final class ArqueoComposition {
 
     public RemoveTaxEntryServicePort removeTaxEntry() {
         return removeTaxEntry;
+    }
+
+    public UpdateTaxEntryServicePort updateTaxEntry() {
+        return updateTaxEntry;
+    }
+
+    public SetTaxBracketsServicePort setTaxBrackets() {
+        return setTaxBrackets;
+    }
+
+    public SetTrmServicePort setTrm() {
+        return setTrm;
     }
 
     /** The folder with the per-year tax parameter files, for the user to edit what the window cannot. */
