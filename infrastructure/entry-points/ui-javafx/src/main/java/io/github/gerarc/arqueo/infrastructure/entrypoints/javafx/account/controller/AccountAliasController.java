@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller;
 
+import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.mapper.AccountLabelMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.presenter.UpdateAccountAliasPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmodel.AliasUpdatedVm;
@@ -63,6 +64,7 @@ public final class AccountAliasController implements UpdateAccountAliasPresenter
         alert.initOwner(owner.get());
         alert.setTitle(messages.get("alias.error.title"));
         alert.setHeaderText(null);
+        DialogFrame.undecorate(alert);
         alert.showAndWait();
     }
 }

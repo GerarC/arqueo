@@ -17,6 +17,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.prese
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.ListYearsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.presenter.GetYearOverviewPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.presenter.GetSummaryReportPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.presenter.TaxPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.presenter.DetectInternalTransfersPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.presenter.ListInternalTransfersPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.presenter.RemoveInternalTransferPresenter;
@@ -46,7 +47,8 @@ record Presenters(
         GetRecurringReportPresenter recurring,
         GetMovementDetailPresenter movementDetail,
         ExportMovementsPresenter exportMovements,
-        ClassificationPresenters classification) {
+        ClassificationPresenters classification,
+        TaxPresenter tax) {
 
     static Presenters create(ArqueoComposition composition, Executor background, Executor ui) {
         return new Presenters(
@@ -70,6 +72,10 @@ record Presenters(
                 new GetMovementDetailPresenter(composition.movementDetail(), background, ui),
                 new ExportMovementsPresenter(composition.listAllMovements(), composition.exportTable(), background,
                         ui),
-                ClassificationPresenters.create(composition, background, ui));
+                ClassificationPresenters.create(composition, background, ui),
+                new TaxPresenter(composition.taxReport(), composition.setTaxParameter(),
+                        composition.setTaxBrackets(), composition.loadSuggestedBrackets(), composition.setTrm(), composition.importIncomeCertificate(), composition.addTaxEntry(),
+                        composition.updateTaxEntry(), composition.removeTaxEntry(), composition.exportTable(), composition.taxDirectory(), background,
+                        ui));
     }
 }
