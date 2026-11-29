@@ -44,6 +44,8 @@ import javafx.scene.transform.Scale;
 import java.time.LocalDate;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller.BehaviourController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.mapper.BehaviourMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.controller.ProfileController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.mapper.ProfileMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.controller.RecurringController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.mapper.RecurringMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.mapper.AuditMapper;
@@ -124,7 +126,7 @@ import javafx.stage.Window;
 final class MainWindow {
 
     /** What the centre area shows: the selection of the tree, or one of the views of the global filter. */
-    private enum ViewMode { ACCOUNTS, SUMMARY, BEHAVIOUR, RECURRING, DOCUMENTS, RECONCILIATION, AUDIT, SETTINGS }
+    private enum ViewMode { ACCOUNTS, SUMMARY, BEHAVIOUR, RECURRING, PROFILE, DOCUMENTS, RECONCILIATION, AUDIT, SETTINGS }
 
     /** Below this window width the filters panel folds itself (until the window is wide again). */
     private static final double NARROW_WIDTH = 900;
@@ -162,6 +164,7 @@ final class MainWindow {
     private final AuditViewsController auditViews;
     private final BehaviourController behaviourView;
     private final RecurringController recurringView;
+    private final ProfileController profileView;
     /** Holds the health pill; a tone change builds a new badge instead of restyling the old one. */
     private final StackPane healthPill = new StackPane();
     private NavMenu<ViewMode> viewMenu;
@@ -231,6 +234,7 @@ final class MainWindow {
                 presenters.behaviour());
         recurringView = new RecurringController(messages, formats, new RecurringMapper(messages, formats),
                 presenters.recurring());
+        profileView = new ProfileController(messages, formats, new ProfileMapper(messages), presenters.profile());
         showHealth(messages.get("health.checking"), Tone.NEUTRAL);
         auditViews = new AuditViewsController(messages, new AuditMapper(messages, formats, labels, this::accountLabel),
                 presenters.audit(), transfersWindow::open, this::healthChanged);
@@ -296,6 +300,7 @@ final class MainWindow {
         inspector.start();
         behaviourView.start();
         recurringView.start();
+        profileView.start();
         importBar.start(new ImportResultMapper(messages, formats, labels, codes), this::importFinished);
         // The views obey the global filter: they get its current state now and every later change.
         applyFilter();
@@ -481,6 +486,8 @@ final class MainWindow {
             behaviourView.load(currency, range, scope());
         } else if (mode == ViewMode.RECURRING) {
             recurringView.load(currency, range, scope());
+        } else if (mode == ViewMode.PROFILE) {
+            profileView.load(currency, range, scope());
         }
     }
 
@@ -509,6 +516,7 @@ final class MainWindow {
             case SUMMARY -> summaryView.root();
             case BEHAVIOUR -> behaviourView.root();
             case RECURRING -> recurringView.root();
+            case PROFILE -> profileView.root();
             case DOCUMENTS -> auditViews.documentsRoot();
             case RECONCILIATION -> auditViews.reconciliationRoot();
             case AUDIT -> auditViews.auditRoot();
@@ -523,6 +531,7 @@ final class MainWindow {
             case SUMMARY -> "view.mode.summary";
             case BEHAVIOUR -> "view.mode.behaviour";
             case RECURRING -> "view.mode.recurring";
+            case PROFILE -> "view.mode.profile";
             case DOCUMENTS -> "view.mode.documents";
             case RECONCILIATION -> "view.mode.reconciliation";
             case AUDIT -> "view.mode.audit";
@@ -792,6 +801,7 @@ final class MainWindow {
             case SUMMARY -> Icon.SUMMARY;
             case BEHAVIOUR -> Icon.BEHAVIOUR;
             case RECURRING -> Icon.RECURRING;
+            case PROFILE -> Icon.PROFILE;
             case DOCUMENTS -> Icon.DOCUMENTS;
             case RECONCILIATION -> Icon.RECONCILIATION;
             case AUDIT -> Icon.AUDIT;
