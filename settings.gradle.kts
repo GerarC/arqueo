@@ -18,6 +18,7 @@ include(
     "infrastructure:driven-adapters:statement-parsers",
     "infrastructure:driven-adapters:persistence-sqlite",
     "infrastructure:driven-adapters:secrets",
+    "infrastructure:driven-adapters:tax-parameters",
     "infrastructure:driven-adapters:export",
     "infrastructure:entry-points:ui-javafx",
     "libs:ui-kit",

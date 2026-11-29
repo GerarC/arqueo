@@ -15,7 +15,8 @@ public final class Migrations {
                     new Migration(3, "account link", "db/migration/V0003__account_link.sql"),
                     new Migration(4, "transfer match", "db/migration/V0004__transfer_match.sql"),
                     new Migration(5, "portfolio position", "db/migration/V0005__portfolio_position.sql"),
-                    new Migration(6, "classification", "db/migration/V0006__classification.sql"));
+                    new Migration(6, "classification", "db/migration/V0006__classification.sql"),
+                    new Migration(7, "tax entry", "db/migration/V0007__tax_entry.sql"));
 
     private Migrations() {
     }

@@ -65,6 +65,23 @@ All code, comments, logs and documentation are in English. The UI is bilingual (
 Spanish) from day one: user-visible text lives in `messages_en.properties` /
 `messages_es.properties` and a test verifies both define exactly the same keys.
 
+## TODO
+
+Planned, not built yet. Items the first versions deliberately leave out:
+
+- **Tax report, items that are not in any statement.** Entered by hand as tax entries, with a reference to
+  the supporting document, when the user has them: property and vehicles, loans and other debts,
+  dependents, housing and student-loan interest, prepaid health, donations, rentals, honoraria,
+  occasional gains, foreign pensions, assets abroad (form 160).
+- **Tax report, dividends.** A parser for dividends needs a real brokerage statement of a month that
+  has one; until then they are entered by hand.
+- **Tax report, independent contractors** (fees, costs, the 60 % flag). Employees only for now.
+- **Tax report, DIAN information.** Import the DIAN third-party information file (exógena) or the suggested
+  declaration, to compare it with the report.
+- **Tax certificates.** Yearly certificates of banks, trusts and brokers, cross-checked with statements.
+- **Tax parameters.** Official-source check of every yearly value (each value has a status:
+  confirmed, unconfirmed or empty to fill by hand).
+
 ## Building
 
 Requirements:
