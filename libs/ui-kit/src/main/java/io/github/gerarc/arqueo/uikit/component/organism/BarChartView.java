@@ -5,7 +5,7 @@ import javafx.scene.chart.BarChart;
 import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
-import javafx.scene.control.Tooltip;
+import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
 import javafx.scene.layout.StackPane;
 
 /**
@@ -57,7 +57,7 @@ public final class BarChartView extends StackPane {
                 XYChart.Data<String, Number> data = new XYChart.Data<>(bar.category(), bar.value());
                 data.nodeProperty().addListener((observable, previous, node) -> {
                     if (node != null) {
-                        Tooltip.install(node, new Tooltip(tooltip.format(group.name(), bar.category(), bar.value())));
+                        QuickTooltip.install(node, tooltip.format(group.name(), bar.category(), bar.value()));
                     }
                 });
                 series.getData().add(data);

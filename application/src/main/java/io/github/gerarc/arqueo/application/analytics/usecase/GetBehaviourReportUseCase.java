@@ -19,6 +19,7 @@ public final class GetBehaviourReportUseCase implements GetBehaviourReportServic
     @Override
     public BehaviourReport getBehaviourReport(SummaryQuery query) {
         Objects.requireNonNull(query, "query");
-        return BehaviourCalculator.calculate(query, queries.findFlowRows(query.currency(), query.range()));
+        return BehaviourCalculator.calculate(query, queries.findFlowRows(query.currency(), query.range()).stream()
+                .filter(row -> query.includes(row.accountId())).toList());
     }
 }

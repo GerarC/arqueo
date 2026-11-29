@@ -34,14 +34,15 @@ public final class GetRecurringReportUseCase implements GetRecurringReportServic
     @Override
     public RecurringReport getRecurringReport(SummaryQuery query) {
         Objects.requireNonNull(query, "query");
-        return RecurringCalculator.calculate(query, queries.findFlowRows(query.currency(), query.range()),
-                startingBalance(query));
+        return RecurringCalculator.calculate(query, queries.findFlowRows(query.currency(), query.range()).stream()
+                .filter(row -> query.includes(row.accountId())).toList(), startingBalance(query));
     }
 
     private Money startingBalance(SummaryQuery query) {
         Map<UUID, StatementOverview> latest = statements.findOverviews().stream()
                 .filter(overview -> overview.account().kind() == AccountKind.SAVINGS)
                 .filter(overview -> overview.currency().equals(query.currency()))
+                .filter(overview -> query.includes(overview.accountId()))
                 .collect(Collectors.toMap(StatementOverview::accountId, overview -> overview,
                         BinaryOperator.maxBy(Comparator.comparing((StatementOverview o) -> o.period().to()))));
         List<Money> closings = latest.values().stream().map(overview -> overview.closingBalance().money()).toList();

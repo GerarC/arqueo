@@ -11,6 +11,8 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presente
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import java.util.Currency;
 import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.Executor;
 
 /** Loads the summary report of one currency and range off the UI thread and keeps the last answer. */
@@ -35,6 +37,7 @@ public final class GetSummaryReportPresenter {
     private SummaryMapper mapper;
     private Currency currency;
     private DateRange range;
+    private Set<UUID> accounts = Set.of();
     private SummaryReport last;
     private long request;
 
@@ -54,7 +57,8 @@ public final class GetSummaryReportPresenter {
     }
 
     /** Loads the summary of the currency (null: none chosen) and range. */
-    public void load(Currency newCurrency, DateRange newRange) {
+    public void load(Currency newCurrency, DateRange newRange, Set<UUID> newAccounts) {
+        this.accounts = Set.copyOf(newAccounts);
         this.currency = newCurrency;
         this.range = newRange;
         run();
@@ -75,7 +79,7 @@ public final class GetSummaryReportPresenter {
             view.showNoCurrency();
             return;
         }
-        SummaryQuery query = new SummaryQuery(currency, range);
+        SummaryQuery query = new SummaryQuery(currency, range, accounts);
         view.showLoading();
         BackgroundCalls.run(background, ui, () -> service.getSummaryReport(query), report -> {
             if (mine == request) {

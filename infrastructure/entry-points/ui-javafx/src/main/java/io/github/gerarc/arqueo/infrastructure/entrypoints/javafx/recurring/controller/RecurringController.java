@@ -78,8 +78,8 @@ public final class RecurringController implements GetRecurringReportPresenter.Vi
     }
 
     /** Loads the report of the currency (null: none chosen) and range. */
-    public void load(Currency currency, DateRange range) {
-        presenter.load(currency, range);
+    public void load(Currency currency, DateRange range, java.util.Set<java.util.UUID> accounts) {
+        presenter.load(currency, range, accounts);
     }
 
     @Override

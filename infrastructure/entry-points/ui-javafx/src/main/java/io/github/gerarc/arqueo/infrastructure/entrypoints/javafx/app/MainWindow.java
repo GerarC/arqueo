@@ -118,6 +118,8 @@ final class MainWindow {
     /** Holds the health pill; a tone change builds a new badge instead of restyling the old one. */
     private final StackPane healthPill = new StackPane();
     private NavMenu<ViewMode> viewMenu;
+    private final Label scopeLabel = new Label();
+    private Set<UUID> appliedScope = Set.of();
     private ViewMode mode = ViewMode.ACCOUNTS;
     private List<javafx.scene.Node> accountsCenter = List.of();
     private NavNode shown;
@@ -239,8 +241,46 @@ final class MainWindow {
         presenters.balance().setGlobalRange(range);
         Currency currency = filter.currencyProperty().get();
         balanceChart.preferCurrency(currency == null ? null : currency.getCurrencyCode());
-        presenters.audit().load(range);
+        presenters.audit().load(range, scope());
         reloadSummary();
+    }
+
+    /**
+     * The accounts the filter views are limited to: the selected account, the accounts of the selected institution,
+     * or none (every account) when a year or nothing is selected.
+     */
+    private Set<UUID> scope() {
+        return switch (shown) {
+            case null -> Set.of();
+            case YearNode ignored -> Set.of();
+            case InstitutionNode institution -> accountIds(institution);
+            case AccountNode account -> Set.of(account.accountId());
+        };
+    }
+
+    /** Says in words what the filter views are limited to; only visible while one of them is on screen. */
+    private void updateScopeLabel() {
+        String text = switch (shown) {
+            case null -> messages.get("scope.all");
+            case YearNode ignored -> messages.get("scope.all");
+            case InstitutionNode institution -> messages.get("scope.institution", institution.label());
+            case AccountNode account -> messages.get("scope.account", account.label());
+        };
+        scopeLabel.setText(text);
+        boolean visible = mode != ViewMode.ACCOUNTS;
+        scopeLabel.setVisible(visible);
+        scopeLabel.setManaged(visible);
+    }
+
+    /** Reloads the views when the selection of the tree changed the accounts they are limited to. */
+    private void scopeMayHaveChanged() {
+        updateScopeLabel();
+        Set<UUID> now = scope();
+        if (!now.equals(appliedScope)) {
+            appliedScope = now;
+            presenters.audit().load(filter.toDateRange(), now);
+            reloadSummary();
+        }
     }
 
     /** Shows the state of the data in the health pill and the badge of the Audit view. */
@@ -262,12 +302,14 @@ final class MainWindow {
 
     /** Asks the summary for the currency and range of the global filter; only while it is the one on screen. */
     private void reloadSummary() {
+        Currency currency = filter.currencyProperty().get();
+        DateRange range = filter.toDateRange();
         if (mode == ViewMode.SUMMARY) {
-            summaryView.load(filter.currencyProperty().get(), filter.toDateRange());
+            summaryView.load(currency, range, scope());
         } else if (mode == ViewMode.BEHAVIOUR) {
-            behaviourView.load(filter.currencyProperty().get(), filter.toDateRange());
+            behaviourView.load(currency, range, scope());
         } else if (mode == ViewMode.RECURRING) {
-            recurringView.load(filter.currencyProperty().get(), filter.toDateRange());
+            recurringView.load(currency, range, scope());
         }
     }
 
@@ -278,6 +320,7 @@ final class MainWindow {
         }
         boolean leavingAccounts = mode == ViewMode.ACCOUNTS;
         mode = chosen;
+        updateScopeLabel();
         if (mode == ViewMode.ACCOUNTS) {
             centerHost.getChildren().setAll(accountsCenter);
             return;
@@ -397,6 +440,7 @@ final class MainWindow {
             accountsCenter = List.copyOf(centerHost.getChildren());
             centerHost.getChildren().setAll(viewRoot(mode));
         }
+        scopeMayHaveChanged();
     }
 
     /** Called with every new navigation: keeps the account choices of the table of the shown year in step. */
@@ -570,7 +614,10 @@ final class MainWindow {
         dropHint.setMaxWidth(Double.MAX_VALUE);
         dropHint.setAlignment(Pos.CENTER);
 
-        VBox box = new VBox(8, dropHint, centerHost);
+        scopeLabel.getStyleClass().add("uk-muted");
+        scopeLabel.setVisible(false);
+        scopeLabel.setManaged(false);
+        VBox box = new VBox(8, dropHint, scopeLabel, centerHost);
         box.setPadding(new Insets(12, 0, 0, 0));
         VBox.setVgrow(centerHost, Priority.ALWAYS);
         return box;

@@ -19,6 +19,7 @@ import io.github.gerarc.arqueo.uikit.component.molecule.ResponsiveGrid;
 import io.github.gerarc.arqueo.uikit.component.organism.BarChartView;
 import io.github.gerarc.arqueo.uikit.component.organism.CalendarHeatMap;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
+import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -79,8 +80,8 @@ public final class BehaviourController implements GetBehaviourReportPresenter.Vi
     }
 
     /** Loads the behaviour of the currency (null: none chosen) and range. */
-    public void load(Currency currency, DateRange range) {
-        presenter.load(currency, range);
+    public void load(Currency currency, DateRange range, java.util.Set<java.util.UUID> accounts) {
+        presenter.load(currency, range, accounts);
     }
 
     @Override
@@ -163,6 +164,20 @@ public final class BehaviourController implements GetBehaviourReportPresenter.Vi
         chart.setLegendVisible(true);
         chart.setLabelsVisible(false);
         chart.setAnimated(false);
+        double total = behaviour.firstFortnight() + behaviour.secondFortnight();
+        for (PieChart.Data slice : chart.getData()) {
+            String share = total <= 0 ? "0" : String.valueOf(Math.round(slice.getPieValue() * 100 / total));
+            String text = slice.getName() + " (" + share + " %)";
+            // A slice gets its node when the chart is laid out, not when the data is added.
+            if (slice.getNode() != null) {
+                QuickTooltip.install(slice.getNode(), text);
+            }
+            slice.nodeProperty().addListener((observable, previous, node) -> {
+                if (node != null) {
+                    QuickTooltip.install(node, text);
+                }
+            });
+        }
         chart.setPrefHeight(CHART_HEIGHT);
         return chart;
     }
@@ -173,7 +188,9 @@ public final class BehaviourController implements GetBehaviourReportPresenter.Vi
             cells.put(cell.date(), new CalendarHeatMap.Cell(cell.level(), cell.tooltip()));
         }
         CalendarHeatMap map = new CalendarHeatMap(year.year(), cells,
-                month -> month.getDisplayName(TextStyle.SHORT, formats.formatLocale()));
+                month -> month.getDisplayName(TextStyle.SHORT, formats.formatLocale()),
+                day -> day.getDisplayName(TextStyle.SHORT, formats.formatLocale()),
+                date -> messages.get("behaviour.tooltip.noSpending", formats.dateWithWeekday(date)));
         ScrollPane scroll = new ScrollPane(map);
         scroll.setFitToHeight(true);
         scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);

@@ -9,6 +9,8 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.E
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.Executor;
 
 /** Loads the audit report of a range off the UI thread and keeps the last answer. */
@@ -30,6 +32,7 @@ public final class GetAuditReportPresenter {
     private View view;
     private AuditMapper mapper;
     private DateRange range;
+    private Set<UUID> accounts = Set.of();
     private AuditReport last;
     private long request;
 
@@ -48,9 +51,10 @@ public final class GetAuditReportPresenter {
         }
     }
 
-    /** Loads the audit of the range. */
-    public void load(DateRange newRange) {
+    /** Loads the audit of the range, limited to the accounts (empty: every account). */
+    public void load(DateRange newRange, Set<UUID> newAccounts) {
         this.range = newRange;
+        this.accounts = Set.copyOf(newAccounts);
         run();
     }
 
@@ -65,8 +69,9 @@ public final class GetAuditReportPresenter {
             return;
         }
         DateRange asked = range;
+        Set<UUID> askedAccounts = accounts;
         view.showLoading();
-        BackgroundCalls.run(background, ui, () -> service.getAuditReport(asked), report -> {
+        BackgroundCalls.run(background, ui, () -> service.getAuditReport(asked, askedAccounts), report -> {
             if (mine == request) {
                 last = report;
                 view.showReport(mapper.map(report));

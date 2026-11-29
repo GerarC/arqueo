@@ -76,8 +76,8 @@ public final class SummaryController implements GetSummaryReportPresenter.View {
     }
 
     /** Loads the summary of the currency (null: none chosen) and range. */
-    public void load(Currency currency, DateRange range) {
-        presenter.load(currency, range);
+    public void load(Currency currency, DateRange range, java.util.Set<java.util.UUID> accounts) {
+        presenter.load(currency, range, accounts);
     }
 
     @Override

@@ -51,7 +51,7 @@ public final class BehaviourMapper {
         for (DailySpend day : report.days()) {
             byYear.computeIfAbsent(day.date().getYear(), year -> new ArrayList<>()).add(new HeatCellVm(day.date(),
                     level(day.spent().amount(), max),
-                    messages.get("behaviour.tooltip.day", formats.date(day.date()), formats.money(day.spent()))));
+                    messages.get("behaviour.tooltip.day", formats.dateWithWeekday(day.date()), formats.money(day.spent()))));
         }
         List<YearVm> years = new ArrayList<>();
         byYear.forEach((year, cells) -> years.add(new YearVm(year, cells)));

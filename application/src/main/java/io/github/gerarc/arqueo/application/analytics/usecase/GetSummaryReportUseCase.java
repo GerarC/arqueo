@@ -19,6 +19,7 @@ public final class GetSummaryReportUseCase implements GetSummaryReportServicePor
     @Override
     public SummaryReport getSummaryReport(SummaryQuery query) {
         Objects.requireNonNull(query, "query");
-        return SummaryCalculator.calculate(query, queries.findFlowRows(query.currency(), query.range()));
+        return SummaryCalculator.calculate(query, queries.findFlowRows(query.currency(), query.range()).stream()
+                .filter(row -> query.includes(row.accountId())).toList());
     }
 }
