@@ -43,6 +43,7 @@ public final class TextPromptDialog {
             field.selectAll();
         });
         dialog.setResultConverter(button -> button == ok ? field.getText() : null);
+        DialogFrame.undecorate(dialog);
         return dialog.showAndWait();
     }
 

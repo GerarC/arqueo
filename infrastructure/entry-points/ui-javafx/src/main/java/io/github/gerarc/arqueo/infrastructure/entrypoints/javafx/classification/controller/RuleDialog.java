@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.controller;
 
+import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
 import io.github.gerarc.arqueo.domain.classification.model.Category;
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationRuleDraft;
 import io.github.gerarc.arqueo.domain.classification.model.MatchMode;
@@ -124,6 +125,7 @@ final class RuleDialog {
                     });
         });
         dialog.setOnShown(event -> pattern.requestFocus());
+        DialogFrame.undecorate(dialog);
         dialog.showAndWait();
     }
 

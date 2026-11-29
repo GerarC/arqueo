@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.controller;
 
+import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
 import io.github.gerarc.arqueo.domain.classification.model.Category;
 import io.github.gerarc.arqueo.domain.classification.model.ClassifyMovementCommand;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
@@ -67,6 +68,7 @@ final class ClassifyDialog {
             }
             return null;
         });
+        DialogFrame.undecorate(dialog);
         return dialog.showAndWait();
     }
 }

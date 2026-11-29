@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.controller;
 
+import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
+import io.github.gerarc.arqueo.uikit.component.organism.FramedWindow;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.tax.model.AddTaxEntryCommand;
 import io.github.gerarc.arqueo.domain.tax.model.ParameterStatus;
@@ -179,7 +181,9 @@ public final class TaxController {
             created.initOwner(parent);
         }
         created.setTitle(messages.get("tax.window.title"));
-        Scene scene = new Scene(root, WIDTH, HEIGHT);
+        Scene scene = new Scene(FramedWindow.frame(created, created.getTitle(), root,
+                new FramedWindow.Texts(messages.get("window.minimize"), messages.get("window.maximize"),
+                        messages.get("window.restore"), messages.get("window.close"))), WIDTH, HEIGHT);
         Theme.apply(scene);
         created.setScene(scene);
         return created;
@@ -387,6 +391,7 @@ public final class TaxController {
                 Theme.apply(scene);
             }
         });
+        DialogFrame.undecorate(dialog);
         if (dialog.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
             return;
         }

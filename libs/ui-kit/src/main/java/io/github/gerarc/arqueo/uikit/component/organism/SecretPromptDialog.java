@@ -48,6 +48,7 @@ public final class SecretPromptDialog {
             field.clear();
             return secret;
         });
+        DialogFrame.undecorate(dialog);
         return dialog.showAndWait();
     }
 

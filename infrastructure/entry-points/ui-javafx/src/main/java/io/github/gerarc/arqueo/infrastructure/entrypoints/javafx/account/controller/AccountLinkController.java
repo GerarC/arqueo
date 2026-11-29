@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller;
 
+import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.presenter.LinkPreviousAccountPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmodel.LinkUpdatedVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
@@ -69,6 +70,7 @@ public final class AccountLinkController implements LinkPreviousAccountPresenter
         dialog.setTitle(messages.get("link.dialog.title"));
         dialog.setHeaderText(messages.get("link.dialog.header", account.tooltip()));
         dialog.setContentText(messages.get("link.dialog.label"));
+        DialogFrame.undecorate(dialog);
         dialog.showAndWait().ifPresent(choice -> presenter.link(account.accountId(), choice.accountId()));
     }
 
@@ -83,6 +85,7 @@ public final class AccountLinkController implements LinkPreviousAccountPresenter
         alert.initOwner(owner.get());
         alert.setTitle(messages.get("link.error.title"));
         alert.setHeaderText(null);
+        DialogFrame.undecorate(alert);
         alert.showAndWait();
     }
 }
