@@ -3,7 +3,9 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition;
 import io.github.gerarc.arqueo.application.account.usecase.LinkPreviousAccountUseCase;
 import io.github.gerarc.arqueo.application.account.usecase.UpdateAccountAliasUseCase;
 import io.github.gerarc.arqueo.application.analytics.usecase.GetBehaviourReportUseCase;
+import io.github.gerarc.arqueo.application.analytics.usecase.GetRecurringReportUseCase;
 import io.github.gerarc.arqueo.application.analytics.usecase.GetSummaryReportUseCase;
+import io.github.gerarc.arqueo.domain.analytics.api.GetRecurringReportServicePort;
 import io.github.gerarc.arqueo.domain.analytics.api.GetBehaviourReportServicePort;
 import io.github.gerarc.arqueo.application.audit.usecase.GetAuditReportUseCase;
 import io.github.gerarc.arqueo.domain.audit.api.GetAuditReportServicePort;
@@ -73,6 +75,7 @@ public final class ArqueoComposition {
     private final GetSummaryReportServicePort summaryReport;
     private final GetAuditReportServicePort auditReport;
     private final GetBehaviourReportServicePort behaviourReport;
+    private final GetRecurringReportServicePort recurringReport;
 
     /**
      * Opens (and migrates) the database and wires the use cases.
@@ -114,6 +117,7 @@ public final class ArqueoComposition {
         AnalyticsQueryAdapter analyticsQueries = new AnalyticsQueryAdapter(database);
         this.summaryReport = new GetSummaryReportUseCase(analyticsQueries);
         this.behaviourReport = new GetBehaviourReportUseCase(analyticsQueries);
+        this.recurringReport = new GetRecurringReportUseCase(analyticsQueries, statementQueries);
         this.auditReport = new GetAuditReportUseCase(new AuditQueryAdapter(database), statementQueries,
                 movementQueries);
     }
@@ -167,6 +171,10 @@ public final class ArqueoComposition {
 
     public RemoveInternalTransferServicePort removeInternalTransfer() {
         return removeInternalTransfer;
+    }
+
+    public GetRecurringReportServicePort recurringReport() {
+        return recurringReport;
     }
 
     public GetBehaviourReportServicePort behaviourReport() {
