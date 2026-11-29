@@ -16,7 +16,8 @@ public final class Migrations {
                     new Migration(4, "transfer match", "db/migration/V0004__transfer_match.sql"),
                     new Migration(5, "portfolio position", "db/migration/V0005__portfolio_position.sql"),
                     new Migration(6, "classification", "db/migration/V0006__classification.sql"),
-                    new Migration(7, "tax entry", "db/migration/V0007__tax_entry.sql"));
+                    new Migration(7, "tax entry", "db/migration/V0007__tax_entry.sql"),
+                    new Migration(8, "default rule types", "db/migration/V0008__default_rule_types.sql"));
 
     private Migrations() {
     }

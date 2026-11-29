@@ -36,13 +36,17 @@ public final class ClassificationMapper {
         this.accountLabel = accountLabel;
     }
 
-    /** The rules ordered by priority. */
+    /** The rules in the order they are tried (as the query gives them); the number shown is the place in that order. */
     public List<RuleVm> rules(List<ClassificationRule> rules) {
-        return rules.stream().sorted(Comparator.comparingInt(ClassificationRule::priority)).map(this::rule).toList();
+        List<RuleVm> rows = new java.util.ArrayList<>();
+        for (int i = 0; i < rules.size(); i++) {
+            rows.add(rule(rules.get(i), i + 1));
+        }
+        return rows;
     }
 
-    public RuleVm rule(ClassificationRule rule) {
-        return new RuleVm(rule.id(), rule.priority(), rule.pattern(), mode(rule.matchMode()), sign(rule.sign()),
+    public RuleVm rule(ClassificationRule rule, int position) {
+        return new RuleVm(rule.id(), position, rule.pattern(), mode(rule.matchMode()), sign(rule.sign()),
                 rule.type().map(labels::transactionType).orElse(messages.get("classification.category.none")),
                 names.text(rule.categoryId()), rule.enabled(), rule);
     }
