@@ -74,6 +74,7 @@ public final class DocumentsMapper {
     private String parser(String parserId) {
         return switch (parserId) {
             case "bancolombia-savings" -> messages.get("parser.bancolombiaSavings");
+            case "bancolombia-card" -> messages.get("parser.bancolombiaCard");
             case "nu-account" -> messages.get("parser.nuAccount");
             case "nu-card" -> messages.get("parser.nuCard");
             default -> messages.get("parser.unknown", parserId);

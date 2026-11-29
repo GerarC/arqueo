@@ -41,7 +41,11 @@ public class StatementReconciliationException extends DomainException {
         /** Minimum payment plus remaining debt is not the printed total debt. */
         TOTAL_DEBT,
         /** The credit limit is not the used credit plus the available credit. */
-        CREDIT_LINE
+        CREDIT_LINE,
+        /** The printed debt or total payment is not the exact debt rounded up to the whole currency unit. */
+        PRINTED_DEBT,
+        /** The printed minimum payment is greater than the printed total payment. */
+        MINIMUM_PAYMENT_LIMIT
     }
 
     private final Check check;
