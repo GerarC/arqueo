@@ -1,0 +1,70 @@
+package io.github.gerarc.arqueo.application.classification.usecase;
+
+import io.github.gerarc.arqueo.application.classification.utils.RuleMatcher;
+import io.github.gerarc.arqueo.domain.classification.api.ApplyClassificationRulesServicePort;
+import io.github.gerarc.arqueo.domain.classification.model.ApplyResult;
+import io.github.gerarc.arqueo.domain.classification.model.ClassificationCandidate;
+import io.github.gerarc.arqueo.domain.classification.model.ClassificationOrigin;
+import io.github.gerarc.arqueo.domain.classification.model.ClassificationRule;
+import io.github.gerarc.arqueo.domain.classification.model.MovementClassification;
+import io.github.gerarc.arqueo.domain.classification.spi.ClassificationRuleQueryPort;
+import io.github.gerarc.arqueo.domain.classification.spi.MovementClassificationCommandPort;
+import io.github.gerarc.arqueo.domain.classification.spi.MovementClassificationQueryPort;
+import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * Materialises the classification the enabled rules give: the first enabled rule, by priority, that matches a
+ * movement decides it. Idempotent (only what changed is written) and it never touches a movement the user
+ * classified by hand, because those movements are not offered as candidates.
+ */
+public final class ApplyClassificationRulesUseCase implements ApplyClassificationRulesServicePort {
+
+    private final ClassificationRuleQueryPort rules;
+    private final MovementClassificationQueryPort queries;
+    private final MovementClassificationCommandPort commands;
+    private final ClockPort clock;
+
+    public ApplyClassificationRulesUseCase(ClassificationRuleQueryPort rules, MovementClassificationQueryPort queries,
+            MovementClassificationCommandPort commands, ClockPort clock) {
+        this.rules = Objects.requireNonNull(rules, "rules");
+        this.queries = Objects.requireNonNull(queries, "queries");
+        this.commands = Objects.requireNonNull(commands, "commands");
+        this.clock = Objects.requireNonNull(clock, "clock");
+    }
+
+    @Override
+    public ApplyResult applyClassificationRules() {
+        List<RuleMatcher> matchers = rules.findAll().stream()
+                .filter(ClassificationRule::enabled)
+                .map(RuleMatcher::new)
+                .toList();
+        Map<UUID, MovementClassification> existing = queries.findRuleClassifications();
+        Map<UUID, MovementClassification> desired = new HashMap<>();
+        if (!matchers.isEmpty()) {
+            for (ClassificationCandidate candidate : queries.findRuleCandidates()) {
+                Optional<ClassificationRule> rule = RuleMatcher.firstMatch(matchers, candidate);
+                rule.ifPresent(found -> desired.put(candidate.movementId(), new MovementClassification(
+                        candidate.movementId(), found.type(), found.categoryId(), ClassificationOrigin.RULE,
+                        Optional.of(found.id()))));
+            }
+        }
+        List<MovementClassification> upserts = new ArrayList<>();
+        desired.forEach((movementId, classification) -> {
+            if (!classification.equals(existing.get(movementId))) {
+                upserts.add(classification);
+            }
+        });
+        List<UUID> clears = existing.keySet().stream().filter(id -> !desired.containsKey(id)).toList();
+        if (!upserts.isEmpty() || !clears.isEmpty()) {
+            commands.applyRuleResults(upserts, clears, clock.now());
+        }
+        return new ApplyResult(desired.size(), upserts.size(), clears.size());
+    }
+}

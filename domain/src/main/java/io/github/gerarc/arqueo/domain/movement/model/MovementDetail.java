@@ -6,6 +6,7 @@ import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -19,9 +20,11 @@ import java.util.UUID;
  * @param kind             how the analytics count it: income, expense, internal or investment
  * @param internalTransfer whether it is one side of an active internal transfer
  * @param sources          the statements it appears in, the primary one first
+ * @param categoryId       its effective category, when it has one
  */
 public record MovementDetail(UUID movementId, UUID accountId, LocalDate date, Money amount, TransactionType type,
-        FlowKind kind, boolean internalTransfer, List<MovementSourceDetail> sources) {
+        FlowKind kind, boolean internalTransfer, List<MovementSourceDetail> sources,
+        Optional<UUID> categoryId) {
 
     public MovementDetail {
         Objects.requireNonNull(movementId, "movementId");
@@ -30,6 +33,13 @@ public record MovementDetail(UUID movementId, UUID accountId, LocalDate date, Mo
         Objects.requireNonNull(amount, "amount");
         Objects.requireNonNull(type, "type");
         Objects.requireNonNull(kind, "kind");
+        Objects.requireNonNull(categoryId, "categoryId");
         sources = List.copyOf(sources);
+    }
+
+    /** A movement with no category. */
+    public MovementDetail(UUID movementId, UUID accountId, LocalDate date, Money amount, TransactionType type,
+            FlowKind kind, boolean internalTransfer, List<MovementSourceDetail> sources) {
+        this(movementId, accountId, date, amount, type, kind, internalTransfer, sources, Optional.empty());
     }
 }

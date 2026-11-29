@@ -4,6 +4,9 @@ import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.analytics.model.RankedMovement;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryReport;
+import io.github.gerarc.arqueo.domain.classification.model.ApplyResult;
+import io.github.gerarc.arqueo.domain.classification.model.Category;
+import io.github.gerarc.arqueo.domain.classification.model.ClassificationSummary;
 import io.github.gerarc.arqueo.domain.coverage.model.CoverageReport;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
@@ -26,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.TreeMap;
 import java.util.UUID;
 
 /**
@@ -42,6 +46,7 @@ public final class ImportDiagnostic {
     private static final String DB_OPTION = "--db";
     private static final String PROMPT_OPTION = "--prompt";
     private static final String SUMMARY_OPTION = "--summary";
+    private static final String CLASSIFICATION_OPTION = "--classification";
     private static final int SUMMARY_TOP_SHOWN = 3;
 
     private ImportDiagnostic() {
@@ -56,6 +61,7 @@ public final class ImportDiagnostic {
     static int run(String[] args, PrintStream out, PrintStream err) {
         Path database = null;
         boolean prompt = false;
+        boolean classification = false;
         Currency summaryCurrency = null;
         List<Path> sources = new ArrayList<>();
         for (int i = 0; i < args.length; i++) {
@@ -76,6 +82,8 @@ public final class ImportDiagnostic {
                 }
             } else if (PROMPT_OPTION.equals(arg)) {
                 prompt = true;
+            } else if (CLASSIFICATION_OPTION.equals(arg)) {
+                classification = true;
             } else if (arg.startsWith("--")) {
                 return usage(err);
             } else {
@@ -104,6 +112,11 @@ public final class ImportDiagnostic {
             ImportReportFormatter.formatTransfers(transfers,
                     app.listInternalTransfers().listInternalTransfers(OptionalInt.empty()), accounts)
                     .forEach(out::println);
+            if (classification) {
+                ApplyResult applied = app.applyClassificationRules().applyClassificationRules();
+                printClassification(applied, app.getClassificationSummary().getClassificationSummary(),
+                        app.listCategories().listCategories(), out);
+            }
             if (summaryCurrency != null) {
                 SummaryReport summary = app.summaryReport().getSummaryReport(new SummaryQuery(summaryCurrency,
                         new DateRange(LocalDate.of(1900, 1, 1), LocalDate.of(9999, 12, 31))));
@@ -115,6 +128,25 @@ public final class ImportDiagnostic {
             err.println("Unexpected failure: " + e.getClass().getSimpleName());
             return 2;
         }
+    }
+
+    /** Prints counts only: movements per effective type and per category (no descriptions, no amounts). */
+    private static void printClassification(ApplyResult applied, ClassificationSummary summary,
+            List<Category> categories, PrintStream out) {
+        out.println("Classification: rules matched=" + applied.matched() + " written=" + applied.written()
+                + " cleared=" + applied.cleared());
+        Map<String, Long> byType = new TreeMap<>();
+        summary.byType().forEach((type, count) -> byType.put(type.name(), count));
+        byType.forEach((type, count) -> out.println("  type " + type + " = " + count));
+        Map<UUID, String> labels = new HashMap<>();
+        int custom = 0;
+        for (Category category : categories) {
+            labels.put(category.id(), category.key().orElse("custom-" + (++custom)));
+        }
+        Map<String, Long> byCategory = new TreeMap<>();
+        summary.byCategory().forEach((id, count) -> byCategory.put(labels.getOrDefault(id, "unknown"), count));
+        byCategory.forEach((label, count) -> out.println("  category " + label + " = " + count));
+        out.println("  category (none) = " + summary.uncategorised());
     }
 
     /** Prints the summary figures only: no descriptions, no account ids. */

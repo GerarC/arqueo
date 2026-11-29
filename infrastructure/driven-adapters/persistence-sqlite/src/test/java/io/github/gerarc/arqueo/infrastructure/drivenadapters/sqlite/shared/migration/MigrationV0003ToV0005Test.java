@@ -80,9 +80,9 @@ class MigrationV0003ToV0005Test {
         SqliteDatabase upgraded = SqliteDatabase.open(file);
 
         assertThat(Sql.column(upgraded, "SELECT version FROM schema_version ORDER BY version"))
-                .containsExactly("1", "2", "3", "4", "5");
+                .containsExactly("1", "2", "3", "4", "5", "6");
         assertThat(Sql.column(upgraded, "SELECT description FROM schema_version WHERE version >= 3 ORDER BY version"))
-                .containsExactly("account link", "transfer match", "portfolio position");
+                .containsExactly("account link", "transfer match", "portfolio position", "classification");
         assertThat(Sql.text(upgraded, "SELECT checksum_sha256 FROM schema_version WHERE version = 1"))
                 .isEqualTo(v1Before)
                 .isEqualTo(sha256Of(readResource(V1_RESOURCE)));
@@ -126,7 +126,7 @@ class MigrationV0003ToV0005Test {
 
         SqliteDatabase.open(file);
 
-        assertThat(Sql.column(upgraded, versions)).isEqualTo(versionsBefore).hasSize(5);
+        assertThat(Sql.column(upgraded, versions)).isEqualTo(versionsBefore).hasSize(6);
         assertThat(Sql.column(upgraded, tables)).isEqualTo(tablesBefore);
     }
 
@@ -138,6 +138,10 @@ class MigrationV0003ToV0005Test {
         SqliteDatabase database = SqliteDatabase.open(file);
         new DocumentCommandAdapter(database).saveImported(importOf(SHA, statement));
         new AccountCommandAdapter(database).saveAlias(FactIds.account(account()), "Ahorros ejemplo", AT);
+        Sql.execute(database, "DROP TABLE movement_classification");
+        Sql.execute(database, "DROP TABLE classification_rule");
+        Sql.execute(database, "DROP TABLE category");
+        Sql.execute(database, "DELETE FROM schema_version WHERE version = ?", 6);
         Sql.execute(database, "DROP TABLE portfolio_position");
         Sql.execute(database, "DELETE FROM schema_version WHERE version = ?", 5);
         Sql.execute(database, "DROP TABLE transfer_match");

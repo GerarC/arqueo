@@ -16,6 +16,7 @@ import java.time.LocalDate;
 import java.util.Currency;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 /** SQLite implementation of {@link AnalyticsQueryPort}. One connection per call. */
@@ -42,6 +43,7 @@ public final class AnalyticsQueryAdapter implements AnalyticsQueryPort {
         return new FlowRow(UUID.fromString(row.movementId()), UUID.fromString(row.accountId()),
                 LocalDate.parse(row.bookingDate()),
                 new Money(new BigDecimal(row.amount()), Currency.getInstance(row.currency())),
-                TransactionType.valueOf(row.type()), row.inTransfer(), row.description());
+                TransactionType.valueOf(row.type()), row.inTransfer(), row.description(),
+                Optional.ofNullable(row.categoryId()).map(UUID::fromString));
     }
 }

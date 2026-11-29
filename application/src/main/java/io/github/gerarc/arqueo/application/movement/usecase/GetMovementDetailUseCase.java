@@ -51,6 +51,7 @@ public final class GetMovementDetailUseCase implements GetMovementDetailServiceP
                         line.balanceAfter()))
                 .toList();
         return Optional.of(new MovementDetail(primary.movementId(), primary.accountId(), primary.date(),
-                primary.amount(), type, kind, internal, sources));
+                primary.amount(), type, kind, internal, sources,
+                flow.flatMap(FlowRow::categoryId)));
     }
 }
