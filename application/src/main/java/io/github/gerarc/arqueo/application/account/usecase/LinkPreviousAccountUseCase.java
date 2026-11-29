@@ -8,6 +8,7 @@ import io.github.gerarc.arqueo.domain.account.model.LinkPreviousAccountCommand;
 import io.github.gerarc.arqueo.domain.account.spi.AccountCommandPort;
 import io.github.gerarc.arqueo.domain.account.spi.AccountQueryPort;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
+
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.Map;
@@ -15,7 +16,9 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
-/** Links an account to the account it continues, or removes the link, after validating it. */
+/**
+ * Links an account to the account it continues, or removes the link, after validating it.
+ */
 public final class LinkPreviousAccountUseCase implements LinkPreviousAccountServicePort {
 
     private final AccountCommandPort commands;
@@ -36,13 +39,12 @@ public final class LinkPreviousAccountUseCase implements LinkPreviousAccountServ
         Instant at = clock.now();
         if (command.previousAccountId().isEmpty()) {
             commands.removeLink(accountId, at);
-        } else {
-            UUID previousId = command.previousAccountId().get();
+        } else command.previousAccountId().ifPresent(previousId -> {
             AccountSummary previous = queries.findAccount(previousId)
                     .orElseThrow(() -> new AccountNotFoundException(previousId));
             validate(account, previous);
             commands.saveLink(accountId, previousId, at);
-        }
+        });
         return queries.findAccount(accountId).orElseThrow(() -> new AccountNotFoundException(accountId));
     }
 

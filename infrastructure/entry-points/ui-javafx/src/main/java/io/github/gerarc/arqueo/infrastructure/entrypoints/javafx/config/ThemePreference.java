@@ -14,7 +14,7 @@ public final class ThemePreference {
     public ThemeVariant load() {
         try {
             return ThemeVariant.fromId(node.get(KEY, null));
-        } catch (RuntimeException e) {
+        } catch (RuntimeException _) {
             return ThemeVariant.ROSE_PINE;
         }
     }
@@ -24,7 +24,7 @@ public final class ThemePreference {
         try {
             node.put(KEY, variant.id());
             node.flush();
-        } catch (java.util.prefs.BackingStoreException | RuntimeException ignored) {
+        } catch (java.util.prefs.BackingStoreException | RuntimeException _) {
             // The choice just is not remembered.
         }
     }
