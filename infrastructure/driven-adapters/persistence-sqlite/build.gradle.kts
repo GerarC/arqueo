@@ -1,0 +1,14 @@
+plugins {
+    id("arqueo.java-conventions")
+}
+
+dependencies {
+    implementation(project(":domain"))
+    implementation(libs.sqlite.jdbc)
+    testImplementation(libs.archunit)
+}
+
+// sqlite-jdbc loads a native library; Java 25 warns unless native access is enabled explicitly.
+tasks.withType<Test>().configureEach {
+    jvmArgs("--enable-native-access=ALL-UNNAMED")
+}

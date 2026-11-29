@@ -1,0 +1,265 @@
+package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo;
+
+import io.github.gerarc.arqueo.domain.account.model.Account;
+import io.github.gerarc.arqueo.domain.account.model.AccountKind;
+import io.github.gerarc.arqueo.domain.account.model.Institution;
+import io.github.gerarc.arqueo.domain.importing.model.DocumentImport;
+import io.github.gerarc.arqueo.domain.importing.model.ImportedStatement;
+import io.github.gerarc.arqueo.domain.importing.model.DocumentRejection;
+import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
+import io.github.gerarc.arqueo.domain.importing.spi.DocumentCommandPort;
+import io.github.gerarc.arqueo.domain.shared.model.Money;
+import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
+import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
+import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
+import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
+import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
+import io.github.gerarc.arqueo.domain.statement.model.AccountStatementSummary;
+import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
+import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
+import io.github.gerarc.arqueo.domain.statement.model.Transaction;
+import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.BancolombiaSavingsParser;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.NuAccountParser;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Currency;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Random;
+
+/**
+ * Fills a database with invented data through the real write port, so the demo exercises the same read
+ * path as real data. Everything here is synthetic: institutions' accounts, numbers, amounts and descriptions
+ * are made up, and the random generator has a fixed seed so every demo looks the same.
+ *
+ * <p>The data shows on purpose: a statement crossing two years, gaps between statements, a balance that does
+ * not chain, a statement that cannot be verified, a year not covered until 31 December, rows with and without
+ * a balance, and two documents that were rejected.
+ */
+public final class DemoDataSeeder {
+
+    private static final long SEED = 20260101L;
+    private static final Currency COP = Currency.getInstance("COP");
+    private static final Institution BANCOLOMBIA = new Institution("bancolombia");
+    private static final Institution NU = new Institution("nu");
+    private static final int ROWS_PER_PAGE = 35;
+    private static final int FIRST_ROW_LINE = 8;
+
+    private final DocumentCommandPort commands;
+    private final ClockPort clock;
+    private final Random random = new Random(SEED);
+    private int documentCounter;
+
+    public DemoDataSeeder(DocumentCommandPort commands, ClockPort clock) {
+        this.commands = commands;
+        this.clock = clock;
+    }
+
+    /** Stores the demo accounts, statements and rejected documents. */
+    public void seed() {
+        Account savingsA = Account.identify(BANCOLOMBIA, AccountKind.SAVINGS, "DEMO000012211");
+        Account savingsB = Account.identify(BANCOLOMBIA, AccountKind.SAVINGS, "DEMO000024455");
+        Account nuAccount = Account.identify(NU, AccountKind.SAVINGS, "DEMO000039877");
+
+        // Account A: a gap in 2024, a statement crossing 2024/2025, a balance break, 2026 ends in March.
+        List<Plan> accountA = List.of(
+                plan(savingsA, "2024-03-01", "2024-03-31", true, ReconciliationStatus.RECONCILED, 0),
+                plan(savingsA, "2024-04-01", "2024-04-30", true, ReconciliationStatus.RECONCILED, 0),
+                plan(savingsA, "2024-06-01", "2024-06-30", true, ReconciliationStatus.RECONCILED, 0),
+                plan(savingsA, "2024-12-15", "2025-01-14", true, ReconciliationStatus.RECONCILED, 0),
+                plan(savingsA, "2025-01-15", "2025-02-14", true, ReconciliationStatus.RECONCILED, 0),
+                plan(savingsA, "2025-02-15", "2025-03-14", true, ReconciliationStatus.RECONCILED, 50_000),
+                plan(savingsA, "2025-03-15", "2025-06-14", true, ReconciliationStatus.RECONCILED, 0),
+                plan(savingsA, "2025-06-15", "2025-12-31", true, ReconciliationStatus.RECONCILED, 0),
+                plan(savingsA, "2026-01-01", "2026-03-31", true, ReconciliationStatus.RECONCILED, 0));
+        // Account B: one statement that cannot be verified, 2026 ends in February.
+        List<Plan> accountB = List.of(
+                plan(savingsB, "2024-01-01", "2024-06-30", true, ReconciliationStatus.RECONCILED, 0),
+                plan(savingsB, "2024-07-01", "2024-12-31", false, ReconciliationStatus.UNVERIFIABLE, 0),
+                plan(savingsB, "2025-01-01", "2025-06-30", true, ReconciliationStatus.RECONCILED, 0),
+                plan(savingsB, "2025-07-01", "2025-12-31", true, ReconciliationStatus.RECONCILED, 0),
+                plan(savingsB, "2026-01-01", "2026-02-28", true, ReconciliationStatus.RECONCILED, 0));
+        // Account C: no balance on the rows, and a gap in autumn 2025.
+        List<Plan> accountC = List.of(
+                plan(nuAccount, "2025-02-01", "2025-04-30", false, ReconciliationStatus.RECONCILED, 0),
+                plan(nuAccount, "2025-05-01", "2025-08-31", false, ReconciliationStatus.RECONCILED, 0),
+                plan(nuAccount, "2025-11-01", "2026-01-31", false, ReconciliationStatus.RECONCILED, 0));
+
+        for (List<Plan> chain : List.of(accountA, accountB, accountC)) {
+            seedChain(chain);
+        }
+        seedRejections();
+    }
+
+    private void seedChain(List<Plan> chain) {
+        long previousClosing = 0;
+        LocalDate previousTo = null;
+        for (Plan plan : chain) {
+            boolean adjacent = previousTo != null && previousTo.plusDays(1).equals(plan.from());
+            long opening = adjacent ? previousClosing + plan.openingShift() : 1_500_000 + random.nextInt(2_500_000);
+            previousClosing = store(plan, opening / 100 * 100);
+            previousTo = plan.to();
+        }
+    }
+
+    /** Builds and stores one statement and returns its closing balance. */
+    private long store(Plan plan, long opening) {
+        String sha = sha256("demo-" + (++documentCounter));
+        List<Row> rows = generateRows(plan, opening);
+        List<Transaction> transactions = new ArrayList<>();
+        long running = opening;
+        long credits = 0;
+        long debits = 0;
+        long interest = 0;
+        long tax = 0;
+        for (int i = 0; i < rows.size(); i++) {
+            Row row = rows.get(i);
+            running += row.amount();
+            if (row.amount() > 0) {
+                credits += row.amount();
+            } else {
+                debits -= row.amount();
+            }
+            if (row.type() == TransactionType.INTEREST) {
+                interest += row.amount();
+            }
+            if (row.type() == TransactionType.FINANCIAL_TRANSACTION_TAX) {
+                tax -= row.amount();
+            }
+            transactions.add(new Transaction(
+                    row.date(), money(row.amount()), row.description(), row.type(), Optional.empty(),
+                    plan.withBalances() ? Optional.of(money(running)) : Optional.empty(),
+                    new SourceRef(sha, 1 + i / ROWS_PER_PAGE, FIRST_ROW_LINE + i % ROWS_PER_PAGE)));
+        }
+        AccountStatementSummary summary = new AccountStatementSummary(
+                figure(sha, credits, 3), figure(sha, debits, 4),
+                interest > 0 ? Optional.of(figure(sha, interest, 5)) : Optional.empty(),
+                Optional.empty(),
+                tax > 0 ? Optional.of(figure(sha, tax, 6)) : Optional.empty(),
+                Optional.empty());
+        AccountStatement statement = new AccountStatement(
+                sha, plan.account(), new StatementPeriod(plan.from(), plan.to()),
+                figure(sha, opening, 1), figure(sha, running, 2), transactions, summary, plan.reconciliation());
+        commands.saveImported(new DocumentImport(
+                FactIds.document(sha), sha, plan.parserId(),
+                List.of(new ImportedStatement(0, statement, MovementKeys.of(transactions))), List.of(),
+                clock.now()));
+        return running;
+    }
+
+    private List<Row> generateRows(Plan plan, long opening) {
+        int count = 12 + random.nextInt(13);
+        long days = ChronoUnit.DAYS.between(plan.from(), plan.to());
+        List<Integer> offsets = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            offsets.add(random.nextInt((int) days + 1));
+        }
+        offsets.sort(Integer::compare);
+        List<Row> rows = new ArrayList<>();
+        long running = opening;
+        for (int i = 0; i < count; i++) {
+            LocalDate date = plan.from().plusDays(offsets.get(i));
+            Row row = i == 0 && days > 20 ? payroll(date) : randomRow(date, running);
+            running += row.amount();
+            rows.add(row);
+        }
+        return rows;
+    }
+
+    private Row payroll(LocalDate date) {
+        return new Row(date, 2_400_000 + round(random.nextInt(900_000)), TransactionType.PAYROLL_INCOME,
+                "Abono Nomina Empresa Ejemplo");
+    }
+
+    private Row randomRow(LocalDate date, long balance) {
+        int roll = random.nextInt(100);
+        if (roll < 60) {
+            return debit(date, balance, 15_000 + random.nextInt(335_000), TransactionType.PURCHASE,
+                    pick("Compra Tienda Ejemplo", "Compra Supermercado Demo", "Pago Servicio Ficticio",
+                            "Compra Restaurante Muestra"));
+        }
+        if (roll < 75) {
+            return debit(date, balance, 50_000 + random.nextInt(550_000), TransactionType.THIRD_PARTY_TRANSFER,
+                    pick("Transferencia Persona Ejemplo", "Pago Arriendo Demo"));
+        }
+        if (roll < 87) {
+            return new Row(date, 100_000 + round(random.nextInt(800_000)), TransactionType.THIRD_PARTY_TRANSFER,
+                    "Transferencia Recibida Demo");
+        }
+        if (roll < 94) {
+            return new Row(date, 2_000 + round(random.nextInt(28_000)), TransactionType.INTEREST,
+                    "Rendimientos Cuenta Demo");
+        }
+        return debit(date, balance, 1_000 + random.nextInt(8_000), TransactionType.FINANCIAL_TRANSACTION_TAX,
+                "Impuesto Movimientos Demo");
+    }
+
+    /** A debit when the balance allows it, otherwise the same amount coming in so the balance never goes negative. */
+    private Row debit(LocalDate date, long balance, int amount, TransactionType type, String description) {
+        long value = round(amount);
+        if (balance - value < 0) {
+            return new Row(date, value, TransactionType.THIRD_PARTY_TRANSFER, "Transferencia Recibida Demo");
+        }
+        return new Row(date, -value, type, description);
+    }
+
+    private void seedRejections() {
+        Instant now = clock.now();
+        commands.saveRejected(new DocumentRejection(
+                sha256("demo-" + (++documentCounter)), DocumentStatus.FAILED, "import.notReconciled",
+                Map.of("check", "RUNNING_BALANCE"), now));
+        commands.saveRejected(new DocumentRejection(
+                sha256("demo-" + (++documentCounter)), DocumentStatus.UNSUPPORTED, "statement.unsupported",
+                Map.of(), now));
+    }
+
+    private Plan plan(Account account, String from, String to, boolean withBalances,
+            ReconciliationStatus reconciliation, long openingShift) {
+        String parser = account.institution().equals(NU) ? NuAccountParser.ID : BancolombiaSavingsParser.ID;
+        return new Plan(account, parser, LocalDate.parse(from), LocalDate.parse(to), withBalances, reconciliation,
+                openingShift);
+    }
+
+    private String pick(String... options) {
+        return options[random.nextInt(options.length)];
+    }
+
+    private static long round(long amount) {
+        return amount / 100 * 100;
+    }
+
+    private static Money money(long pesos) {
+        return new Money(BigDecimal.valueOf(pesos), COP);
+    }
+
+    private static SourcedMoney figure(String sha, long pesos, int line) {
+        return new SourcedMoney(money(pesos), new SourceRef(sha, 1, line));
+    }
+
+    private static String sha256(String text) {
+        try {
+            return HexFormat.of().formatHex(
+                    MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is required by the Java platform", e);
+        }
+    }
+
+    /** One statement to generate; {@code openingShift} breaks the chain with the previous closing balance. */
+    private record Plan(Account account, String parserId, LocalDate from, LocalDate to, boolean withBalances,
+            ReconciliationStatus reconciliation, long openingShift) {
+    }
+
+    private record Row(LocalDate date, long amount, TransactionType type, String description) {
+    }
+}

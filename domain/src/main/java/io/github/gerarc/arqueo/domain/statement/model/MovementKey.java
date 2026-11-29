@@ -1,0 +1,35 @@
+package io.github.gerarc.arqueo.domain.statement.model;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Objects;
+
+/**
+ * Identity of a movement inside an account: lets the same movement be recognised when it appears in two
+ * overlapping statements. The balance printed on the row is not part of it.
+ *
+ * @param date           the day of the movement
+ * @param amount         signed amount; trailing zeros are stripped so the scale never changes the identity
+ * @param currency       ISO 4217 code
+ * @param descriptionKey the description normalised with {@code TextNormalizer.key}
+ * @param occurrence     1-based position among the rows of one statement that are equal in every other field
+ */
+public record MovementKey(
+        LocalDate date, BigDecimal amount, String currency, String descriptionKey, int occurrence) {
+
+    public MovementKey {
+        Objects.requireNonNull(date, "date");
+        Objects.requireNonNull(amount, "amount");
+        Objects.requireNonNull(currency, "currency");
+        Objects.requireNonNull(descriptionKey, "descriptionKey");
+        if (occurrence < 1) {
+            throw new IllegalArgumentException("occurrence is 1-based");
+        }
+        amount = amount.signum() == 0 ? BigDecimal.ZERO : amount.stripTrailingZeros();
+    }
+
+    /** Canonical text: {@code date|amount|currency|descriptionKey|occurrence}. */
+    public String value() {
+        return date + "|" + amount.toPlainString() + "|" + currency + "|" + descriptionKey + "|" + occurrence;
+    }
+}

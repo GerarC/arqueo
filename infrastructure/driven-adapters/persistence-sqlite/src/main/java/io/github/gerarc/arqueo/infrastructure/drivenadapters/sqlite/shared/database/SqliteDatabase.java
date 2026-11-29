@@ -1,0 +1,56 @@
+package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database;
+
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.migration.Migrations;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.migration.Migrator;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.util.Objects;
+import org.sqlite.SQLiteConfig;
+
+/** A SQLite database file. Every call to {@link #connect()} opens a new connection with the standard pragmas. */
+public final class SqliteDatabase {
+
+    private static final int BUSY_TIMEOUT_MILLIS = 5000;
+
+    private final String url;
+    private final SQLiteConfig config;
+
+    private SqliteDatabase(Path file) {
+        this.url = "jdbc:sqlite:" + file.toAbsolutePath();
+        SQLiteConfig sqliteConfig = new SQLiteConfig();
+        sqliteConfig.enforceForeignKeys(true);
+        sqliteConfig.setJournalMode(SQLiteConfig.JournalMode.WAL);
+        sqliteConfig.setSynchronous(SQLiteConfig.SynchronousMode.NORMAL);
+        sqliteConfig.setBusyTimeout(BUSY_TIMEOUT_MILLIS);
+        this.config = sqliteConfig;
+    }
+
+    /** Creates the parent folders, opens the file (creating it when absent) and applies pending migrations. */
+    public static SqliteDatabase open(Path file) {
+        Objects.requireNonNull(file, "file");
+        try {
+            Path parent = file.toAbsolutePath().getParent();
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
+        } catch (IOException e) {
+            throw new SqliteAdapterException("Cannot create the database folder", e);
+        }
+        SqliteDatabase database = new SqliteDatabase(file);
+        new Migrator(database, Migrations.all()).migrate();
+        return database;
+    }
+
+    /** Opens a new connection; the caller closes it. */
+    public Connection connect() {
+        try {
+            return config.createConnection(url);
+        } catch (SQLException e) {
+            throw new SqliteAdapterException(
+                    "Cannot open the SQLite database (error code " + e.getErrorCode() + ")", e);
+        }
+    }
+}

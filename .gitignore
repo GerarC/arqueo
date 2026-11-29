@@ -1,16 +1,48 @@
-# Compiled class file
+# ---------------------------------------------------------------------------
+# PRIVACY: real financial data must never reach git (this repo will become public
+# with its full history). Keep these rules at the top and review them on every commit.
+# ---------------------------------------------------------------------------
+*.pdf
+*.PDF
+# SQLite databases
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+# Exported reports
+*.xlsx
+*.xls
+/exports/
+/export-output/
+# Local data, secrets and environment files
+/data/
+/local/
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.jks
+# Raw (non-anonymized) extraction dumps; only anonymized fixtures may be committed
+*.raw.json
+/raw-fixtures/
+
+# ---------------------------------------------------------------------------
+# Build output
+# ---------------------------------------------------------------------------
+.gradle/
+build/
+.kotlin/
+!**/src/main/**/build/
+!**/src/test/**/build/
 *.class
-
-# Log file
 *.log
+hs_err_pid*
+replay_pid*
 
-# BlueJ files
-*.ctxt
-
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
-
-# Package Files #
+# Package files (the Gradle wrapper jar is the only one we track)
 *.jar
 *.war
 *.nar
@@ -18,7 +50,35 @@
 *.zip
 *.tar.gz
 *.rar
+!gradle/wrapper/gradle-wrapper.jar
 
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
-hs_err_pid*
-replay_pid*
+# ---------------------------------------------------------------------------
+# IDEs and OS
+# ---------------------------------------------------------------------------
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+.vscode/
+/local-examples/
+/local-examples/**
+.DS_Store
+Thumbs.db

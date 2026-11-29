@@ -1,0 +1,35 @@
+package io.github.gerarc.arqueo.domain.statement.model;
+
+import io.github.gerarc.arqueo.domain.account.model.Account;
+import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
+import java.util.Currency;
+import java.util.List;
+
+/**
+ * A periodic statement issued by an institution. More kinds (funds, portfolio) are added to the
+ * {@code permits} clause together with their parsers.
+ */
+public sealed interface Statement extends SourceDocument permits AccountStatement, CardStatement, FundStatement,
+        PortfolioSnapshot {
+
+    /** The account the statement belongs to. */
+    Account account();
+
+    StatementPeriod period();
+
+    /** The movements, in document order. */
+    List<Transaction> transactions();
+
+    ReconciliationStatus reconciliation();
+
+    /** The balance at the end of the period, with the place it was read from. */
+    SourcedMoney closingBalance();
+
+    /**
+     * The currency of the statement. A document with several currencies yields one statement per currency, and each
+     * currency is a ledger of its own inside the account.
+     */
+    default Currency currency() {
+        return closingBalance().money().currency();
+    }
+}
