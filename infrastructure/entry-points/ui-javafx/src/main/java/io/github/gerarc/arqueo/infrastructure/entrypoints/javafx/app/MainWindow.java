@@ -18,6 +18,8 @@ import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDetailQuery;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.controller.ClassificationController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.controller.TaxController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.mapper.TaxMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.CategoryNames;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.ClassificationErrors;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.ClassificationMapper;
@@ -155,6 +157,7 @@ final class MainWindow {
     private final AccountLinkController linkDialog;
     private final InternalTransfersController transfersWindow;
     private final ClassificationController classificationWindow;
+    private final TaxController taxWindow;
     private final SummaryController summaryView;
     private final AuditViewsController auditViews;
     private final BehaviourController behaviourView;
@@ -220,6 +223,8 @@ final class MainWindow {
                 new ClassificationErrors(messages), categoryNames, this::ownerWindow);
         // A rule or a classification changed: the movements, the audit and the summaries are read again.
         classificationWindow.onChanged(this::applyFilter);
+        taxWindow = new TaxController(messages, new TaxMapper(messages, formats, this::accountLabel), presenters.tax(),
+                this::ownerWindow);
         summaryView = new SummaryController(messages, formats,
                 new SummaryMapper(messages, formats, this::accountLabel), presenters.summary());
         behaviourView = new BehaviourController(messages, formats, new BehaviourMapper(messages, formats),
@@ -703,7 +708,9 @@ final class MainWindow {
         transfers.setOnAction(event -> transfersWindow.open());
         Button classification = new Button(messages.get("classification.action.open"));
         classification.setOnAction(event -> classificationWindow.open());
-        HBox bar = new HBox(12, title, spacer, healthPill, privacy.button(), importBar.toolbarMenu(), transfers, classification,
+        Button tax = new Button(messages.get("tax.action.open"));
+        tax.setOnAction(event -> taxWindow.open());
+        HBox bar = new HBox(12, title, spacer, healthPill, privacy.button(), importBar.toolbarMenu(), transfers, classification, tax,
                 new WindowControls(stage, messages.get("window.minimize"), messages.get("window.maximize"),
                         messages.get("window.restore"), messages.get("window.close")));
         bar.setAlignment(Pos.CENTER_LEFT);
@@ -857,6 +864,7 @@ final class MainWindow {
         commands.add(new CommandPalette.Command(actions, messages.get("transfers.action.open"), transfersWindow::open));
         commands.add(new CommandPalette.Command(actions, messages.get("classification.action.open"),
                 classificationWindow::open));
+        commands.add(new CommandPalette.Command(actions, messages.get("tax.action.open"), taxWindow::open));
         commands.add(new CommandPalette.Command(actions, messages.get("palette.import.files"), importBar::chooseFiles));
         commands.add(new CommandPalette.Command(actions, messages.get("palette.import.folder"),
                 importBar::chooseFolder));

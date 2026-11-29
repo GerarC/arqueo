@@ -60,9 +60,13 @@ public final class ClassificationRuleRepository {
                 priority, at.toString(), ruleId, priority);
     }
 
-    /** The live rules, lowest priority number first (ties by creation order). */
+    /**
+     * The live rules in the order they are tried: the rules the user wrote first, then the predefined ones; inside
+     * each group the lowest priority number first (ties by creation order). A rule the user writes therefore always
+     * wins over a predefined one that matches the same movement.
+     */
     public List<RuleRow> findAll() {
-        return Jdbc.query(connection, COLUMNS + " ORDER BY priority, created_at, id", ClassificationRuleRepository::row);
+        return Jdbc.query(connection, COLUMNS + " ORDER BY builtin, priority, created_at, id", ClassificationRuleRepository::row);
     }
 
     public List<RuleRow> find(String id) {

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.controller;
 
+import io.github.gerarc.arqueo.uikit.component.organism.FramedWindow;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
@@ -117,7 +118,9 @@ public final class InternalTransfersController implements ListInternalTransfersP
             created.initOwner(parent);
         }
         created.setTitle(messages.get("transfers.window.title"));
-        Scene scene = new Scene(content, WIDTH, HEIGHT);
+        Scene scene = new Scene(FramedWindow.frame(created, created.getTitle(), content,
+                new FramedWindow.Texts(messages.get("window.minimize"), messages.get("window.maximize"),
+                        messages.get("window.restore"), messages.get("window.close"))), WIDTH, HEIGHT);
         // The window follows the application theme live.
         Theme.apply(scene);
         created.setScene(scene);

@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.controller;
 
+import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
+import io.github.gerarc.arqueo.uikit.component.organism.FramedWindow;
 import io.github.gerarc.arqueo.domain.classification.model.CategoryKind;
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationRule;
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationRuleDraft;
@@ -168,7 +170,9 @@ public final class ClassificationController {
             created.initOwner(parent);
         }
         created.setTitle(messages.get("classification.window.title"));
-        Scene scene = new Scene(root, WIDTH, HEIGHT);
+        Scene scene = new Scene(FramedWindow.frame(created, created.getTitle(), root,
+                new FramedWindow.Texts(messages.get("window.minimize"), messages.get("window.maximize"),
+                        messages.get("window.restore"), messages.get("window.close"))), WIDTH, HEIGHT);
         // The window follows the application theme live.
         Theme.apply(scene);
         created.setScene(scene);
@@ -271,6 +275,7 @@ public final class ClassificationController {
                 row.patternText()), ButtonType.OK, ButtonType.CANCEL);
         confirm.initOwner(stage);
         confirm.setHeaderText(null);
+        DialogFrame.undecorate(confirm);
         if (confirm.showAndWait().filter(button -> button == ButtonType.OK).isEmpty()) {
             return;
         }

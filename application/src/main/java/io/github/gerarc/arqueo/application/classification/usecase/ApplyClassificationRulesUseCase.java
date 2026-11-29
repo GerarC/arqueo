@@ -20,7 +20,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Materialises the classification the enabled rules give: the first enabled rule, by priority, that matches a
+ * Materialises the classification the enabled rules give: the first enabled rule that matches a
  * movement decides it. Idempotent (only what changed is written) and it never touches a movement the user
  * classified by hand, because those movements are not offered as candidates.
  */
