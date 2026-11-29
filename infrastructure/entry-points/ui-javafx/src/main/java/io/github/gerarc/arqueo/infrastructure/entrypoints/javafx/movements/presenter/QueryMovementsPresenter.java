@@ -1,12 +1,15 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter;
 
+import io.github.gerarc.arqueo.application.movement.utils.MovementTotalsCalculator;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.movement.model.MovementView;
 import io.github.gerarc.arqueo.domain.movement.api.QueryMovementsServicePort;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
 import io.github.gerarc.arqueo.domain.movement.model.MovementFilter;
 import io.github.gerarc.arqueo.domain.movement.model.MovementList;
 import io.github.gerarc.arqueo.domain.movement.model.MovementQuery;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmodel.AccountRef;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.MovementExtras;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.mapper.MovementRowMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.viewmodel.FilterState;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.viewmodel.MovementsVm;
@@ -52,6 +55,7 @@ public final class QueryMovementsPresenter {
     /** The text and range of the top bar; they outlive an open() and limit every query. */
     private String globalText = "";
     private DateRange globalRange;
+    private MovementExtras extras = MovementExtras.none();
     private final Map<UUID, AccountRef> accounts = new HashMap<>();
     private MovementList last;
     private long request;
@@ -120,12 +124,18 @@ public final class QueryMovementsPresenter {
      * (a range that misses the year shows no rows). Kept when another year or account is opened.
      */
     public void setGlobalFilter(String text, DateRange range) {
+        setGlobalFilter(text, range, extras);
+    }
+
+    /** The same, plus the filters only the movements tables use (types, amounts, internal transfers, anomalies). */
+    public void setGlobalFilter(String text, DateRange range, MovementExtras newExtras) {
         String clean = text == null ? "" : text.strip();
-        if (clean.equals(globalText) && Objects.equals(range, globalRange)) {
+        if (clean.equals(globalText) && Objects.equals(range, globalRange) && newExtras.equals(extras)) {
             return;
         }
         globalText = clean;
         globalRange = range;
+        extras = newExtras;
         run();
     }
 
@@ -158,19 +168,14 @@ public final class QueryMovementsPresenter {
         if (year == null) {
             return;
         }
-        int requestedYear = year;
-        Optional<DateRange> range = range(requestedYear);
         long mine = ++request;
-        if (range.isEmpty()) {
+        Optional<MovementQuery> asked = currentQuery();
+        if (asked.isEmpty()) {
             last = new MovementList(List.of(), false);
             publish();
             return;
         }
-        String text = globalText.isEmpty() ? filters.text() : globalText;
-        MovementQuery query = new MovementQuery(fixedAccount.or(() -> filters.accountId()),
-                range.get(),
-                new MovementFilter(Optional.of(text).filter(clean -> !clean.isEmpty()),
-                        filters.direction()));
+        MovementQuery query = asked.get();
         view.showLoading();
         BackgroundCalls.run(background, ui, () -> service.queryMovements(query), list -> {
             if (mine == request) {
@@ -184,12 +189,41 @@ public final class QueryMovementsPresenter {
         });
     }
 
+    /**
+     * The query the table shows now (year, account, range and every filter); empty before the first open or when the
+     * range misses the year.
+     */
+    private Optional<MovementQuery> currentQuery() {
+        if (year == null) {
+            return Optional.empty();
+        }
+        Optional<DateRange> range = range(year);
+        if (range.isEmpty()) {
+            return Optional.empty();
+        }
+        String text = globalText.isEmpty() ? filters.text() : globalText;
+        return Optional.of(new MovementQuery(fixedAccount.or(() -> filters.accountId()), range.get(),
+                new MovementFilter(Optional.of(text).filter(clean -> !clean.isEmpty()),
+                        filters.direction(), extras.types(), extras.minAmount(), extras.maxAmount(),
+                        extras.excludeInternal(), extras.anomaliesOnly())));
+    }
+
+    /** What an export needs to repeat what the table shows, without the row cap. */
+    public record ExportRequest(MovementQuery query, Set<UUID> scope) {
+    }
+
+    /** The export of what the table shows now; empty when the table shows nothing yet. */
+    public Optional<ExportRequest> exportRequest() {
+        return currentQuery().map(query -> new ExportRequest(query, scope));
+    }
+
     private MovementList limitedToScope(MovementList list) {
         if (scope.isEmpty()) {
             return list;
         }
-        return new MovementList(list.rows().stream().filter(row -> scope.contains(row.accountId())).toList(),
-                list.truncated());
+        // The totals of the whole year would count other institutions: they are rebuilt from the rows kept.
+        List<MovementView> kept = list.rows().stream().filter(row -> scope.contains(row.accountId())).toList();
+        return new MovementList(kept, list.truncated(), MovementTotalsCalculator.of(kept));
     }
 
     /**

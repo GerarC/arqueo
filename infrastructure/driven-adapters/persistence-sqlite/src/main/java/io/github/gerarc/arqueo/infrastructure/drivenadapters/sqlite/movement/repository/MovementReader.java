@@ -16,7 +16,9 @@ public final class MovementReader {
     private static final String LINE_SELECT =
             "SELECT s.id, d.id, d.sha256, s.period_from, ms.row_ordinal, m.id, m.account_id, m.booking_date,"
                     + " m.amount, m.currency, ms.description, ms.balance_after, ms.balance_currency,"
-                    + " ms.page, ms.line"
+                    + " ms.page, ms.line, m.type,"
+                    + " EXISTS (SELECT 1 FROM transfer_match t WHERE t.status = 'ACTIVE' AND t.deleted_at IS NULL"
+                    + " AND (t.outflow_movement_id = m.id OR t.inflow_movement_id = m.id))"
                     + " FROM movement_source ms"
                     + " JOIN movement m ON m.id = ms.movement_id"
                     + " JOIN statement s ON s.id = ms.statement_id"
@@ -48,6 +50,6 @@ public final class MovementReader {
         return new StatementLineRow(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
                 rs.getInt(5), rs.getString(6), rs.getString(7), rs.getString(8), rs.getString(9),
                 rs.getString(10), rs.getString(11), rs.getString(12), rs.getString(13), rs.getInt(14),
-                rs.getInt(15));
+                rs.getInt(15), rs.getString(16), rs.getInt(17) != 0);
     }
 }

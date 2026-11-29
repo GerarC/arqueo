@@ -1,13 +1,19 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model;
 
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Currency;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
@@ -35,6 +41,11 @@ public final class DashboardFilter {
     private final ObjectProperty<LocalDate> from = new SimpleObjectProperty<>(this, "from");
     private final ObjectProperty<LocalDate> to = new SimpleObjectProperty<>(this, "to");
     private final StringProperty text = new SimpleStringProperty(this, "text", "");
+    private final ObjectProperty<Set<TransactionType>> types = new SimpleObjectProperty<>(this, "types", Set.of());
+    private final ObjectProperty<BigDecimal> minAmount = new SimpleObjectProperty<>(this, "minAmount");
+    private final ObjectProperty<BigDecimal> maxAmount = new SimpleObjectProperty<>(this, "maxAmount");
+    private final BooleanProperty excludeInternal = new SimpleBooleanProperty(this, "excludeInternal", false);
+    private final BooleanProperty anomaliesOnly = new SimpleBooleanProperty(this, "anomaliesOnly", false);
     private final List<Runnable> listeners = new ArrayList<>();
     private List<Currency> available = List.of();
     private boolean batching;
@@ -49,6 +60,49 @@ public final class DashboardFilter {
         from.addListener((observable, previous, current) -> changed());
         to.addListener((observable, previous, current) -> changed());
         text.addListener((observable, previous, current) -> changed());
+        types.addListener((observable, previous, current) -> changed());
+        minAmount.addListener((observable, previous, current) -> changed());
+        maxAmount.addListener((observable, previous, current) -> changed());
+        excludeInternal.addListener((observable, previous, current) -> changed());
+        anomaliesOnly.addListener((observable, previous, current) -> changed());
+    }
+
+    /** The types the movements tables keep; an empty set keeps every type. */
+    public ObjectProperty<Set<TransactionType>> typesProperty() {
+        return types;
+    }
+
+    public ObjectProperty<BigDecimal> minAmountProperty() {
+        return minAmount;
+    }
+
+    public ObjectProperty<BigDecimal> maxAmountProperty() {
+        return maxAmount;
+    }
+
+    public BooleanProperty excludeInternalProperty() {
+        return excludeInternal;
+    }
+
+    public BooleanProperty anomaliesOnlyProperty() {
+        return anomaliesOnly;
+    }
+
+    /** The filters of the movements tables as one value. */
+    public MovementExtras movementExtras() {
+        return new MovementExtras(types.get(), Optional.ofNullable(minAmount.get()),
+                Optional.ofNullable(maxAmount.get()), excludeInternal.get(), anomaliesOnly.get());
+    }
+
+    /** Sets the filters of the movements tables in one change (the views are told once). */
+    public void setMovementExtras(MovementExtras extras) {
+        batch(() -> {
+            types.set(extras.types());
+            minAmount.set(extras.minAmount().orElse(null));
+            maxAmount.set(extras.maxAmount().orElse(null));
+            excludeInternal.set(extras.excludeInternal());
+            anomaliesOnly.set(extras.anomaliesOnly());
+        });
     }
 
     public ObjectProperty<Currency> currencyProperty() {

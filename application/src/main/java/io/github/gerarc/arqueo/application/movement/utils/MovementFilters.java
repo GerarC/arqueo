@@ -4,6 +4,7 @@ import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
 import io.github.gerarc.arqueo.domain.movement.model.MovementFilter;
 import io.github.gerarc.arqueo.domain.movement.model.MovementView;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
+import java.math.BigDecimal;
 
 /**
  * Applies a {@link MovementFilter}. Pure.
@@ -11,7 +12,9 @@ import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
  * <p>The text matches when the comparison key of the description (see {@code TextNormalizer.key})
  * contains the comparison key of the text. {@code ALL} keeps every amount including zero,
  * {@code INFLOWS} keeps amounts above zero and {@code OUTFLOWS} amounts below zero, so a zero amount only
- * appears under {@code ALL}.
+ * appears under {@code ALL}. The amount limits compare the absolute amount, so "at least 100" keeps both a
+ * deposit and a payment of 100. The anomaly flag of the view is decided before filtering (see
+ * {@link AnomalyDetector}).
  */
 public final class MovementFilters {
 
@@ -20,7 +23,16 @@ public final class MovementFilters {
 
     public static boolean matches(MovementView view, MovementFilter filter) {
         return matchesDirection(view.amount().signum(), filter.direction())
-                && filter.text().map(text -> matchesText(view.description(), text)).orElse(true);
+                && filter.text().map(text -> matchesText(view.description(), text)).orElse(true)
+                && (filter.types().isEmpty() || filter.types().contains(view.type()))
+                && filter.minAmount().map(min -> magnitude(view).compareTo(min) >= 0).orElse(true)
+                && filter.maxAmount().map(max -> magnitude(view).compareTo(max) <= 0).orElse(true)
+                && !(filter.excludeInternal() && view.internalTransfer())
+                && !(filter.anomaliesOnly() && !view.anomaly());
+    }
+
+    private static BigDecimal magnitude(MovementView view) {
+        return view.amount().amount().abs();
     }
 
     private static boolean matchesDirection(int signum, MovementDirection direction) {

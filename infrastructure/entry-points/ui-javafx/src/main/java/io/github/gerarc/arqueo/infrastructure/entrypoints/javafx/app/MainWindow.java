@@ -5,6 +5,9 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.controlle
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.LayoutPreference;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.ActiveFiltersController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.FilterPanelController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.MovementFiltersController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.MovementExtras;
+import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.controller.SettingsController;
 import io.github.gerarc.arqueo.uikit.component.atom.IconButton;
 import io.github.gerarc.arqueo.uikit.util.icon.Icon;
@@ -17,7 +20,21 @@ import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.controller.MovementInspectorController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.mapper.MovementDetailMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.viewmodel.MovementRowVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.mapper.MovementExportMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter.ExportMovementsPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter.QueryMovementsPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.controller.PrivacyController;
+import io.github.gerarc.arqueo.uikit.component.molecule.ToastHost;
+import javafx.stage.FileChooser;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.ThemePreference;
+import io.github.gerarc.arqueo.uikit.component.organism.CommandPalette;
+import io.github.gerarc.arqueo.uikit.theme.ThemeManager;
+import io.github.gerarc.arqueo.uikit.theme.ThemeVariant;
+import java.util.ArrayList;
+import javafx.print.PageLayout;
+import javafx.print.PrinterJob;
+import javafx.scene.transform.Scale;
 import java.time.LocalDate;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller.BehaviourController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.mapper.BehaviourMapper;
@@ -116,6 +133,7 @@ final class MainWindow {
     private final ImportBarController importBar;
     private final DashboardFilter filter;
     private final FilterPanelController filterPanel;
+    private final MovementFiltersController movementFilters;
     private final SettingsController settingsView;
     private final LayoutPreference layout = new LayoutPreference();
     private AppShell shell;
@@ -140,6 +158,8 @@ final class MainWindow {
     private final StackPane healthPill = new StackPane();
     private NavMenu<ViewMode> viewMenu;
     private final PrivacyController privacy;
+    private final ToastHost toasts = new ToastHost();
+    private final CommandPalette palette;
     private final MovementInspectorController inspector;
     private final ActiveFiltersController activeFilters;
     private Set<UUID> appliedScope = Set.of();
@@ -202,22 +222,31 @@ final class MainWindow {
         importBar = new ImportBarController(messages, presenters.importing(), this::ownerWindow);
         privacy = new PrivacyController(messages);
         settingsView = new SettingsController(messages, labels, current, onLanguageChosen, privacy.enabledProperty());
+        movementFilters = new MovementFiltersController(messages, labels, filter);
         filterPanel = new FilterPanelController(messages, filter, () -> userRight(false),
-                this::clearAllFilters);
+                this::clearAllFilters, movementFilters.root());
         inspector = new MovementInspectorController(messages,
                 new MovementDetailMapper(messages, formats, labels, this::accountLabel), presenters.movementDetail());
         combinedMovements.setOnRowChosen(this::inspectRow);
         accountMovements.setOnRowChosen(this::inspectRow);
+        combinedMovements.setOnExport(() -> exportMovements(presenters.combinedMovements()));
+        accountMovements.setOnExport(() -> exportMovements(presenters.accountMovements()));
         summaryView.setOnMovementChosen(row -> inspector.inspect(
                 new MovementDetailQuery(row.movementId(), row.accountId(), row.date())));
         summaryView.setOnMonthChosen((month, kind) -> jumpToMovements(month.atDay(1), month.atEndOfMonth(), kind));
-        // Only income and expense are a direction of the movements table; the other kinds have nothing to filter by yet.
+        // Income and expense are a direction of the movements table; investments are the fund movement types.
+        // Internal transfers have no filter that keeps only them, so that row stays inert.
         summaryView.setOnKindChosen(kind -> {
             if (kind == FlowKind.INCOME || kind == FlowKind.EXPENSE) {
                 jumpToMovements(filter.toDateRange().from(), filter.toDateRange().to(), kind);
+            } else if (kind == FlowKind.INVESTMENT) {
+                filter.setMovementExtras(new MovementExtras(
+                        Set.of(TransactionType.FUND_DEPOSIT, TransactionType.FUND_WITHDRAWAL), Optional.empty(),
+                        Optional.empty(), false, false));
+                jumpToMovements(filter.toDateRange().from(), filter.toDateRange().to(), kind);
             }
         });
-        activeFilters = new ActiveFiltersController(messages, formats, filter, this::clearScope);
+        activeFilters = new ActiveFiltersController(messages, formats, labels, filter, this::clearScope);
 
         centerHost.getChildren().add(new EmptyState(messages.get("center.selectHint")));
         Region bar = topBar(demo, stage);
@@ -225,6 +254,9 @@ final class MainWindow {
                 importBar.root());
         DropOverlay overlay = new DropOverlay(messages.get("import.dropOverlay"));
         StackPane stack = overlay.over(shell);
+        StackPane.setAlignment(toasts, Pos.BOTTOM_RIGHT);
+        palette = new CommandPalette(messages.get("palette.prompt"), messages.get("palette.empty"));
+        stack.getChildren().addAll(toasts, palette);
         FileDrop.install(stack, overlay, importBar::dropped);
         stack.getStyleClass().add("arqueo-window-root");
         // The window has no native frame: the top bar is its title bar and the root handles drag and resize.
@@ -280,8 +312,8 @@ final class MainWindow {
     private void applyFilter() {
         DateRange range = filter.toDateRange();
         String text = filter.textProperty().get();
-        presenters.combinedMovements().setGlobalFilter(text, range);
-        presenters.accountMovements().setGlobalFilter(text, range);
+        presenters.combinedMovements().setGlobalFilter(text, range, filter.movementExtras());
+        presenters.accountMovements().setGlobalFilter(text, range, filter.movementExtras());
         presenters.balance().setGlobalRange(range);
         Currency currency = filter.currencyProperty().get();
         balanceChart.preferCurrency(currency == null ? null : currency.getCurrencyCode());
@@ -314,6 +346,47 @@ final class MainWindow {
             case AccountNode account -> messages.get("filters.chip.account", account.label());
         };
         activeFilters.setScope(mode == ViewMode.ACCOUNTS || mode == ViewMode.SETTINGS ? null : text);
+        // The movement filters only mean something while a movements table can be on screen.
+        boolean movementsPossible = mode == ViewMode.ACCOUNTS;
+        movementFilters.root().setVisible(movementsPossible);
+        movementFilters.root().setManaged(movementsPossible);
+    }
+
+    /**
+     * Exports what a movements table shows to a CSV file the user chooses. The file holds every movement the filters
+     * keep (not only the rows the table loads), with the headers in the language of the window.
+     */
+    private void exportMovements(QueryMovementsPresenter source) {
+        Optional<QueryMovementsPresenter.ExportRequest> request = source.exportRequest();
+        if (request.isEmpty()) {
+            toasts.show(messages.get("export.nothing"), Tone.WARNING);
+            return;
+        }
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle(messages.get("export.chooser.title"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(messages.get("export.chooser.csv"), "*.csv"));
+        chooser.setInitialFileName(messages.get("export.movements.fileName") + ".csv");
+        java.io.File chosen = chooser.showSaveDialog(ownerWindow());
+        if (chosen == null) {
+            return;
+        }
+        Path target = chosen.toPath().getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".csv")
+                ? chosen.toPath() : chosen.toPath().resolveSibling(chosen.getName() + ".csv");
+        CodeMessages codes = new CodeMessages(messages);
+        MovementExportMapper mapper = new MovementExportMapper(messages, labels,
+                id -> accountLabel(id).orElse(messages.get("transfers.account.unknown")));
+        presenters.exportMovements().export(request.get(), target, mapper, new ExportMovementsPresenter.Result() {
+            @Override
+            public void exported(Path file, int rows) {
+                toasts.show(messages.get("export.done", rows, file.getFileName().toString()), Tone.SUCCESS);
+            }
+
+            @Override
+            public void failed(ErrorVm error) {
+                toasts.show(messages.get("export.failed", codes.describe(error.code(), error.params())),
+                        Tone.DANGER);
+            }
+        });
     }
 
     private void inspectRow(MovementRowVm row) {
@@ -711,6 +784,8 @@ final class MainWindow {
         shell.rightExpandedProperty().set(layout.rightExpanded().orElse(true));
         stack.sceneProperty().addListener((observable, previous, scene) -> {
             if (scene != null) {
+                scene.getAccelerators().put(new KeyCodeCombination(KeyCode.K, KeyCombination.CONTROL_DOWN),
+                        this::openPalette);
                 scene.getAccelerators().put(new KeyCodeCombination(KeyCode.B, KeyCombination.CONTROL_DOWN),
                         () -> userLeft(!shell.leftExpandedProperty().get()));
                 scene.getAccelerators().put(
@@ -745,6 +820,84 @@ final class MainWindow {
         autoCollapsedRight = false;
         shell.rightExpandedProperty().set(open);
         layout.saveRightExpanded(open);
+    }
+
+    /** Opens the command palette (Ctrl+K) with everything the window can do right now. */
+    private void openPalette() {
+        String views = messages.get("palette.group.view");
+        String actions = messages.get("palette.group.action");
+        String themes = messages.get("palette.group.theme");
+        List<CommandPalette.Command> commands = new ArrayList<>();
+        for (ViewMode viewMode : ViewMode.values()) {
+            commands.add(new CommandPalette.Command(views, viewLabel(viewMode), () -> viewMenu.select(viewMode)));
+        }
+        commands.add(new CommandPalette.Command(actions, messages.get("palette.privacy"),
+                () -> privacy.enabledProperty().set(!privacy.enabledProperty().get())));
+        commands.add(new CommandPalette.Command(actions, messages.get("palette.panel.left"),
+                () -> userLeft(!shell.leftExpandedProperty().get())));
+        commands.add(new CommandPalette.Command(actions, messages.get("palette.panel.right"),
+                () -> userRight(!shell.rightExpandedProperty().get())));
+        commands.add(new CommandPalette.Command(actions, messages.get("transfers.action.open"), transfersWindow::open));
+        commands.add(new CommandPalette.Command(actions, messages.get("palette.import.files"), importBar::chooseFiles));
+        commands.add(new CommandPalette.Command(actions, messages.get("palette.import.folder"),
+                importBar::chooseFolder));
+        commands.add(new CommandPalette.Command(actions, messages.get("filters.chip.clearAll"),
+                activeFilters::clearAll));
+        if (mode == ViewMode.ACCOUNTS && shown != null) {
+            commands.add(new CommandPalette.Command(actions, messages.get("export.csv"), () -> exportMovements(
+                    shown instanceof AccountNode ? presenters.accountMovements() : presenters.combinedMovements())));
+        }
+        commands.add(new CommandPalette.Command(actions, messages.get("palette.print"), this::printView));
+        for (ThemeVariant variant : ThemeVariant.values()) {
+            commands.add(new CommandPalette.Command(themes, themeName(variant), () -> {
+                ThemeManager.instance().select(variant);
+                new ThemePreference().save(variant);
+                toasts.show(messages.get("palette.theme.done", themeName(variant)), Tone.SUCCESS);
+            }));
+        }
+        palette.open(commands);
+    }
+
+    private String themeName(ThemeVariant variant) {
+        return messages.get(switch (variant) {
+            case ROSE_PINE -> "theme.rosePine";
+            case ROSE_PINE_MOON -> "theme.rosePineMoon";
+            case ROSE_PINE_DAWN -> "theme.rosePineDawn";
+        });
+    }
+
+    /**
+     * Prints what the centre shows, scaled to fit one page. The system print dialog is used, so a PDF printer
+     * ("Microsoft Print to PDF" on Windows) gives a PDF. A scrolled view prints the part that is on screen.
+     */
+    private void printView() {
+        Node content = mode == ViewMode.ACCOUNTS ? centerHost : viewRoot(mode);
+        PrinterJob job = PrinterJob.createPrinterJob();
+        if (job == null) {
+            toasts.show(messages.get("print.noPrinter"), Tone.WARNING);
+            return;
+        }
+        if (!job.showPrintDialog(ownerWindow())) {
+            return;
+        }
+        PageLayout page = job.getJobSettings().getPageLayout();
+        double width = content.getLayoutBounds().getWidth();
+        double height = content.getLayoutBounds().getHeight();
+        double factor = width <= 0 || height <= 0 ? 1
+                : Math.min(1, Math.min(page.getPrintableWidth() / width, page.getPrintableHeight() / height));
+        Scale scale = new Scale(factor, factor);
+        content.getTransforms().add(scale);
+        try {
+            if (job.printPage(content)) {
+                job.endJob();
+                toasts.show(messages.get("print.done"), Tone.SUCCESS);
+            } else {
+                job.cancelJob();
+                toasts.show(messages.get("print.failed"), Tone.DANGER);
+            }
+        } finally {
+            content.getTransforms().remove(scale);
+        }
     }
 
     /** Removes every filter: the range, the search text and the account limit. */

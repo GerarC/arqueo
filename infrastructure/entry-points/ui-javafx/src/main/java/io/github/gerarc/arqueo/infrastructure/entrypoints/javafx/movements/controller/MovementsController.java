@@ -13,6 +13,9 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.viewm
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.viewmodel.MovementsVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
+import io.github.gerarc.arqueo.uikit.component.atom.Badge;
+import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
+import javafx.scene.layout.HBox;
 import io.github.gerarc.arqueo.uikit.component.atom.CopyableText;
 import io.github.gerarc.arqueo.uikit.component.organism.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
@@ -56,6 +59,9 @@ public final class MovementsController implements QueryMovementsPresenter.View {
     private final ComboBox<AccountRef> accountFilter = new ComboBox<>();
     private final VBox notice = new VBox(6);
     private final Label count = new Label();
+    private final javafx.scene.control.Button export = new javafx.scene.control.Button();
+    /** What the kept movements add up to, one line per currency. */
+    private final VBox totals = new VBox(2);
     private final DataTable<MovementRowVm> table = new DataTable<>();
     private final VBox root = new VBox(8);
     private boolean restoring;
@@ -73,6 +79,8 @@ public final class MovementsController implements QueryMovementsPresenter.View {
         count.getStyleClass().add("uk-muted");
 
         FlowPane filterBar = new FlowPane(12, 8, direction);
+        export.setText(messages.get("export.csv"));
+        export.setTooltip(new Tooltip(messages.get("export.csv.tooltip")));
         if (combined) {
             accountFilter.setConverter(new StringConverter<>() {
                 @Override
@@ -93,9 +101,11 @@ public final class MovementsController implements QueryMovementsPresenter.View {
             accountFilter.setValue(ALL_ACCOUNTS);
             filterBar.getChildren().add(accountFilter);
         }
+        filterBar.getChildren().add(export);
         buildTable(formats);
         VBox.setVgrow(table, Priority.ALWAYS);
-        root.getChildren().addAll(filterBar, notice, table, count);
+        totals.getStyleClass().add("arqueo-movement-totals");
+        root.getChildren().addAll(filterBar, notice, totals, table, count);
         wireFilters();
     }
 
@@ -148,6 +158,11 @@ public final class MovementsController implements QueryMovementsPresenter.View {
         restoring = false;
     }
 
+    /** What happens when the user presses the export button (the window asks for the file and exports). */
+    public void setOnExport(Runnable handler) {
+        export.setOnAction(event -> handler.run());
+    }
+
     /** What happens when the user chooses a row (the window opens the inspector on it). */
     public void setOnRowChosen(java.util.function.Consumer<MovementRowVm> handler) {
         table.selectedProperty().addListener((observable, previous, chosen) -> {
@@ -179,6 +194,11 @@ public final class MovementsController implements QueryMovementsPresenter.View {
     public void showMovements(MovementsVm movements) {
         table.setItems(movements.rows());
         count.setText(movements.rowCountText());
+        totals.getChildren().setAll(movements.totalLines().stream().map(line -> {
+            Label label = new Label(line);
+            label.getStyleClass().add("uk-muted");
+            return label;
+        }).toList());
         notice.getChildren().clear();
         if (movements.truncated()) {
             notice.getChildren().add(new Banner(Tone.INFO, messages.get("movements.truncated")));
@@ -203,13 +223,29 @@ public final class MovementsController implements QueryMovementsPresenter.View {
             table.column(messages.get("movements.column.account"), MovementRowVm::accountLabel);
         }
         table.column(messages.get("movements.column.description"), MovementRowVm::description)
+                .column(messages.get("movements.column.type"), MovementRowVm::typeText)
                 .nodeColumn(messages.get("movements.column.amount"),
                         row -> new AmountLabel(row.amount(), ignored -> row.amountText()),
                         Comparator.comparing(MovementRowVm::amount), ColumnOption.RIGHT)
                 .column(messages.get("movements.column.balance"), MovementRowVm::balanceText,
                         ColumnOption.RIGHT, ColumnOption.UNSORTABLE)
+                .nodeColumn(messages.get("movements.column.flags"), this::flagsCell, null)
                 .nodeColumn(messages.get("movements.column.source"), this::sourceCell, null)
                 .placeholder(messages.get("movements.empty"), messages.get("movements.empty.hint"));
+    }
+
+    /** Badges for an internal transfer and for an anomaly (an unusually large amount for its kind). */
+    private Node flagsCell(MovementRowVm row) {
+        HBox flags = new HBox(4);
+        if (row.internalTransfer()) {
+            flags.getChildren().add(new Badge(messages.get("movements.flag.internal"), Tone.INFO));
+        }
+        if (row.anomaly()) {
+            Badge anomaly = new Badge(messages.get("movements.flag.anomaly"), Tone.WARNING);
+            QuickTooltip.install(anomaly, messages.get("movements.flag.anomaly.tooltip"));
+            flags.getChildren().add(anomaly);
+        }
+        return flags;
     }
 
     private Node sourceCell(MovementRowVm row) {

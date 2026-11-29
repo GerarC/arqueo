@@ -18,7 +18,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Pattern;
+import io.github.gerarc.arqueo.domain.shared.utils.DescriptionKey;
 
 /** Finds the recurring movements and projects the balance from them. Pure. */
 public final class RecurringCalculator {
@@ -29,9 +29,6 @@ public final class RecurringCalculator {
     static final int MIN_CADENCE_DAYS = 5;
     /** Movements that come back less often than this many days are not projected (too rare to trust). */
     static final int MAX_CADENCE_DAYS = 65;
-
-    private static final Pattern DIGITS = Pattern.compile("\\d+");
-    private static final Pattern SPACES = Pattern.compile("\\s+");
 
     private RecurringCalculator() {
     }
@@ -66,8 +63,7 @@ public final class RecurringCalculator {
 
     /** The description without digits and extra spaces, upper case, plus the direction of the money. */
     static String key(FlowRow row) {
-        String text = SPACES.matcher(DIGITS.matcher(row.description()).replaceAll("#")).replaceAll(" ").trim();
-        return text.toUpperCase(java.util.Locale.ROOT) + (row.amount().signum() > 0 ? "|IN" : "|OUT");
+        return DescriptionKey.of(row.description()) + (row.amount().signum() > 0 ? "|IN" : "|OUT");
     }
 
     private static RecurringPayment payment(List<FlowRow> group, Currency currency) {

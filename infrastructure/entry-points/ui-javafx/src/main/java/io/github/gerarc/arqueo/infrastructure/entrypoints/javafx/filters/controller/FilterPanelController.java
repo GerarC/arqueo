@@ -47,7 +47,8 @@ public final class FilterPanelController {
      * @param collapse what the fold button does
      * @param clearAll what the "clear all" button does (it also has to clear the scope, which lives in the tree)
      */
-    public FilterPanelController(Messages messages, DashboardFilter filter, Runnable collapse, Runnable clearAll) {
+    public FilterPanelController(Messages messages, DashboardFilter filter, Runnable collapse, Runnable clearAll,
+            Region movementSection) {
         this.filter = filter;
 
         currency.setConverter(new StringConverter<>() {
@@ -119,7 +120,7 @@ public final class FilterPanelController {
                 section(messages.get("filters.panel.range"), range),
                 section(messages.get("filters.panel.dates"), dates),
                 section(messages.get("filters.panel.search"), search),
-                clear);
+                clear, movementSection);
         root.getStyleClass().addAll("uk-side-panel", "arqueo-filter-panel");
         root.setPrefWidth(WIDTH);
         // Narrower than this the two date pickers would cut the dates.

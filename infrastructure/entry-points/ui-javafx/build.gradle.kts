@@ -9,6 +9,7 @@ dependencies {
     implementation(project(":application"))
     implementation(project(":infrastructure:driven-adapters:pdf-pdfbox"))
     implementation(project(":infrastructure:driven-adapters:persistence-sqlite"))
+    implementation(project(":infrastructure:driven-adapters:export"))
     implementation(project(":infrastructure:driven-adapters:secrets"))
     implementation(project(":infrastructure:driven-adapters:statement-parsers"))
     implementation(project(":libs:ui-kit"))

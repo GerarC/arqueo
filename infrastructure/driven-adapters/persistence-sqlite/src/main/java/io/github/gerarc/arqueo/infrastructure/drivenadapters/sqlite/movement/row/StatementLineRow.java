@@ -19,5 +19,7 @@ public record StatementLineRow(
         String balanceAfter,
         String balanceCurrency,
         int page,
-        int line) {
+        int line,
+        String type,
+        boolean internalTransfer) {
 }

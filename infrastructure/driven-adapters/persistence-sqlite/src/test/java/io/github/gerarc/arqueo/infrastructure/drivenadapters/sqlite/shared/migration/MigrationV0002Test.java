@@ -71,8 +71,8 @@ class MigrationV0002Test {
                         TransactionType.INTERNAL_TRANSFER, null, 2, 1)));
         SqliteDatabase database = atVersionOne(statement);
         StatementQueryAdapter statements = new StatementQueryAdapter(database);
-        MovementQueryAdapter movements = new MovementQueryAdapter(database);
-        List<StatementLine> linesBefore = movements.findLines(Optional.empty(), APRIL_RANGE);
+        // The movement reader joins the transfer matches (a V0004 table), so it cannot read a V0001 database:
+        // the statement read back is what must survive the upgrade unchanged.
         var readBefore = statements.findBySha256(SHA);
         String checksumBefore = Sql.text(database, "SELECT checksum_sha256 FROM schema_version WHERE version = 1");
 
@@ -87,10 +87,9 @@ class MigrationV0002Test {
                 .isEqualTo(sha256Of(readResource(V1_RESOURCE)));
         assertThat(new StatementQueryAdapter(upgraded).findBySha256(SHA)).isEqualTo(readBefore);
         assertThat(readBefore).contains(statement);
-        assertThat(new MovementQueryAdapter(upgraded).findLines(Optional.empty(), APRIL_RANGE))
-                .isEqualTo(linesBefore)
-                .hasSize(2);
-        assertThat(linesBefore.get(0).source()).isEqualTo(new SourceRef(SHA, 1, 5));
+        List<StatementLine> linesAfter = new MovementQueryAdapter(upgraded).findLines(Optional.empty(), APRIL_RANGE);
+        assertThat(linesAfter).hasSize(2);
+        assertThat(linesAfter.get(0).source()).isEqualTo(new SourceRef(SHA, 1, 5));
         assertThat(Sql.count(upgraded, "SELECT COUNT(*) FROM account_alias")).isZero();
         assertThat(Sql.count(upgraded,
                 "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'account_alias'")).isEqualTo(1);

@@ -56,6 +56,9 @@
     -fx-padding: 0 4 0 4;
 }
 
+/* Command palette: a dimmed layer over the window and a card at the top. */
+.uk-palette-scrim { -fx-background-color: black; -fx-opacity: 0.45; }
+
 /* Chips: small removable tags (the active filters). */
 .uk-chip {
     -fx-background-color: -uk-color-neutral-bg;
