@@ -18,15 +18,17 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.ma
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.repository.StatementReader;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.repository.StatementWriter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.StatementHeadRow;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.StatementRows;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.Currency;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
 /**
- * SQLite implementation of {@link DocumentCommandPort}. One connection per call; saving a document is one
+ * SQLite implementation of {@link DocumentCommandPort}. One connection per call; saving a document (all its statements) is one
  * transaction, so a failure leaves nothing behind.
  */
 public final class DocumentCommandAdapter implements DocumentCommandPort {
@@ -51,11 +53,11 @@ public final class DocumentCommandAdapter implements DocumentCommandPort {
     }
 
     @Override
-    public List<OverlappingStatement> findOverlapping(UUID accountId, StatementPeriod period) {
+    public List<OverlappingStatement> findOverlapping(UUID accountId, Currency currency, StatementPeriod period) {
         try (Connection connection = database.connect()) {
             StatementReader reader = new StatementReader(connection);
             List<StatementHeadRow> heads = reader.findOverlappingHeads(
-                    accountId.toString(), period.from().toString(), period.to().toString());
+                    accountId.toString(), currency.getCurrencyCode(), period.from().toString(), period.to().toString());
             return heads.stream()
                     .map(head -> statementMapper.toOverlapping(head, reader.findKeys(head.statementId())))
                     .toList();
@@ -66,7 +68,7 @@ public final class DocumentCommandAdapter implements DocumentCommandPort {
 
     @Override
     public ImportCounts saveImported(DocumentImport imported) {
-        var rows = statementMapper.toRows(imported);
+        List<StatementRows> rows = statementMapper.toRows(imported);
         try (Connection connection = database.connect()) {
             return Jdbc.inTransaction(connection, () -> {
                 DocumentRepository documents = new DocumentRepository(connection);
@@ -77,7 +79,15 @@ public final class DocumentCommandAdapter implements DocumentCommandPort {
                         imported.documentId(),
                         documentMapper.toIssueRows(imported.documentId(), imported.issues()),
                         imported.at());
-                return new StatementWriter(connection).write(rows, imported.at());
+                StatementWriter writer = new StatementWriter(connection);
+                int created = 0;
+                int matched = 0;
+                for (StatementRows statementRows : rows) {
+                    ImportCounts counts = writer.write(statementRows, imported.at());
+                    created += counts.newMovements();
+                    matched += counts.matchedMovements();
+                }
+                return new ImportCounts(created, matched);
             });
         } catch (SQLException e) {
             throw Jdbc.failure(e);

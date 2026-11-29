@@ -30,6 +30,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.Currency;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -52,6 +53,8 @@ class YearOverviewMapperTest {
             "5500660077008888");
     private static final UUID SAVINGS_ID = UUID.fromString("00000000-0000-4000-8000-000000000301");
     private static final UUID OTHER_ID = UUID.fromString("00000000-0000-4000-8000-000000000302");
+    private static final Currency COP = Currency.getInstance("COP");
+    private static final Currency USD = Currency.getInstance("USD");
 
     @Test
     void titleNamesTheYear() {
@@ -261,6 +264,60 @@ class YearOverviewMapperTest {
         assertThat(MAPPER.map(overview, Optional.empty())).isEqualTo(MAPPER.map(overview));
     }
 
+
+    @Test
+    void anAccountWithPesosAndDollarsGivesTwoCardsTitledWithTheirCurrency() {
+        AccountYear pesos = accountIn(COP, SAVINGS_ID, SAVINGS, Optional.empty(),
+                List.of(statement(ReconciliationStatus.RECONCILED, 1)), List.of(), List.of(), List.of(), true);
+        AccountYear dollars = accountIn(USD, SAVINGS_ID, SAVINGS, Optional.empty(),
+                List.of(statement(ReconciliationStatus.RECONCILED, 2)), List.of(), List.of(), List.of(), true);
+
+        List<AccountCardVm> cards = MAPPER.map(overview(2025, List.of(pesos, dollars), List.of())).cards();
+
+        assertThat(cards).extracting(AccountCardVm::title).containsExactly(
+                MESSAGES.get("account.ledger.title", LABELS.account(SAVINGS), "COP"),
+                MESSAGES.get("account.ledger.title", LABELS.account(SAVINGS), "USD"));
+        assertThat(cards).extracting(AccountCardVm::accountId).containsExactly(SAVINGS_ID, SAVINGS_ID);
+    }
+
+    @Test
+    void theAliasIsKeptInTheTitleOfEachCurrencyCard() {
+        AccountYear pesos = accountIn(COP, SAVINGS_ID, SAVINGS, Optional.of("Holiday fund"), List.of(), List.of(),
+                List.of(), List.of(), true);
+        AccountYear dollars = accountIn(USD, SAVINGS_ID, SAVINGS, Optional.of("Holiday fund"), List.of(), List.of(),
+                List.of(), List.of(), true);
+
+        List<AccountCardVm> cards = MAPPER.map(overview(2025, List.of(pesos, dollars), List.of())).cards();
+
+        assertThat(cards).extracting(AccountCardVm::title)
+                .containsExactly("Holiday fund (COP)", "Holiday fund (USD)");
+    }
+
+    @Test
+    void anAccountWithOneCurrencyKeepsThePlainTitle() {
+        AccountYear pesos = accountIn(COP, SAVINGS_ID, SAVINGS, Optional.of("Holiday fund"), List.of(), List.of(),
+                List.of(), List.of(), true);
+
+        List<AccountCardVm> cards = MAPPER.map(overview(2025, List.of(pesos), List.of())).cards();
+
+        assertThat(cards).singleElement().satisfies(card -> assertThat(card.title()).isEqualTo("Holiday fund"));
+    }
+
+    @Test
+    void eachCurrencyCardShowsItsOwnGapsAndNoneOfTheOther() {
+        DateRange gap = new DateRange(LocalDate.of(2025, 3, 1), LocalDate.of(2025, 3, 10));
+        AccountYear pesos = accountIn(COP, SAVINGS_ID, SAVINGS, Optional.empty(), List.of(), List.of(), List.of(),
+                List.of(), true);
+        AccountYear dollars = accountIn(USD, SAVINGS_ID, SAVINGS, Optional.empty(), List.of(), List.of(),
+                List.of(gap), List.of(), true);
+
+        List<AccountCardVm> cards = MAPPER.map(overview(2025, List.of(pesos, dollars), List.of())).cards();
+
+        assertThat(cards.get(0).gaps()).isEmpty();
+        assertThat(cards.get(1).gaps()).containsExactly(MESSAGES.get("overview.range",
+                FORMATS.date(LocalDate.of(2025, 3, 1)), FORMATS.date(LocalDate.of(2025, 3, 10))));
+    }
+
     private static YearOverview overview(int year, List<AccountYear> accounts, List<DocumentOverview> rejected) {
         return new YearOverview(year, accounts, rejected);
     }
@@ -268,7 +325,14 @@ class YearOverviewMapperTest {
     private static AccountYear account(UUID id, Account account, Optional<String> alias,
             List<CoveredDocument> statements, List<DateRange> covered, List<DateRange> gaps,
             List<BalanceBreak> breaks, boolean coversYearEnd) {
-        return new AccountYear(id, account, alias, statements, covered, gaps, breaks, coversYearEnd);
+        return accountIn(COP, id, account, alias, statements, covered, gaps, breaks, coversYearEnd);
+    }
+
+    /** One ledger of the account in the given currency. */
+    private static AccountYear accountIn(Currency currency, UUID id, Account account, Optional<String> alias,
+            List<CoveredDocument> statements, List<DateRange> covered, List<DateRange> gaps,
+            List<BalanceBreak> breaks, boolean coversYearEnd) {
+        return new AccountYear(id, account, currency, alias, statements, covered, gaps, breaks, coversYearEnd);
     }
 
     /** A statement with an invented identifier and a one-day period in 2025. */

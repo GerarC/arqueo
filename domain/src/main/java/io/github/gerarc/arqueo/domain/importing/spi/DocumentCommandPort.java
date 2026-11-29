@@ -6,6 +6,7 @@ import io.github.gerarc.arqueo.domain.importing.model.ImportCounts;
 import io.github.gerarc.arqueo.domain.importing.model.KnownDocument;
 import io.github.gerarc.arqueo.domain.importing.model.OverlappingStatement;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
+import java.util.Currency;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -17,13 +18,15 @@ public interface DocumentCommandPort {
     Optional<KnownDocument> findBySha256(String sha256);
 
     /**
-     * Live statements of the account whose period overlaps the given one.
+     * Live statements of the account, in this currency, whose period overlaps the given one. Statements of other
+     * currencies are other ledgers of the account and never overlap.
      *
      * @param accountId deterministic id of the account ({@code FactIds.account})
+     * @param currency  the currency of the ledger
      */
-    List<OverlappingStatement> findOverlapping(UUID accountId, StatementPeriod period);
+    List<OverlappingStatement> findOverlapping(UUID accountId, Currency currency, StatementPeriod period);
 
-    /** Stores a document, its statement and its movements in one transaction (all or nothing). */
+    /** Stores a document, all its statements and their movements in one transaction (all or nothing). */
     ImportCounts saveImported(DocumentImport document);
 
     /** Records a failed or unsupported document in one transaction; a repeated attempt updates it. */

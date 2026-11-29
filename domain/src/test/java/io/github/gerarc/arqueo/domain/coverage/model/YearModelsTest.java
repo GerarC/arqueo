@@ -10,6 +10,7 @@ import io.github.gerarc.arqueo.domain.account.model.Institution;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Currency;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -19,6 +20,7 @@ class YearModelsTest {
 
     private static final Account SAVINGS =
             Account.identify(new Institution("example-bank"), AccountKind.SAVINGS, "900011112222");
+    private static final Currency USD = Currency.getInstance("USD");
     private static final AccountSummary SUMMARY =
             new AccountSummary(FactIds.account(SAVINGS), SAVINGS, Optional.empty());
 
@@ -75,7 +77,7 @@ class YearModelsTest {
     void anAccountYearKeepsCopiesOfItsListsAndTheyAreReadOnly() {
         List<DateRange> covered = new ArrayList<>(List.of(new DateRange(LocalDate.of(2025, 1, 1),
                 LocalDate.of(2025, 1, 31))));
-        AccountYear year = new AccountYear(FactIds.account(SAVINGS), SAVINGS, Optional.empty(), List.of(),
+        AccountYear year = new AccountYear(FactIds.account(SAVINGS), SAVINGS, USD, Optional.empty(), List.of(),
                 covered, List.of(), List.of(), false);
 
         covered.clear();
@@ -84,8 +86,16 @@ class YearModelsTest {
         assertThatThrownBy(() -> year.gaps().add(null)).isInstanceOf(UnsupportedOperationException.class);
     }
 
+    @Test
+    void anAccountYearKeepsItsCurrencySoEachLedgerOfTheAccountIsItsOwn() {
+        AccountYear year = accountYear(Optional.empty());
+
+        assertThat(year.currency()).isEqualTo(USD);
+        assertThat(year.account()).isEqualTo(SAVINGS);
+    }
+
     private static AccountYear accountYear(Optional<String> alias) {
-        return new AccountYear(FactIds.account(SAVINGS), SAVINGS, alias, List.of(), List.of(), List.of(),
+        return new AccountYear(FactIds.account(SAVINGS), SAVINGS, USD, alias, List.of(), List.of(), List.of(),
                 List.of(), false);
     }
 }

@@ -23,10 +23,10 @@ public sealed interface FileImportResult {
      *
      * @param sha256           SHA-256 of the file
      * @param parserId         parser that read it
-     * @param account          the account it belongs to
-     * @param period           the days it covers
-     * @param newMovements     movements that were not known before
-     * @param matchedMovements movements already known from another statement
+     * @param account          the account it belongs to (that of the first statement of the document)
+     * @param period           the days it covers (that of the first statement of the document)
+     * @param newMovements     movements that were not known before, over all the statements of the document
+     * @param matchedMovements movements already known from another statement, over all the statements
      * @param issues           warnings found while importing
      */
     record Imported(

@@ -79,7 +79,7 @@ class MigrationV0002Test {
         SqliteDatabase upgraded = SqliteDatabase.open(file);
 
         assertThat(Sql.column(upgraded, "SELECT version FROM schema_version ORDER BY version"))
-                .containsExactly("1", "2");
+                .containsExactly("1", "2", "3", "4", "5");
         assertThat(Sql.text(upgraded, "SELECT description FROM schema_version WHERE version = 2"))
                 .isEqualTo("account alias");
         assertThat(Sql.text(upgraded, "SELECT checksum_sha256 FROM schema_version WHERE version = 1"))
@@ -116,18 +116,24 @@ class MigrationV0002Test {
         SqliteDatabase.open(file);
         new Migrator(upgraded, Migrations.all()).migrate();
 
-        assertThat(Sql.column(upgraded, versions)).isEqualTo(versionsBefore).hasSize(2);
+        assertThat(Sql.column(upgraded, versions)).isEqualTo(versionsBefore).hasSize(5);
         assertThat(Sql.column(upgraded, tables)).isEqualTo(tablesBefore);
         assertThat(new StatementQueryAdapter(upgraded).findBySha256(SHA)).contains(statement);
     }
 
     /**
      * A database opened by the current code, with one imported statement, and then rolled back to the V0001
-     * state: no account_alias table and no schema_version row for version 2.
+     * state: no account_alias, account_link transfer_match or portfolio_position table and no schema_version row for versions 2 to 5.
      */
     private SqliteDatabase atVersionOne(AccountStatement statement) {
         SqliteDatabase database = SqliteDatabase.open(file);
         new DocumentCommandAdapter(database).saveImported(importOf(SHA, statement));
+        Sql.execute(database, "DROP TABLE portfolio_position");
+        Sql.execute(database, "DELETE FROM schema_version WHERE version = ?", 5);
+        Sql.execute(database, "DROP TABLE transfer_match");
+        Sql.execute(database, "DELETE FROM schema_version WHERE version = ?", 4);
+        Sql.execute(database, "DROP TABLE account_link");
+        Sql.execute(database, "DELETE FROM schema_version WHERE version = ?", 3);
         Sql.execute(database, "DROP TABLE account_alias");
         Sql.execute(database, "DELETE FROM schema_version WHERE version = ?", 2);
         assertThat(Sql.column(database, "SELECT version FROM schema_version")).containsExactly("1");

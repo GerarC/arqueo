@@ -1,8 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics;
 
+import io.github.gerarc.arqueo.domain.account.model.Account;
+import io.github.gerarc.arqueo.domain.coverage.model.CoverageReport;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.importing.model.ImportReport;
 import io.github.gerarc.arqueo.domain.importing.model.ImportRequest;
+import io.github.gerarc.arqueo.domain.transfer.model.TransferDetectionResult;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter.ChainedPdfPasswordProvider;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter.ConsolePasswordPrompter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter.PasswordPrompter;
@@ -12,8 +15,12 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.UUID;
 
 /**
  * Development diagnostic (phase 4): imports PDFs into the local database and prints what happened, then the
@@ -70,7 +77,15 @@ public final class ImportDiagnostic {
             ImportReport report = app.importStatements().importStatements(new ImportRequest(sources));
             ImportReportFormatter.formatFiles(report).forEach(out::println);
             ImportReportFormatter.formatTotals(report).forEach(out::println);
-            ImportReportFormatter.formatCoverage(app.coverage().getCoverageReport()).forEach(out::println);
+            CoverageReport coverage = app.coverage().getCoverageReport();
+            ImportReportFormatter.formatCoverage(coverage).forEach(out::println);
+
+            TransferDetectionResult transfers = app.detectInternalTransfers().detectInternalTransfers();
+            Map<UUID, Account> accounts = new HashMap<>();
+            coverage.accounts().forEach(entry -> accounts.put(entry.accountId(), entry.account()));
+            ImportReportFormatter.formatTransfers(transfers,
+                    app.listInternalTransfers().listInternalTransfers(OptionalInt.empty()), accounts)
+                    .forEach(out::println);
             return 0;
         } catch (RuntimeException e) {
             // Only the type: messages may carry paths.

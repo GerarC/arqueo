@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.AccountAliasController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.AccountLinkController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.AccountViewController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.mapper.AccountLabelMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmodel.AccountRef;
@@ -27,6 +28,8 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.view
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavigationVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.controller.YearOverviewController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.mapper.YearOverviewMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.controller.InternalTransfersController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.mapper.InternalTransferMapper;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
 import io.github.gerarc.arqueo.uikit.component.template.AppShell;
 import io.github.gerarc.arqueo.uikit.component.molecule.DropOverlay;
@@ -44,6 +47,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -75,6 +79,8 @@ final class MainWindow {
     private final BalanceChartController balanceChart;
     private final DocumentsController documentsTab;
     private final AccountAliasController aliasDialog;
+    private final AccountLinkController linkDialog;
+    private final InternalTransfersController transfersWindow;
     private NavNode shown;
     private CompletableFuture<Void> navigationRefresh;
     private NavNode restoreTarget;
@@ -101,14 +107,20 @@ final class MainWindow {
                 combinedMovements, selection, this::openAccount);
         aliasDialog = new AccountAliasController(messages, presenters.alias(), accountLabels,
                 this::ownerWindow, this::aliasChanged);
+        linkDialog = new AccountLinkController(messages, presenters.link(), this::allAccounts,
+                this::ownerWindow, this::aliasChanged);
         balanceChart = new BalanceChartController(messages, formats, new BalanceMapper(messages, formats),
                 presenters.balance());
         documentsTab = new DocumentsController(messages, new DocumentsMapper(messages, formats, labels),
                 presenters.documents());
         accountView = new AccountViewController(messages, accountMovements, documentsTab, balanceChart, selection,
-                aliasDialog::rename);
+                aliasDialog::rename, linkDialog::link, this::accountLabel);
         navigation = new NavigationController(messages, new NavigationMapper(messages, labels, accountLabels), presenters.listYears(),
                 selection, this::selected, aliasDialog::rename, this::navigationLoaded);
+
+        transfersWindow = new InternalTransfersController(messages, presenters.transfersList(),
+                presenters.transfersDetect(), presenters.transfersRemove(),
+                new InternalTransferMapper(messages, formats, this::accountLabel), this::ownerWindow);
 
         importBar = new ImportBarController(messages, presenters.importing(), this::ownerWindow);
 
@@ -126,6 +138,8 @@ final class MainWindow {
         documentsTab.start();
         yearView.start();
         aliasDialog.start();
+        linkDialog.start();
+        transfersWindow.start();
         importBar.start(new ImportResultMapper(messages, formats, labels, codes), this::importFinished);
         // Last: it shows the remembered tree and selection, which needs everything above to be connected.
         navigation.start();
@@ -269,6 +283,18 @@ final class MainWindow {
         }, javafx.application.Platform::runLater);
     }
 
+    private List<AccountNode> allAccounts() {
+        return navigation.allAccounts();
+    }
+
+    /** The name an account is shown with, when it is in the navigation. */
+    private java.util.Optional<String> accountLabel(UUID accountId) {
+        return navigation.allAccounts().stream()
+                .filter(account -> account.accountId().equals(accountId))
+                .map(AccountNode::label)
+                .findFirst();
+    }
+
     private void aliasChanged() {
         navigation.load();
         yearView.reload();
@@ -317,7 +343,9 @@ final class MainWindow {
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox bar = new HBox(12, title, spacer, importBar.toolbarMenu(),
+        Button transfers = new Button(messages.get("transfers.action.open"));
+        transfers.setOnAction(event -> transfersWindow.open());
+        HBox bar = new HBox(12, title, spacer, transfers, importBar.toolbarMenu(),
                 new Label(messages.get("settings.language.label")), language);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.getStyleClass().add("uk-toolbar");

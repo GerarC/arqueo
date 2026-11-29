@@ -1,8 +1,9 @@
 package io.github.gerarc.arqueo.application.importing.usecase;
 
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
-import io.github.gerarc.arqueo.domain.statement.model.SourceDocument;
+import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
+import java.util.List;
 import java.util.function.Function;
 
 /** A parser stub that claims every document (or none) and returns or throws what it was given. */
@@ -10,16 +11,23 @@ final class FakeStatementParser implements StatementParser {
 
     private final String id;
     private final boolean supports;
-    private final Function<ExtractedDocument, SourceDocument> parse;
+    private final Function<ExtractedDocument, List<Statement>> parse;
 
-    private FakeStatementParser(String id, boolean supports, Function<ExtractedDocument, SourceDocument> parse) {
+    private FakeStatementParser(String id, boolean supports, Function<ExtractedDocument, List<Statement>> parse) {
         this.id = id;
         this.supports = supports;
         this.parse = parse;
     }
 
-    static FakeStatementParser parsing(String id, SourceDocument document) {
-        return new FakeStatementParser(id, true, unused -> document);
+    /** Returns one statement per argument, in the order given (the ordinal of each one). */
+    static FakeStatementParser parsing(String id, Statement... statements) {
+        List<Statement> result = List.of(statements);
+        return new FakeStatementParser(id, true, unused -> result);
+    }
+
+    /** Returns an empty result, which the import must report as a failure. */
+    static FakeStatementParser parsingNothing(String id) {
+        return new FakeStatementParser(id, true, unused -> List.of());
     }
 
     static FakeStatementParser failing(String id, RuntimeException failure) {
@@ -45,7 +53,7 @@ final class FakeStatementParser implements StatementParser {
     }
 
     @Override
-    public SourceDocument parse(ExtractedDocument document) {
+    public List<Statement> parse(ExtractedDocument document) {
         return parse.apply(document);
     }
 }

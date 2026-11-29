@@ -7,7 +7,9 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.contr
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.SelectionState;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode.AccountNode;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -21,7 +23,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 /**
- * What the centre shows for one account of a year: its name, a rename button and the tabs Movements, Documents and
+ * What the centre shows for one account of a year: its name, rename and link buttons, the previous account line and the tabs Movements, Documents and
  * Balance chart. Movements load with the account; Documents and Balance chart load when their tab is selected (and
  * again only when the account or year changed, or after an import).
  */
@@ -36,6 +38,8 @@ public final class AccountViewController {
     private final BalanceChartController balance;
     private final Label title = new Label();
     private final Label technical = new Label();
+    private final Label previous = new Label();
+    private final Function<UUID, Optional<String>> previousLabel;
     private final Tooltip titleTip = new Tooltip();
     private final TabPane tabs = new TabPane();
     private final VBox root = new VBox(8);
@@ -46,11 +50,13 @@ public final class AccountViewController {
     private boolean balanceStale;
 
     public AccountViewController(Messages messages, MovementsController movements, DocumentsController documents,
-            BalanceChartController balance, SelectionState selection, Consumer<AccountNode> onRename) {
+            BalanceChartController balance, SelectionState selection, Consumer<AccountNode> onRename,
+            Consumer<AccountNode> onLink, Function<UUID, Optional<String>> previousLabel) {
         this.messages = messages;
         this.movements = movements;
         this.documents = documents;
         this.balance = balance;
+        this.previousLabel = previousLabel;
 
         title.getStyleClass().add("uk-section-title");
         title.setTooltip(titleTip);
@@ -63,9 +69,18 @@ public final class AccountViewController {
                 onRename.accept(current);
             }
         });
+        Button link = new Button(messages.get("link.action.link"));
+        link.setOnAction(event -> {
+            if (current != null) {
+                onLink.accept(current);
+            }
+        });
+        previous.getStyleClass().add("uk-muted");
+        previous.setManaged(false);
+        previous.setVisible(false);
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox header = new HBox(12, title, technical, spacer, rename);
+        HBox header = new HBox(12, title, technical, spacer, link, rename);
         header.setAlignment(Pos.CENTER_LEFT);
 
         Tab movementsTab = new Tab(messages.get("tabs.account.movements"), padded(movements.root()));
@@ -80,7 +95,7 @@ public final class AccountViewController {
         });
         VBox.setVgrow(tabs, Priority.ALWAYS);
         root.setPadding(new Insets(0, 16, 8, 16));
-        root.getChildren().addAll(header, tabs);
+        root.getChildren().addAll(header, previous, tabs);
     }
 
     public Region root() {
@@ -103,6 +118,11 @@ public final class AccountViewController {
         technical.setText(detail);
         technical.setManaged(!detail.isEmpty());
         technical.setVisible(!detail.isEmpty());
+        String previousText = account.previousAccountId().flatMap(previousLabel)
+                .map(text -> messages.get("link.view.previous", text)).orElse("");
+        previous.setText(previousText);
+        previous.setManaged(!previousText.isEmpty());
+        previous.setVisible(!previousText.isEmpty());
         balance.relabel(account.label());
     }
 

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode.AccountNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode.InstitutionNode;
+import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -16,8 +17,8 @@ class NavNodeTest {
 
     @Test
     void accountNodesAreTheSameWhenYearAndAccountMatchEvenIfTheTextsChanged() {
-        AccountNode before = new AccountNode(2025, ACCOUNT, "Old name", "Old tooltip", Optional.of("Old name"));
-        AccountNode after = new AccountNode(2025, ACCOUNT, "New name", "New tooltip", Optional.of("New name"));
+        AccountNode before = new AccountNode(2025, ACCOUNT, "Old name", "Old tooltip", Optional.of("Old name"), Optional.empty(), AccountKind.SAVINGS);
+        AccountNode after = new AccountNode(2025, ACCOUNT, "New name", "New tooltip", Optional.of("New name"), Optional.empty(), AccountKind.SAVINGS);
 
         assertThat(after).isEqualTo(before);
         assertThat(after.hashCode()).isEqualTo(before.hashCode());
@@ -25,16 +26,16 @@ class NavNodeTest {
 
     @Test
     void sameAccountInAnotherYearIsAnotherNode() {
-        AccountNode in2025 = new AccountNode(2025, ACCOUNT, "Savings", "Savings", Optional.empty());
-        AccountNode in2026 = new AccountNode(2026, ACCOUNT, "Savings", "Savings", Optional.empty());
+        AccountNode in2025 = new AccountNode(2025, ACCOUNT, "Savings", "Savings", Optional.empty(), Optional.empty(), AccountKind.SAVINGS);
+        AccountNode in2026 = new AccountNode(2026, ACCOUNT, "Savings", "Savings", Optional.empty(), Optional.empty(), AccountKind.SAVINGS);
 
         assertThat(in2026).isNotEqualTo(in2025);
     }
 
     @Test
     void differentAccountInTheSameYearIsAnotherNode() {
-        AccountNode first = new AccountNode(2025, ACCOUNT, "Savings", "Savings", Optional.empty());
-        AccountNode second = new AccountNode(2025, OTHER_ACCOUNT, "Savings", "Savings", Optional.empty());
+        AccountNode first = new AccountNode(2025, ACCOUNT, "Savings", "Savings", Optional.empty(), Optional.empty(), AccountKind.SAVINGS);
+        AccountNode second = new AccountNode(2025, OTHER_ACCOUNT, "Savings", "Savings", Optional.empty(), Optional.empty(), AccountKind.SAVINGS);
 
         assertThat(second).isNotEqualTo(first);
     }
@@ -47,7 +48,7 @@ class NavNodeTest {
 
     @Test
     void accountNodeRequiresAnAccountId() {
-        assertThatThrownBy(() -> new AccountNode(2025, null, "x", "x", Optional.empty()))
+        assertThatThrownBy(() -> new AccountNode(2025, null, "x", "x", Optional.empty(), Optional.empty(), AccountKind.SAVINGS))
                 .isInstanceOf(NullPointerException.class);
     }
 
@@ -73,7 +74,7 @@ class NavNodeTest {
         InstitutionNode institution = new InstitutionNode(2025, "acme", "Acme");
 
         assertThat(institution).isNotEqualTo(new NavNode.YearNode(2025));
-        assertThat(institution).isNotEqualTo(new AccountNode(2025, ACCOUNT, "x", "x", Optional.empty()));
+        assertThat(institution).isNotEqualTo(new AccountNode(2025, ACCOUNT, "x", "x", Optional.empty(), Optional.empty(), AccountKind.SAVINGS));
     }
 
     @Test

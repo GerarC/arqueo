@@ -4,6 +4,7 @@ import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentImport;
+import io.github.gerarc.arqueo.domain.importing.model.ImportedStatement;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentRejection;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
 import io.github.gerarc.arqueo.domain.importing.spi.DocumentCommandPort;
@@ -150,7 +151,8 @@ public final class DemoDataSeeder {
                 sha, plan.account(), new StatementPeriod(plan.from(), plan.to()),
                 figure(sha, opening, 1), figure(sha, running, 2), transactions, summary, plan.reconciliation());
         commands.saveImported(new DocumentImport(
-                FactIds.document(sha), sha, plan.parserId(), statement, MovementKeys.of(transactions), List.of(),
+                FactIds.document(sha), sha, plan.parserId(),
+                List.of(new ImportedStatement(0, statement, MovementKeys.of(transactions))), List.of(),
                 clock.now()));
         return running;
     }

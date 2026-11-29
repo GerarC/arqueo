@@ -15,7 +15,7 @@ import io.github.gerarc.arqueo.domain.statement.exception.UnsupportedStatementEx
 import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
 import io.github.gerarc.arqueo.domain.statement.model.AccountStatementSummary;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
-import io.github.gerarc.arqueo.domain.statement.model.SourceDocument;
+import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
 import java.time.LocalDate;
@@ -28,7 +28,7 @@ class StatementParserRegistryTest {
     private static final String HASH = "a".repeat(64);
     private static final ExtractedDocument DOCUMENT = new ExtractedDocument(HASH, List.of());
 
-    private static SourceDocument sampleStatement(String institution) {
+    private static Statement sampleStatement(String institution) {
         SourceRef ref = new SourceRef(HASH, 1, 1);
         SourcedMoney zero = new SourcedMoney(Money.of("0", "COP"), ref);
         return new AccountStatement(
@@ -54,8 +54,8 @@ class StatementParserRegistryTest {
             }
 
             @Override
-            public SourceDocument parse(ExtractedDocument document) {
-                return sampleStatement(id);
+            public List<Statement> parse(ExtractedDocument document) {
+                return List.of(sampleStatement(id));
             }
         };
     }
@@ -66,7 +66,31 @@ class StatementParserRegistryTest {
                 List.of(parser("first", false), parser("second", true), parser("third", false)));
 
         assertThat(registry.select(DOCUMENT).id()).isEqualTo("second");
-        assertThat(registry.parse(DOCUMENT).institution().code()).isEqualTo("second");
+        assertThat(registry.parse(DOCUMENT)).singleElement()
+                .satisfies(statement -> assertThat(statement.account().institution().code()).isEqualTo("second"));
+    }
+
+    @Test
+    void returnsEveryStatementOfTheSelectedParserInItsOrder() {
+        List<Statement> sections = List.of(sampleStatement("first-section"), sampleStatement("second-section"));
+        StatementParser multi = new StatementParser() {
+            @Override
+            public String id() {
+                return "multi";
+            }
+
+            @Override
+            public boolean supports(ExtractedDocument document) {
+                return true;
+            }
+
+            @Override
+            public List<Statement> parse(ExtractedDocument document) {
+                return sections;
+            }
+        };
+
+        assertThat(new StatementParserRegistry(List.of(multi)).parse(DOCUMENT)).containsExactlyElementsOf(sections);
     }
 
     @Test

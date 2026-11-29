@@ -17,6 +17,7 @@ import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import java.time.LocalDate;
+import java.util.Currency;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -39,7 +40,7 @@ class BalanceHistoryCalculatorTest {
         UUID documentId = FactIds.document(sha);
         return new StatementOverview(FactIds.statement(documentId, 1), documentId, sha, "example-parser",
                 account, new StatementPeriod(from, to),
-                new SourcedMoney(Money.of(opening, "COP"), new SourceRef(sha, 1, 1)),
+                Optional.of(new SourcedMoney(Money.of(opening, "COP"), new SourceRef(sha, 1, 1))),
                 new SourcedMoney(Money.of(closing, "COP"), new SourceRef(sha, 1, 2)),
                 ReconciliationStatus.RECONCILED);
     }
@@ -59,7 +60,34 @@ class BalanceHistoryCalculatorTest {
 
     private static BalanceHistory history(DateRange range, List<StatementOverview> statements,
             List<StatementLine> lines) {
-        return BalanceHistoryCalculator.calculate(SAVINGS_ID, range, statements, lines);
+        return history(COP, range, statements, lines);
+    }
+
+    private static BalanceHistory history(Currency currency, DateRange range, List<StatementOverview> statements,
+            List<StatementLine> lines) {
+        return BalanceHistoryCalculator.calculate(SAVINGS_ID, currency, range, statements, lines);
+    }
+
+    /** A statement in the given currency (its amounts and balances are invented). */
+    private static StatementOverview statementIn(String currency, Account account, LocalDate from, LocalDate to,
+            String sha, String opening, String closing) {
+        UUID documentId = FactIds.document(sha);
+        return new StatementOverview(FactIds.statement(documentId, 1), documentId, sha, "example-parser",
+                account, new StatementPeriod(from, to),
+                Optional.of(new SourcedMoney(Money.of(opening, currency), new SourceRef(sha, 1, 1))),
+                new SourcedMoney(Money.of(closing, currency), new SourceRef(sha, 1, 2)),
+                ReconciliationStatus.RECONCILED);
+    }
+
+    /** A movement of a statement, in the currency of that statement. */
+    private static StatementLine lineIn(StatementOverview statement, int row, LocalDate date, String amount,
+            String balanceAfter) {
+        String currency = statement.currency().getCurrencyCode();
+        return new StatementLine(statement.statementId(), statement.documentId(), statement.sha256(),
+                statement.period().from(), row, FactIds.movement(SAVINGS_ID, currency + row), statement.accountId(),
+                date, Money.of(amount, currency), "Movement " + row,
+                balanceAfter == null ? Optional.empty() : Optional.of(Money.of(balanceAfter, currency)),
+                new SourceRef(statement.sha256(), 1, row));
     }
 
     /** One line per point: the date and the balance amount, for readable assertions. */
@@ -161,6 +189,58 @@ class BalanceHistoryCalculatorTest {
         BalanceHistory history = history(WHOLE_JANUARY, List.of(other), List.of());
 
         assertThat(history.accountId()).isEqualTo(SAVINGS_ID);
+        assertThat(history.points()).isEmpty();
+    }
+
+    // ------------------------------------------------------------------ one ledger per currency
+
+    private static final Currency COP = Currency.getInstance("COP");
+    private static final Currency USD = Currency.getInstance("USD");
+
+    @Test
+    void theHistoryReportsTheCurrencyItWasBuiltFor() {
+        BalanceHistory history = history(USD, WHOLE_JANUARY, List.of(), List.of());
+
+        assertThat(history.currency()).isEqualTo(USD);
+        assertThat(history.points()).isEmpty();
+    }
+
+    @Test
+    void aCurrencyLedgerIgnoresTheStatementsAndLinesOfTheOtherCurrency() {
+        StatementOverview pesos = statementIn("COP", SAVINGS, d(1), d(31), "c".repeat(64), "100.00", "70.00");
+        StatementOverview dollars = statementIn("USD", SAVINGS, d(1), d(31), "d".repeat(64), "50.00", "45.00");
+        List<StatementLine> lines = List.of(
+                lineIn(pesos, 1, d(5), "-30.00", "70.00"),
+                lineIn(dollars, 1, d(10), "-5.00", "45.00"));
+        List<StatementOverview> statements = List.of(pesos, dollars);
+
+        BalanceHistory pesosHistory = history(COP, WHOLE_JANUARY, statements, lines);
+        BalanceHistory dollarsHistory = history(USD, WHOLE_JANUARY, statements, lines);
+
+        assertThat(summary(pesosHistory)).containsExactly("2025-01-01 100.00", "2025-01-05 70.00",
+                "2025-01-31 70.00");
+        assertThat(summary(dollarsHistory)).containsExactly("2025-01-01 50.00", "2025-01-10 45.00",
+                "2025-01-31 45.00");
+        assertThat(dollarsHistory.points()).allSatisfy(point ->
+                assertThat(point.balance().currency()).isEqualTo(USD));
+    }
+
+    @Test
+    void aDollarLedgerWithoutBalancesInItsRowsUsesItsOwnRunningAmounts() {
+        StatementOverview dollars = statementIn("USD", SAVINGS, d(1), d(31), "e".repeat(64), "10.00", "7.00");
+        List<StatementLine> lines = List.of(lineIn(dollars, 1, d(4), "-3.00", null));
+
+        BalanceHistory history = history(USD, WHOLE_JANUARY, List.of(dollars), lines);
+
+        assertThat(summary(history)).containsExactly("2025-01-01 10.00", "2025-01-04 7.00", "2025-01-31 7.00");
+    }
+
+    @Test
+    void aCurrencyWithoutStatementsInTheAccountGivesNoPoints() {
+        StatementOverview pesos = statementIn("COP", SAVINGS, d(1), d(31), "f".repeat(64), "100.00", "70.00");
+
+        BalanceHistory history = history(USD, WHOLE_JANUARY, List.of(pesos), List.of());
+
         assertThat(history.points()).isEmpty();
     }
 }

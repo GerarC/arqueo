@@ -7,7 +7,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** Month abbreviations of the movements list: Spanish, lowercase in the document, case and accents ignored. */
+/**
+ * Month names of the Nu statements: abbreviations of the movements list and full names of the total debt line.
+ * Spanish, case, accents and punctuation ignored.
+ */
 class NuMonthsTest {
 
     @ParameterizedTest
@@ -37,5 +40,26 @@ class NuMonthsTest {
     @ValueSource(strings = {"xyz", "", "octubre", "   "})
     void rejectsUnknownSpellingsInsteadOfGuessingThem(String written) {
         assertThat(NuMonths.parse(written)).isEmpty();
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "ENERO,1", "FEBRERO,2", "MARZO,3", "ABRIL,4", "MAYO,5", "JUNIO,6",
+            "JULIO,7", "AGOSTO,8", "SEPTIEMBRE,9", "OCTUBRE,10", "NOVIEMBRE,11", "DICIEMBRE,12"
+    })
+    void mapsEveryFullMonthNameToItsMonthNumber(String name, int month) {
+        assertThat(NuMonths.parseFullName(name)).hasValue(month);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Octubre", "octubre", "OCTUBRE.", "SEPTIEMBRE"})
+    void fullMonthNamesIgnoreCaseAccentsAndPunctuation(String written) {
+        assertThat(NuMonths.parseFullName(written)).isPresent();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"OCT", "oct", "xyz", "", "SEPT", "   "})
+    void fullMonthNameParsingRejectsAbbreviationsAndUnknownText(String written) {
+        assertThat(NuMonths.parseFullName(written)).isEmpty();
     }
 }

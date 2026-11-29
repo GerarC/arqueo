@@ -37,11 +37,23 @@ public final class AccountQueryAdapter implements AccountQueryPort {
     }
 
     @Override
+    public Map<UUID, UUID> findLinks() {
+        try (Connection connection = database.connect()) {
+            Map<UUID, UUID> links = new LinkedHashMap<>();
+            new AccountRepository(connection).findLinks()
+                    .forEach((id, previous) -> links.put(UUID.fromString(id), UUID.fromString(previous)));
+            return links;
+        } catch (SQLException e) {
+            throw Jdbc.failure(e);
+        }
+    }
+
+    @Override
     public Optional<AccountSummary> findAccount(UUID accountId) {
         try (Connection connection = database.connect()) {
             AccountRepository repository = new AccountRepository(connection);
             return repository.findAccount(accountId)
-                    .map(row -> mapper.toSummary(row, repository.findAlias(accountId)));
+                    .map(row -> mapper.toSummary(row, repository.findAlias(accountId), repository.findLink(accountId)));
         } catch (SQLException e) {
             throw Jdbc.failure(e);
         }

@@ -80,7 +80,8 @@ public final class NavigationMapper {
     private AccountNode account(int year, AccountSummary summary, Map<NavNode, RowContent> rows) {
         AccountNode node = new AccountNode(year, summary.accountId(),
                 accountLabels.label(summary.alias(), summary.account()),
-                accountLabels.tooltip(summary.alias(), summary.account()), summary.alias());
+                accountLabels.tooltip(summary.alias(), summary.account()), summary.alias(), summary.previousAccountId(),
+                summary.account().kind());
         String technical = messages.get("nav.accountKind", labels.accountKind(summary.account().kind()),
                 summary.account().last4());
         boolean hasAlias = summary.alias().filter(text -> !text.isBlank()).isPresent();

@@ -38,6 +38,24 @@ public final class AccountCommandAdapter implements AccountCommandPort {
     }
 
     @Override
+    public void saveLink(UUID accountId, UUID previousAccountId, Instant at) {
+        try (Connection connection = database.connect()) {
+            new AccountRepository(connection).upsertLink(accountId, previousAccountId, at);
+        } catch (SQLException e) {
+            throw Jdbc.failure(e);
+        }
+    }
+
+    @Override
+    public void removeLink(UUID accountId, Instant at) {
+        try (Connection connection = database.connect()) {
+            new AccountRepository(connection).softDeleteLink(accountId, at);
+        } catch (SQLException e) {
+            throw Jdbc.failure(e);
+        }
+    }
+
+    @Override
     public void removeAlias(UUID accountId, Instant at) {
         try (Connection connection = database.connect()) {
             new AccountRepository(connection).softDeleteAlias(accountId, at);

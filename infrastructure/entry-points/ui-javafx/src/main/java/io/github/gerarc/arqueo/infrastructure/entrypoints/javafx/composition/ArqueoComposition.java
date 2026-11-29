@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition;
 
+import io.github.gerarc.arqueo.application.account.usecase.LinkPreviousAccountUseCase;
 import io.github.gerarc.arqueo.application.account.usecase.UpdateAccountAliasUseCase;
 import io.github.gerarc.arqueo.application.coverage.usecase.GetCoverageReportUseCase;
 import io.github.gerarc.arqueo.application.coverage.usecase.GetYearOverviewUseCase;
@@ -8,6 +9,10 @@ import io.github.gerarc.arqueo.application.importing.usecase.ImportStatementsUse
 import io.github.gerarc.arqueo.application.movement.usecase.GetBalanceHistoryUseCase;
 import io.github.gerarc.arqueo.application.movement.usecase.QueryMovementsUseCase;
 import io.github.gerarc.arqueo.application.statement.utils.StatementParserRegistry;
+import io.github.gerarc.arqueo.application.transfer.usecase.DetectInternalTransfersUseCase;
+import io.github.gerarc.arqueo.application.transfer.usecase.ListInternalTransfersUseCase;
+import io.github.gerarc.arqueo.application.transfer.usecase.RemoveInternalTransferUseCase;
+import io.github.gerarc.arqueo.domain.account.api.LinkPreviousAccountServicePort;
 import io.github.gerarc.arqueo.domain.account.api.UpdateAccountAliasServicePort;
 import io.github.gerarc.arqueo.domain.coverage.api.GetCoverageReportServicePort;
 import io.github.gerarc.arqueo.domain.coverage.api.GetYearOverviewServicePort;
@@ -17,6 +22,9 @@ import io.github.gerarc.arqueo.domain.importing.api.ImportStatementsServicePort;
 import io.github.gerarc.arqueo.domain.movement.api.GetBalanceHistoryServicePort;
 import io.github.gerarc.arqueo.domain.movement.api.QueryMovementsServicePort;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
+import io.github.gerarc.arqueo.domain.transfer.api.DetectInternalTransfersServicePort;
+import io.github.gerarc.arqueo.domain.transfer.api.ListInternalTransfersServicePort;
+import io.github.gerarc.arqueo.domain.transfer.api.RemoveInternalTransferServicePort;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.adapter.PdfBoxTextExtractor;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.source.adapter.PdfFileSourceAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.account.adapter.AccountCommandAdapter;
@@ -26,8 +34,14 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.ad
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.adapter.MovementQueryAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.adapter.StatementQueryAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.adapter.TransferMatchCommandAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.adapter.TransferMatchQueryAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accionesyvalores.AccionesYValoresUnifiedParser;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.BancolombiaCardParser;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.BancolombiaFundParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.BancolombiaSavingsParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.NuAccountParser;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.NuCardParser;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -44,6 +58,10 @@ public final class ArqueoComposition {
     private final QueryMovementsServicePort queryMovements;
     private final GetBalanceHistoryServicePort balanceHistory;
     private final UpdateAccountAliasServicePort updateAccountAlias;
+    private final LinkPreviousAccountServicePort linkPreviousAccount;
+    private final DetectInternalTransfersServicePort detectInternalTransfers;
+    private final ListInternalTransfersServicePort listInternalTransfers;
+    private final RemoveInternalTransferServicePort removeInternalTransfer;
 
     /**
      * Opens (and migrates) the database and wires the use cases.
@@ -59,25 +77,36 @@ public final class ArqueoComposition {
         MovementQueryAdapter movementQueries = new MovementQueryAdapter(database);
         AccountCommandAdapter accountCommands = new AccountCommandAdapter(database);
         AccountQueryAdapter accountQueries = new AccountQueryAdapter(database);
+        TransferMatchCommandAdapter transferCommands = new TransferMatchCommandAdapter(database);
+        TransferMatchQueryAdapter transferQueries = new TransferMatchQueryAdapter(database);
 
+        this.detectInternalTransfers =
+                new DetectInternalTransfersUseCase(transferCommands, transferQueries, ClockPort.system());
         this.importStatements = new ImportStatementsUseCase(
                 new PdfFileSourceAdapter(),
                 new PdfBoxTextExtractor(),
                 passwords,
                 parserRegistry(),
                 documentCommands,
-                ClockPort.system());
+                ClockPort.system(),
+                detectInternalTransfers);
         this.coverage = new GetCoverageReportUseCase(statementQueries, documentQueries);
         this.listYears = new ListYearsUseCase(statementQueries, accountQueries);
         this.yearOverview = new GetYearOverviewUseCase(statementQueries, documentQueries, accountQueries);
         this.queryMovements = new QueryMovementsUseCase(movementQueries);
         this.balanceHistory = new GetBalanceHistoryUseCase(movementQueries, statementQueries);
         this.updateAccountAlias = new UpdateAccountAliasUseCase(accountCommands, accountQueries, ClockPort.system());
+        this.linkPreviousAccount = new LinkPreviousAccountUseCase(accountCommands, accountQueries, ClockPort.system());
+        this.listInternalTransfers = new ListInternalTransfersUseCase(transferQueries);
+        this.removeInternalTransfer =
+                new RemoveInternalTransferUseCase(transferCommands, transferQueries, ClockPort.system());
     }
 
     /** The statement strategies are listed here and nowhere else (ADR 0012). */
     public static StatementParserRegistry parserRegistry() {
-        return new StatementParserRegistry(List.of(new BancolombiaSavingsParser(), new NuAccountParser()));
+        return new StatementParserRegistry(List.of(new BancolombiaSavingsParser(), new NuAccountParser(),
+                new NuCardParser(), new BancolombiaCardParser(), new BancolombiaFundParser(),
+                new AccionesYValoresUnifiedParser()));
     }
 
     public ImportStatementsServicePort importStatements() {
@@ -106,5 +135,21 @@ public final class ArqueoComposition {
 
     public UpdateAccountAliasServicePort updateAccountAlias() {
         return updateAccountAlias;
+    }
+
+    public LinkPreviousAccountServicePort linkPreviousAccount() {
+        return linkPreviousAccount;
+    }
+
+    public DetectInternalTransfersServicePort detectInternalTransfers() {
+        return detectInternalTransfers;
+    }
+
+    public ListInternalTransfersServicePort listInternalTransfers() {
+        return listInternalTransfers;
+    }
+
+    public RemoveInternalTransferServicePort removeInternalTransfer() {
+        return removeInternalTransfer;
     }
 }

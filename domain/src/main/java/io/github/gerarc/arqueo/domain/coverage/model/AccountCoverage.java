@@ -2,15 +2,18 @@ package io.github.gerarc.arqueo.domain.coverage.model;
 
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import java.time.LocalDate;
+import java.util.Currency;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Which days of one account are covered by stored statements.
+ * Which days of one ledger of an account (one currency) are covered by stored statements. An account with
+ * statements in several currencies has one coverage per currency.
  *
  * @param accountId     deterministic id of the account
  * @param account       the account
+ * @param currency      the currency of the ledger
  * @param firstDate     first covered day
  * @param coveredUntil  last covered day (nothing after it is reported as a gap)
  * @param covered       merged runs of covered days, in order
@@ -21,6 +24,7 @@ import java.util.UUID;
 public record AccountCoverage(
         UUID accountId,
         Account account,
+        Currency currency,
         LocalDate firstDate,
         LocalDate coveredUntil,
         List<DateRange> covered,
@@ -31,6 +35,7 @@ public record AccountCoverage(
     public AccountCoverage {
         Objects.requireNonNull(accountId, "accountId");
         Objects.requireNonNull(account, "account");
+        Objects.requireNonNull(currency, "currency");
         Objects.requireNonNull(firstDate, "firstDate");
         Objects.requireNonNull(coveredUntil, "coveredUntil");
         covered = List.copyOf(covered);

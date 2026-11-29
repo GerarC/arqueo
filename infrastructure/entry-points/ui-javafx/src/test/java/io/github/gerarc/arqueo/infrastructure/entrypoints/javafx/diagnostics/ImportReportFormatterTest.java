@@ -18,6 +18,7 @@ import io.github.gerarc.arqueo.domain.importing.model.ImportReport;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import java.time.LocalDate;
+import java.util.Currency;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -146,6 +147,7 @@ class ImportReportFormatterTest {
         AccountCoverage coverage = new AccountCoverage(
                 UUID.nameUUIDFromBytes("synthetic-account".getBytes()),
                 nu,
+                Currency.getInstance("COP"),
                 LocalDate.of(2026, 1, 1),
                 LocalDate.of(2026, 6, 30),
                 List.of(
@@ -165,6 +167,7 @@ class ImportReportFormatterTest {
                 .containsExactly(
                         "Coverage: accounts=1",
                         "Account nu ****4455",
+                        "  currency: COP",
                         "  documents: 0",
                         "  covered: 2026-01-01..2026-03-31, 2026-04-15..2026-06-30",
                         "  gaps: 2026-04-01..2026-04-14",
@@ -179,6 +182,7 @@ class ImportReportFormatterTest {
         AccountCoverage coverage = new AccountCoverage(
                 UUID.nameUUIDFromBytes("synthetic-account".getBytes()),
                 nu,
+                Currency.getInstance("COP"),
                 LocalDate.of(2026, 1, 1),
                 LocalDate.of(2026, 1, 31),
                 List.of(new DateRange(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31))),
@@ -257,5 +261,26 @@ class ImportReportFormatterTest {
                 .doesNotContain(".pdf")
                 .doesNotContain("/")
                 .doesNotContain("\\");
+    }
+
+    /** One ledger of the account nu in the given currency, covering January 2026 with no gaps. */
+    private static AccountCoverage january(String currency) {
+        Account nu = Account.identify(new Institution("nu"), AccountKind.SAVINGS, "1122334455");
+        return new AccountCoverage(UUID.nameUUIDFromBytes("synthetic-account".getBytes()), nu,
+                Currency.getInstance(currency), LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31),
+                List.of(new DateRange(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31))), List.of(), List.of(),
+                List.of());
+    }
+
+    @Test
+    void eachCurrencyLedgerOfAnAccountPrintsItsOwnCurrencyLineAfterItsHeader() {
+        List<String> lines = ImportReportFormatter.formatCoverage(
+                new CoverageReport(List.of(january("COP"), january("USD")), List.of()));
+
+        int first = lines.indexOf("Account nu ****4455");
+        int second = lines.lastIndexOf("Account nu ****4455");
+        assertThat(first).isNotEqualTo(second);
+        assertThat(lines.get(first + 1)).isEqualTo("  currency: COP");
+        assertThat(lines.get(second + 1)).isEqualTo("  currency: USD");
     }
 }

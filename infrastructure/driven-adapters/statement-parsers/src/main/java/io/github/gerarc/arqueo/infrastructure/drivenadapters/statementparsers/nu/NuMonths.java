@@ -18,7 +18,20 @@ final class NuMonths {
             Map.entry("SEP", 9), Map.entry("SEPT", 9), Map.entry("OCT", 10), Map.entry("NOV", 11),
             Map.entry("DIC", 12));
 
+    // Full month names, printed in the total debt line of the Nu Colombia credit card statement.
+    private static final Map<String, Integer> FULL_NAMES = Map.ofEntries(
+            Map.entry("ENERO", 1), Map.entry("FEBRERO", 2), Map.entry("MARZO", 3), Map.entry("ABRIL", 4),
+            Map.entry("MAYO", 5), Map.entry("JUNIO", 6), Map.entry("JULIO", 7), Map.entry("AGOSTO", 8),
+            Map.entry("SEPTIEMBRE", 9), Map.entry("OCTUBRE", 10), Map.entry("NOVIEMBRE", 11),
+            Map.entry("DICIEMBRE", 12));
+
     private NuMonths() {
+    }
+
+    /** @return the month number 1..12, or empty if the text is not a known full month name */
+    static OptionalInt parseFullName(String text) {
+        Integer month = FULL_NAMES.get(TextNormalizer.key(text));
+        return month == null ? OptionalInt.empty() : OptionalInt.of(month);
     }
 
     /** @return the month number 1..12, or empty if the text is not a known abbreviation */

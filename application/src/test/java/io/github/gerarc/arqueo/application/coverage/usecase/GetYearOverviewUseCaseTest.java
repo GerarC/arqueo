@@ -18,7 +18,6 @@ import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
-import io.github.gerarc.arqueo.domain.statement.model.SourceDocument;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
@@ -47,7 +46,7 @@ class GetYearOverviewUseCaseTest {
         UUID documentId = FactIds.document(sha);
         return new StatementOverview(FactIds.statement(documentId, 1), documentId, sha, "example-parser",
                 account, new StatementPeriod(from, to),
-                new SourcedMoney(Money.of(opening, "COP"), new SourceRef(sha, 1, 1)),
+                Optional.of(new SourcedMoney(Money.of(opening, "COP"), new SourceRef(sha, 1, 1))),
                 new SourcedMoney(Money.of(closing, "COP"), new SourceRef(sha, 1, 2)),
                 ReconciliationStatus.RECONCILED);
     }
@@ -200,8 +199,8 @@ class GetYearOverviewUseCaseTest {
         }
 
         @Override
-        public Optional<SourceDocument> findBySha256(String sha256) {
-            return Optional.empty();
+        public List<io.github.gerarc.arqueo.domain.statement.model.Statement> findBySha256(String sha256) {
+            return List.of();
         }
     }
 
@@ -218,6 +217,11 @@ class GetYearOverviewUseCaseTest {
         @Override
         public Map<UUID, String> findAliases() {
             return aliases;
+        }
+
+        @Override
+        public Map<UUID, UUID> findLinks() {
+            return Map.of();
         }
 
         @Override

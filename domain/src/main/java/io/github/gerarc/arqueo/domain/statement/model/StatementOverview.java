@@ -3,7 +3,9 @@ package io.github.gerarc.arqueo.domain.statement.model;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
+import java.util.Currency;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -15,7 +17,8 @@ import java.util.UUID;
  * @param parserId       id of the parser that read it
  * @param account        the account it belongs to
  * @param period         the days it covers
- * @param openingBalance balance at the start of the period, with the place it was read from
+ * @param openingBalance balance at the start of the period, with the place it was read from; empty when the
+ *                       document prints none (a portfolio snapshot)
  * @param closingBalance balance at the end of the period, with the place it was read from
  * @param reconciliation outcome of the checks
  */
@@ -26,7 +29,7 @@ public record StatementOverview(
         String parserId,
         Account account,
         StatementPeriod period,
-        SourcedMoney openingBalance,
+        Optional<SourcedMoney> openingBalance,
         SourcedMoney closingBalance,
         ReconciliationStatus reconciliation) {
 
@@ -40,6 +43,11 @@ public record StatementOverview(
         Objects.requireNonNull(openingBalance, "openingBalance");
         Objects.requireNonNull(closingBalance, "closingBalance");
         Objects.requireNonNull(reconciliation, "reconciliation");
+    }
+
+    /** The currency of the statement: the ledger of the account it belongs to. */
+    public Currency currency() {
+        return closingBalance.money().currency();
     }
 
     /** Deterministic id of the account. */

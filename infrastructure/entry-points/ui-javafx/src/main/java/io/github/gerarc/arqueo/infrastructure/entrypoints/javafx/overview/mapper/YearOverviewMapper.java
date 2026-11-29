@@ -56,7 +56,7 @@ public final class YearOverviewMapper {
         List<AccountCardVm> cards = overview.accounts().stream()
                 .filter(account -> institutionCode.isEmpty()
                         || account.account().institution().code().equals(institutionCode.get()))
-                .map(account -> card(overview.year(), account)).toList();
+                .map(account -> card(overview.year(), account, ledgerCount(overview, account))).toList();
         String year = String.valueOf(overview.year());
         String title = institutionCode
                 .map(code -> messages.get("overview.entity.title", year, labels.institution(code)))
@@ -65,7 +65,12 @@ public final class YearOverviewMapper {
                 institutionCode.isPresent() ? List.of() : rejected(overview.rejectedDocuments()));
     }
 
-    private AccountCardVm card(int year, AccountYear account) {
+    /** How many currencies the account of this entry has in the year (a card per currency). */
+    private static long ledgerCount(YearOverview overview, AccountYear account) {
+        return overview.accounts().stream().filter(other -> other.accountId().equals(account.accountId())).count();
+    }
+
+    private AccountCardVm card(int year, AccountYear account, long ledgers) {
         List<BadgeVm> badges = new ArrayList<>();
         for (ReconciliationStatus status : ReconciliationStatus.values()) {
             long count = account.statements().stream().filter(s -> s.reconciliation() == status).count();
@@ -74,9 +79,10 @@ public final class YearOverviewMapper {
                         String.valueOf(count)), ToneMapper.tone(status)));
             }
         }
+        String label = accountLabels.label(account.alias(), account.account());
         return new AccountCardVm(
                 account.accountId(),
-                accountLabels.label(account.alias(), account.account()),
+                ledgers > 1 ? messages.get("account.ledger.title", label, account.currency().getCurrencyCode()) : label,
                 accountLabels.tooltip(account.alias(), account.account()),
                 messages.get("overview.account.statements", String.valueOf(account.statements().size())),
                 badges,

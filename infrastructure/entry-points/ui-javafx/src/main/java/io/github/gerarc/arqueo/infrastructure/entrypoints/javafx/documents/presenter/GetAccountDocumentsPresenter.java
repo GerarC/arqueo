@@ -7,12 +7,14 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.viewm
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.Executor;
 
-/** Loads the statements of one account for one year (from the year overview) off the UI thread. */
+/** Loads the statements of one account for one year (from the year overview, one entry per currency) off the UI
+ * thread. */
 public final class GetAccountDocumentsPresenter {
 
     /** What the screen must be able to show. */
@@ -33,7 +35,7 @@ public final class GetAccountDocumentsPresenter {
     private UUID accountId;
     private Integer year;
     private boolean loaded;
-    private Optional<AccountYear> last = Optional.empty();
+    private List<AccountYear> last = List.of();
     private long request;
 
     public GetAccountDocumentsPresenter(GetYearOverviewServicePort service, Executor background, Executor ui) {
@@ -58,7 +60,7 @@ public final class GetAccountDocumentsPresenter {
         this.accountId = newAccountId;
         this.year = newYear;
         this.loaded = false;
-        this.last = Optional.empty();
+        this.last = List.of();
         run();
     }
 
@@ -76,7 +78,8 @@ public final class GetAccountDocumentsPresenter {
         long mine = ++request;
         view.showLoading();
         BackgroundCalls.run(background, ui, () -> service.getYearOverview(requestedYear).accounts().stream()
-                .filter(account -> account.accountId().equals(requestedAccount)).findFirst(), found -> {
+                .filter(account -> account.accountId().equals(requestedAccount))
+                .sorted(Comparator.comparing(account -> account.currency().getCurrencyCode())).toList(), found -> {
                     if (mine == request) {
                         last = found;
                         loaded = true;
@@ -91,7 +94,7 @@ public final class GetAccountDocumentsPresenter {
 
     private void publish() {
         if (view != null && loaded) {
-            view.showDocuments(last.map(mapper::map).orElseGet(mapper::none));
+            view.showDocuments(last.isEmpty() ? mapper.none() : mapper.map(last));
         }
     }
 }

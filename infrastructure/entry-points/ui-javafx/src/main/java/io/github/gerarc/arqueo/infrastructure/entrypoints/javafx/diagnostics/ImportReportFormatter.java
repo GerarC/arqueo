@@ -9,11 +9,14 @@ import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentOverview;
 import io.github.gerarc.arqueo.domain.importing.model.FileImportResult;
 import io.github.gerarc.arqueo.domain.importing.model.ImportReport;
+import io.github.gerarc.arqueo.domain.transfer.model.InternalTransferView;
+import io.github.gerarc.arqueo.domain.transfer.model.TransferDetectionResult;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.UUID;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -54,12 +57,35 @@ public final class ImportReportFormatter {
                 + " unsupported=" + report.unsupportedCount());
     }
 
+    /**
+     * Internal transfers: the run counts and, per active match, the two account labels, the date and the
+     * currency (never amounts or descriptions).
+     */
+    public static List<String> formatTransfers(TransferDetectionResult result, List<InternalTransferView> active,
+            Map<UUID, Account> accounts) {
+        List<String> lines = new ArrayList<>();
+        lines.add("Internal transfers: created=" + result.created() + " active=" + result.active());
+        for (InternalTransferView transfer : active) {
+            lines.add("Transfer " + accountLabel(accounts, transfer.outflow().accountId()) + " -> "
+                    + accountLabel(accounts, transfer.inflow().accountId())
+                    + " date=" + transfer.outflow().date()
+                    + " currency=" + transfer.outflow().amount().currency().getCurrencyCode());
+        }
+        return lines;
+    }
+
+    private static String accountLabel(Map<UUID, Account> accounts, UUID accountId) {
+        Account account = accounts.get(accountId);
+        return account == null ? NONE : label(account);
+    }
+
     /** Coverage per account (ranges, gaps, balance breaks as dates only) and rejected documents by code. */
     public static List<String> formatCoverage(CoverageReport coverage) {
         List<String> lines = new ArrayList<>();
         lines.add("Coverage: accounts=" + coverage.accounts().size());
         for (AccountCoverage account : coverage.accounts()) {
             lines.add("Account " + label(account.account()));
+            lines.add("  currency: " + account.currency().getCurrencyCode());
             lines.add("  documents: " + account.documents().size());
             lines.add("  covered: " + ranges(account.covered()));
             lines.add("  gaps: " + ranges(account.gaps()));

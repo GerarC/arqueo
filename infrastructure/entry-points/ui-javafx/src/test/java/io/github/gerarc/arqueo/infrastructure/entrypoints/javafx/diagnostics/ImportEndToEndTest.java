@@ -17,6 +17,7 @@ import io.github.gerarc.arqueo.domain.importing.model.FileImportResult;
 import io.github.gerarc.arqueo.domain.importing.model.ImportReport;
 import io.github.gerarc.arqueo.domain.importing.model.ImportRequest;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
+import io.github.gerarc.arqueo.domain.transfer.model.TransferDetectionResult;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.utils.Sha256;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.source.adapter.PdfFileSourceAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.adapter.DocumentCommandAdapter;
@@ -195,7 +196,8 @@ class ImportEndToEndTest {
                 PdfPasswordProvider.none(),
                 ArqueoComposition.parserRegistry(),
                 new DocumentCommandAdapter(opened),
-                ClockPort.system());
+                ClockPort.system(),
+                () -> new TransferDetectionResult(0, 0));
     }
 
     /** Returns the committed synthetic extraction for the file's hash; an unknown file is a test error. */

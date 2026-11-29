@@ -14,4 +14,10 @@ public interface AccountCommandPort {
 
     /** Soft-deletes the alias of the account, if it has one, version + 1. */
     void removeAlias(UUID accountId, Instant at);
+
+    /** Stores the link to the previous account: inserts it, or replaces the existing one (reviving a removed one). */
+    void saveLink(UUID accountId, UUID previousAccountId, Instant at);
+
+    /** Soft-deletes the link of the account, if it has one, version + 1. */
+    void removeLink(UUID accountId, Instant at);
 }

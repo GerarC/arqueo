@@ -16,6 +16,7 @@ import io.github.gerarc.arqueo.domain.importing.model.FileImportResult;
 import io.github.gerarc.arqueo.domain.importing.model.ImportCounts;
 import io.github.gerarc.arqueo.domain.importing.model.ImportProgressListener;
 import io.github.gerarc.arqueo.domain.importing.model.ImportReport;
+import io.github.gerarc.arqueo.domain.importing.model.ImportedStatement;
 import io.github.gerarc.arqueo.domain.importing.model.ImportRequest;
 import io.github.gerarc.arqueo.domain.importing.model.KnownDocument;
 import io.github.gerarc.arqueo.domain.importing.model.OverlappingStatement;
@@ -27,12 +28,12 @@ import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.exception.UnsupportedStatementException;
-import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
 import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
-import io.github.gerarc.arqueo.domain.statement.model.SourceDocument;
+import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
 import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
+import io.github.gerarc.arqueo.domain.transfer.api.DetectInternalTransfersServicePort;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -61,6 +62,7 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
     private final StatementParserRegistry registry;
     private final DocumentCommandPort documents;
     private final ClockPort clock;
+    private final DetectInternalTransfersServicePort transferDetection;
 
     public ImportStatementsUseCase(
             DocumentFileSource files,
@@ -68,13 +70,15 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
             PdfPasswordProvider passwords,
             StatementParserRegistry registry,
             DocumentCommandPort documents,
-            ClockPort clock) {
+            ClockPort clock,
+            DetectInternalTransfersServicePort transferDetection) {
         this.files = files;
         this.extractor = extractor;
         this.passwords = passwords;
         this.registry = registry;
         this.documents = documents;
         this.clock = clock;
+        this.transferDetection = transferDetection;
     }
 
     @Override
@@ -97,14 +101,29 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
             int number = position;
             notifyListener(() -> listener.fileFinished(number, file.path(), result));
         }
+        if (results.stream().anyMatch(FileImportResult.Imported.class::isInstance)) {
+            detectTransfers();
+        }
         return new ImportReport(results);
+    }
+
+    /**
+     * Runs once per batch, after every statement is stored (a transfer has two sides that may come from different
+     * files). It is idempotent and best effort: its failure never changes the import result.
+     */
+    private void detectTransfers() {
+        try {
+            transferDetection.detectInternalTransfers();
+        } catch (RuntimeException _) {
+            // detection is best effort
+        }
     }
 
     /** A faulty listener must never stop the batch. */
     private static void notifyListener(Runnable call) {
         try {
             call.run();
-        } catch (RuntimeException ignored) {
+        } catch (RuntimeException _) {
             // progress is best effort
         }
     }
@@ -148,7 +167,7 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
             return failed(knownSha, UNEXPECTED_ERROR, unexpected(e));
         }
 
-        SourceDocument parsed;
+        List<Statement> parsed;
         try {
             parsed = parser.parse(extracted);
         } catch (DomainException e) {
@@ -156,24 +175,38 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
         } catch (RuntimeException e) {
             return failed(knownSha, UNEXPECTED_ERROR, unexpected(e));
         }
+        if (parsed.isEmpty()) {
+            return failed(knownSha, UNEXPECTED_ERROR, Map.of("exception", "EmptyParseResult"));
+        }
 
-        return switch (parsed) {
-            case AccountStatement statement -> store(hash, parser.id(), statement);
-        };
+        return store(hash, parser.id(), parsed);
     }
 
-    private FileImportResult store(String sha256, String parserId, AccountStatement statement) {
-        if (statement.reconciliation() == ReconciliationStatus.NOT_RECONCILED) {
+    /**
+     * All or nothing per document: if one statement (one currency section) does not reconcile, the whole document
+     * fails and nothing is stored. The overlap with the stored statements is checked per ledger, that is per account
+     * and currency, and the statements are stored together in one transaction.
+     */
+    private FileImportResult store(String sha256, String parserId, List<Statement> statements) {
+        if (statements.stream().anyMatch(s -> s.reconciliation() == ReconciliationStatus.NOT_RECONCILED)) {
             return failed(Optional.of(sha256), NOT_RECONCILED, Map.of());
         }
-        List<MovementKey> keys = MovementKeys.of(statement.transactions());
-        UUID accountId = FactIds.account(statement.account());
-        List<OverlappingStatement> overlapping = documents.findOverlapping(accountId, statement.period());
-        List<DocumentIssue> issues = OverlapCheck.check(statement.period(), keys, overlapping);
+        List<ImportedStatement> imported = new ArrayList<>();
+        List<DocumentIssue> issues = new ArrayList<>();
+        for (int ordinal = 0; ordinal < statements.size(); ordinal++) {
+            Statement statement = statements.get(ordinal);
+            List<MovementKey> keys = MovementKeys.of(statement.transactions());
+            UUID accountId = FactIds.account(statement.account());
+            List<OverlappingStatement> overlapping =
+                    documents.findOverlapping(accountId, statement.currency(), statement.period());
+            issues.addAll(OverlapCheck.check(statement.period(), keys, overlapping));
+            imported.add(new ImportedStatement(ordinal, statement, keys));
+        }
 
-        ImportCounts counts = documents.saveImported(new DocumentImport(
-                FactIds.document(sha256), sha256, parserId, statement, keys, issues, clock.now()));
-        return new FileImportResult.Imported(sha256, parserId, statement.account(), statement.period(),
+        ImportCounts counts = documents.saveImported(
+                new DocumentImport(FactIds.document(sha256), sha256, parserId, imported, issues, clock.now()));
+        Statement first = statements.get(0);
+        return new FileImportResult.Imported(sha256, parserId, first.account(), first.period(),
                 counts.newMovements(), counts.matchedMovements(), issues);
     }
 

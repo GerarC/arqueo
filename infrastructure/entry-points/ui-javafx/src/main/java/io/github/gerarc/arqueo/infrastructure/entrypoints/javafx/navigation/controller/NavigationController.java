@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.controller;
 
+import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.mapper.NavigationMapper;
@@ -121,6 +122,16 @@ public final class NavigationController implements ListYearsPresenter.View {
         return institutionsOf(year).stream().flatMap(group -> group.accounts().stream()).toList();
     }
 
+    /** Every account of every year, once each (the newest year's node wins), as the screens name them. */
+    public List<AccountNode> allAccounts() {
+        if (current == null) {
+            return List.of();
+        }
+        java.util.Map<UUID, AccountNode> byId = new java.util.LinkedHashMap<>();
+        current.years().forEach(group -> group.accounts().forEach(node -> byId.putIfAbsent(node.accountId(), node)));
+        return List.copyOf(byId.values());
+    }
+
     /** The accounts of one institution of a year. */
     public List<AccountNode> accountsOf(int year, String institutionCode) {
         return institutionsOf(year).stream()
@@ -217,6 +228,6 @@ public final class NavigationController implements ListYearsPresenter.View {
 
     /** Used by the startup check and by the overview to select an account whose texts are not at hand. */
     public static AccountNode accountKey(int year, UUID accountId) {
-        return new AccountNode(year, accountId, "", "", Optional.empty());
+        return new AccountNode(year, accountId, "", "", Optional.empty(), Optional.empty(), AccountKind.SAVINGS);
     }
 }

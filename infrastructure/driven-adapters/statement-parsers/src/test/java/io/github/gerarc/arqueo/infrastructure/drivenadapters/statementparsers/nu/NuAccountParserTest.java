@@ -17,6 +17,7 @@ import io.github.gerarc.arqueo.domain.statement.exception.StatementParseExceptio
 import io.github.gerarc.arqueo.domain.statement.exception.StatementReconciliationException;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementReconciliationException.Check;
 import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
+import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
@@ -99,7 +100,7 @@ class NuAccountParserTest {
 
     @Test
     void parsesTheSyntheticStatementIntoTheExpectedModel() {
-        AccountStatement statement = (AccountStatement) parser.parse(fixture);
+        AccountStatement statement = (AccountStatement) single(parser.parse(fixture));
 
         assertThat(statement.account().institution().code()).isEqualTo(expected.account().institution());
         assertThat(statement.account().kind().name()).isEqualTo(expected.account().kind());
@@ -121,7 +122,7 @@ class NuAccountParserTest {
 
     @Test
     void reportsTheStatementAsReconciledAndTheInstitutionAsNu() {
-        AccountStatement statement = (AccountStatement) parser.parse(fixture);
+        AccountStatement statement = (AccountStatement) single(parser.parse(fixture));
 
         assertThat(statement.reconciliation()).isEqualTo(ReconciliationStatus.RECONCILED);
         assertThat(statement.institution().code()).isEqualTo("nu");
@@ -130,7 +131,7 @@ class NuAccountParserTest {
 
     @Test
     void parsesEveryMovementInDocumentOrderWithoutRunningBalanceOrCategory() {
-        AccountStatement statement = (AccountStatement) parser.parse(fixture);
+        AccountStatement statement = (AccountStatement) single(parser.parse(fixture));
 
         assertThat(statement.transactions()).hasSameSizeAs(expected.transactions());
         for (int i = 0; i < expected.transactions().size(); i++) {
@@ -147,7 +148,7 @@ class NuAccountParserTest {
 
     @Test
     void everyFigureCarriesTheFilePageAndLineItWasReadFrom() {
-        AccountStatement statement = (AccountStatement) parser.parse(fixture);
+        AccountStatement statement = (AccountStatement) single(parser.parse(fixture));
 
         for (int i = 0; i < expected.transactions().size(); i++) {
             var ref = statement.transactions().get(i).source();
@@ -172,7 +173,7 @@ class NuAccountParserTest {
 
     @Test
     void everySourceLineCanBeFoundAgainWithDocumentLinesAndContainsTheDescription() {
-        AccountStatement statement = (AccountStatement) parser.parse(fixture);
+        AccountStatement statement = (AccountStatement) single(parser.parse(fixture));
         List<NumberedLine> lines = DocumentLines.of(fixture);
 
         for (Transaction tx : statement.transactions()) {
@@ -187,7 +188,7 @@ class NuAccountParserTest {
 
     @Test
     void taxSubLinesInheritTheDateOfThePreviousDatedRowEvenAcrossThePageBreak() {
-        AccountStatement statement = (AccountStatement) parser.parse(fixture);
+        AccountStatement statement = (AccountStatement) single(parser.parse(fixture));
 
         LocalDate previousDatedRow = null;
         int taxLines = 0;
@@ -222,7 +223,7 @@ class NuAccountParserTest {
 
     @Test
     void yieldIsDatedTheLastDayOfThePeriodAndSitsOnPageThree() {
-        AccountStatement statement = (AccountStatement) parser.parse(fixture);
+        AccountStatement statement = (AccountStatement) single(parser.parse(fixture));
 
         Transaction yield = statement.transactions().get(statement.transactions().size() - 1);
         assertThat(yield.description()).isEqualTo(YIELD_LABEL);
@@ -233,7 +234,7 @@ class NuAccountParserTest {
 
     @Test
     void movementsAddUpToTheDifferenceBetweenClosingAndOpeningBalance() {
-        AccountStatement statement = (AccountStatement) parser.parse(fixture);
+        AccountStatement statement = (AccountStatement) single(parser.parse(fixture));
 
         Money total = cop("0.00");
         for (Transaction tx : statement.transactions()) {
@@ -244,7 +245,7 @@ class NuAccountParserTest {
 
     @Test
     void identifiesTheAccountWithoutKeepingItsFullNumberOrThePlateOrTheName() {
-        AccountStatement statement = (AccountStatement) parser.parse(fixture);
+        AccountStatement statement = (AccountStatement) single(parser.parse(fixture));
 
         assertThat(statement.account().last4()).isEqualTo("8264");
         assertThat(statement.account().toString()).doesNotContain(ACCOUNT_NUMBER).doesNotContain(PLATE);
@@ -572,7 +573,7 @@ class NuAccountParserTest {
                 word("63", 48.0, 332.0), word("Oficina", 62.9, 332.0), word("601", 99.3, 332.0),
                 word("Horarios", 124.1, 332.0)));
 
-        AccountStatement statement = (AccountStatement) parser.parse(withBlock);
+        AccountStatement statement = (AccountStatement) single(parser.parse(withBlock));
 
         assertThat(statement.reconciliation()).isEqualTo(ReconciliationStatus.RECONCILED);
     }
@@ -590,7 +591,7 @@ class NuAccountParserTest {
     void acceptsTheMovementsTitleRepeatedAtTheTopOfPageThree() {
         ExtractedDocument repeated = addLine(fixture, 3, List.of(word("Movimientos", 116.0, 60.0)));
 
-        AccountStatement statement = (AccountStatement) parser.parse(repeated);
+        AccountStatement statement = (AccountStatement) single(parser.parse(repeated));
 
         assertThat(statement.reconciliation()).isEqualTo(ReconciliationStatus.RECONCILED);
         assertThat(statement.transactions()).hasSameSizeAs(expected.transactions());
@@ -734,5 +735,11 @@ class NuAccountParserTest {
             words.addAll(extra);
             return words;
         });
+    }
+
+    /** Every parser of a single-currency document returns exactly one statement. */
+    private static Statement single(List<Statement> statements) {
+        assertThat(statements).hasSize(1);
+        return statements.get(0);
     }
 }

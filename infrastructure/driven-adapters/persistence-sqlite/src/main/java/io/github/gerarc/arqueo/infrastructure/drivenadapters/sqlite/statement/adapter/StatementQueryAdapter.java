@@ -1,17 +1,17 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.adapter;
 
-import io.github.gerarc.arqueo.domain.statement.model.SourceDocument;
+import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.mapper.StatementMapper;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.repository.StatementReader;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.utils.constants.StatementKinds;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
 /** SQLite implementation of {@link StatementQueryPort}. One connection per call. */
 public final class StatementQueryAdapter implements StatementQueryPort {
@@ -36,12 +36,16 @@ public final class StatementQueryAdapter implements StatementQueryPort {
     }
 
     @Override
-    public Optional<SourceDocument> findBySha256(String sha256) {
+    public List<Statement> findBySha256(String sha256) {
         try (Connection connection = database.connect()) {
             StatementReader reader = new StatementReader(connection);
-            return reader.findHeadBySha256(sha256)
+            return reader.findHeadsBySha256(sha256).stream()
                     .map(head -> mapper.toDocument(
-                            head, reader.findFigures(head.statementId()), reader.findTransactions(head.statementId())));
+                            head, reader.findFigures(head.statementId()), reader.findTransactions(head.statementId()),
+                            // Only a portfolio snapshot has positions; the other kinds skip the extra query.
+                            StatementKinds.PORTFOLIO_SNAPSHOT.equals(head.kind())
+                                    ? reader.findPositions(head.statementId()) : List.of()))
+                    .toList();
         } catch (SQLException e) {
             throw Jdbc.failure(e);
         }

@@ -38,7 +38,7 @@ class ListYearsUseCaseTest {
         UUID documentId = FactIds.document(sha);
         return new StatementOverview(FactIds.statement(documentId, 1), documentId, sha, "example-parser",
                 account, new StatementPeriod(from, to),
-                new SourcedMoney(Money.of("100.00", "COP"), new SourceRef(sha, 1, 1)),
+                Optional.of(new SourcedMoney(Money.of("100.00", "COP"), new SourceRef(sha, 1, 1))),
                 new SourcedMoney(Money.of("120.00", "COP"), new SourceRef(sha, 1, 2)),
                 ReconciliationStatus.RECONCILED);
     }
@@ -143,8 +143,8 @@ class ListYearsUseCaseTest {
             }
 
             @Override
-            public Optional<io.github.gerarc.arqueo.domain.statement.model.SourceDocument> findBySha256(String sha256) {
-                return Optional.empty();
+            public List<io.github.gerarc.arqueo.domain.statement.model.Statement> findBySha256(String sha256) {
+                return List.of();
             }
         }
 
@@ -158,6 +158,11 @@ class ListYearsUseCaseTest {
             @Override
             public Map<UUID, String> findAliases() {
                 return aliases;
+            }
+
+            @Override
+            public Map<UUID, UUID> findLinks() {
+                return Map.of();
             }
 
             @Override

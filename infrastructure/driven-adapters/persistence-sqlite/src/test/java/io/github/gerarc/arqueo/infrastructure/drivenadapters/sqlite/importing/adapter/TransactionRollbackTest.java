@@ -11,6 +11,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentImport;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue;
 import io.github.gerarc.arqueo.domain.importing.model.ImportCounts;
+import io.github.gerarc.arqueo.domain.importing.model.ImportedStatement;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
 import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
@@ -88,7 +89,7 @@ class TransactionRollbackTest {
         keys.set(1, new MovementKey(broken.date(), broken.amount(), "COPX", broken.descriptionKey(),
                 broken.occurrence()));
         DocumentImport imported = new DocumentImport(FactIds.document(SHA), SHA, SyntheticData.PARSER_ID,
-                statement, keys, List.of(), SyntheticData.AT);
+                List.of(new ImportedStatement(0, statement, keys)), List.of(), SyntheticData.AT);
         DocumentCommandAdapter commands = new DocumentCommandAdapter(database);
 
         // INSERT ... ON CONFLICT DO NOTHING ignores duplicates only, so the movement.currency CHECK fails loudly.

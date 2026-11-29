@@ -9,7 +9,14 @@ public record StatementRows(
         StatementRow statement,
         List<FigureRow> figures,
         List<MovementRow> movements,
-        List<MovementSourceRow> sources) {
+        List<MovementSourceRow> sources,
+        List<PositionRow> positions) {
+
+    /** Rows of a statement that has no portfolio positions. */
+    public StatementRows(AccountRow account, StatementRow statement, List<FigureRow> figures,
+            List<MovementRow> movements, List<MovementSourceRow> sources) {
+        this(account, statement, figures, movements, sources, List.of());
+    }
 
     public StatementRows {
         Objects.requireNonNull(account, "account");
@@ -17,5 +24,6 @@ public record StatementRows(
         figures = List.copyOf(figures);
         movements = List.copyOf(movements);
         sources = List.copyOf(sources);
+        positions = List.copyOf(positions);
     }
 }
