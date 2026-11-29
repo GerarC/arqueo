@@ -14,6 +14,7 @@ import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentImport;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferDetectionResult;
+import io.github.gerarc.arqueo.domain.transfer.api.DetectInternalTransfersServicePort;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentRejection;
 import io.github.gerarc.arqueo.domain.importing.model.ImportedStatement;
@@ -47,6 +48,7 @@ import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.Currency;
 import java.util.EnumMap;
 import java.util.List;
@@ -744,5 +746,80 @@ class ImportStatementsUseCaseTest {
         assertThat(store.savedImports()).isEmpty();
         assertThat(store.savedRejections()).singleElement()
                 .satisfies(rejection -> assertThat(rejection.status()).isEqualTo(DocumentStatus.FAILED));
+    }
+
+    // ------------------------------------------------------------------ transfer detection after the batch
+
+    private ImportStatementsUseCase useCaseWithDetection(DetectInternalTransfersServicePort detection,
+            StatementParser... parsers) {
+        return new ImportStatementsUseCase(files, extractor, PdfPasswordProvider.none(),
+                new StatementParserRegistry(List.of(parsers)), store, new FakeClock(NOW), detection);
+    }
+
+    @Test
+    void transferDetectionRunsOnceAfterABatchThatImportedAFile() {
+        AtomicInteger calls = new AtomicInteger();
+        files.add(pdf(FILE, SHA)).add(pdf(OTHER_FILE, SHA));
+        extractor.prepare(FILE, DOCUMENT);
+
+        ImportReport report = useCaseWithDetection(() -> {
+            calls.incrementAndGet();
+            return new TransferDetectionResult(0, 0);
+        }, parserReturning("example-parser", twoMovements())).importStatements(REQUEST);
+
+        assertThat(report.importedCount()).isEqualTo(1);
+        assertThat(report.results().get(1)).isEqualTo(new FileImportResult.AlreadyImported(SHA));
+        assertThat(calls.get()).isEqualTo(1);
+    }
+
+    @Test
+    void transferDetectionIsNotRunWhenEveryFileIsAlreadyImportedOrFailed() {
+        AtomicInteger calls = new AtomicInteger();
+        store.withKnown(new KnownDocument(FactIds.document(SHA), SHA, DocumentStatus.IMPORTED,
+                Optional.of("example-parser"), 1));
+        files.add(pdf(FILE, SHA)).add(pdf(OTHER_FILE, OTHER_SHA));
+        extractor.fail(OTHER_FILE, new PdfExtractionException(PdfExtractionException.Reason.WRONG_PASSWORD, Map.of()));
+
+        ImportReport report = useCaseWithDetection(() -> {
+            calls.incrementAndGet();
+            return new TransferDetectionResult(0, 0);
+        }, parserReturning("example-parser", twoMovements())).importStatements(REQUEST);
+
+        assertThat(report.results()).hasSize(2);
+        assertThat(report.results().get(0)).isEqualTo(new FileImportResult.AlreadyImported(SHA));
+        assertThat(report.results().get(1)).isInstanceOf(FileImportResult.Failed.class);
+        assertThat(report.importedCount()).isZero();
+        assertThat(calls.get()).isZero();
+    }
+
+    @Test
+    void transferDetectionIsNotRunForABatchWithOnlyFailedFiles() {
+        AtomicInteger calls = new AtomicInteger();
+        files.add(pdf(FILE, SHA));
+        extractor.fail(FILE, new PdfExtractionException(PdfExtractionException.Reason.WRONG_PASSWORD, Map.of()));
+
+        ImportReport report = useCaseWithDetection(() -> {
+            calls.incrementAndGet();
+            return new TransferDetectionResult(0, 0);
+        }, parserReturning("example-parser", twoMovements())).importStatements(REQUEST);
+
+        assertThat(report.failedCount()).isEqualTo(1);
+        assertThat(calls.get()).isZero();
+    }
+
+    @Test
+    void aFailureOfTransferDetectionDoesNotChangeTheImportReportOrTheStoredStatement() {
+        files.add(pdf(FILE, SHA));
+        extractor.prepare(FILE, DOCUMENT);
+
+        ImportReport report = useCaseWithDetection(() -> {
+            throw new IllegalStateException("detection broke");
+        }, parserReturning("example-parser", twoMovements())).importStatements(REQUEST);
+
+        assertThat(report.importedCount()).isEqualTo(1);
+        assertThat(report.failedCount()).isZero();
+        assertThat(onlyResult(report)).isInstanceOfSatisfying(FileImportResult.Imported.class,
+                imported -> assertThat(imported.newMovements()).isEqualTo(2));
+        assertThat(store.savedImports()).hasSize(1);
     }
 }
