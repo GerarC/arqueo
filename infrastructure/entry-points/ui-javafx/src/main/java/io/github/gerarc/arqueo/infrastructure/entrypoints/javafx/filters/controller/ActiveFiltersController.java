@@ -22,6 +22,7 @@ public final class ActiveFiltersController {
     private final DashboardFilter filter;
     private final Runnable clearScope;
     private final FlowPane root = new FlowPane(8, 6);
+    private final javafx.beans.property.SimpleIntegerProperty count = new javafx.beans.property.SimpleIntegerProperty();
     private String scopeText;
 
     /**
@@ -72,6 +73,12 @@ public final class ActiveFiltersController {
         }
         root.setVisible(any);
         root.setManaged(any);
+        count.set((int) root.getChildren().stream().filter(Chip.class::isInstance).count());
+    }
+
+    /** How many filters narrow the views now (the badge of the collapsed filters panel shows it). */
+    public javafx.beans.property.ReadOnlyIntegerProperty countProperty() {
+        return count;
     }
 
     private Chip chip(String text, Runnable remove) {
@@ -93,7 +100,8 @@ public final class ActiveFiltersController {
         return date == null ? "..." : formats.date(date);
     }
 
-    private void clearAll() {
+    /** Removes every filter: back to the current year, no search text and no account limit. */
+    public void clearAll() {
         filter.select(RangeKind.YEAR_TO_DATE);
         filter.textProperty().set("");
         if (scopeText != null) {

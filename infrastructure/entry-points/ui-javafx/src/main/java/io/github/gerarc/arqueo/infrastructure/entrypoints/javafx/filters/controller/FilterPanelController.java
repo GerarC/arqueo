@@ -3,24 +3,34 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.contro
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.DashboardFilter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.DashboardFilter.RangeKind;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+import io.github.gerarc.arqueo.uikit.component.atom.IconButton;
 import io.github.gerarc.arqueo.uikit.component.molecule.DateRangePicker;
 import io.github.gerarc.arqueo.uikit.component.molecule.SearchField;
 import io.github.gerarc.arqueo.uikit.component.molecule.SegmentedToggle;
+import io.github.gerarc.arqueo.uikit.util.icon.Icon;
 import java.util.Currency;
 import java.util.List;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
 /**
- * The filter controls of the top bar: currency, range shortcuts, from and to dates, search text. It edits the
- * {@link DashboardFilter} and shows its state; the views listen to the filter, not to these controls.
+ * The right panel of the window: the global filters (currency, range, dates and search text) one under another, with a
+ * button that folds the panel. It edits the {@link DashboardFilter} and shows its state; the views listen to the filter,
+ * not to these controls.
  */
-public final class FilterBarController {
+public final class FilterPanelController {
 
+    private static final double WIDTH = 356;
+    private static final double MIN_WIDTH = 340;
+    private static final double PICKER_WIDTH = 146;
     private static final List<RangeKind> SHORTCUTS = List.of(RangeKind.LAST_30_DAYS, RangeKind.THIS_MONTH,
             RangeKind.YEAR_TO_DATE, RangeKind.ALL);
 
@@ -29,11 +39,15 @@ public final class FilterBarController {
     private final SegmentedToggle<RangeKind> range;
     private final DateRangePicker dates;
     private final SearchField search;
-    private final HBox root;
+    private final VBox root = new VBox(12);
     /** True while the controls are being set from the filter, so that they do not write back. */
     private boolean syncing;
 
-    public FilterBarController(Messages messages, DashboardFilter filter) {
+    /**
+     * @param collapse what the fold button does
+     * @param clearAll what the "clear all" button does (it also has to clear the scope, which lives in the tree)
+     */
+    public FilterPanelController(Messages messages, DashboardFilter filter, Runnable collapse, Runnable clearAll) {
         this.filter = filter;
 
         currency.setConverter(new StringConverter<>() {
@@ -48,6 +62,7 @@ public final class FilterBarController {
             }
         });
         currency.setTooltip(new Tooltip(messages.get("filters.currency")));
+        currency.setMaxWidth(Double.MAX_VALUE);
         currency.valueProperty().addListener((observable, previous, chosen) -> {
             if (!syncing) {
                 filter.currencyProperty().set(chosen);
@@ -63,6 +78,8 @@ public final class FilterBarController {
 
         dates = new DateRangePicker(messages.get("filters.from"), messages.get("filters.to"),
                 messages.get("filters.date.clear"));
+        dates.getChildren().stream().filter(javafx.scene.control.DatePicker.class::isInstance)
+                .forEach(picker -> ((javafx.scene.control.DatePicker) picker).setPrefWidth(PICKER_WIDTH));
         dates.fromProperty().addListener((observable, previous, from) -> datesEdited());
         dates.toProperty().addListener((observable, previous, to) -> datesEdited());
 
@@ -73,10 +90,40 @@ public final class FilterBarController {
                 filter.textProperty().set(text == null ? "" : text.strip());
             }
         });
+        // The search text can also be cleared from outside (the chip of the active filters).
+        filter.textProperty().addListener((observable, previous, text) -> {
+            if (!java.util.Objects.equals(search.getText(), text)) {
+                syncing = true;
+                try {
+                    search.setText(text == null ? "" : text);
+                } finally {
+                    syncing = false;
+                }
+            }
+        });
 
-        root = new HBox(8, currency, range, dates, search);
-        root.setAlignment(Pos.CENTER_LEFT);
-        root.getStyleClass().add("arqueo-filter-bar");
+        Label title = new Label(messages.get("filters.panel.title"));
+        title.getStyleClass().add("uk-card-title");
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        IconButton fold = new IconButton(Icon.PANEL_RIGHT, messages.get("panel.right.collapse"));
+        fold.setOnAction(event -> collapse.run());
+        HBox header = new HBox(8, title, spacer, fold);
+        header.setAlignment(Pos.CENTER_LEFT);
+
+        Button clear = new Button(messages.get("filters.chip.clearAll"));
+        clear.setOnAction(event -> clearAll.run());
+
+        root.getChildren().addAll(header,
+                section(messages.get("filters.currency"), currency),
+                section(messages.get("filters.panel.range"), range),
+                section(messages.get("filters.panel.dates"), dates),
+                section(messages.get("filters.panel.search"), search),
+                clear);
+        root.getStyleClass().addAll("uk-side-panel", "arqueo-filter-panel");
+        root.setPrefWidth(WIDTH);
+        // Narrower than this the two date pickers would cut the dates.
+        root.setMinWidth(MIN_WIDTH);
 
         filter.rangeKindProperty().addListener((observable, previous, kind) -> showRange());
         filter.fromProperty().addListener((observable, previous, from) -> showRange());
@@ -100,6 +147,12 @@ public final class FilterBarController {
             syncing = false;
         }
         showCurrency();
+    }
+
+    private static VBox section(String caption, javafx.scene.Node content) {
+        Label label = new Label(caption);
+        label.getStyleClass().add("uk-muted");
+        return new VBox(4, label, content);
     }
 
     private void showCurrency() {

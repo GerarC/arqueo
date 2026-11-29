@@ -3,15 +3,15 @@
  * toolbars, text helpers) lives in the UI kit stylesheet (libs/ui-kit, theme/tokens.css).
  */
 
-/* Top bar: 52 px high, brand then the global filters, then the buttons. */
+/* Top bar: 52 px high, brand, then the health pill and the actions. */
 .arqueo-top-bar {
     -fx-min-height: 52px;
     -fx-pref-height: 52px;
     -fx-max-height: 52px;
 }
-.arqueo-filter-bar { -fx-spacing: 8; -fx-alignment: center-left; }
-.arqueo-filter-bar .uk-date-range .date-picker { -fx-pref-width: 128px; }
-.arqueo-filter-bar > .text-field { -fx-pref-width: 200px; }
+
+/* Filters panel (right): the controls fill its width. */
+.arqueo-filter-panel .uk-date-range { -fx-spacing: 8; -fx-alignment: center-left; }
 
 /* Sidebar: a small muted section title above the tree. */
 .arqueo-sidebar-title { -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 0 0 0 8; }

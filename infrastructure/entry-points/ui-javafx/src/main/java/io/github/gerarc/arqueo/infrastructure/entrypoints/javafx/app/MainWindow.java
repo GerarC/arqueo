@@ -2,7 +2,15 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.controller.AuditViewsController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.LayoutPreference;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.ActiveFiltersController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.FilterPanelController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.controller.SettingsController;
+import io.github.gerarc.arqueo.uikit.component.atom.IconButton;
+import io.github.gerarc.arqueo.uikit.util.icon.Icon;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDetailQuery;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
@@ -27,10 +35,8 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.mapper.
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmodel.AccountRef;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.controller.BalanceChartController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.mapper.BalanceMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.ThemePreference;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.controller.DocumentsController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.mapper.DocumentsMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.FilterBarController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.DashboardFilter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
@@ -61,8 +67,6 @@ import io.github.gerarc.arqueo.uikit.component.template.AppShell;
 import io.github.gerarc.arqueo.uikit.component.molecule.DropOverlay;
 import io.github.gerarc.arqueo.uikit.util.window.WindowChrome;
 import io.github.gerarc.arqueo.uikit.component.molecule.WindowControls;
-import io.github.gerarc.arqueo.uikit.theme.ThemeManager;
-import io.github.gerarc.arqueo.uikit.theme.ThemeVariant;
 import io.github.gerarc.arqueo.uikit.util.dnd.FileDrop;
 import java.nio.file.Path;
 import java.time.Clock;
@@ -77,7 +81,6 @@ import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Separator;
@@ -89,7 +92,6 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.stage.Window;
-import javafx.util.StringConverter;
 
 /**
  * The one window of the application, built in code so every text goes through the message bundles: toolbar,
@@ -99,7 +101,12 @@ import javafx.util.StringConverter;
 final class MainWindow {
 
     /** What the centre area shows: the selection of the tree, or one of the views of the global filter. */
-    private enum ViewMode { ACCOUNTS, SUMMARY, BEHAVIOUR, RECURRING, DOCUMENTS, RECONCILIATION, AUDIT }
+    private enum ViewMode { ACCOUNTS, SUMMARY, BEHAVIOUR, RECURRING, DOCUMENTS, RECONCILIATION, AUDIT, SETTINGS }
+
+    /** Below this window width the filters panel folds itself (until the window is wide again). */
+    private static final double NARROW_WIDTH = 900;
+    /** Width of the icon rail that stays at the edge of a folded side panel. */
+    private static final double RAIL_WIDTH = 44;
 
     private final Messages messages;
     private final EnumLabels labels;
@@ -108,7 +115,12 @@ final class MainWindow {
     private final Presenters presenters;
     private final ImportBarController importBar;
     private final DashboardFilter filter;
-    private final FilterBarController filterBar;
+    private final FilterPanelController filterPanel;
+    private final SettingsController settingsView;
+    private final LayoutPreference layout = new LayoutPreference();
+    private AppShell shell;
+    /** True when the filters panel is folded because the window is narrow, not because the user chose it. */
+    private boolean autoCollapsedRight;
     private final StackPane centerHost = new StackPane();
     private final NavigationController navigation;
     private final YearOverviewController yearView;
@@ -188,8 +200,10 @@ final class MainWindow {
                 presenters.audit(), transfersWindow::open, this::healthChanged);
 
         importBar = new ImportBarController(messages, presenters.importing(), this::ownerWindow);
-        filterBar = new FilterBarController(messages, filter);
         privacy = new PrivacyController(messages);
+        settingsView = new SettingsController(messages, labels, current, onLanguageChosen, privacy.enabledProperty());
+        filterPanel = new FilterPanelController(messages, filter, () -> userRight(false),
+                this::clearAllFilters);
         inspector = new MovementInspectorController(messages,
                 new MovementDetailMapper(messages, formats, labels, this::accountLabel), presenters.movementDetail());
         combinedMovements.setOnRowChosen(this::inspectRow);
@@ -206,8 +220,9 @@ final class MainWindow {
         activeFilters = new ActiveFiltersController(messages, formats, filter, this::clearScope);
 
         centerHost.getChildren().add(new EmptyState(messages.get("center.selectHint")));
-        Region bar = topBar(demo, current, onLanguageChosen, stage);
-        AppShell shell = new AppShell(bar, navigationPanel(), center(), importBar.root());
+        Region bar = topBar(demo, stage);
+        shell = new AppShell(bar, navigationPanel(), leftRail(), center(), filterPanel.root(), rightRail(),
+                importBar.root());
         DropOverlay overlay = new DropOverlay(messages.get("import.dropOverlay"));
         StackPane stack = overlay.over(shell);
         FileDrop.install(stack, overlay, importBar::dropped);
@@ -216,6 +231,7 @@ final class MainWindow {
         WindowChrome.install(stage, stack, bar);
         root = stack;
         privacy.attach(stack);
+        installLayout(stack);
 
         combinedMovements.start();
         accountMovements.start();
@@ -256,7 +272,7 @@ final class MainWindow {
     private void refreshCurrencies() {
         presenters.currencies().load(currencies -> {
             filter.setAvailableCurrencies(currencies);
-            filterBar.refreshCurrencies();
+            filterPanel.refreshCurrencies();
         });
     }
 
@@ -297,7 +313,7 @@ final class MainWindow {
             case InstitutionNode institution -> messages.get("filters.chip.institution", institution.label());
             case AccountNode account -> messages.get("filters.chip.account", account.label());
         };
-        activeFilters.setScope(mode == ViewMode.ACCOUNTS ? null : text);
+        activeFilters.setScope(mode == ViewMode.ACCOUNTS || mode == ViewMode.SETTINGS ? null : text);
     }
 
     private void inspectRow(MovementRowVm row) {
@@ -403,6 +419,7 @@ final class MainWindow {
             case DOCUMENTS -> auditViews.documentsRoot();
             case RECONCILIATION -> auditViews.reconciliationRoot();
             case AUDIT -> auditViews.auditRoot();
+            case SETTINGS -> settingsView.root();
             case ACCOUNTS -> throw new IllegalArgumentException("the accounts content is not a filter view");
         };
     }
@@ -416,6 +433,7 @@ final class MainWindow {
             case DOCUMENTS -> "view.mode.documents";
             case RECONCILIATION -> "view.mode.reconciliation";
             case AUDIT -> "view.mode.audit";
+            case SETTINGS -> "view.mode.settings";
         });
     }
 
@@ -587,72 +605,20 @@ final class MainWindow {
 
     // ------------------------------------------------------------------------------------ frame
 
-    private Region topBar(boolean demo, SupportedLanguage current, Consumer<SupportedLanguage> onLanguageChosen,
-            Stage stage) {
+    private Region topBar(boolean demo, Stage stage) {
         Label title = new Label(windowTitle(demo));
         title.getStyleClass().add("uk-app-title");
-
-        ComboBox<SupportedLanguage> language = new ComboBox<>();
-        language.getItems().setAll(SupportedLanguage.values());
-        language.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(SupportedLanguage value) {
-                return value == null ? "" : labels.language(value);
-            }
-
-            @Override
-            public SupportedLanguage fromString(String text) {
-                return null;
-            }
-        });
-        language.setValue(current);
-        language.valueProperty().addListener((observable, previous, chosen) -> {
-            if (chosen != null && chosen != current) {
-                onLanguageChosen.accept(chosen);
-            }
-        });
-
-        ComboBox<ThemeVariant> theme = new ComboBox<>();
-        theme.getItems().setAll(ThemeVariant.values());
-        theme.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(ThemeVariant value) {
-                return value == null ? "" : messages.get(themeKey(value));
-            }
-
-            @Override
-            public ThemeVariant fromString(String text) {
-                return null;
-            }
-        });
-        theme.setTooltip(new Tooltip(messages.get("theme.selector")));
-        theme.setValue(ThemeManager.instance().current());
-        theme.valueProperty().addListener((observable, previous, chosen) -> {
-            if (chosen != null) {
-                ThemeManager.instance().select(chosen);
-                new ThemePreference().save(chosen);
-            }
-        });
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         Button transfers = new Button(messages.get("transfers.action.open"));
         transfers.setOnAction(event -> transfersWindow.open());
-        HBox bar = new HBox(12, title, filterBar.root(), spacer, healthPill, privacy.button(), theme, transfers, importBar.toolbarMenu(),
-                new Label(messages.get("settings.language.label")), language,
+        HBox bar = new HBox(12, title, spacer, healthPill, privacy.button(), importBar.toolbarMenu(), transfers,
                 new WindowControls(stage, messages.get("window.minimize"), messages.get("window.maximize"),
                         messages.get("window.restore"), messages.get("window.close")));
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.getStyleClass().addAll("uk-toolbar", "arqueo-top-bar");
         return bar;
-    }
-
-    private static String themeKey(ThemeVariant variant) {
-        return switch (variant) {
-            case ROSE_PINE -> "theme.rosePine";
-            case ROSE_PINE_MOON -> "theme.rosePineMoon";
-            case ROSE_PINE_DAWN -> "theme.rosePineDawn";
-        };
     }
 
     private Region navigationPanel() {
@@ -662,12 +628,128 @@ final class MainWindow {
         viewsHeading.getStyleClass().addAll("uk-muted", "arqueo-sidebar-title");
         viewMenu = new NavMenu<>(List.of(ViewMode.values()), this::viewLabel);
         viewMenu.selectedProperty().addListener((observable, previous, chosen) -> modeChosen(chosen));
-        VBox nav = new VBox(8, viewsHeading, viewMenu, new Separator(), heading, navigation.root());
+        Region headerSpacer = new Region();
+        HBox.setHgrow(headerSpacer, Priority.ALWAYS);
+        IconButton fold = new IconButton(Icon.PANEL_LEFT, messages.get("panel.left.collapse"));
+        fold.setOnAction(event -> userLeft(false));
+        HBox viewsHeader = new HBox(8, viewsHeading, headerSpacer, fold);
+        viewsHeader.setAlignment(Pos.CENTER_LEFT);
+        VBox nav = new VBox(8, viewsHeader, viewMenu, new Separator(), heading, navigation.root());
         VBox.setVgrow(navigation.root(), Priority.ALWAYS);
         nav.getStyleClass().add("uk-side-panel");
         nav.setMinWidth(200);
         nav.setPrefWidth(272);
         return nav;
+    }
+
+    /** What stays at the left edge while the left panel is folded: an unfold button and one icon per view. */
+    private Region leftRail() {
+        VBox rail = new VBox(4);
+        rail.getStyleClass().addAll("uk-rail", "uk-rail-left");
+        IconButton unfold = new IconButton(Icon.PANEL_LEFT, messages.get("panel.left.expand"));
+        unfold.setOnAction(event -> userLeft(true));
+        rail.getChildren().add(unfold);
+        java.util.Map<ViewMode, IconButton> buttons = new java.util.EnumMap<>(ViewMode.class);
+        for (ViewMode viewMode : ViewMode.values()) {
+            IconButton button = new IconButton(iconOf(viewMode), viewLabel(viewMode));
+            button.setOnAction(event -> viewMenu.select(viewMode));
+            buttons.put(viewMode, button);
+            rail.getChildren().add(button);
+        }
+        viewMenu.selectedProperty().addListener((observable, previous, chosen) ->
+                buttons.forEach((viewMode, button) -> button.setActive(viewMode == chosen)));
+        buttons.forEach((viewMode, button) -> button.setActive(viewMode == viewMenu.getSelected()));
+        rail.setMinWidth(RAIL_WIDTH);
+        rail.setPrefWidth(RAIL_WIDTH);
+        rail.setMaxWidth(RAIL_WIDTH);
+        return rail;
+    }
+
+    /** What stays at the right edge while the filters panel is folded: an unfold button with the filter count. */
+    private Region rightRail() {
+        IconButton unfold = new IconButton(Icon.FILTERS, messages.get("panel.right.expand"));
+        unfold.setOnAction(event -> userRight(true));
+        Label badge = new Label();
+        badge.getStyleClass().add("uk-rail-badge");
+        badge.setMouseTransparent(true);
+        StackPane.setAlignment(badge, Pos.TOP_RIGHT);
+        activeFilters.countProperty().addListener((observable, previous, count) -> showCount(badge, count.intValue()));
+        showCount(badge, activeFilters.countProperty().get());
+        VBox rail = new VBox(4, new StackPane(unfold, badge));
+        rail.getStyleClass().addAll("uk-rail", "uk-rail-right");
+        rail.setMinWidth(RAIL_WIDTH);
+        rail.setPrefWidth(RAIL_WIDTH);
+        rail.setMaxWidth(RAIL_WIDTH);
+        return rail;
+    }
+
+    private static void showCount(Label badge, int count) {
+        badge.setText(String.valueOf(count));
+        badge.setVisible(count > 0);
+        badge.setManaged(count > 0);
+    }
+
+    private static Icon iconOf(ViewMode viewMode) {
+        return switch (viewMode) {
+            case ACCOUNTS -> Icon.ACCOUNTS;
+            case SUMMARY -> Icon.SUMMARY;
+            case BEHAVIOUR -> Icon.BEHAVIOUR;
+            case RECURRING -> Icon.RECURRING;
+            case DOCUMENTS -> Icon.DOCUMENTS;
+            case RECONCILIATION -> Icon.RECONCILIATION;
+            case AUDIT -> Icon.AUDIT;
+            case SETTINGS -> Icon.SETTINGS;
+        };
+    }
+
+    /**
+     * Restores which side panels were open, saves every choice the user makes, adds the keyboard shortcuts (Ctrl+B for
+     * the left panel, Ctrl+Shift+B for the right one) and folds the filters panel by itself while the window is narrow.
+     */
+    private void installLayout(StackPane stack) {
+        shell.leftExpandedProperty().set(layout.leftExpanded().orElse(true));
+        shell.rightExpandedProperty().set(layout.rightExpanded().orElse(true));
+        stack.sceneProperty().addListener((observable, previous, scene) -> {
+            if (scene != null) {
+                scene.getAccelerators().put(new KeyCodeCombination(KeyCode.B, KeyCombination.CONTROL_DOWN),
+                        () -> userLeft(!shell.leftExpandedProperty().get()));
+                scene.getAccelerators().put(
+                        new KeyCodeCombination(KeyCode.B, KeyCombination.CONTROL_DOWN, KeyCombination.SHIFT_DOWN),
+                        () -> userRight(!shell.rightExpandedProperty().get()));
+            }
+        });
+        stack.widthProperty().addListener((observable, previous, width) -> {
+            double now = width.doubleValue();
+            if (now <= 0) {
+                return;
+            }
+            // The window folds and unfolds the filters panel by itself; this is never saved as the user's choice.
+            if (now < NARROW_WIDTH && shell.rightExpandedProperty().get()) {
+                autoCollapsedRight = true;
+                shell.rightExpandedProperty().set(false);
+            } else if (now >= NARROW_WIDTH && autoCollapsedRight) {
+                autoCollapsedRight = false;
+                shell.rightExpandedProperty().set(true);
+            }
+        });
+    }
+
+    /** The user folds or unfolds the left panel: the choice is kept for the next start. */
+    private void userLeft(boolean open) {
+        shell.leftExpandedProperty().set(open);
+        layout.saveLeftExpanded(open);
+    }
+
+    /** The user folds or unfolds the filters panel: the choice is kept, and a narrow window stops overriding it. */
+    private void userRight(boolean open) {
+        autoCollapsedRight = false;
+        shell.rightExpandedProperty().set(open);
+        layout.saveRightExpanded(open);
+    }
+
+    /** Removes every filter: the range, the search text and the account limit. */
+    private void clearAllFilters() {
+        activeFilters.clearAll();
     }
 
     private Region center() {

@@ -34,6 +34,28 @@
 .uk-muted { -fx-text-fill: -uk-color-text-muted; }
 
 /* Calendar heat map: level 0 is "nothing", then four steps of the danger colour (more spending, stronger). */
+/* Icons and the rails that stay when a side panel is collapsed. */
+.uk-icon-shape { -fx-stroke: -uk-color-text-muted; -fx-fill: transparent; }
+.uk-icon-rail-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-padding: 6;
+    -fx-cursor: hand;
+}
+.uk-icon-rail-button:hover { -fx-background-color: -uk-color-neutral-bg; }
+.uk-icon-rail-button.uk-icon-active { -fx-background-color: -uk-color-neutral-bg; }
+.uk-rail { -fx-padding: 8 4 8 4; -fx-spacing: 4; -fx-alignment: top-center; -fx-border-color: -uk-color-border; }
+.uk-rail-left { -fx-border-width: 0 1 0 0; }
+.uk-rail-right { -fx-border-width: 0 0 0 1; }
+.uk-rail-badge {
+    -fx-background-color: -uk-color-danger;
+    -fx-background-radius: 8;
+    -fx-text-fill: white;
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 4 0 4;
+}
+
 /* Chips: small removable tags (the active filters). */
 .uk-chip {
     -fx-background-color: -uk-color-neutral-bg;
