@@ -39,6 +39,7 @@ public final class EnumLabels {
             case INTERNAL_TRANSFER -> messages.get("movement.type.internalTransfer");
             case THIRD_PARTY_TRANSFER -> messages.get("movement.type.thirdPartyTransfer");
             case PAYROLL_INCOME -> messages.get("movement.type.payrollIncome");
+            case OTHER_INCOME -> messages.get("movement.type.otherIncome");
             case INTEREST -> messages.get("movement.type.interest");
             case WITHHOLDING_TAX -> messages.get("movement.type.withholdingTax");
             case FINANCIAL_TRANSACTION_TAX -> messages.get("movement.type.financialTransactionTax");
