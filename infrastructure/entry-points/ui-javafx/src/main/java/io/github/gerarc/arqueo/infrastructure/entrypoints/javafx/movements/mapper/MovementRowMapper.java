@@ -12,7 +12,9 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.viewmodel.MovementRowVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.viewmodel.MovementsVm;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
 
 /** Turns the movements of the domain into rows with formatted dates, money and source texts. */
 public final class MovementRowMapper {
@@ -22,15 +24,27 @@ public final class MovementRowMapper {
     private final Messages messages;
     private final DisplayFormats formats;
     private final EnumLabels labels;
+    private final Function<Optional<UUID>, String> categoryText;
 
     public MovementRowMapper(Messages messages, DisplayFormats formats) {
         this(messages, formats, new EnumLabels(messages));
     }
 
+    public MovementRowMapper(Messages messages, DisplayFormats formats, Function<Optional<UUID>, String> categoryText) {
+        this(messages, formats, new EnumLabels(messages), categoryText);
+    }
+
     public MovementRowMapper(Messages messages, DisplayFormats formats, EnumLabels labels) {
+        this(messages, formats, labels, ignored -> "");
+    }
+
+    /** The category text of a row comes from the function (the name of the category, or a dash when it has none). */
+    public MovementRowMapper(Messages messages, DisplayFormats formats, EnumLabels labels,
+            Function<Optional<UUID>, String> categoryText) {
         this.messages = messages;
         this.formats = formats;
         this.labels = labels;
+        this.categoryText = categoryText;
     }
 
     public MovementsVm map(int year, MovementList list, Map<UUID, AccountRef> accounts) {
@@ -65,7 +79,8 @@ public final class MovementRowMapper {
                 primary.fileSha256() + " " + primary.page() + " " + primary.line(),
                 labels.transactionType(view.type()),
                 view.internalTransfer(),
-                view.anomaly());
+                view.anomaly(),
+                categoryText.apply(view.categoryId()));
     }
 
     private String sourceText(SourceRef source) {

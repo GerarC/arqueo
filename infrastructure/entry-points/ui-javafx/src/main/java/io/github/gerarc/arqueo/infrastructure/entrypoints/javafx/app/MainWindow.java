@@ -17,6 +17,10 @@ import javafx.scene.input.KeyCombination;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDetailQuery;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.controller.ClassificationController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.CategoryNames;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.ClassificationErrors;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.ClassificationMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.controller.MovementInspectorController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.mapper.MovementDetailMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.viewmodel.MovementRowVm;
@@ -150,6 +154,7 @@ final class MainWindow {
     private final AccountAliasController aliasDialog;
     private final AccountLinkController linkDialog;
     private final InternalTransfersController transfersWindow;
+    private final ClassificationController classificationWindow;
     private final SummaryController summaryView;
     private final AuditViewsController auditViews;
     private final BehaviourController behaviourView;
@@ -181,7 +186,8 @@ final class MainWindow {
 
         CodeMessages codes = new CodeMessages(messages);
         AccountLabelMapper accountLabels = new AccountLabelMapper(messages, labels);
-        MovementRowMapper rowMapper = new MovementRowMapper(messages, formats);
+        CategoryNames categoryNames = new CategoryNames(messages);
+        MovementRowMapper rowMapper = new MovementRowMapper(messages, formats, categoryNames::text);
         YearOverviewMapper overviewMapper = new YearOverviewMapper(messages, formats, labels, codes, accountLabels,
                 Clock.systemDefaultZone());
 
@@ -209,6 +215,11 @@ final class MainWindow {
                 new InternalTransferMapper(messages, formats, this::accountLabel), this::ownerWindow);
 
         transfersWindow.onMatchesChanged(this::reloadSummary);
+        classificationWindow = new ClassificationController(messages, labels, presenters.classification(),
+                new ClassificationMapper(messages, formats, labels, categoryNames, this::accountLabel),
+                new ClassificationErrors(messages), categoryNames, this::ownerWindow);
+        // A rule or a classification changed: the movements, the audit and the summaries are read again.
+        classificationWindow.onChanged(this::applyFilter);
         summaryView = new SummaryController(messages, formats,
                 new SummaryMapper(messages, formats, this::accountLabel), presenters.summary());
         behaviourView = new BehaviourController(messages, formats, new BehaviourMapper(messages, formats),
@@ -221,12 +232,14 @@ final class MainWindow {
 
         importBar = new ImportBarController(messages, presenters.importing(), this::ownerWindow);
         privacy = new PrivacyController(messages);
-        settingsView = new SettingsController(messages, labels, current, onLanguageChosen, privacy.enabledProperty());
+        settingsView = new SettingsController(messages, labels, current, onLanguageChosen, privacy.enabledProperty(),
+                classificationWindow::open);
         movementFilters = new MovementFiltersController(messages, labels, filter);
         filterPanel = new FilterPanelController(messages, filter, () -> userRight(false),
                 this::clearAllFilters, movementFilters.root());
         inspector = new MovementInspectorController(messages,
-                new MovementDetailMapper(messages, formats, labels, this::accountLabel), presenters.movementDetail());
+                new MovementDetailMapper(messages, formats, labels, this::accountLabel, categoryNames::text),
+                presenters.movementDetail());
         combinedMovements.setOnRowChosen(this::inspectRow);
         accountMovements.setOnRowChosen(this::inspectRow);
         combinedMovements.setOnExport(() -> exportMovements(presenters.combinedMovements()));
@@ -282,6 +295,8 @@ final class MainWindow {
         // The views obey the global filter: they get its current state now and every later change.
         applyFilter();
         filter.addChangeListener(this::applyFilter);
+        // The names of the categories reach the movement rows once they are known.
+        classificationWindow.loadCategories(this::applyFilter);
         // Last: it shows the remembered tree and selection, which needs everything above to be connected.
         navigation.start();
     }
@@ -686,7 +701,9 @@ final class MainWindow {
         HBox.setHgrow(spacer, Priority.ALWAYS);
         Button transfers = new Button(messages.get("transfers.action.open"));
         transfers.setOnAction(event -> transfersWindow.open());
-        HBox bar = new HBox(12, title, spacer, healthPill, privacy.button(), importBar.toolbarMenu(), transfers,
+        Button classification = new Button(messages.get("classification.action.open"));
+        classification.setOnAction(event -> classificationWindow.open());
+        HBox bar = new HBox(12, title, spacer, healthPill, privacy.button(), importBar.toolbarMenu(), transfers, classification,
                 new WindowControls(stage, messages.get("window.minimize"), messages.get("window.maximize"),
                         messages.get("window.restore"), messages.get("window.close")));
         bar.setAlignment(Pos.CENTER_LEFT);
@@ -838,6 +855,8 @@ final class MainWindow {
         commands.add(new CommandPalette.Command(actions, messages.get("palette.panel.right"),
                 () -> userRight(!shell.rightExpandedProperty().get())));
         commands.add(new CommandPalette.Command(actions, messages.get("transfers.action.open"), transfersWindow::open));
+        commands.add(new CommandPalette.Command(actions, messages.get("classification.action.open"),
+                classificationWindow::open));
         commands.add(new CommandPalette.Command(actions, messages.get("palette.import.files"), importBar::chooseFiles));
         commands.add(new CommandPalette.Command(actions, messages.get("palette.import.folder"),
                 importBar::chooseFolder));

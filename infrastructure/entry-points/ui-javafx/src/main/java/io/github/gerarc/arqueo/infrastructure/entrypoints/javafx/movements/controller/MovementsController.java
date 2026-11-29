@@ -224,6 +224,7 @@ public final class MovementsController implements QueryMovementsPresenter.View {
         }
         table.column(messages.get("movements.column.description"), MovementRowVm::description)
                 .column(messages.get("movements.column.type"), MovementRowVm::typeText)
+                .column(messages.get("movements.column.category"), MovementRowVm::categoryText)
                 .nodeColumn(messages.get("movements.column.amount"),
                         row -> new AmountLabel(row.amount(), ignored -> row.amountText()),
                         Comparator.comparing(MovementRowVm::amount), ColumnOption.RIGHT)

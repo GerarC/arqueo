@@ -128,6 +128,7 @@ public final class MovementInspectorController implements GetMovementDetailPrese
         row = fact(facts, row, "inspector.field.date", new Label(detail.dateText()));
         row = fact(facts, row, "inspector.field.account", new Label(detail.accountLabel()));
         row = fact(facts, row, "inspector.field.type", new Label(detail.typeText()));
+        row = fact(facts, row, "inspector.field.category", new Label(detail.categoryText()));
         row = fact(facts, row, "inspector.field.kind", new Label(detail.kindText()));
         if (detail.internalTransfer()) {
             fact(facts, row, "inspector.field.flags",

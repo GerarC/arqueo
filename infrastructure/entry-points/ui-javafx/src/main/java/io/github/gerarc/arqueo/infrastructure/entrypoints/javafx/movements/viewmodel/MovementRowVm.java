@@ -22,7 +22,16 @@ public record MovementRowVm(
         String sourceCopyValue,
         String typeText,
         boolean internalTransfer,
-        boolean anomaly) {
+        boolean anomaly,
+        String categoryText) {
+
+    /** A row with every flag and no category text. */
+    public MovementRowVm(UUID movementId, UUID accountId, String accountLabel, LocalDate date, BigDecimal amount,
+            String amountText, String description, String balanceText, String sourceText, String sourceTooltip,
+            String sourceCopyValue, String typeText, boolean internalTransfer, boolean anomaly) {
+        this(movementId, accountId, accountLabel, date, amount, amountText, description, balanceText, sourceText,
+                sourceTooltip, sourceCopyValue, typeText, internalTransfer, anomaly, "");
+    }
 
     /** A row of an unclassified movement that is neither an internal transfer nor an anomaly. */
     public MovementRowVm(UUID movementId, UUID accountId, String accountLabel, LocalDate date, BigDecimal amount,

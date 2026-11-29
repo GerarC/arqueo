@@ -9,6 +9,7 @@ import io.github.gerarc.arqueo.uikit.theme.ThemeManager;
 import io.github.gerarc.arqueo.uikit.theme.ThemeVariant;
 import java.util.function.Consumer;
 import javafx.beans.property.BooleanProperty;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -33,7 +34,8 @@ public final class SettingsController {
      * @param privacyEnabled   the privacy mode, shared with the toggle of the top bar
      */
     public SettingsController(Messages messages, EnumLabels labels, SupportedLanguage current,
-            Consumer<SupportedLanguage> onLanguageChosen, BooleanProperty privacyEnabled) {
+            Consumer<SupportedLanguage> onLanguageChosen, BooleanProperty privacyEnabled,
+            Runnable openClassification) {
         ComboBox<ThemeVariant> theme = new ComboBox<>();
         theme.getItems().setAll(ThemeVariant.values());
         theme.setConverter(new StringConverter<>() {
@@ -83,10 +85,16 @@ public final class SettingsController {
 
         Label shortcuts = wrapped(messages.get("settings.shortcuts.list"));
 
+        Button classification = new Button(messages.get("classification.action.open"));
+        classification.setOnAction(event -> openClassification.run());
+        Label classificationNote = wrapped(messages.get("settings.classification.note"));
+
         VBox column = new VBox(GAP,
                 new Card(messages.get("settings.theme.title"), theme),
                 new Card(messages.get("settings.language.title"), language),
                 new Card(messages.get("settings.privacy.title"), new VBox(8, privacy, privacyNote)),
+                new Card(messages.get("settings.classification.title"),
+                        new VBox(8, classification, classificationNote)),
                 new Card(messages.get("settings.shortcuts.title"), shortcuts));
         column.getStyleClass().add("arqueo-summary-content");
         root = new ScrollPane(column);

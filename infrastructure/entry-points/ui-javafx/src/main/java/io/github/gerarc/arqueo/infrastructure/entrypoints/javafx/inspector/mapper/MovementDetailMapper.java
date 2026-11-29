@@ -21,13 +21,20 @@ public final class MovementDetailMapper {
     private final DisplayFormats formats;
     private final EnumLabels labels;
     private final Function<UUID, Optional<String>> accountLabel;
+    private final Function<Optional<UUID>, String> categoryText;
 
     public MovementDetailMapper(Messages messages, DisplayFormats formats, EnumLabels labels,
             Function<UUID, Optional<String>> accountLabel) {
+        this(messages, formats, labels, accountLabel, ignored -> "");
+    }
+
+    public MovementDetailMapper(Messages messages, DisplayFormats formats, EnumLabels labels,
+            Function<UUID, Optional<String>> accountLabel, Function<Optional<UUID>, String> categoryText) {
         this.messages = messages;
         this.formats = formats;
         this.labels = labels;
         this.accountLabel = accountLabel;
+        this.categoryText = categoryText;
     }
 
     public MovementDetailVm map(MovementDetail detail) {
@@ -35,7 +42,8 @@ public final class MovementDetailMapper {
         return new MovementDetailVm(description, formats.dateWithWeekday(detail.date()),
                 accountLabel.apply(detail.accountId()).orElseGet(() -> messages.get("transfers.account.unknown")),
                 detail.amount().amount(), formats.money(detail.amount()), labels.transactionType(detail.type()),
-                kind(detail.kind()), detail.internalTransfer(), detail.sources().stream().map(this::source).toList());
+                kind(detail.kind()), detail.internalTransfer(), detail.sources().stream().map(this::source).toList(),
+                categoryText.apply(detail.categoryId()));
     }
 
     private SourceVm source(MovementSourceDetail source) {
