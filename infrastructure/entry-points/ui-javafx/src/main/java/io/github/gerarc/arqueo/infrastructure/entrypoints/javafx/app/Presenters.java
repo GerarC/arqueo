@@ -5,6 +5,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.present
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.presenter.GetBalanceHistoryPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.presenter.GetAccountDocumentsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.ArqueoComposition;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.presenter.ListAvailableCurrenciesPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.presenter.ImportStatementsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter.QueryMovementsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.ListYearsPresenter;
@@ -30,7 +31,8 @@ record Presenters(
         ImportStatementsPresenter importing,
         ListInternalTransfersPresenter transfersList,
         DetectInternalTransfersPresenter transfersDetect,
-        RemoveInternalTransferPresenter transfersRemove) {
+        RemoveInternalTransferPresenter transfersRemove,
+        ListAvailableCurrenciesPresenter currencies) {
 
     static Presenters create(ArqueoComposition composition, Executor background, Executor ui) {
         return new Presenters(
@@ -45,6 +47,7 @@ record Presenters(
                 new ImportStatementsPresenter(composition.importStatements(), background, ui),
                 new ListInternalTransfersPresenter(composition.listInternalTransfers(), background, ui),
                 new DetectInternalTransfersPresenter(composition.detectInternalTransfers(), background, ui),
-                new RemoveInternalTransferPresenter(composition.removeInternalTransfer(), background, ui));
+                new RemoveInternalTransferPresenter(composition.removeInternalTransfer(), background, ui),
+                new ListAvailableCurrenciesPresenter(composition.listYears(), composition.yearOverview(), background, ui));
     }
 }

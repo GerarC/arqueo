@@ -2,3 +2,19 @@
  * Style rules that belong to the Arqueo application only. Everything generic (tokens, badges, cards, banners,
  * toolbars, text helpers) lives in the UI kit stylesheet (libs/ui-kit, theme/tokens.css).
  */
+
+/* Top bar: 52 px high, brand then the global filters, then the buttons. */
+.arqueo-top-bar {
+    -fx-min-height: 52px;
+    -fx-pref-height: 52px;
+    -fx-max-height: 52px;
+}
+.arqueo-filter-bar { -fx-spacing: 8; -fx-alignment: center-left; }
+.arqueo-filter-bar .uk-date-range .date-picker { -fx-pref-width: 128px; }
+.arqueo-filter-bar > .text-field { -fx-pref-width: 200px; }
+
+/* Sidebar: a small muted section title above the tree. */
+.arqueo-sidebar-title { -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 0 0 0 8; }
+
+/* An undecorated window has no frame, so the root draws a thin one. */
+.arqueo-window-root { -fx-border-color: -uk-color-border; -fx-border-width: 1; }

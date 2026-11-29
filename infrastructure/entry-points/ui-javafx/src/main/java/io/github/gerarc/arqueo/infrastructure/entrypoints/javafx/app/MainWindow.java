@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
+import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.AccountAliasController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.AccountLinkController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.AccountViewController;
@@ -7,8 +8,11 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.mapper.
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmodel.AccountRef;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.controller.BalanceChartController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.mapper.BalanceMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.ThemePreference;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.controller.DocumentsController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.mapper.DocumentsMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.FilterBarController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.DashboardFilter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
@@ -33,9 +37,14 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.mappe
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
 import io.github.gerarc.arqueo.uikit.component.template.AppShell;
 import io.github.gerarc.arqueo.uikit.component.molecule.DropOverlay;
+import io.github.gerarc.arqueo.uikit.util.window.WindowChrome;
+import io.github.gerarc.arqueo.uikit.component.molecule.WindowControls;
+import io.github.gerarc.arqueo.uikit.theme.ThemeManager;
+import io.github.gerarc.arqueo.uikit.theme.ThemeVariant;
 import io.github.gerarc.arqueo.uikit.util.dnd.FileDrop;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.util.Currency;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -49,11 +58,13 @@ import javafx.scene.Parent;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 import javafx.stage.Window;
 import javafx.util.StringConverter;
 
@@ -70,6 +81,8 @@ final class MainWindow {
     private final Parent root;
     private final Presenters presenters;
     private final ImportBarController importBar;
+    private final DashboardFilter filter;
+    private final FilterBarController filterBar;
     private final StackPane centerHost = new StackPane();
     private final NavigationController navigation;
     private final YearOverviewController yearView;
@@ -86,8 +99,10 @@ final class MainWindow {
     private NavNode restoreTarget;
 
     MainWindow(Messages messages, DisplayFormats formats, boolean demo, SupportedLanguage current,
-            Consumer<SupportedLanguage> onLanguageChosen, Presenters presenters, SelectionState selection) {
+            Consumer<SupportedLanguage> onLanguageChosen, Presenters presenters, SelectionState selection,
+            DashboardFilter filter, Stage stage) {
         this.messages = messages;
+        this.filter = filter;
         this.labels = new EnumLabels(messages);
         this.selection = selection;
         this.presenters = presenters;
@@ -123,13 +138,17 @@ final class MainWindow {
                 new InternalTransferMapper(messages, formats, this::accountLabel), this::ownerWindow);
 
         importBar = new ImportBarController(messages, presenters.importing(), this::ownerWindow);
+        filterBar = new FilterBarController(messages, filter);
 
         centerHost.getChildren().add(new EmptyState(messages.get("center.selectHint")));
-        AppShell shell = new AppShell(topBar(demo, current, onLanguageChosen), navigationPanel(), center(),
-                importBar.root());
+        Region bar = topBar(demo, current, onLanguageChosen, stage);
+        AppShell shell = new AppShell(bar, navigationPanel(), center(), importBar.root());
         DropOverlay overlay = new DropOverlay(messages.get("import.dropOverlay"));
         StackPane stack = overlay.over(shell);
         FileDrop.install(stack, overlay, importBar::dropped);
+        stack.getStyleClass().add("arqueo-window-root");
+        // The window has no native frame: the top bar is its title bar and the root handles drag and resize.
+        WindowChrome.install(stage, stack, bar);
         root = stack;
 
         combinedMovements.start();
@@ -141,6 +160,9 @@ final class MainWindow {
         linkDialog.start();
         transfersWindow.start();
         importBar.start(new ImportResultMapper(messages, formats, labels, codes), this::importFinished);
+        // The views obey the global filter: they get its current state now and every later change.
+        applyFilter();
+        filter.addChangeListener(this::applyFilter);
         // Last: it shows the remembered tree and selection, which needs everything above to be connected.
         navigation.start();
     }
@@ -156,6 +178,26 @@ final class MainWindow {
     /** Asks for the years and accounts; the answer arrives through the navigation. */
     void loadNavigation() {
         navigation.load();
+        refreshCurrencies();
+    }
+
+    /** Asks which currencies the stored ledgers have and gives them to the filter and its bar. */
+    private void refreshCurrencies() {
+        presenters.currencies().load(currencies -> {
+            filter.setAvailableCurrencies(currencies);
+            filterBar.refreshCurrencies();
+        });
+    }
+
+    /** Hands the global filter to the views that obey it (the other tabs ignore it for now). */
+    private void applyFilter() {
+        DateRange range = filter.toDateRange();
+        String text = filter.textProperty().get();
+        presenters.combinedMovements().setGlobalFilter(text, range);
+        presenters.accountMovements().setGlobalFilter(text, range);
+        presenters.balance().setGlobalRange(range);
+        Currency currency = filter.currencyProperty().get();
+        balanceChart.preferCurrency(currency == null ? null : currency.getCurrencyCode());
     }
 
     // ------------------------------------------------------------------------ startup check
@@ -262,6 +304,7 @@ final class MainWindow {
     private void importFinished() {
         navigationRefresh = new CompletableFuture<>();
         navigation.load();
+        refreshCurrencies();
         if (shown instanceof YearNode || shown instanceof InstitutionNode) {
             yearView.reload();
             presenters.combinedMovements().refresh();
@@ -317,7 +360,8 @@ final class MainWindow {
 
     // ------------------------------------------------------------------------------------ frame
 
-    private Region topBar(boolean demo, SupportedLanguage current, Consumer<SupportedLanguage> onLanguageChosen) {
+    private Region topBar(boolean demo, SupportedLanguage current, Consumer<SupportedLanguage> onLanguageChosen,
+            Stage stage) {
         Label title = new Label(windowTitle(demo));
         title.getStyleClass().add("uk-app-title");
 
@@ -341,24 +385,57 @@ final class MainWindow {
             }
         });
 
+        ComboBox<ThemeVariant> theme = new ComboBox<>();
+        theme.getItems().setAll(ThemeVariant.values());
+        theme.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(ThemeVariant value) {
+                return value == null ? "" : messages.get(themeKey(value));
+            }
+
+            @Override
+            public ThemeVariant fromString(String text) {
+                return null;
+            }
+        });
+        theme.setTooltip(new Tooltip(messages.get("theme.selector")));
+        theme.setValue(ThemeManager.instance().current());
+        theme.valueProperty().addListener((observable, previous, chosen) -> {
+            if (chosen != null) {
+                ThemeManager.instance().select(chosen);
+                new ThemePreference().save(chosen);
+            }
+        });
+
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         Button transfers = new Button(messages.get("transfers.action.open"));
         transfers.setOnAction(event -> transfersWindow.open());
-        HBox bar = new HBox(12, title, spacer, transfers, importBar.toolbarMenu(),
-                new Label(messages.get("settings.language.label")), language);
+        HBox bar = new HBox(12, title, filterBar.root(), spacer, theme, transfers, importBar.toolbarMenu(),
+                new Label(messages.get("settings.language.label")), language,
+                new WindowControls(stage, messages.get("window.minimize"), messages.get("window.maximize"),
+                        messages.get("window.restore"), messages.get("window.close")));
         bar.setAlignment(Pos.CENTER_LEFT);
-        bar.getStyleClass().add("uk-toolbar");
+        bar.getStyleClass().addAll("uk-toolbar", "arqueo-top-bar");
         return bar;
     }
 
+    private static String themeKey(ThemeVariant variant) {
+        return switch (variant) {
+            case ROSE_PINE -> "theme.rosePine";
+            case ROSE_PINE_MOON -> "theme.rosePineMoon";
+            case ROSE_PINE_DAWN -> "theme.rosePineDawn";
+        };
+    }
+
     private Region navigationPanel() {
-        Label heading = new Label(messages.get("nav.title"));
-        heading.getStyleClass().add("uk-section-title");
+        Label heading = new Label(messages.get("sidebar.title"));
+        heading.getStyleClass().addAll("uk-muted", "arqueo-sidebar-title");
         VBox nav = new VBox(8, heading, navigation.root());
         VBox.setVgrow(navigation.root(), Priority.ALWAYS);
         nav.getStyleClass().add("uk-side-panel");
         nav.setMinWidth(200);
+        nav.setPrefWidth(272);
         return nav;
     }
 

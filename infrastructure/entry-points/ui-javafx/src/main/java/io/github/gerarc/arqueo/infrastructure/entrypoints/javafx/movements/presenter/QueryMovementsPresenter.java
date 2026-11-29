@@ -49,6 +49,9 @@ public final class QueryMovementsPresenter {
     /** When not empty, only the movements of these accounts are shown (the accounts of one institution). */
     private Set<UUID> scope = Set.of();
     private FilterState filters = FilterState.none();
+    /** The text and range of the top bar; they outlive an open() and limit every query. */
+    private String globalText = "";
+    private DateRange globalRange;
     private final Map<UUID, AccountRef> accounts = new HashMap<>();
     private MovementList last;
     private long request;
@@ -112,6 +115,20 @@ public final class QueryMovementsPresenter {
         return filters;
     }
 
+    /**
+     * The global filter of the top bar: its text and its range, which is intersected with the year on screen
+     * (a range that misses the year shows no rows). Kept when another year or account is opened.
+     */
+    public void setGlobalFilter(String text, DateRange range) {
+        String clean = text == null ? "" : text.strip();
+        if (clean.equals(globalText) && Objects.equals(range, globalRange)) {
+            return;
+        }
+        globalText = clean;
+        globalRange = range;
+        run();
+    }
+
     public void setText(String text) {
         String clean = text == null ? "" : text.strip();
         change(new FilterState(clean, filters.direction(), filters.from(), filters.to(), filters.accountId()));
@@ -142,11 +159,18 @@ public final class QueryMovementsPresenter {
             return;
         }
         int requestedYear = year;
-        MovementQuery query = new MovementQuery(fixedAccount.or(() -> filters.accountId()),
-                range(requestedYear),
-                new MovementFilter(Optional.of(filters.text()).filter(text -> !text.isEmpty()),
-                        filters.direction()));
+        Optional<DateRange> range = range(requestedYear);
         long mine = ++request;
+        if (range.isEmpty()) {
+            last = new MovementList(List.of(), false);
+            publish();
+            return;
+        }
+        String text = globalText.isEmpty() ? filters.text() : globalText;
+        MovementQuery query = new MovementQuery(fixedAccount.or(() -> filters.accountId()),
+                range.get(),
+                new MovementFilter(Optional.of(text).filter(clean -> !clean.isEmpty()),
+                        filters.direction()));
         view.showLoading();
         BackgroundCalls.run(background, ui, () -> service.queryMovements(query), list -> {
             if (mine == request) {
@@ -168,13 +192,22 @@ public final class QueryMovementsPresenter {
                 list.truncated());
     }
 
-    /** The chosen dates kept inside the year; swapped when they come in the wrong order. */
-    private DateRange range(int forYear) {
+    /**
+     * The chosen dates kept inside the year (swapped when they come in the wrong order) and inside the global
+     * range; empty when nothing of the year is left.
+     */
+    private Optional<DateRange> range(int forYear) {
         LocalDate first = LocalDate.of(forYear, 1, 1);
         LocalDate lastDay = LocalDate.of(forYear, 12, 31);
         LocalDate from = clamp(filters.from().orElse(first), first, lastDay);
         LocalDate to = clamp(filters.to().orElse(lastDay), first, lastDay);
-        return from.isAfter(to) ? new DateRange(to, from) : new DateRange(from, to);
+        DateRange local = from.isAfter(to) ? new DateRange(to, from) : new DateRange(from, to);
+        if (globalRange == null) {
+            return Optional.of(local);
+        }
+        LocalDate start = globalRange.from().isAfter(local.from()) ? globalRange.from() : local.from();
+        LocalDate end = globalRange.to().isBefore(local.to()) ? globalRange.to() : local.to();
+        return start.isAfter(end) ? Optional.empty() : Optional.of(new DateRange(start, end));
     }
 
     private static LocalDate clamp(LocalDate date, LocalDate min, LocalDate max) {

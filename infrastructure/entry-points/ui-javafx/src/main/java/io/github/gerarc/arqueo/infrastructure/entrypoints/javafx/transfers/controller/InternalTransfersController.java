@@ -12,6 +12,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.viewm
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.component.organism.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
+import io.github.gerarc.arqueo.uikit.theme.Theme;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import java.util.List;
 import java.util.UUID;
@@ -111,10 +112,8 @@ public final class InternalTransfersController implements ListInternalTransfersP
         }
         created.setTitle(messages.get("transfers.window.title"));
         Scene scene = new Scene(content, WIDTH, HEIGHT);
-        if (parent != null && parent.getScene() != null) {
-            // The window shares the look of the main window.
-            scene.getStylesheets().setAll(parent.getScene().getStylesheets());
-        }
+        // The window follows the application theme live.
+        Theme.apply(scene);
         created.setScene(scene);
         return created;
     }

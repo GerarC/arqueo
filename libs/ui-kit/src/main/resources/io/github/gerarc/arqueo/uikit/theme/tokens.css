@@ -5,6 +5,7 @@
  */
 
 .root {
+    -fx-font-family: "Plus Jakarta Sans";
     -uk-color-success: #1a7f37;
     -uk-color-success-bg: #dafbe1;
     -uk-color-warning: #9a6700;
@@ -48,7 +49,7 @@
 }
 
 /* AmountLabel */
-.uk-amount { -fx-font-family: "monospace"; }
+.uk-amount { -fx-font-family: "JetBrains Mono"; }
 .uk-amount.uk-positive { -fx-text-fill: -uk-color-success; }
 .uk-amount.uk-negative { -fx-text-fill: -uk-color-danger; }
 .uk-amount.uk-zero { -fx-text-fill: -uk-color-text-muted; }
@@ -62,9 +63,9 @@
 .uk-card {
     -fx-background-color: -uk-color-surface;
     -fx-border-color: -uk-color-border;
-    -fx-border-radius: 6;
-    -fx-background-radius: 6;
-    -fx-padding: 12;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 16;
     -fx-spacing: 8;
 }
 .uk-card.uk-accented { -fx-border-color: -uk-color-border -uk-color-border -uk-color-border -uk-tone; -fx-border-width: 1 1 1 4; }
@@ -90,17 +91,20 @@
 /* SegmentedToggle */
 .uk-segmented { -fx-spacing: 0; }
 .uk-segmented > .toggle-button { -fx-background-radius: 0; }
-.uk-segmented > .toggle-button:selected { -fx-background-color: -uk-color-info; -fx-text-fill: white; }
+.uk-segmented > .toggle-button:selected { -fx-background-color: -uk-color-info; -fx-text-fill: -color-fg-emphasis; }
 
 /* DateRangePicker and toolbars */
 .uk-date-range { -fx-spacing: 8; -fx-alignment: center-left; }
 .uk-toolbar {
-    -fx-padding: 10 16 10 16;
-    -fx-spacing: 12;
+    -fx-padding: 8 16 8 16;
+    -fx-spacing: 8;
     -fx-alignment: center-left;
     -fx-border-color: transparent transparent -uk-color-border transparent;
 }
-.uk-side-panel { -fx-padding: 12; -fx-spacing: 8; }
+.uk-side-panel { -fx-padding: 16 8 8 8; -fx-spacing: 8; }
+/* Tab headers on the same 8 px grid. */
+.tab-pane > .tab-header-area { -fx-padding: 0 8 0 8; }
+.tab-pane > .tab-header-area > .headers-region > .tab { -fx-padding: 8 16 8 16; }
 .uk-bottom-panel { -fx-border-color: -uk-color-border transparent transparent transparent; }
 .uk-hint-box {
     -fx-padding: 10;
@@ -114,7 +118,7 @@
 
 /* DropOverlay: shown over the content while files are dragged over the window. */
 .uk-drop-overlay {
-    -fx-background-color: rgba(9, 105, 218, 0.10);
+    -fx-background-color: -uk-color-info-bg;
     -fx-border-color: -uk-color-info;
     -fx-border-style: dashed;
     -fx-border-width: 3;
@@ -137,9 +141,9 @@
     -fx-focus-color: transparent;
 }
 .uk-tree .tree-cell {
-    -fx-cell-size: 38px;
+    -fx-cell-size: 32px;
     -fx-indent: 16px;
-    -fx-padding: 0 6 0 4;
+    -fx-padding: 0 8 0 4;
     -fx-background-color: transparent;
     -fx-background-insets: 1 2 1 2;
     -fx-background-radius: 6;
@@ -150,7 +154,14 @@
 .uk-tree .tree-cell:filled:hover { -fx-background-color: -uk-color-hover; }
 .uk-tree .tree-cell:filled:selected,
 .uk-tree .tree-cell:filled:selected:hover,
-.uk-tree:focused .tree-cell:filled:selected { -fx-background-color: -uk-color-selection; -fx-text-fill: -color-fg-default; }
+.uk-tree:focused .tree-cell:filled:selected {
+    -fx-background-color: -uk-color-selection;
+    -fx-text-fill: -uk-color-info;
+    -fx-border-color: transparent transparent transparent -uk-color-info;
+    -fx-border-width: 0 0 0 3;
+    -fx-border-radius: 6 0 0 6;
+}
+.uk-tree .tree-cell:filled:selected .uk-tree-primary { -fx-text-fill: -uk-color-info; }
 .uk-tree .tree-cell .tree-disclosure-node { -fx-padding: 0 4 0 6; }
 .uk-tree .tree-cell .tree-disclosure-node > .arrow {
     -fx-background-color: -uk-color-text-muted;
@@ -173,3 +184,25 @@
 /* Avatar: a round badge with an initial or a short text, coloured by tone. */
 .uk-avatar { -fx-background-color: -uk-tone-bg; -fx-background-radius: 13; }
 .uk-avatar-text { -fx-text-fill: -uk-tone; -fx-font-size: 11px; -fx-font-weight: bold; }
+
+/* Window controls (undecorated windows) */
+.uk-window-controls { -fx-alignment: center; }
+.uk-window-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-background-insets: 0;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+    -fx-pref-width: 46;
+    -fx-pref-height: 32;
+    -fx-min-width: 46;
+    -fx-min-height: 32;
+    -fx-max-height: 32;
+    -fx-cursor: default;
+}
+.uk-window-button:hover { -fx-background-color: -uk-color-hover; }
+.uk-window-button:pressed { -fx-background-color: -uk-color-selection; }
+.uk-window-icon { -fx-fill: -color-fg-default; }
+.uk-window-icon-stroke { -fx-fill: transparent; -fx-stroke: -color-fg-default; -fx-stroke-width: 1; }
+.uk-window-close:hover, .uk-window-close:pressed { -fx-background-color: -uk-color-danger; }
+.uk-window-close:hover .uk-window-icon-stroke, .uk-window-close:pressed .uk-window-icon-stroke { -fx-stroke: -color-fg-emphasis; }

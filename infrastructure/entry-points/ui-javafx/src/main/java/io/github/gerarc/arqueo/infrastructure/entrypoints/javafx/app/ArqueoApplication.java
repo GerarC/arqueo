@@ -5,7 +5,9 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.ArqueoComposition;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.FxPasswordPrompter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.AppDataDirectory;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.ThemePreference;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.DemoDatabase;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.DashboardFilter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
@@ -15,7 +17,9 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.view
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode.YearNode;
 import io.github.gerarc.arqueo.uikit.util.async.FxExecutors;
 import io.github.gerarc.arqueo.uikit.theme.Theme;
+import io.github.gerarc.arqueo.uikit.theme.ThemeManager;
 import java.nio.file.Path;
+import java.time.Clock;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
@@ -26,6 +30,7 @@ import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import javafx.stage.StageStyle;
 
 /**
  * The JavaFX application: applies the theme, builds the object graph, shows the window and keeps the
@@ -35,11 +40,14 @@ public final class ArqueoApplication extends Application {
 
     private static final double WIDTH = 1100;
     private static final double HEIGHT = 720;
+    private static final double MIN_WIDTH = 900;
+    private static final double MIN_HEIGHT = 600;
     private static final long CHECK_TIMEOUT_SECONDS = 20;
 
     private final FxExecutors executors = new FxExecutors("arqueo-background");
     private final CompletableFuture<Void> firstLayout = new CompletableFuture<>();
     private final SelectionState selection = new SelectionState();
+    private final DashboardFilter filter = new DashboardFilter(Clock.systemDefaultZone());
 
     private LaunchOptions options;
     private ArqueoComposition composition;
@@ -62,8 +70,13 @@ public final class ArqueoApplication extends Application {
             composition = new ArqueoComposition(database, passwords);
             presenters = Presenters.create(composition, executors.background(), executors.ui());
 
+            ThemeManager.instance().select(new ThemePreference().load());
             Theme.apply(this);
             stage = primaryStage;
+            // No native title bar: the window draws its own (the style cannot change after the first show).
+            stage.initStyle(StageStyle.UNDECORATED);
+            stage.setMinWidth(MIN_WIDTH);
+            stage.setMinHeight(MIN_HEIGHT);
             window = buildWindow();
             Scene scene = new Scene(window.root(), WIDTH, HEIGHT);
             Theme.apply(scene);
@@ -92,7 +105,7 @@ public final class ArqueoApplication extends Application {
         Messages messages = new Messages(language);
         DisplayFormats formats = DisplayFormats.forLanguage(language, Locale.getDefault());
         return new MainWindow(messages, formats, options.demo(), language, this::switchLanguage, presenters,
-                selection);
+                selection, filter, stage);
     }
 
     /** Rebuilds the whole window in the new language and gives it the state it already had. */

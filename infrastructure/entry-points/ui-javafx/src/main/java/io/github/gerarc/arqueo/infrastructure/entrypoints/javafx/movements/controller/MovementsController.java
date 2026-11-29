@@ -17,11 +17,8 @@ import io.github.gerarc.arqueo.uikit.component.atom.CopyableText;
 import io.github.gerarc.arqueo.uikit.component.organism.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
-import io.github.gerarc.arqueo.uikit.component.molecule.DateRangePicker;
-import io.github.gerarc.arqueo.uikit.component.molecule.SearchField;
 import io.github.gerarc.arqueo.uikit.component.molecule.SegmentedToggle;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -40,7 +37,8 @@ import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
 /**
- * The movements table with its filters. It serves two screens: one account of a year, and (with the account
+ * The movements table with its direction (and account) filter; the date range and the text come from the global
+ * filter of the top bar. It serves two screens: one account of a year, and (with the account
  * column and the account filter) all accounts of a year. The logic lives in the {@link QueryMovementsPresenter}.
  */
 public final class MovementsController implements QueryMovementsPresenter.View {
@@ -54,9 +52,7 @@ public final class MovementsController implements QueryMovementsPresenter.View {
     private final QueryMovementsPresenter presenter;
     private final boolean combined;
 
-    private final SearchField search;
     private final SegmentedToggle<MovementDirection> direction;
-    private final DateRangePicker dates;
     private final ComboBox<AccountRef> accountFilter = new ComboBox<>();
     private final VBox notice = new VBox(6);
     private final Label count = new Label();
@@ -73,13 +69,10 @@ public final class MovementsController implements QueryMovementsPresenter.View {
         this.presenter = presenter;
         this.combined = combined;
 
-        search = new SearchField(messages.get("filters.search.prompt"));
         direction = new SegmentedToggle<>(List.of(MovementDirection.values()), labels::direction);
-        dates = new DateRangePicker(messages.get("filters.date.from"), messages.get("filters.date.to"),
-                messages.get("filters.date.clear"));
         count.getStyleClass().add("uk-muted");
 
-        FlowPane filterBar = new FlowPane(12, 8, search, direction, dates);
+        FlowPane filterBar = new FlowPane(12, 8, direction);
         if (combined) {
             accountFilter.setConverter(new StringConverter<>() {
                 @Override
@@ -116,27 +109,21 @@ public final class MovementsController implements QueryMovementsPresenter.View {
         presenter.attach(this, mapper);
     }
 
-    /** Starts on a year (and an account for the single-account screen) with no filters. */
+    /** Starts on a year (and an account for the single-account screen) with no local filters. */
     public void open(int year, Optional<UUID> account) {
         restoring = true;
-        search.clearNow();
         direction.setSelected(MovementDirection.ALL);
-        dates.clear();
         accountFilter.setValue(ALL_ACCOUNTS);
         restoring = false;
-        bound(year);
         presenter.open(year, account);
     }
 
-    /** Starts on a year limited to the accounts of one institution, with no filters. */
+    /** Starts on a year limited to the accounts of one institution, with no local filters. */
     public void openInstitution(int year, Set<UUID> accountIds) {
         restoring = true;
-        search.clearNow();
         direction.setSelected(MovementDirection.ALL);
-        dates.clear();
         accountFilter.setValue(ALL_ACCOUNTS);
         restoring = false;
-        bound(year);
         presenter.openInstitution(year, accountIds);
     }
 
@@ -176,7 +163,6 @@ public final class MovementsController implements QueryMovementsPresenter.View {
 
     @Override
     public void showMovements(MovementsVm movements) {
-        bound(movements.year());
         table.setItems(movements.rows());
         count.setText(movements.rowCountText());
         notice.getChildren().clear();
@@ -220,18 +206,11 @@ public final class MovementsController implements QueryMovementsPresenter.View {
     }
 
     private void wireFilters() {
-        search.debouncedTextProperty().addListener((observable, previous, text) -> {
-            if (!restoring) {
-                presenter.setText(text);
-            }
-        });
         direction.selectedProperty().addListener((observable, previous, chosen) -> {
             if (!restoring && chosen != null) {
                 presenter.setDirection(chosen);
             }
         });
-        dates.fromProperty().addListener((observable, previous, from) -> datesChanged());
-        dates.toProperty().addListener((observable, previous, to) -> datesChanged());
         accountFilter.valueProperty().addListener((observable, previous, chosen) -> {
             if (!restoring && chosen != null) {
                 presenter.setAccount(Optional.ofNullable(chosen.accountId()));
@@ -239,26 +218,10 @@ public final class MovementsController implements QueryMovementsPresenter.View {
         });
     }
 
-    private void datesChanged() {
-        if (!restoring) {
-            presenter.setDateRange(Optional.ofNullable(dates.fromProperty().get()),
-                    Optional.ofNullable(dates.toProperty().get()));
-        }
-    }
-
     private void restoreFilters(FilterState state) {
         restoring = true;
-        search.setText(state.text());
         direction.setSelected(state.direction());
-        dates.fromProperty().set(state.from().orElse(null));
-        dates.toProperty().set(state.to().orElse(null));
         restoring = false;
-    }
-
-    /** The date pickers only offer days of the year on screen. */
-    private void bound(int year) {
-        dates.minProperty().set(LocalDate.of(year, 1, 1));
-        dates.maxProperty().set(LocalDate.of(year, 12, 31));
     }
 
     private void complete(Throwable error) {

@@ -36,6 +36,8 @@ public final class GetBalanceHistoryPresenter {
     private UUID accountId;
     private Integer year;
     private String label = "";
+    /** The range of the top bar, intersected with the year on screen; null means the whole year. */
+    private DateRange globalRange;
     private List<BalanceHistory> last;
     private long request;
 
@@ -65,6 +67,15 @@ public final class GetBalanceHistoryPresenter {
         run();
     }
 
+    /** The range of the top bar: the balance covers its overlap with the year; asks again when it changed. */
+    public void setGlobalRange(DateRange range) {
+        if (Objects.equals(range, globalRange)) {
+            return;
+        }
+        globalRange = range;
+        run();
+    }
+
     /** Loads the same account and year again (after an import); nothing before the first load. */
     public void refresh() {
         run();
@@ -81,8 +92,18 @@ public final class GetBalanceHistoryPresenter {
             return;
         }
         UUID requestedAccount = accountId;
-        DateRange range = new DateRange(LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31));
+        LocalDate first = LocalDate.of(year, 1, 1);
+        LocalDate lastDay = LocalDate.of(year, 12, 31);
+        LocalDate from = globalRange != null && globalRange.from().isAfter(first) ? globalRange.from() : first;
+        LocalDate to = globalRange != null && globalRange.to().isBefore(lastDay) ? globalRange.to() : lastDay;
         long mine = ++request;
+        if (from.isAfter(to)) {
+            // Nothing of the year is in the range: no query, an empty history.
+            last = List.of();
+            publish();
+            return;
+        }
+        DateRange range = new DateRange(from, to);
         view.showLoading();
         BackgroundCalls.run(background, ui, () -> service.getBalanceHistory(requestedAccount, range), history -> {
             if (mine == request) {

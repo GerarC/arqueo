@@ -77,7 +77,7 @@ public final class SyntheticData {
     public static void removeWorkingDirectory(Path directory) {
         try (Stream<Path> paths = Files.walk(directory)) {
             paths.sorted(Comparator.reverseOrder()).forEach(SyntheticData::deleteQuietly);
-        } catch (IOException ignored) {
+        } catch (IOException _) {
             // Nothing to remove, or still locked by Windows: both are acceptable for a build-folder scratch area.
         }
     }
@@ -85,7 +85,7 @@ public final class SyntheticData {
     private static void deleteQuietly(Path path) {
         try {
             Files.deleteIfExists(path);
-        } catch (IOException ignored) {
+        } catch (IOException _) {
             // Locked for a moment by Windows; see removeWorkingDirectory.
         }
     }
