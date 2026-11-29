@@ -61,7 +61,7 @@ public final class NavMenu<T> extends VBox {
                 .findFirst()
                 .ifPresent(group::selectToggle));
         if (!items.isEmpty()) {
-            selected.set(items.get(0));
+            selected.set(items.getFirst());
         }
     }
 
