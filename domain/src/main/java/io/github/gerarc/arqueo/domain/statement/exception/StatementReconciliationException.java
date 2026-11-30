@@ -10,6 +10,8 @@ import java.util.Map;
 /** The figures of a statement do not add up. */
 public class StatementReconciliationException extends DomainException {
 
+    private static final long serialVersionUID = 1L;
+
     private final Check check;
 
     public StatementReconciliationException(Check check, SourceRef where, Money expected, Money actual) {
