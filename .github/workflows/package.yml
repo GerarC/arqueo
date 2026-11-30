@@ -1,0 +1,89 @@
+name: Package
+
+# On main: build the desktop app. jpackage only builds for the OS it runs on, so there is one job per system:
+#   Windows -> Arqueo-setup-windows-x64.exe (installer) and Arqueo-windows-x64-portable.zip (unzip and run)
+#   Linux   -> Arqueo-x86_64.AppImage
+# The files are kept as workflow artifacts (download them from the run page).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: package-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  UI_MODULE: ':infrastructure:entry-points:ui-javafx'
+  UI_BUILD: infrastructure/entry-points/ui-javafx/build
+
+jobs:
+  windows:
+    name: Windows (.exe)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+      # jpackage needs the WiX Toolset 3 to build the .exe installer; the runner image usually has it.
+      - name: Make sure WiX is available
+        shell: pwsh
+        run: |
+          if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue)) {
+            choco install wixtoolset --no-progress -y
+          }
+          $wix = Get-ChildItem "${env:ProgramFiles(x86)}" -Filter 'WiX Toolset*' -Directory | Select-Object -First 1
+          if ($wix) { Add-Content -Path $env:GITHUB_PATH -Value (Join-Path $wix.FullName 'bin') }
+      - name: Build and test
+        run: ./gradlew build --stacktrace
+      - name: Package
+        run: ./gradlew "${{ env.UI_MODULE }}:jpackageImage" "${{ env.UI_MODULE }}:jpackageInstaller" --stacktrace
+      - name: Collect the files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Compress-Archive -Path "${{ env.UI_BUILD }}/jpackage/app-image/Arqueo" -DestinationPath dist/Arqueo-windows-x64-portable.zip
+          Copy-Item (Get-ChildItem "${{ env.UI_BUILD }}/jpackage/exe/*.exe" | Select-Object -First 1) dist/Arqueo-setup-windows-x64.exe
+          Get-ChildItem dist -File | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($_.Name)" | Out-File -Append -Encoding ascii dist/SHA256SUMS-windows.txt
+          }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: arqueo-windows
+          path: dist/*
+          if-no-files-found: error
+
+  linux:
+    name: Linux (AppImage)
+    # The oldest runner image: an AppImage runs on systems with the same glibc or newer.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Install the libraries JavaFX needs
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgtk-3-0 libgl1 libxtst6
+      - name: Build and test
+        run: xvfb-run -a ./gradlew build --stacktrace
+      - name: Package
+        run: ./gradlew "${{ env.UI_MODULE }}:jpackageImage" --stacktrace
+      - name: Build the AppImage
+        run: |
+          mkdir -p dist
+          bash packaging/linux/build-appimage.sh "${{ env.UI_BUILD }}/jpackage/app-image/Arqueo" dist
+          (cd dist && sha256sum Arqueo-x86_64.AppImage > SHA256SUMS-linux.txt)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: arqueo-linux
+          path: dist/*
+          if-no-files-found: error

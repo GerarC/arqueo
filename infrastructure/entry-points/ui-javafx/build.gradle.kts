@@ -73,3 +73,62 @@ tasks.register<JavaExec>("importDiagnostic") {
     // sqlite-jdbc loads a native library; Java 25 warns unless native access is enabled explicitly.
     jvmArgs("--enable-native-access=ALL-UNNAMED")
 }
+
+// ---------------------------------------------------------------- distribution (jpackage)
+// A self-contained app (own JRE inside), built with the JDK 25 toolchain. jpackage only builds for the OS it runs on,
+// so the Windows and Linux packages are built by separate CI jobs (see .github/workflows/package.yml).
+//   gradlew :infrastructure:entry-points:ui-javafx:jpackageImage      app folder (Arqueo.exe on Windows, bin/Arqueo on Linux)
+//   gradlew :infrastructure:entry-points:ui-javafx:jpackageInstaller  Windows setup .exe (needs the WiX Toolset 3 on PATH)
+val appDisplayName = "Arqueo"
+val windowsBuild = System.getProperty("os.name").lowercase().contains("win")
+
+fun registerJpackage(taskName: String, packageType: String, summary: String, extraArgs: List<String>) =
+    tasks.register<Exec>(taskName) {
+        group = "distribution"
+        description = summary
+        dependsOn("installDist")
+        val libDir = layout.buildDirectory.dir("install/${project.name}/lib")
+        val destination = layout.buildDirectory.dir("jpackage/$packageType")
+        val launcher = javaToolchains.launcherFor(java.toolchain)
+        val appVersion = project.version.toString().substringBefore('-')
+        val mainJar = tasks.named<Jar>("jar").flatMap { it.archiveFileName }
+        val entryClass = application.mainClass
+        val icon = rootProject.layout.projectDirectory
+            .file(if (windowsBuild) "packaging/icons/arqueo.ico" else "packaging/icons/arqueo.png")
+        doFirst {
+            val bin = launcher.get().metadata.installationPath.asFile.resolve("bin")
+            val suffix = if (windowsBuild) ".exe" else ""
+            val jars = libDir.get().asFile.listFiles { file -> file.name.endsWith(".jar") }!!.map { it.absolutePath }
+            // The JRE inside the package only gets the modules the jars need (plus the ones loaded by reflection).
+            // The app runs on the class path, so jdeps follows it recursively through every jar of lib/.
+            val jdeps = ProcessBuilder(
+                listOf(bin.resolve("jdeps$suffix").absolutePath, "-R", "--class-path",
+                    jars.joinToString(File.pathSeparator), "--print-module-deps", "--ignore-missing-deps",
+                    "--multi-release", "25", libDir.get().asFile.resolve(mainJar.get()).absolutePath))
+                .redirectError(ProcessBuilder.Redirect.DISCARD).start()
+            val modules = jdeps.inputStream.bufferedReader().readText().trim()
+            check(jdeps.waitFor() == 0 && modules.isNotEmpty()) { "jdeps could not list the modules the app needs" }
+            destination.get().asFile.deleteRecursively()
+            executable = bin.resolve("jpackage$suffix").absolutePath
+            args(listOf(
+                "--type", packageType,
+                "--name", appDisplayName,
+                "--app-version", appVersion,
+                "--vendor", "Arqueo",
+                "--description", "Personal bank statements, Colombian income-tax working report and financial profile",
+                "--input", libDir.get().asFile.absolutePath,
+                "--main-jar", mainJar.get(),
+                "--main-class", entryClass.get(),
+                "--java-options", "--enable-native-access=ALL-UNNAMED",
+                "--add-modules", "$modules,jdk.unsupported,java.prefs,java.logging",
+                "--icon", icon.asFile.absolutePath,
+                "--dest", destination.get().asFile.absolutePath) + extraArgs)
+        }
+    }
+
+registerJpackage("jpackageImage", "app-image", "Builds the self-contained app folder for this OS.", emptyList())
+
+registerJpackage("jpackageInstaller", "exe", "Builds the Windows setup .exe (per-user install, start menu entry).",
+    listOf("--win-menu", "--win-shortcut", "--win-per-user-install", "--win-dir-chooser")).configure {
+    onlyIf { windowsBuild }
+}

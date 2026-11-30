@@ -15,3 +15,7 @@ tasks.register<JavaExec>("kitDemo") {
     javaLauncher = javaToolchains.launcherFor(java.toolchain)
     jvmArgs("--enable-native-access=ALL-UNNAMED")
 }
+
+// Left out of the coverage numbers (see the root build): no agent and no report for this module.
+tasks.withType<JacocoReport>().configureEach { enabled = false }
+tasks.withType<Test>().configureEach { extensions.configure<JacocoTaskExtension> { isEnabled = false } }
