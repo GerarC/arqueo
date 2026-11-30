@@ -6,6 +6,8 @@ import java.util.Map;
 /** The link between an account and its previous account cannot be accepted. */
 public class InvalidAccountLinkException extends DomainException {
 
+    private static final long serialVersionUID = 1L;
+
     private InvalidAccountLinkException(String code) {
         super(code, Map.of());
     }

@@ -7,6 +7,8 @@ import java.util.Map;
 /** A PDF could not be read. */
 public class PdfExtractionException extends DomainException {
 
+    private static final long serialVersionUID = 1L;
+
     private final Reason reason;
 
     public PdfExtractionException(Reason reason, Map<String, String> params, Throwable cause) {

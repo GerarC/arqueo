@@ -7,6 +7,8 @@ import java.util.Map;
 /** The document does not have the layout the parser expects; the position says where. */
 public class StatementParseException extends DomainException {
 
+    private static final long serialVersionUID = 1L;
+
     /**
      * @param reason short camelCase reason; the code becomes {@code statement.parse.<reason>}
      * @param page   1-based page where the problem is (0 if it is not tied to a page)
