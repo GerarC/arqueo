@@ -6,6 +6,8 @@ import java.util.Map;
 /** The income-tax table or an exchange rate cannot be accepted. */
 public class InvalidTaxTableException extends DomainException {
 
+    private static final long serialVersionUID = 1L;
+
     private InvalidTaxTableException(String code) {
         super(code, Map.of());
     }
