@@ -4,7 +4,8 @@ plugins {
 }
 
 group = "io.github.gerarc.arqueo"
-version = "0.1.0-SNAPSHOT"
+// The release pipeline passes the version it computed as -PappVersion=0.1.7; local builds are <base>.0-SNAPSHOT.
+version = findProperty("appVersion")?.toString() ?: "${findProperty("appVersionBase") ?: "0.1"}.0-SNAPSHOT"
 
 val libs = the<VersionCatalogsExtension>().named("libs")
 
