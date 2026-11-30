@@ -1,7 +1,10 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.repository;
 
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.utils.constants.TransferMatchRepositoryConstants.LIVE_SOURCE_SELECT;
+
 import io.github.gerarc.arqueo.domain.transfer.model.TransferMatch;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.model.RowMapper;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.row.ActiveMatchRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.row.MovementSourceLineRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.row.TransferCandidateRow;
@@ -12,17 +15,6 @@ import java.util.UUID;
 
 /** SQL of the {@code transfer_match} table and of the movement reads it needs. */
 public final class TransferMatchRepository {
-
-    private static final String LIVE_SOURCE_SELECT =
-            "SELECT m.id, m.account_id, m.booking_date, m.amount, m.currency, ms.description, ms.balance_after,"
-                    + " ms.balance_currency, d.sha256, ms.page, ms.line"
-                    + " FROM movement_source ms"
-                    + " JOIN movement m ON m.id = ms.movement_id"
-                    + " JOIN statement s ON s.id = ms.statement_id"
-                    + " JOIN document d ON d.id = s.document_id"
-                    + " WHERE ms.deleted_at IS NULL AND m.deleted_at IS NULL AND s.deleted_at IS NULL"
-                    + " AND d.deleted_at IS NULL AND d.status = 'IMPORTED' AND m.id = ?"
-                    + " ORDER BY s.period_from, d.sha256, ms.row_ordinal";
 
     private final Connection connection;
 
@@ -81,7 +73,7 @@ public final class TransferMatchRepository {
                 + " JOIN movement o ON o.id = t.outflow_movement_id"
                 + " WHERE t.status = 'ACTIVE' AND t.deleted_at IS NULL";
         String order = " ORDER BY o.booking_date, t.id";
-        Jdbc.RowMapper<ActiveMatchRow> mapper =
+        RowMapper<ActiveMatchRow> mapper =
                 rs -> new ActiveMatchRow(rs.getString(1), rs.getString(2), rs.getString(3));
         if (from == null || to == null) {
             return Jdbc.query(connection, select + order, mapper);

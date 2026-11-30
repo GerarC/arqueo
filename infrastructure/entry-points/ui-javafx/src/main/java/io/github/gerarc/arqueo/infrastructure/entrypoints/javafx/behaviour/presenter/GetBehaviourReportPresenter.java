@@ -5,10 +5,9 @@ import io.github.gerarc.arqueo.domain.analytics.model.BehaviourReport;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.mapper.BehaviourMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.viewmodel.BehaviourVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import java.util.Currency;
 import java.util.Objects;
 import java.util.Set;
@@ -17,18 +16,6 @@ import java.util.concurrent.Executor;
 
 /** Loads the behaviour report of one currency and range off the UI thread and keeps the last answer. */
 public final class GetBehaviourReportPresenter {
-
-    /** What the screen must be able to show. */
-    public interface View {
-
-        void showLoading();
-
-        void showNoCurrency();
-
-        void showBehaviour(BehaviourVm behaviour);
-
-        void showError(ErrorVm error);
-    }
 
     private final GetBehaviourReportServicePort service;
     private final Executor background;

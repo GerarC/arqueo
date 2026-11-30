@@ -3,10 +3,9 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.pres
 import io.github.gerarc.arqueo.domain.coverage.api.GetYearOverviewServicePort;
 import io.github.gerarc.arqueo.domain.coverage.model.AccountYear;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.mapper.DocumentsMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.viewmodel.DocumentsVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -16,16 +15,6 @@ import java.util.concurrent.Executor;
 /** Loads the statements of one account for one year (from the year overview, one entry per currency) off the UI
  * thread. */
 public final class GetAccountDocumentsPresenter {
-
-    /** What the screen must be able to show. */
-    public interface View {
-
-        void showLoading();
-
-        void showDocuments(DocumentsVm documents);
-
-        void showError(ErrorVm error);
-    }
 
     private final GetYearOverviewServicePort service;
     private final Executor background;

@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.mapper;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.utils.constants.MovementRowMapperConstants.SHA_PREFIX_LENGTH;
+
 import io.github.gerarc.arqueo.domain.movement.model.MovementList;
 import io.github.gerarc.arqueo.domain.movement.model.MovementTotals;
 import io.github.gerarc.arqueo.domain.movement.model.MovementView;
@@ -18,8 +20,6 @@ import java.util.function.Function;
 
 /** Turns the movements of the domain into rows with formatted dates, money and source texts. */
 public final class MovementRowMapper {
-
-    private static final int SHA_PREFIX_LENGTH = 8;
 
     private final Messages messages;
     private final DisplayFormats formats;

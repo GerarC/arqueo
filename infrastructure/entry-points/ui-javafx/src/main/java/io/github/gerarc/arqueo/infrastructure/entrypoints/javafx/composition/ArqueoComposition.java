@@ -34,6 +34,8 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classificati
 import io.github.gerarc.arqueo.application.account.usecase.LinkPreviousAccountUseCase;
 import io.github.gerarc.arqueo.application.account.usecase.UpdateAccountAliasUseCase;
 import io.github.gerarc.arqueo.application.analytics.usecase.GetBehaviourReportUseCase;
+import io.github.gerarc.arqueo.application.profile.usecase.GetFinancialProfileUseCase;
+import io.github.gerarc.arqueo.domain.profile.api.GetFinancialProfileServicePort;
 import io.github.gerarc.arqueo.application.analytics.usecase.GetRecurringReportUseCase;
 import io.github.gerarc.arqueo.application.export.usecase.ExportTableUseCase;
 import io.github.gerarc.arqueo.application.movement.usecase.GetMovementDetailUseCase;
@@ -84,14 +86,17 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.datab
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.adapter.StatementQueryAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.adapter.TransferMatchCommandAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.adapter.TransferMatchQueryAdapter;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accionesyvalores.AccionesYValoresUnifiedParser;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.BancolombiaCardParser;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.BancolombiaFundParser;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.BancolombiaSavingsParser;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.NuAccountParser;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.certificate.Form220Parser;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.NuCardParser;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.parser.AcciValUnifiedParser;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser.BancolombiaCardParser;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser.BancolombiaFundParser;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser.BancolombiaSavingsParser;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.parser.NuAccountParser;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.certificate.parser.Form220Parser;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.parser.NuCardParser;
+import io.github.gerarc.arqueo.application.certificate.usecase.GetPayrollCrossChecksUseCase;
 import io.github.gerarc.arqueo.application.certificate.usecase.ImportIncomeCertificateUseCase;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.certificate.adapter.IncomeCertificateCommandAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.certificate.adapter.IncomeCertificateQueryAdapter;
 import io.github.gerarc.arqueo.application.tax.usecase.AddTaxEntryUseCase;
 import io.github.gerarc.arqueo.application.tax.usecase.EvaluateFilingObligationUseCase;
 import io.github.gerarc.arqueo.application.tax.usecase.GetEquityReportUseCase;
@@ -144,6 +149,7 @@ public final class ArqueoComposition {
     private final GetSummaryReportServicePort summaryReport;
     private final GetAuditReportServicePort auditReport;
     private final GetBehaviourReportServicePort behaviourReport;
+    private final GetFinancialProfileServicePort financialProfile;
     private final GetRecurringReportServicePort recurringReport;
     private final GetMovementDetailServicePort movementDetail;
     private final ListAllMovementsServicePort listAllMovements;
@@ -242,6 +248,7 @@ public final class ArqueoComposition {
         AnalyticsQueryAdapter analyticsQueries = new AnalyticsQueryAdapter(database);
         this.summaryReport = new GetSummaryReportUseCase(analyticsQueries);
         this.behaviourReport = new GetBehaviourReportUseCase(analyticsQueries);
+        this.financialProfile = new GetFinancialProfileUseCase(analyticsQueries, statementQueries);
         this.recurringReport = new GetRecurringReportUseCase(analyticsQueries, statementQueries);
         this.movementDetail = new GetMovementDetailUseCase(movementQueries, analyticsQueries);
         this.listAllMovements = new ListAllMovementsUseCase(movementQueries);
@@ -260,6 +267,8 @@ public final class ArqueoComposition {
         FileTaxParametersAdapter taxFiles = new FileTaxParametersAdapter(taxDirectory);
         TaxEntryQueryAdapter taxEntryQueries = new TaxEntryQueryAdapter(database);
         TaxEntryCommandAdapter taxEntryCommands = new TaxEntryCommandAdapter(database);
+        IncomeCertificateQueryAdapter certificateQueries = new IncomeCertificateQueryAdapter(database);
+        IncomeCertificateCommandAdapter certificateCommands = new IncomeCertificateCommandAdapter(database);
         this.taxParameters = new GetTaxParametersUseCase(taxFiles);
         this.setTaxParameter = new SetTaxParameterUseCase(taxFiles);
         this.addTaxEntry = new AddTaxEntryUseCase(taxEntryCommands, ClockPort.system());
@@ -268,14 +277,15 @@ public final class ArqueoComposition {
         this.setTaxBrackets = new SetTaxBracketsUseCase(taxFiles);
         this.setTrm = new SetTrmUseCase(taxFiles);
         this.importIncomeCertificate = new ImportIncomeCertificateUseCase(new PdfBoxTextExtractor(),
-                new Form220Parser(), taxEntryQueries, taxEntryCommands, ClockPort.system());
+                new Form220Parser(), taxEntryQueries, taxEntryCommands, certificateCommands, ClockPort.system());
         this.loadSuggestedBrackets = new LoadSuggestedTaxBracketsUseCase(taxFiles, setTaxBrackets);
         this.taxReport = new GetTaxReportUseCase(taxParameters,
                 new EvaluateFilingObligationUseCase(statementQueries, analyticsQueries, taxEntryQueries, taxFiles),
                 new GetEquityReportUseCase(statementQueries, taxEntryQueries, taxFiles),
                 new GetTaxIncomeReportUseCase(statementQueries, analyticsQueries, taxEntryQueries, taxFiles),
                 new GetTaxSimulationUseCase(statementQueries, analyticsQueries, taxEntryQueries, taxFiles),
-                new ListTaxEntriesUseCase(taxEntryQueries));
+                new ListTaxEntriesUseCase(taxEntryQueries),
+                new GetPayrollCrossChecksUseCase(certificateQueries, analyticsQueries));
         this.auditReport = new GetAuditReportUseCase(new AuditQueryAdapter(database), statementQueries,
                 movementQueries);
     }
@@ -284,7 +294,7 @@ public final class ArqueoComposition {
     public static StatementParserRegistry parserRegistry() {
         return new StatementParserRegistry(List.of(new BancolombiaSavingsParser(), new NuAccountParser(),
                 new NuCardParser(), new BancolombiaCardParser(), new BancolombiaFundParser(),
-                new AccionesYValoresUnifiedParser()));
+                new AcciValUnifiedParser()));
     }
 
     public ImportStatementsServicePort importStatements() {
@@ -394,6 +404,10 @@ public final class ArqueoComposition {
 
     public GetBehaviourReportServicePort behaviourReport() {
         return behaviourReport;
+    }
+
+    public GetFinancialProfileServicePort financialProfile() {
+        return financialProfile;
     }
 
     public GetAuditReportServicePort auditReport() {

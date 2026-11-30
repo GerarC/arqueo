@@ -9,6 +9,7 @@ import io.github.gerarc.arqueo.domain.transfer.model.TransferMatchStatus;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferPair;
 import io.github.gerarc.arqueo.domain.transfer.spi.TransferMatchCommandPort;
 import io.github.gerarc.arqueo.domain.transfer.spi.TransferMatchQueryPort;
+import io.github.gerarc.arqueo.domain.transfer.utils.constants.TransferMatchConstants;
 import java.util.List;
 import java.util.Objects;
 import java.util.OptionalInt;
@@ -34,7 +35,7 @@ public final class DetectInternalTransfersUseCase implements DetectInternalTrans
                 queries.findExistingPairs());
         List<TransferMatch> matches = pairs.stream()
                 .map(pair -> new TransferMatch(UUID.randomUUID(), pair.outflowMovementId(),
-                        pair.inflowMovementId(), TransferMatch.RULE_SAME_DAY_SAME_AMOUNT,
+                        pair.inflowMovementId(), TransferMatchConstants.RULE_SAME_DAY_SAME_AMOUNT,
                         TransferMatchStatus.ACTIVE))
                 .toList();
         if (!matches.isEmpty()) {

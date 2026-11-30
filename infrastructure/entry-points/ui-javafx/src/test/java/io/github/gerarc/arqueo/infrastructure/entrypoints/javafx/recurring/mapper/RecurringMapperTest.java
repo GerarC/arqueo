@@ -8,8 +8,8 @@ import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model.ProjectionVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.viewmodel.RecurringVm;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Currency;
@@ -38,7 +38,7 @@ class RecurringMapperTest {
     void projectionsAreCutAtEachHorizonAndTheHorizonsAreTheThreeChoices() {
         RecurringVm vm = MAPPER.map(report(40, day -> "100"));
 
-        assertThat(vm.projections()).extracting(RecurringVm.ProjectionVm::horizonDays)
+        assertThat(vm.projections()).extracting(ProjectionVm::horizonDays)
                 .containsExactly(30, 60, 90);
         assertThat(vm.projections().get(0).points()).hasSize(30);
         assertThat(vm.projections().get(1).points()).hasSize(40);
@@ -50,8 +50,8 @@ class RecurringMapperTest {
         // Days 31 and 32 are negative: they fall outside the 30-day horizon.
         RecurringVm vm = MAPPER.map(report(40, day -> day == 31 || day == 32 ? "-50" : "100"));
 
-        RecurringVm.ProjectionVm thirty = vm.projections().get(0);
-        RecurringVm.ProjectionVm sixty = vm.projections().get(1);
+        ProjectionVm thirty = vm.projections().get(0);
+        ProjectionVm sixty = vm.projections().get(1);
         assertThat(thirty.minimum()).isEqualByComparingTo("100");
         assertThat(thirty.negativeDays()).isZero();
         assertThat(sixty.minimum()).isEqualByComparingTo("-50");

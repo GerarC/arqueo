@@ -3,8 +3,8 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.mapper
 import io.github.gerarc.arqueo.domain.movement.model.BalanceHistory;
 import io.github.gerarc.arqueo.domain.movement.model.BalancePoint;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.model.PointVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.viewmodel.BalanceVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.viewmodel.BalanceVm.PointVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import java.util.Comparator;

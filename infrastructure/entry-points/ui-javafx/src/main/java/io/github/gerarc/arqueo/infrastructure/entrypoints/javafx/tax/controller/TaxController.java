@@ -1,7 +1,9 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.controller;
 
-import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
-import io.github.gerarc.arqueo.uikit.component.organism.FramedWindow;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.utils.constants.TaxControllerConstants.FORM_WIDTH;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.utils.constants.TaxControllerConstants.HEIGHT;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.utils.constants.TaxControllerConstants.WIDTH;
+
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.tax.model.AddTaxEntryCommand;
 import io.github.gerarc.arqueo.domain.tax.model.ParameterStatus;
@@ -24,8 +26,11 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.T
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.TaxRowVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.TrmVm;
 import io.github.gerarc.arqueo.uikit.component.molecule.ToastHost;
-import io.github.gerarc.arqueo.uikit.component.organism.ColumnOption;
+import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
+import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
+import io.github.gerarc.arqueo.uikit.component.organism.FramedWindow;
+import io.github.gerarc.arqueo.uikit.component.organism.model.FramedWindowTexts;
 import io.github.gerarc.arqueo.uikit.theme.Theme;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import java.math.BigDecimal;
@@ -71,10 +76,6 @@ import javafx.util.StringConverter;
  * advice and not the official form. It does not block the main window.
  */
 public final class TaxController {
-
-    private static final double WIDTH = 1100;
-    private static final double HEIGHT = 700;
-    private static final double FORM_WIDTH = 330;
 
     private final Messages messages;
     private final TaxMapper mapper;
@@ -182,7 +183,7 @@ public final class TaxController {
         }
         created.setTitle(messages.get("tax.window.title"));
         Scene scene = new Scene(FramedWindow.frame(created, created.getTitle(), root,
-                new FramedWindow.Texts(messages.get("window.minimize"), messages.get("window.maximize"),
+                new FramedWindowTexts(messages.get("window.minimize"), messages.get("window.maximize"),
                         messages.get("window.restore"), messages.get("window.close"))), WIDTH, HEIGHT);
         Theme.apply(scene);
         created.setScene(scene);

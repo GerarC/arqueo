@@ -3,10 +3,10 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.presen
 import io.github.gerarc.arqueo.domain.account.api.UpdateAccountAliasServicePort;
 import io.github.gerarc.arqueo.domain.account.model.UpdateAccountAliasCommand;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.mapper.AccountLabelMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.model.UpdateAccountAliasPresenterView;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmodel.AliasUpdatedVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -15,18 +15,10 @@ import java.util.concurrent.Executor;
 /** Renames an account (sets or removes its alias) off the UI thread and reports the outcome to its view. */
 public final class UpdateAccountAliasPresenter {
 
-    /** What the screen must be able to show. */
-    public interface View {
-
-        void aliasUpdated(AliasUpdatedVm updated);
-
-        void aliasFailed(ErrorVm error);
-    }
-
     private final UpdateAccountAliasServicePort service;
     private final Executor background;
     private final Executor ui;
-    private View view;
+    private UpdateAccountAliasPresenterView view;
     private AccountLabelMapper mapper;
 
     public UpdateAccountAliasPresenter(UpdateAccountAliasServicePort service, Executor background, Executor ui) {
@@ -36,7 +28,7 @@ public final class UpdateAccountAliasPresenter {
     }
 
     /** Connects the (new) view; call again after the window is rebuilt, for instance on a language change. */
-    public void attach(View newView, AccountLabelMapper newMapper) {
+    public void attach(UpdateAccountAliasPresenterView newView, AccountLabelMapper newMapper) {
         this.view = Objects.requireNonNull(newView, "view");
         this.mapper = Objects.requireNonNull(newMapper, "mapper");
     }

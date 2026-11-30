@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.controller;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.utils.constants.SettingsControllerConstants.CONTROL_WIDTH;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.utils.constants.SettingsControllerConstants.GAP;
+
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.ThemePreference;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
@@ -22,9 +25,6 @@ import javafx.util.StringConverter;
  * They used to live in the top bar. A language change rebuilds the window, so this view only reports the choice.
  */
 public final class SettingsController {
-
-    private static final double GAP = 16;
-    private static final double CONTROL_WIDTH = 240;
 
     private final ScrollPane root;
 

@@ -1,23 +1,22 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.mapper;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.utils.constants.RecurringMapperConstants.HORIZONS;
+
 import io.github.gerarc.arqueo.domain.analytics.model.ProjectionPoint;
 import io.github.gerarc.arqueo.domain.analytics.model.RecurringPayment;
 import io.github.gerarc.arqueo.domain.analytics.model.RecurringReport;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model.PaymentVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model.PointVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model.ProjectionVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.viewmodel.RecurringVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.viewmodel.RecurringVm.PaymentVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.viewmodel.RecurringVm.PointVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.viewmodel.RecurringVm.ProjectionVm;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
 
 /** Turns a recurring report into the view model of the Recurring view. */
 public final class RecurringMapper {
-
-    /** The horizons the user can choose, in days. */
-    public static final List<Integer> HORIZONS = List.of(30, 60, 90);
 
     private final Messages messages;
     private final DisplayFormats formats;

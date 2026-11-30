@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.domain.audit.model;
 
+import static io.github.gerarc.arqueo.domain.audit.utils.constants.StatementCheckConstants.TOLERANCE;
+
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
@@ -27,9 +29,6 @@ import java.util.UUID;
 public record StatementCheck(UUID accountId, AccountKind kind, Currency currency, StatementPeriod period,
         String parserId, String sha256, Optional<BigDecimal> opening, BigDecimal closing, BigDecimal net,
         ReconciliationStatus reconciliation) {
-
-    /** Differences up to this amount are rounding noise. */
-    private static final BigDecimal TOLERANCE = new BigDecimal("0.01");
 
     public StatementCheck {
         Objects.requireNonNull(accountId, "accountId");

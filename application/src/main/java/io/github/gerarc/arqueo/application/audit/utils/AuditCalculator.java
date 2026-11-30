@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.application.audit.utils;
 
+import static io.github.gerarc.arqueo.application.audit.utils.constants.AuditCalculatorConstants.TOLERANCE;
+
 import io.github.gerarc.arqueo.domain.audit.model.BalanceJump;
 import io.github.gerarc.arqueo.domain.audit.model.DuplicateGroup;
 import io.github.gerarc.arqueo.domain.audit.model.StatementCheck;
@@ -7,6 +9,7 @@ import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -15,21 +18,23 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-/** Pure checks over the stored statements and their lines. */
+/**
+ * Pure checks over the stored statements and their lines.
+ */
 public final class AuditCalculator {
-
-    /** Printed balances that differ from the expected one by at most this amount are rounding noise. */
-    private static final BigDecimal TOLERANCE = new BigDecimal("0.01");
 
     private AuditCalculator() {
     }
 
-    /** The statements whose period overlaps the range, each with the net of its lines, newest first. */
+    /**
+     * The statements whose period overlaps the range, each with the net of its lines, newest first.
+     */
     public static List<StatementCheck> statementChecks(List<StatementOverview> overviews, List<StatementLine> lines,
-            DateRange range) {
+                                                       DateRange range) {
         Map<UUID, BigDecimal> net = new HashMap<>();
         for (StatementLine line : lines) {
             net.merge(line.statementId(), line.amount().amount(), BigDecimal::add);
@@ -53,34 +58,44 @@ public final class AuditCalculator {
     public static List<BalanceJump> balanceJumps(List<StatementLine> lines) {
         Map<UUID, List<StatementLine>> byStatement = new LinkedHashMap<>();
         for (StatementLine line : lines) {
-            byStatement.computeIfAbsent(line.statementId(), id -> new ArrayList<>()).add(line);
+            byStatement.computeIfAbsent(line.statementId(), _ -> new ArrayList<>()).add(line);
         }
         List<BalanceJump> jumps = new ArrayList<>();
         for (List<StatementLine> statement : byStatement.values()) {
             for (int i = 1; i < statement.size(); i++) {
-                StatementLine previous = statement.get(i - 1);
-                StatementLine current = statement.get(i);
-                if (previous.balanceAfter().isEmpty() || current.balanceAfter().isEmpty()) {
-                    continue;
-                }
-                Money before = previous.balanceAfter().get();
-                Money printed = current.balanceAfter().get();
-                if (!before.currency().equals(printed.currency())
-                        || !before.currency().equals(current.amount().currency())) {
-                    continue;
-                }
-                Money expected = before.plus(current.amount());
-                if (printed.minus(expected).amount().abs().compareTo(TOLERANCE) > 0) {
-                    jumps.add(new BalanceJump(current.accountId(), current.date(), current.description(), expected,
-                            printed));
-                }
+                jumpBetween(statement.get(i - 1), statement.get(i)).ifPresent(jumps::add);
             }
         }
         jumps.sort(Comparator.comparing(BalanceJump::date).reversed());
         return jumps;
     }
 
-    /** Distinct movements booked in the range that share account, date and amount, newest first. */
+    /**
+     * The jump between two consecutive lines, when both print a balance in the same currency and it does not add up.
+     */
+    private static Optional<BalanceJump> jumpBetween(StatementLine previous, StatementLine current) {
+        Optional<Money> beforeBalance = previous.balanceAfter();
+        Optional<Money> printedBalance = current.balanceAfter();
+        if (beforeBalance.isEmpty() || printedBalance.isEmpty()) {
+            return Optional.empty();
+        }
+        Money before = beforeBalance.get();
+        Money printed = printedBalance.get();
+        if (!before.currency().equals(printed.currency())
+                || !before.currency().equals(current.amount().currency())) {
+            return Optional.empty();
+        }
+        Money expected = before.plus(current.amount());
+        if (printed.minus(expected).amount().abs().compareTo(TOLERANCE) <= 0) {
+            return Optional.empty();
+        }
+        return Optional.of(new BalanceJump(current.accountId(), current.date(), current.description(), expected,
+                printed));
+    }
+
+    /**
+     * Distinct movements booked in the range that share account, date and amount, newest first.
+     */
     public static List<DuplicateGroup> duplicates(List<StatementLine> lines, DateRange range) {
         record Key(UUID accountId, java.time.LocalDate date, Money amount) {
         }
@@ -89,7 +104,7 @@ public final class AuditCalculator {
         for (StatementLine line : lines) {
             if (range.contains(line.date()) && seen.add(line.movementId())) {
                 groups.computeIfAbsent(new Key(line.accountId(), line.date(), line.amount()),
-                        key -> new ArrayList<>()).add(line);
+                        _ -> new ArrayList<>()).add(line);
             }
         }
         return groups.entrySet().stream()

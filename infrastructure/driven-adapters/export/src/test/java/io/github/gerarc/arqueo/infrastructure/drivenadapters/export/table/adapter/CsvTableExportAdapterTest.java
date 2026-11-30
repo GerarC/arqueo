@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.gerarc.arqueo.domain.export.exception.ExportException;
 import io.github.gerarc.arqueo.domain.export.model.TabularExport;
+import io.github.gerarc.arqueo.domain.export.utils.constants.ExportExceptionConstants;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -60,7 +61,7 @@ class CsvTableExportAdapterTest {
         assertThatThrownBy(() -> new CsvTableExportAdapter().write(directory.resolve("missing").resolve("x.csv"),
                 new TabularExport(List.of("A"), List.of())))
                 .isInstanceOfSatisfying(ExportException.class,
-                        e -> assertThat(e.code()).isEqualTo(ExportException.WRITE_FAILED));
+                        e -> assertThat(e.code()).isEqualTo(ExportExceptionConstants.WRITE_FAILED));
     }
 
     @Test

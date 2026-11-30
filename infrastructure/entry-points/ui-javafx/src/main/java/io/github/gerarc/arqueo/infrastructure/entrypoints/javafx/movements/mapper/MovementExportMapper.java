@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.mapper;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.utils.constants.MovementExportMapperConstants.FLAG_SEPARATOR;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.utils.constants.MovementExportMapperConstants.HASH_PREFIX;
+
 import io.github.gerarc.arqueo.domain.export.model.TabularExport;
 import io.github.gerarc.arqueo.domain.movement.model.MovementList;
 import io.github.gerarc.arqueo.domain.movement.model.MovementView;
@@ -17,9 +20,6 @@ import java.util.function.Function;
  * own locale is.
  */
 public final class MovementExportMapper {
-
-    private static final int HASH_PREFIX = 12;
-    private static final String FLAG_SEPARATOR = " | ";
 
     private final Messages messages;
     private final EnumLabels labels;

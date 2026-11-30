@@ -1,8 +1,15 @@
 package io.github.gerarc.arqueo.tools.fixtures;
 
+import static io.github.gerarc.arqueo.tools.fixtures.utils.constants.FixtureAnonymizerConstants.COMPACT_DATE;
+import static io.github.gerarc.arqueo.tools.fixtures.utils.constants.FixtureAnonymizerConstants.EMAIL;
+import static io.github.gerarc.arqueo.tools.fixtures.utils.constants.FixtureAnonymizerConstants.FAKE_EMAIL;
+import static io.github.gerarc.arqueo.tools.fixtures.utils.constants.FixtureAnonymizerConstants.LONG_DIGITS;
+
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
 import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
+import io.github.gerarc.arqueo.tools.fixtures.model.Replacement;
+import io.github.gerarc.arqueo.tools.fixtures.model.Result;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -26,20 +33,6 @@ import java.util.regex.Pattern;
  * Amounts, balances and descriptions are NOT touched: the result is for local use only, never for git.
  */
 public final class FixtureAnonymizer {
-
-    /** One replacement made, for the report. */
-    public record Replacement(String rule, String original, String replacement) {
-    }
-
-    /** The anonymized document and what was replaced. */
-    public record Result(ExtractedDocument document, List<Replacement> replacements) {
-    }
-
-    private static final Pattern EMAIL = Pattern.compile("[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+");
-    private static final Pattern LONG_DIGITS = Pattern.compile("\\d{7,}");
-    private static final Pattern COMPACT_DATE =
-            Pattern.compile("(?:19|20)\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])");
-    private static final String FAKE_EMAIL = "user@example.com";
 
     private final List<String> terms;
 

@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.utils.constants.CodeMessagesConstants.UNKNOWN_KEY;
+
 import java.util.Locale;
 import java.util.Map;
 
@@ -12,8 +14,6 @@ import java.util.Map;
  * {@code code.pdf.extraction.wrongPassword}. A code without text falls back to {@code code.unknown}.
  */
 public final class CodeMessages {
-
-    private static final String UNKNOWN_KEY = "code.unknown";
 
     private final Messages messages;
 

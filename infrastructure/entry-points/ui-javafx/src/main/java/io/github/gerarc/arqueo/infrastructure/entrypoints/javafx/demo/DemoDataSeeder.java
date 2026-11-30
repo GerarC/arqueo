@@ -1,12 +1,18 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.utils.constants.DemoDataSeederConstants.BANCOLOMBIA;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.utils.constants.DemoDataSeederConstants.COP;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.utils.constants.DemoDataSeederConstants.FIRST_ROW_LINE;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.utils.constants.DemoDataSeederConstants.NU;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.utils.constants.DemoDataSeederConstants.ROWS_PER_PAGE;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.utils.constants.DemoDataSeederConstants.SEED;
+
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
-import io.github.gerarc.arqueo.domain.account.model.Institution;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentImport;
-import io.github.gerarc.arqueo.domain.importing.model.ImportedStatement;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentRejection;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
+import io.github.gerarc.arqueo.domain.importing.model.ImportedStatement;
 import io.github.gerarc.arqueo.domain.importing.spi.DocumentCommandPort;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
@@ -20,8 +26,10 @@ import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.BancolombiaSavingsParser;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.NuAccountParser;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaSavingsParserConstants;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAccountParserConstants;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.model.Plan;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.model.Row;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -30,7 +38,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.Currency;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
@@ -47,13 +54,6 @@ import java.util.Random;
  * a balance, and two documents that were rejected.
  */
 public final class DemoDataSeeder {
-
-    private static final long SEED = 20260101L;
-    private static final Currency COP = Currency.getInstance("COP");
-    private static final Institution BANCOLOMBIA = new Institution("bancolombia");
-    private static final Institution NU = new Institution("nu");
-    private static final int ROWS_PER_PAGE = 35;
-    private static final int FIRST_ROW_LINE = 8;
 
     private final DocumentCommandPort commands;
     private final ClockPort clock;
@@ -225,7 +225,7 @@ public final class DemoDataSeeder {
 
     private Plan plan(Account account, String from, String to, boolean withBalances,
             ReconciliationStatus reconciliation, long openingShift) {
-        String parser = account.institution().equals(NU) ? NuAccountParser.ID : BancolombiaSavingsParser.ID;
+        String parser = account.institution().equals(NU) ? NuAccountParserConstants.ID : BancolombiaSavingsParserConstants.PARSER_ID;
         return new Plan(account, parser, LocalDate.parse(from), LocalDate.parse(to), withBalances, reconciliation,
                 openingShift);
     }
@@ -253,13 +253,5 @@ public final class DemoDataSeeder {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 is required by the Java platform", e);
         }
-    }
-
-    /** One statement to generate; {@code openingShift} breaks the chain with the previous closing balance. */
-    private record Plan(Account account, String parserId, LocalDate from, LocalDate to, boolean withBalances,
-            ReconciliationStatus reconciliation, long openingShift) {
-    }
-
-    private record Row(LocalDate date, long amount, TransactionType type, String description) {
     }
 }

@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * Numbers the lines of a document the way every parser must, so that the page and line stored in a
- * {@code SourceRef} can always be found again: lines are grouped with {@link LineGrouper#DEFAULT_Y_TOLERANCE}
+ * {@code SourceRef} can always be found again: lines are grouped with LineGrouper#DEFAULT_Y_TOLERANCE
  * and counted from 1 on each page.
  */
 public final class DocumentLines {

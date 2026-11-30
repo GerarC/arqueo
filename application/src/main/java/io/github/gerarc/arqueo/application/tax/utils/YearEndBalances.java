@@ -26,7 +26,7 @@ public final class YearEndBalances {
         LocalDate end = LocalDate.of(year, 12, 31);
         Map<String, List<StatementOverview>> ledgers = new LinkedHashMap<>();
         for (StatementOverview overview : overviews) {
-            ledgers.computeIfAbsent(overview.accountId() + "|" + overview.currency(), k -> new ArrayList<>())
+            ledgers.computeIfAbsent(overview.accountId() + "|" + overview.currency(), _ -> new ArrayList<>())
                     .add(overview);
         }
         List<LedgerBalance> result = new ArrayList<>();
@@ -52,11 +52,8 @@ public final class YearEndBalances {
         }
         Optional<StatementOverview> before = ledger.stream().filter(s -> s.period().to().isBefore(end))
                 .max(Comparator.comparing(s -> s.period().to()));
-        if (before.isPresent()) {
-            return Optional.of(closing(before.get(), false));
-        }
-        return ledger.stream().filter(s -> !s.period().from().isAfter(end)).findFirst()
-                .map(s -> closing(s, false));
+        return before.map(statementOverview -> closing(statementOverview, false)).or(() -> ledger.stream().filter(s -> !s.period().from().isAfter(end)).findFirst()
+                .map(s -> closing(s, false)));
     }
 
     private static int preferReconciled(StatementOverview s) {

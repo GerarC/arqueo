@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Arqueo">
+  <title>Arqueo</title>
+  <!-- Card: dark base, lighter body, lighter lower half -->
+  <rect x="6" y="62" width="460" height="436" rx="46" fill="#3a98b4"/>
+  <rect x="6" y="62" width="460" height="398" rx="46" fill="#48aac5"/>
+  <rect x="22" y="236" width="444" height="206" rx="34" fill="#62c3cf"/>
+  <rect x="334" y="228" width="132" height="104" rx="46" fill="#3d9db9"/>
+  <rect x="334" y="262" width="132" height="70" rx="30" fill="#52b3c8" opacity="0.6"/>
+
+  <!-- Tab on the right of the paper -->
+  <rect x="268" y="52" width="78" height="160" rx="30" fill="#66c3d3"/>
+  <rect x="268" y="36" width="74" height="66" rx="30" fill="#3a9ebf"/>
+
+  <!-- Paper -->
+  <rect x="30" y="36" width="250" height="52" rx="22" fill="#cdeef8"/>
+  <rect x="30" y="62" width="226" height="334" rx="16" fill="#f4fdfe"/>
+  <g stroke="#3a9ebd" stroke-width="10" stroke-linecap="round" fill="none">
+    <line x1="62" y1="90" x2="222" y2="90"/>
+    <line x1="62" y1="127" x2="232" y2="127"/>
+    <line x1="62" y1="156" x2="164" y2="156"/>
+    <line x1="62" y1="185" x2="190" y2="185"/>
+    <line x1="62" y1="212" x2="190" y2="212"/>
+  </g>
+
+  <!-- Chart card -->
+  <rect x="115" y="222" width="217" height="175" rx="12" fill="#c9edfb"/>
+  <rect x="126" y="233" width="195" height="153" rx="6" fill="#f6fcfe"/>
+  <rect x="158" y="302" width="18" height="54" rx="9" fill="#2f6ea0"/>
+  <rect x="190" y="285" width="18" height="71" rx="9" fill="#f7c647"/>
+  <rect x="222" y="265" width="18" height="91" rx="9" fill="#4dbdc5"/>
+  <rect x="248" y="251" width="18" height="105" rx="9" fill="#ef5b5b"/>
+
+  <!-- Coins -->
+  <circle cx="428" cy="82" r="62" fill="#fbc84a"/>
+  <circle cx="428" cy="82" r="40" fill="#fddf8b"/>
+  <circle cx="428" cy="82" r="15" fill="#ffffff" stroke="#f9b43c" stroke-width="5"/>
+  <circle cx="436" cy="232" r="50" fill="#ee5b58"/>
+  <rect x="412" y="227" width="48" height="12" rx="6" fill="#fbc84a"/>
+  <ellipse cx="436" cy="233" rx="13" ry="15" fill="#fbc84a"/>
+</svg>

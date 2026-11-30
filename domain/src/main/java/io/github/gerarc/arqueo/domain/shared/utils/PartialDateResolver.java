@@ -23,7 +23,7 @@ public final class PartialDateResolver {
             LocalDate candidate;
             try {
                 candidate = LocalDate.of(year, month, day);
-            } catch (DateTimeException e) {
+            } catch (DateTimeException _) {
                 continue; // e.g. 29/02 in a non-leap year
             }
             if (!candidate.isBefore(from) && !candidate.isAfter(to)) {

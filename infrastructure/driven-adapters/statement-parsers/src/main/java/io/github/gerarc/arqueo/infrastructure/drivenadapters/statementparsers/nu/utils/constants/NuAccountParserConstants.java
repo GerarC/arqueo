@@ -1,0 +1,98 @@
+package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants;
+
+import io.github.gerarc.arqueo.domain.account.model.Institution;
+import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.parser.NuAccountParser;
+
+import java.util.Currency;
+import java.util.regex.Pattern;
+
+/** Constants of {@link NuAccountParser}. */
+public final class NuAccountParserConstants {
+
+    private NuAccountParserConstants() {
+    }
+
+    public static final String ID = "nu-account";
+
+    public static final Institution INSTITUTION = new Institution("nu");
+
+    public static final Currency COP = Currency.getInstance("COP");
+
+    public static final Pattern DAY = Pattern.compile("\\d{1,2}");
+
+    public static final Pattern YEAR = Pattern.compile("\\d{4}");
+
+    public static final Pattern DIGITS = Pattern.compile("\\d+");
+
+    public static final Pattern PAGE_COUNTER = Pattern.compile("\\d+/\\d+");
+
+    // Literals printed in the Nu Colombia savings account statement; matched ignoring accents, case and spaces.
+    public static final String COMPANY = "Nu Colombia Compañía de Financiamiento";
+
+    public static final String SUMMARY_TITLE = "Resumen de tus movimientos";
+
+    public static final String OPENING_LABEL = "Tu dinero al inicio del mes";
+
+    public static final String CREDITS_LABEL = "Lo que entró a tu cuenta";
+
+    public static final String DEBITS_LABEL = "Lo que salió de tu cuenta";
+
+    public static final String TAX_LABEL = "Impuesto del 4x1000";
+
+    public static final String COSTS_LABEL = "Costos por retiro";
+
+    public static final String INTEREST_LABEL = "Rendimiento total de tu cuenta";
+
+    public static final String CLOSING_LABEL = "Tu dinero a final del mes";
+
+    public static final String ACCOUNT_NUMBER_LABEL = "Número de Cuenta";
+
+    public static final String PERIOD_LABEL = "Período";
+
+    public static final String MOVEMENTS_TITLE = "Movimientos";
+
+    public static final String INTEREST_NOTE = "Los rendimientos se pagan a diario";
+
+    public static final String FOOTER_START = "Nu Financiera";
+
+    public static final String KEY_COMPANY = TextNormalizer.key(COMPANY);
+
+    public static final String KEY_SUMMARY_TITLE = TextNormalizer.key(SUMMARY_TITLE);
+
+    public static final String KEY_OPENING = TextNormalizer.key(OPENING_LABEL);
+
+    public static final String KEY_TAX = TextNormalizer.key(TAX_LABEL);
+
+    public static final String KEY_INTEREST = TextNormalizer.key(INTEREST_LABEL);
+
+    public static final String KEY_MOVEMENTS_TITLE = TextNormalizer.key(MOVEMENTS_TITLE);
+
+    public static final String KEY_NO_MOVEMENTS =
+            TextNormalizer.key("No hiciste movimientos con tu Cuenta Nu este mes");
+
+    public static final String KEY_INTEREST_NOTE = TextNormalizer.key(INTEREST_NOTE);
+
+    public static final String KEY_FOOTER_START = TextNormalizer.key(FOOTER_START);
+
+    public static final String KEY_ACCOUNT_NUMBER = TextNormalizer.key(ACCOUNT_NUMBER_LABEL);
+
+    public static final String KEY_PERIOD = TextNormalizer.key(PERIOD_LABEL);
+
+    /** Words from this x belong to the right-hand block (the summary box) on the first page. */
+    public static final double SUMMARY_RIGHT_BLOCK_X = 290.0;
+
+    /** A day is printed to the left of this x, the month abbreviation to the left of {@link #MONTH_X_MAX}. */
+    public static final double DAY_X_MAX = 75.0;
+
+    public static final double MONTH_X_MAX = 110.0;
+
+    /** Descriptions start at this x or to its right. */
+    public static final double DESCRIPTION_X_MIN = 115.0;
+
+    /** Amounts are right-aligned: their right edge is at least this far to the right. */
+    public static final double AMOUNT_RIGHT_MIN = 480.0;
+
+    /** How far to the left of a label a value in its column may start. */
+    public static final double COLUMN_MARGIN = 8.0;
+}

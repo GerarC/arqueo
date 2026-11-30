@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.constants.ClassificationErrorsConstants.INVALID_CATEGORY;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.constants.ClassificationErrorsConstants.INVALID_RULE;
+
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
@@ -10,9 +13,6 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmode
  * {@link CodeMessages}.
  */
 public final class ClassificationErrors {
-
-    private static final String INVALID_RULE = "classification.invalidRule";
-    private static final String INVALID_CATEGORY = "classification.invalidCategory";
 
     private final Messages messages;
     private final CodeMessages codes;

@@ -9,12 +9,16 @@ import io.github.gerarc.arqueo.domain.coverage.model.AccountCoverage;
 import io.github.gerarc.arqueo.domain.coverage.model.BalanceBreak;
 import io.github.gerarc.arqueo.domain.coverage.model.CoverageReport;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.importing.model.AlreadyImported;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentOverview;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
-import io.github.gerarc.arqueo.domain.importing.model.FileImportResult;
-import io.github.gerarc.arqueo.domain.importing.model.FileImportResult.UnsupportedReason;
+import io.github.gerarc.arqueo.domain.importing.model.Failed;
 import io.github.gerarc.arqueo.domain.importing.model.ImportReport;
+import io.github.gerarc.arqueo.domain.importing.model.Imported;
+import io.github.gerarc.arqueo.domain.importing.model.Severity;
+import io.github.gerarc.arqueo.domain.importing.model.Unsupported;
+import io.github.gerarc.arqueo.domain.importing.model.UnsupportedReason;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import java.time.LocalDate;
@@ -38,10 +42,10 @@ class ImportReportFormatterTest {
 
     @Test
     void importedLineShowsParserAccountPeriodCountsAndWarnings() {
-        ImportReport report = new ImportReport(List.of(new FileImportResult.Imported(
+        ImportReport report = new ImportReport(List.of(new Imported(
                 SHA_IMPORTED, "bancolombia-savings", SAVINGS,
                 new StatementPeriod(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31)),
-                3, 1, List.of(new DocumentIssue(DocumentIssue.Severity.WARNING, "OVERLAP_MISMATCH", Map.of())))));
+                3, 1, List.of(new DocumentIssue(Severity.WARNING, "OVERLAP_MISMATCH", Map.of())))));
 
         assertThat(ImportReportFormatter.formatFiles(report)).containsExactly(
                 "#1 IMPORTED sha=abcdef012345 parser=bancolombia-savings account=bancolombia ****5678"
@@ -51,7 +55,7 @@ class ImportReportFormatterTest {
 
     @Test
     void importedLineWithoutWarningsShowsADash() {
-        ImportReport report = new ImportReport(List.of(new FileImportResult.Imported(
+        ImportReport report = new ImportReport(List.of(new Imported(
                 SHA_IMPORTED, "nu-account", SAVINGS,
                 new StatementPeriod(LocalDate.of(2026, 2, 1), LocalDate.of(2026, 2, 28)),
                 0, 0, List.of())));
@@ -63,7 +67,7 @@ class ImportReportFormatterTest {
 
     @Test
     void alreadyImportedLineShowsOnlyTheHashPrefix() {
-        ImportReport report = new ImportReport(List.of(new FileImportResult.AlreadyImported(SHA_ALREADY)));
+        ImportReport report = new ImportReport(List.of(new AlreadyImported(SHA_ALREADY)));
 
         assertThat(ImportReportFormatter.formatFiles(report))
                 .containsExactly("#1 ALREADY_IMPORTED sha=1234abcd5678");
@@ -71,7 +75,7 @@ class ImportReportFormatterTest {
 
     @Test
     void failedLineShowsCodeAndSortedParameters() {
-        ImportReport report = new ImportReport(List.of(new FileImportResult.Failed(
+        ImportReport report = new ImportReport(List.of(new Failed(
                 Optional.of(SHA_FAILED), "statement.NOT_RECONCILED",
                 Map.of("page", "3", "difference", "0.50", "attempt", "2"))));
 
@@ -81,7 +85,7 @@ class ImportReportFormatterTest {
 
     @Test
     void failedWithoutHashAndWithoutParametersShowsDashes() {
-        ImportReport report = new ImportReport(List.of(new FileImportResult.Failed(
+        ImportReport report = new ImportReport(List.of(new Failed(
                 Optional.empty(), "pdf.extraction.UNREADABLE_PDF", Map.of())));
 
         assertThat(ImportReportFormatter.formatFiles(report)).containsExactly(
@@ -91,8 +95,8 @@ class ImportReportFormatterTest {
     @Test
     void unsupportedLinesShowTheReason() {
         ImportReport report = new ImportReport(List.of(
-                new FileImportResult.Unsupported(Optional.of(SHA_UNSUPPORTED), UnsupportedReason.NO_PARSER),
-                new FileImportResult.Unsupported(Optional.empty(), UnsupportedReason.NOT_A_PDF)));
+                new Unsupported(Optional.of(SHA_UNSUPPORTED), UnsupportedReason.NO_PARSER),
+                new Unsupported(Optional.empty(), UnsupportedReason.NOT_A_PDF)));
 
         assertThat(ImportReportFormatter.formatFiles(report)).containsExactly(
                 "#1 UNSUPPORTED sha=0f0f0f0f0f0f reason=NO_PARSER",
@@ -102,9 +106,9 @@ class ImportReportFormatterTest {
     @Test
     void filesAreNumberedByTheirPositionInTheRun() {
         ImportReport report = new ImportReport(List.of(
-                new FileImportResult.AlreadyImported(SHA_ALREADY),
-                new FileImportResult.Unsupported(Optional.empty(), UnsupportedReason.NOT_A_PDF),
-                new FileImportResult.AlreadyImported(SHA_IMPORTED)));
+                new AlreadyImported(SHA_ALREADY),
+                new Unsupported(Optional.empty(), UnsupportedReason.NOT_A_PDF),
+                new AlreadyImported(SHA_IMPORTED)));
 
         assertThat(ImportReportFormatter.formatFiles(report)).extracting(line -> line.substring(0, line.indexOf(' ')))
                 .containsExactly("#1", "#2", "#3");
@@ -113,13 +117,13 @@ class ImportReportFormatterTest {
     @Test
     void totalsCountEachOutcome() {
         ImportReport report = new ImportReport(List.of(
-                new FileImportResult.Imported(SHA_IMPORTED, "bancolombia-savings", SAVINGS,
+                new Imported(SHA_IMPORTED, "bancolombia-savings", SAVINGS,
                         new StatementPeriod(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31)), 1, 0, List.of()),
-                new FileImportResult.AlreadyImported(SHA_ALREADY),
-                new FileImportResult.AlreadyImported(SHA_ALREADY),
-                new FileImportResult.Failed(Optional.of(SHA_FAILED), "pdf.extraction.WRONG_PASSWORD", Map.of()),
-                new FileImportResult.Unsupported(Optional.empty(), UnsupportedReason.NOT_A_PDF),
-                new FileImportResult.Unsupported(Optional.of(SHA_UNSUPPORTED), UnsupportedReason.NO_PARSER)));
+                new AlreadyImported(SHA_ALREADY),
+                new AlreadyImported(SHA_ALREADY),
+                new Failed(Optional.of(SHA_FAILED), "pdf.extraction.WRONG_PASSWORD", Map.of()),
+                new Unsupported(Optional.empty(), UnsupportedReason.NOT_A_PDF),
+                new Unsupported(Optional.of(SHA_UNSUPPORTED), UnsupportedReason.NO_PARSER)));
 
         assertThat(ImportReportFormatter.formatTotals(report)).containsExactly(
                 "Totals: files=6 imported=1 alreadyImported=2 failed=1 unsupported=2");
@@ -240,7 +244,7 @@ class ImportReportFormatterTest {
 
     @Test
     void parametersAreMaskedInKeysAndValues() {
-        ImportReport report = new ImportReport(List.of(new FileImportResult.Failed(
+        ImportReport report = new ImportReport(List.of(new Failed(
                 Optional.of(SHA_FAILED), "parse.BAD_ROW",
                 Map.of("row99999", "1234567", "page", "2"))));
 
@@ -251,9 +255,9 @@ class ImportReportFormatterTest {
     @Test
     void outputNeverCarriesFileNamesOrPaths() {
         ImportReport report = new ImportReport(List.of(
-                new FileImportResult.AlreadyImported(SHA_ALREADY),
-                new FileImportResult.Unsupported(Optional.empty(), UnsupportedReason.NOT_A_PDF),
-                new FileImportResult.Failed(Optional.of(SHA_FAILED), "pdf.extraction.UNREADABLE_PDF", Map.of())));
+                new AlreadyImported(SHA_ALREADY),
+                new Unsupported(Optional.empty(), UnsupportedReason.NOT_A_PDF),
+                new Failed(Optional.of(SHA_FAILED), "pdf.extraction.UNREADABLE_PDF", Map.of())));
 
         List<String> lines = ImportReportFormatter.formatFiles(report);
 

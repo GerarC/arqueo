@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
 import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
+import io.github.gerarc.arqueo.tools.fixtures.model.Replacement;
+import io.github.gerarc.arqueo.tools.fixtures.model.Result;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -21,25 +23,25 @@ class FixtureAnonymizerTest {
         return new ExtractedDocument("f".repeat(64), List.of(new PageContent(1, 612, 792, words)));
     }
 
-    private static List<String> texts(FixtureAnonymizer.Result result) {
+    private static List<String> texts(Result result) {
         return result.document().pages().get(0).words().stream().map(TextWord::text).toList();
     }
 
     @Test
     void replacesLongDigitRunsWithDifferentDigitsOfTheSameLength() {
-        FixtureAnonymizer.Result result = new FixtureAnonymizer(List.of())
+        Result result = new FixtureAnonymizer(List.of())
                 .anonymize(documentWith("12345678901", "1234567890", "123456"));
 
         List<String> texts = texts(result);
         assertThat(texts.get(0)).hasSize(11).matches("\\d+").isNotEqualTo("12345678901");
         assertThat(texts.get(1)).hasSize(10).matches("\\d+").isNotEqualTo("1234567890");
         assertThat(texts.get(2)).isEqualTo("123456");
-        assertThat(result.replacements()).extracting(FixtureAnonymizer.Replacement::rule).containsOnly("digits");
+        assertThat(result.replacements()).extracting(Replacement::rule).containsOnly("digits");
     }
 
     @Test
     void keepsAmountsAndDatesReadable() {
-        FixtureAnonymizer.Result result = new FixtureAnonymizer(List.of())
+        Result result = new FixtureAnonymizer(List.of())
                 .anonymize(documentWith("7,654,321.09", "20251031", "31/12", "-.02"));
 
         assertThat(texts(result)).containsExactly("7,654,321.09", "20251031", "31/12", "-.02");
@@ -48,7 +50,7 @@ class FixtureAnonymizerTest {
 
     @Test
     void replacesEmailAddresses() {
-        FixtureAnonymizer.Result result = new FixtureAnonymizer(List.of())
+        Result result = new FixtureAnonymizer(List.of())
                 .anonymize(documentWith("jane.doe@example.org"));
 
         assertThat(texts(result)).containsExactly("user@example.com");
@@ -57,7 +59,7 @@ class FixtureAnonymizerTest {
 
     @Test
     void replacesTermsIgnoringCaseInsideWordsAndKeepingLengthAndCase() {
-        FixtureAnonymizer.Result result = new FixtureAnonymizer(List.of("fulano", "Avenida Imaginaria", "  "))
+        Result result = new FixtureAnonymizer(List.of("fulano", "Avenida Imaginaria", "  "))
                 .anonymize(documentWith("FULANO", "Fulano", "FULANODETAL", "Avenida"));
 
         List<String> texts = texts(result);

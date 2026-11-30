@@ -1,5 +1,9 @@
 package io.github.gerarc.arqueo.application.movement.utils;
 
+import static io.github.gerarc.arqueo.application.movement.utils.constants.MovementListBuilderConstants.MAX_ROWS;
+
+import io.github.gerarc.arqueo.application.movement.model.Group;
+import io.github.gerarc.arqueo.application.movement.utils.constants.PrimarySourceOrderConstants;
 import io.github.gerarc.arqueo.domain.movement.model.MovementList;
 import io.github.gerarc.arqueo.domain.movement.model.MovementQuery;
 import io.github.gerarc.arqueo.domain.movement.model.MovementView;
@@ -16,15 +20,12 @@ import java.util.UUID;
  * Turns statement lines into the movements of a query. Pure.
  *
  * <p>Lines dated outside the range are dropped, the rest are grouped by movement, the primary source of
- * each movement is chosen by {@link PrimarySourceOrder}, the anomalies are found among all of them, the filter is
+ * each movement is chosen by {@link PrimarySourceOrderConstants}, the anomalies are found among all of them, the filter is
  * applied, the totals per currency are added up over everything the filter keeps and the result is sorted by date,
- * then primary file hash, then primary row. {@link #build} returns at most {@value #MAX_ROWS} rows;
+ * then primary file hash, then primary row. {@link #build} returns at most MAX_ROWS rows;
  * {@link #buildAll} returns every row (for an export).
  */
 public final class MovementListBuilder {
-
-    /** Upper bound of rows in one result; beyond it the result is marked truncated. */
-    public static final int MAX_ROWS = 5000;
 
     private MovementListBuilder() {
     }
@@ -43,13 +44,13 @@ public final class MovementListBuilder {
         for (StatementLine line : lines) {
             if (query.range().contains(line.date())
                     && query.accountId().map(id -> id.equals(line.accountId())).orElse(true)) {
-                byMovement.computeIfAbsent(line.movementId(), id -> new ArrayList<>()).add(line);
+                byMovement.computeIfAbsent(line.movementId(), _ -> new ArrayList<>()).add(line);
             }
         }
         List<Group> all = new ArrayList<>();
         for (List<StatementLine> sources : byMovement.values()) {
-            List<StatementLine> ordered = sources.stream().sorted(PrimarySourceOrder.COMPARATOR).toList();
-            StatementLine primary = ordered.get(0);
+            List<StatementLine> ordered = sources.stream().sorted(PrimarySourceOrderConstants.COMPARATOR).toList();
+            StatementLine primary = ordered.getFirst();
             MovementView view = new MovementView(primary.movementId(), primary.accountId(), primary.date(),
                     primary.amount(), primary.description(), primary.balanceAfter(),
                     ordered.stream().map(StatementLine::source).toList(), primary.type(), primary.internalTransfer(),
@@ -71,8 +72,5 @@ public final class MovementListBuilder {
         List<MovementView> rows = groups.stream().limit(maxRows).map(Group::view).toList();
         return new MovementList(rows, truncated,
                 MovementTotalsCalculator.of(groups.stream().map(Group::view).toList()));
-    }
-
-    private record Group(MovementView view, StatementLine primary) {
     }
 }

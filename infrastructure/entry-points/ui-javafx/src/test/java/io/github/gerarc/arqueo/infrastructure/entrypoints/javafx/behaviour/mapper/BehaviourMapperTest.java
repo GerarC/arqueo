@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.github.gerarc.arqueo.domain.analytics.model.BehaviourReport;
 import io.github.gerarc.arqueo.domain.analytics.model.DailySpend;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.model.HeatCellVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.model.YearVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.viewmodel.BehaviourVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
@@ -48,8 +50,8 @@ class BehaviourMapperTest {
 
         BehaviourVm vm = mapper.map(report);
 
-        assertThat(vm.years()).extracting(BehaviourVm.YearVm::year).containsExactly(2025, 2024);
-        assertThat(vm.years().get(0).cells()).extracting(BehaviourVm.HeatCellVm::date)
+        assertThat(vm.years()).extracting(YearVm::year).containsExactly(2025, 2024);
+        assertThat(vm.years().get(0).cells()).extracting(HeatCellVm::date)
                 .containsExactly(LocalDate.of(2025, 1, 2), LocalDate.of(2025, 1, 5));
         assertThat(vm.years().get(0).cells().get(0).level()).isEqualTo(4);
     }

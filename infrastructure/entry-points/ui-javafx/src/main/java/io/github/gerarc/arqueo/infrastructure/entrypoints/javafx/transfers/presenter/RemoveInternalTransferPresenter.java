@@ -3,7 +3,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.pres
 import io.github.gerarc.arqueo.domain.transfer.api.RemoveInternalTransferServicePort;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.model.RemoveInternalTransferPresenterView;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.Executor;
@@ -11,18 +11,10 @@ import java.util.concurrent.Executor;
 /** Removes one detected transfer off the UI thread and reports the outcome to its view. */
 public final class RemoveInternalTransferPresenter {
 
-    /** What the screen must be able to show. */
-    public interface View {
-
-        void transferRemoved(UUID matchId);
-
-        void removeFailed(ErrorVm error);
-    }
-
     private final RemoveInternalTransferServicePort service;
     private final Executor background;
     private final Executor ui;
-    private View view;
+    private RemoveInternalTransferPresenterView view;
 
     public RemoveInternalTransferPresenter(RemoveInternalTransferServicePort service, Executor background,
             Executor ui) {
@@ -32,7 +24,7 @@ public final class RemoveInternalTransferPresenter {
     }
 
     /** Connects the (new) view; call again after the window is rebuilt, for instance on a language change. */
-    public void attach(View newView) {
+    public void attach(RemoveInternalTransferPresenterView newView) {
         this.view = Objects.requireNonNull(newView, "view");
     }
 

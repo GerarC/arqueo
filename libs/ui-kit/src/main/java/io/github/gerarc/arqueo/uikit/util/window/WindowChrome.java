@@ -1,10 +1,15 @@
 package io.github.gerarc.arqueo.uikit.util.window;
 
+import static io.github.gerarc.arqueo.uikit.util.window.utils.constants.WindowChromeConstants.BORDER;
+import static io.github.gerarc.arqueo.uikit.util.window.utils.constants.WindowChromeConstants.INSTALLED;
+import static io.github.gerarc.arqueo.uikit.util.window.utils.constants.WindowChromeConstants.MAXIMIZED;
+import static io.github.gerarc.arqueo.uikit.util.window.utils.constants.WindowChromeConstants.NORMAL_BOUNDS;
+
+import io.github.gerarc.arqueo.uikit.util.window.model.ResizeEdges;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.event.Event;
 import javafx.geometry.Rectangle2D;
-import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.control.Control;
 import javafx.scene.control.Label;
@@ -21,15 +26,10 @@ import javafx.stage.WindowEvent;
  */
 public final class WindowChrome {
 
-    private static final String INSTALLED = "uk.window.chrome.installed";
-    private static final String MAXIMIZED = "uk.window.chrome.maximized";
-    private static final String NORMAL_BOUNDS = "uk.window.chrome.normalBounds";
-    private static final double BORDER = 6;
-
     private final Stage stage;
     private final Region root;
     private final Node dragArea;
-    private ResizeEdges edges = ResizeEdges.NONE;
+    private ResizeEdges edges = ResizeEdges.RESIZE_EDGES;
     private double pressScreenX;
     private double pressScreenY;
     private Rectangle2D pressBounds;
@@ -145,7 +145,7 @@ public final class WindowChrome {
 
     private void released(MouseEvent event) {
         boolean wasResizing = !edges.none();
-        edges = ResizeEdges.NONE;
+        edges = ResizeEdges.RESIZE_EDGES;
         dragging = false;
         if (wasResizing) {
             event.consume();
@@ -212,40 +212,5 @@ public final class WindowChrome {
             }
         }
         return false;
-    }
-
-    private record ResizeEdges(boolean north, boolean south, boolean west, boolean east) {
-
-        static final ResizeEdges NONE = new ResizeEdges(false, false, false, false);
-
-        /** True when no edge is hit. Compared by content: edgesAt() builds a new record on every event. */
-        boolean none() {
-            return !(north || south || west || east);
-        }
-
-        Cursor cursor() {
-            if (north && west) {
-                return Cursor.NW_RESIZE;
-            }
-            if (north && east) {
-                return Cursor.NE_RESIZE;
-            }
-            if (south && west) {
-                return Cursor.SW_RESIZE;
-            }
-            if (south && east) {
-                return Cursor.SE_RESIZE;
-            }
-            if (north) {
-                return Cursor.N_RESIZE;
-            }
-            if (south) {
-                return Cursor.S_RESIZE;
-            }
-            if (west) {
-                return Cursor.W_RESIZE;
-            }
-            return east ? Cursor.E_RESIZE : null;
-        }
     }
 }

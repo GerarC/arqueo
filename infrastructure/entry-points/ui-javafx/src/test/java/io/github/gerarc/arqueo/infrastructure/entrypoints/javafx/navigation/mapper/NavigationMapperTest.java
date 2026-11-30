@@ -11,11 +11,11 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.mapper.
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode.AccountNode;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode.InstitutionNode;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode.YearNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.AccountNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.InstitutionNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.YearNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavigationVm;
-import io.github.gerarc.arqueo.uikit.component.organism.GenericTree.RowContent;
+import io.github.gerarc.arqueo.uikit.component.organism.model.RowContent;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import java.util.List;
 import java.util.Optional;

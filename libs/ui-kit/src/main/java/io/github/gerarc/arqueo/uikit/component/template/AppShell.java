@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.uikit.component.template;
 
+import static io.github.gerarc.arqueo.uikit.component.template.utils.constants.AppShellConstants.DEFAULT_LEFT_WIDTH;
+import static io.github.gerarc.arqueo.uikit.component.template.utils.constants.AppShellConstants.DEFAULT_RIGHT_WIDTH;
+
 import java.util.ArrayList;
 import java.util.List;
 import javafx.application.Platform;
@@ -17,9 +20,6 @@ import javafx.scene.layout.Region;
  * side panel without a rail simply disappears when collapsed.
  */
 public final class AppShell extends BorderPane {
-
-    private static final double DEFAULT_LEFT_WIDTH = 272;
-    private static final double DEFAULT_RIGHT_WIDTH = 320;
 
     private final BooleanProperty leftExpanded = new SimpleBooleanProperty(this, "leftExpanded", true);
     private final BooleanProperty rightExpanded = new SimpleBooleanProperty(this, "rightExpanded", true);
@@ -65,9 +65,9 @@ public final class AppShell extends BorderPane {
         if (right != null) {
             SplitPane.setResizableWithParent(right, false);
         }
-        leftExpanded.addListener((observable, previous, now) -> rebuild());
-        rightExpanded.addListener((observable, previous, now) -> rebuild());
-        split.widthProperty().addListener((observable, previous, width) -> {
+        leftExpanded.addListener((_, _, _) -> rebuild());
+        rightExpanded.addListener((_, _, _) -> rebuild());
+        split.widthProperty().addListener((_, previous, width) -> {
             if (previous.doubleValue() <= 0 && width.doubleValue() > 0) {
                 placeDividers();
             }
@@ -104,7 +104,7 @@ public final class AppShell extends BorderPane {
         setRight(right != null && !showRight ? rightRail : null);
         for (int i = 0; i < split.getDividers().size(); i++) {
             int index = i;
-            split.getDividers().get(i).positionProperty().addListener((observable, previous, position) -> {
+            split.getDividers().get(i).positionProperty().addListener((_, _, position) -> {
                 if (!placing) {
                     dragged(index, position.doubleValue());
                 }

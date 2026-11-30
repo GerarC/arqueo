@@ -1,12 +1,12 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.utils.constants.ThemePreferenceConstants.KEY;
+
 import io.github.gerarc.arqueo.uikit.theme.ThemeVariant;
 import java.util.prefs.Preferences;
 
 /** Remembers the colour theme the user chose, with {@link Preferences} (a UI preference, not application data). */
 public final class ThemePreference {
-
-    private static final String KEY = "theme";
 
     private final Preferences node = Preferences.userNodeForPackage(ThemePreference.class);
 

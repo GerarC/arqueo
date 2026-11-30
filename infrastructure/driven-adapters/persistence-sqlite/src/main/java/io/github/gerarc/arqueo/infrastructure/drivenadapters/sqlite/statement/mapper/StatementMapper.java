@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.mapper;
 
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.utils.constants.StatementMapperConstants.FUND_DECIMALS;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.utils.constants.StatementMapperConstants.NO_CURRENCY;
+
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
@@ -49,19 +52,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
 /** Maps statements between the domain and the statement tables. Account, card, fund and portfolio statements. */
 public final class StatementMapper {
-
-    /** ISO 4217 code for "no currency", the currency column of figures that are numbers and not money. */
-    private static final String NO_CURRENCY = "XXX";
-
-    /** The fund figures that are numbers, not money. */
-    private static final Set<String> FUND_DECIMALS = Set.of(FigureNames.FUND_UNIT_VALUE,
-            FigureNames.FUND_OPENING_UNITS, FigureNames.FUND_CLOSING_UNITS, FigureNames.FUND_NET_RETURN_PERCENT,
-            FigureNames.FUND_ANNUAL_FEE_PERCENT);
 
     /** Builds the rows to write for an imported document, one set per statement, in ordinal order. */
     public List<StatementRows> toRows(DocumentImport imported) {

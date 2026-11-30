@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.utils.constants.LayoutPreferenceConstants.LEFT_KEY;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.utils.constants.LayoutPreferenceConstants.RIGHT_KEY;
+
 import java.util.Optional;
 import java.util.prefs.BackingStoreException;
 import java.util.prefs.Preferences;
@@ -9,9 +12,6 @@ import java.util.prefs.Preferences;
  * application data). A value that was never saved is empty, so the window can pick a default for its size.
  */
 public final class LayoutPreference {
-
-    private static final String LEFT_KEY = "layout.leftExpanded";
-    private static final String RIGHT_KEY = "layout.rightExpanded";
 
     private final Preferences node;
 

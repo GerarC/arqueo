@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.utils.constants.DisplayFormatsConstants.COLOMBIA;
+
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import java.text.NumberFormat;
 import java.time.LocalDate;
@@ -14,8 +16,6 @@ import java.util.Locale;
  * for that language (es-CO for Spanish, en-US for English), so Colombian pesos read the way the user expects.
  */
 public final class DisplayFormats {
-
-    private static final Locale COLOMBIA = Locale.forLanguageTag("es-CO");
 
     private final Locale formatLocale;
     private final DateTimeFormatter dateFormatter;

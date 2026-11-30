@@ -1,18 +1,25 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.controller;
 
-import io.github.gerarc.arqueo.uikit.component.organism.FramedWindow;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.utils.constants.InternalTransfersControllerConstants.HEIGHT;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.utils.constants.InternalTransfersControllerConstants.WIDTH;
+
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.mapper.InternalTransferMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.model.DetectInternalTransfersPresenterView;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.model.ListInternalTransfersPresenterView;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.model.RemoveInternalTransferPresenterView;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.presenter.DetectInternalTransfersPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.presenter.ListInternalTransfersPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.presenter.RemoveInternalTransferPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.viewmodel.DetectionVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.viewmodel.InternalTransferVm;
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
-import io.github.gerarc.arqueo.uikit.component.organism.ColumnOption;
+import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
+import io.github.gerarc.arqueo.uikit.component.organism.FramedWindow;
+import io.github.gerarc.arqueo.uikit.component.organism.model.FramedWindowTexts;
 import io.github.gerarc.arqueo.uikit.theme.Theme;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import java.util.List;
@@ -34,11 +41,8 @@ import javafx.stage.Window;
  * The "Internal transfers" window: the rule in one sentence, a "Detect now" button, the list of detected transfers
  * with a "Remove" button per row and a status line. It does not block the main window.
  */
-public final class InternalTransfersController implements ListInternalTransfersPresenter.View,
-        DetectInternalTransfersPresenter.View, RemoveInternalTransferPresenter.View {
-
-    private static final double WIDTH = 1100;
-    private static final double HEIGHT = 520;
+public final class InternalTransfersController implements ListInternalTransfersPresenterView,
+        DetectInternalTransfersPresenterView, RemoveInternalTransferPresenterView {
 
     private final Messages messages;
     private final CodeMessages codes;
@@ -119,7 +123,7 @@ public final class InternalTransfersController implements ListInternalTransfersP
         }
         created.setTitle(messages.get("transfers.window.title"));
         Scene scene = new Scene(FramedWindow.frame(created, created.getTitle(), content,
-                new FramedWindow.Texts(messages.get("window.minimize"), messages.get("window.maximize"),
+                new FramedWindowTexts(messages.get("window.minimize"), messages.get("window.maximize"),
                         messages.get("window.restore"), messages.get("window.close"))), WIDTH, HEIGHT);
         // The window follows the application theme live.
         Theme.apply(scene);

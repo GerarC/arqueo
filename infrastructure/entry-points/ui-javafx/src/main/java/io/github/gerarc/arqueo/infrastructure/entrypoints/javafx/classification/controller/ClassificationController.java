@@ -1,7 +1,9 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.controller;
 
-import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
-import io.github.gerarc.arqueo.uikit.component.organism.FramedWindow;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.constants.ClassificationControllerConstants.HEIGHT;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.constants.ClassificationControllerConstants.MAX_CATEGORY_NAME;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.constants.ClassificationControllerConstants.WIDTH;
+
 import io.github.gerarc.arqueo.domain.classification.model.CategoryKind;
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationRule;
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationRuleDraft;
@@ -12,6 +14,7 @@ import io.github.gerarc.arqueo.domain.classification.model.UpdateClassificationR
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.CategoryNames;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.ClassificationErrors;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.ClassificationMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.model.Submitter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.presenter.ClassificationPresenters;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.viewmodel.CategoryVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.viewmodel.RuleVm;
@@ -22,8 +25,11 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmode
 import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.component.molecule.ToastHost;
-import io.github.gerarc.arqueo.uikit.component.organism.ColumnOption;
+import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
+import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
+import io.github.gerarc.arqueo.uikit.component.organism.FramedWindow;
+import io.github.gerarc.arqueo.uikit.component.organism.model.FramedWindowTexts;
 import io.github.gerarc.arqueo.uikit.theme.Theme;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import java.util.ArrayList;
@@ -60,10 +66,6 @@ import javafx.util.StringConverter;
  * dashboard reloads what it shows.
  */
 public final class ClassificationController {
-
-    private static final double WIDTH = 1100;
-    private static final double HEIGHT = 560;
-    private static final int MAX_CATEGORY_NAME = 60;
 
     private final Messages messages;
     private final EnumLabels labels;
@@ -171,7 +173,7 @@ public final class ClassificationController {
         }
         created.setTitle(messages.get("classification.window.title"));
         Scene scene = new Scene(FramedWindow.frame(created, created.getTitle(), root,
-                new FramedWindow.Texts(messages.get("window.minimize"), messages.get("window.maximize"),
+                new FramedWindowTexts(messages.get("window.minimize"), messages.get("window.maximize"),
                         messages.get("window.restore"), messages.get("window.close"))), WIDTH, HEIGHT);
         // The window follows the application theme live.
         Theme.apply(scene);
@@ -250,7 +252,7 @@ public final class ClassificationController {
                         error -> fail.accept(errors.describe(error))));
     }
 
-    private void showRuleDialog(boolean editing, ClassificationRuleDraft draft, RuleDialog.Submitter submitter) {
+    private void showRuleDialog(boolean editing, ClassificationRuleDraft draft, Submitter submitter) {
         if (stage == null) {
             stage = buildStage();
         }

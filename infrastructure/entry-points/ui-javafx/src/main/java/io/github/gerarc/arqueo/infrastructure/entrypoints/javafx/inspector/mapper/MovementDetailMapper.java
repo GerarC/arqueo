@@ -1,21 +1,21 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.mapper;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.utils.constants.MovementDetailMapperConstants.HASH_PREFIX;
+
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDetail;
 import io.github.gerarc.arqueo.domain.movement.model.MovementSourceDetail;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.model.SourceVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.viewmodel.MovementDetailVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.viewmodel.MovementDetailVm.SourceVm;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 
 /** Turns the detail of a movement into the view model of the inspector. */
 public final class MovementDetailMapper {
-
-    private static final int HASH_PREFIX = 10;
 
     private final Messages messages;
     private final DisplayFormats formats;

@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.uikit.component.molecule;
 
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.ChipConstants.REMOVE_SYMBOL;
+
 import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -8,8 +10,6 @@ import javafx.scene.layout.HBox;
 
 /** A small rounded tag with a text and a button that removes it. The texts are already translated. */
 public final class Chip extends HBox {
-
-    private static final String REMOVE_SYMBOL = "×";
 
     /**
      * @param text          what the chip says

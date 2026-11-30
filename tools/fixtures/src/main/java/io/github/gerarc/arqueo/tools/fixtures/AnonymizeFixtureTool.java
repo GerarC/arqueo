@@ -1,12 +1,18 @@
 package io.github.gerarc.arqueo.tools.fixtures;
 
+import static io.github.gerarc.arqueo.tools.fixtures.utils.constants.AnonymizeFixtureToolConstants.DEFAULT_TERMS;
+import static io.github.gerarc.arqueo.tools.fixtures.utils.constants.AnonymizeFixtureToolConstants.LOCAL_FOLDER;
+
 import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionException;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.adapter.PdfBoxTextExtractor;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter.ChainedPdfPasswordProvider;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter.ConsolePasswordPrompter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.utils.helpers.ConsolePasswordPrompter;
+import io.github.gerarc.arqueo.tools.fixtures.model.Options;
+import io.github.gerarc.arqueo.tools.fixtures.model.Replacement;
+import io.github.gerarc.arqueo.tools.fixtures.model.Result;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
@@ -14,7 +20,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -27,9 +32,6 @@ import java.util.TreeMap;
  * written to a file.
  */
 public final class AnonymizeFixtureTool {
-
-    private static final Path LOCAL_FOLDER = Path.of("local-examples");
-    private static final Path DEFAULT_TERMS = LOCAL_FOLDER.resolve("anonymize-terms.txt");
 
     private AnonymizeFixtureTool() {
     }
@@ -67,7 +69,7 @@ public final class AnonymizeFixtureTool {
             return;
         }
 
-        FixtureAnonymizer.Result result = new FixtureAnonymizer(terms).anonymize(extracted);
+        Result result = new FixtureAnonymizer(terms).anonymize(extracted);
         Files.createDirectories(target.toAbsolutePath().getParent());
         FixtureJson.write(result.document(), target);
 
@@ -77,11 +79,11 @@ public final class AnonymizeFixtureTool {
         report(out, result.replacements(), options.hideOriginals());
     }
 
-    private static void report(PrintStream out, List<FixtureAnonymizer.Replacement> replacements, boolean hide) {
+    private static void report(PrintStream out, List<Replacement> replacements, boolean hide) {
         Map<String, Integer> perRule = new TreeMap<>();
         replacements.forEach(r -> perRule.merge(r.rule(), 1, Integer::sum));
         out.println("Replacements by rule: " + (perRule.isEmpty() ? "none" : perRule));
-        for (FixtureAnonymizer.Replacement r : replacements) {
+        for (Replacement r : replacements) {
             String original = hide ? "*".repeat(r.original().length()) : r.original();
             out.println("  [" + r.rule() + "] " + original + " -> " + r.replacement());
         }
@@ -110,41 +112,5 @@ public final class AnonymizeFixtureTool {
 
     private static boolean isInsideLocalFolder(Path target) {
         return target.toAbsolutePath().normalize().startsWith(LOCAL_FOLDER.toAbsolutePath().normalize());
-    }
-
-    record Options(Path pdf, Path terms, Path out, boolean hideOriginals, boolean allowOutside) {
-
-        static Options parse(String[] args) {
-            Path pdf = null;
-            Path terms = DEFAULT_TERMS;
-            Path out = null;
-            boolean hide = false;
-            boolean allowOutside = false;
-            for (int i = 0; i < args.length; i++) {
-                switch (args[i].toLowerCase(Locale.ROOT)) {
-                    case "--terms" -> terms = Path.of(valueAfter(args, i++));
-                    case "--out" -> out = Path.of(valueAfter(args, i++));
-                    case "--hide-originals" -> hide = true;
-                    case "--allow-outside" -> allowOutside = true;
-                    default -> {
-                        if (args[i].startsWith("--") || pdf != null) {
-                            throw new IllegalArgumentException("Unexpected argument: " + args[i]);
-                        }
-                        pdf = Path.of(args[i]);
-                    }
-                }
-            }
-            if (pdf == null) {
-                throw new IllegalArgumentException("Missing PDF file argument");
-            }
-            return new Options(pdf, terms, out, hide, allowOutside);
-        }
-
-        private static String valueAfter(String[] args, int index) {
-            if (index + 1 >= args.length) {
-                throw new IllegalArgumentException("Missing value after " + args[index]);
-            }
-            return args[index + 1];
-        }
     }
 }

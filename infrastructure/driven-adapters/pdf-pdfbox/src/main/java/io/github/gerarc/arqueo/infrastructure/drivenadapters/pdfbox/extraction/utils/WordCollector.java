@@ -81,7 +81,7 @@ public final class WordCollector extends PDFTextStripper {
     }
 
     private void flush(StringBuilder word, TextPosition first, TextPosition last, double height) {
-        if (word.length() == 0 || first == null || last == null) {
+        if (word.isEmpty() || first == null || last == null) {
             return;
         }
         double x = first.getXDirAdj();

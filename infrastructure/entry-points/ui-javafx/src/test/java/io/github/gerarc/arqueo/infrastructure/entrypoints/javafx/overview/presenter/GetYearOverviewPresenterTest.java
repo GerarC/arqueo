@@ -12,6 +12,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.mapper.YearOverviewMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.viewmodel.YearOverviewVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import java.time.Clock;
@@ -29,7 +30,7 @@ class GetYearOverviewPresenterTest {
 
     private static final Clock NOW = Clock.fixed(Instant.parse("2026-11-28T12:00:00Z"), ZoneOffset.UTC);
 
-    private static final class FakeView implements GetYearOverviewPresenter.View {
+    private static final class FakeView implements View {
         int loadings;
         final List<YearOverviewVm> shown = new ArrayList<>();
         final List<ErrorVm> errors = new ArrayList<>();

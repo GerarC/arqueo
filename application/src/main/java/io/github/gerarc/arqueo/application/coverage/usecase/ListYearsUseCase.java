@@ -1,7 +1,8 @@
 package io.github.gerarc.arqueo.application.coverage.usecase;
 
+import static io.github.gerarc.arqueo.application.coverage.utils.constants.ListYearsUseCaseConstants.BY_ACCOUNT;
+
 import io.github.gerarc.arqueo.application.coverage.utils.YearMembership;
-import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountSummary;
 import io.github.gerarc.arqueo.domain.account.spi.AccountQueryPort;
 import io.github.gerarc.arqueo.domain.coverage.api.ListYearsServicePort;
@@ -19,12 +20,6 @@ import java.util.UUID;
 /** Lists the years that have stored statements, newest first, with the accounts of each year. */
 public final class ListYearsUseCase implements ListYearsServicePort {
 
-    private static final Comparator<Account> BY_ACCOUNT = Comparator
-            .comparing((Account a) -> a.institution().code())
-            .thenComparing(a -> a.kind().name())
-            .thenComparing(Account::last4)
-            .thenComparing(Account::numberHash);
-
     private final StatementQueryPort statements;
 
     private final AccountQueryPort accounts;
@@ -41,7 +36,7 @@ public final class ListYearsUseCase implements ListYearsServicePort {
         Map<Integer, Map<UUID, AccountSummary>> byYear = new TreeMap<>(Comparator.reverseOrder());
         for (StatementOverview statement : statements.findOverviews()) {
             for (int year : YearMembership.yearsOf(statement.period())) {
-                byYear.computeIfAbsent(year, y -> new LinkedHashMap<>())
+                byYear.computeIfAbsent(year, _ -> new LinkedHashMap<>())
                         .putIfAbsent(statement.accountId(),
                                 new AccountSummary(statement.accountId(), statement.account(),
                                         Optional.ofNullable(aliases.get(statement.accountId())),

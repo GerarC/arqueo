@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.domain.shared.utils;
 
+import static io.github.gerarc.arqueo.domain.shared.utils.constants.FactIdsConstants.SEPARATOR;
+
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
@@ -10,8 +12,6 @@ import java.util.UUID;
  * the id is a name-based UUID over a canonical key string (UTF-8).
  */
 public final class FactIds {
-
-    private static final char SEPARATOR = '\u001f';
 
     private FactIds() {
     }

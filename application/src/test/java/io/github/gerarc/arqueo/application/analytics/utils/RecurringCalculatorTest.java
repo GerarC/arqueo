@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.application.analytics.utils;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.analytics.model.RecurringReport;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
@@ -61,7 +62,7 @@ class RecurringCalculatorTest {
                 row("2025-01-05", "-100", "RENT"), row("2025-02-04", "-100", "RENT")), cop("1000"));
 
         // Cadence 30 days, last on 2025-02-04, 90 days end on 2025-05-05: it comes back on 03-06, 04-05 and 05-05.
-        assertThat(report.projection()).hasSize(RecurringCalculator.PROJECTION_DAYS);
+        assertThat(report.projection()).hasSize(RecurringCalculatorConstants.PROJECTION_DAYS);
         assertThat(report.projection().getLast().balance().amount()).isEqualByComparingTo("700");
         assertThat(report.projection().getFirst().balance().amount()).isEqualByComparingTo("1000");
     }

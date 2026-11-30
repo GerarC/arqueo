@@ -1,19 +1,17 @@
 package io.github.gerarc.arqueo.domain.importing.utils;
 
+import static io.github.gerarc.arqueo.domain.importing.utils.constants.FailureParamsConstants.DRIVE_PATH;
+import static io.github.gerarc.arqueo.domain.importing.utils.constants.FailureParamsConstants.FILE_KEYS;
+
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.TreeMap;
-import java.util.regex.Pattern;
 
 /**
  * Removes from failure parameters anything that identifies a file on the user's disk, so it is never
  * stored or shown: parameters named like a file or path, and values that look like a path.
  */
 public final class FailureParams {
-
-    private static final Set<String> FILE_KEYS = Set.of("filename", "path", "file");
-    private static final Pattern DRIVE_PATH = Pattern.compile("^[A-Za-z]:[\\\\/].*");
 
     private FailureParams() {
     }

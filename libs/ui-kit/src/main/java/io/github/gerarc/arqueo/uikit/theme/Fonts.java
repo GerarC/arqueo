@@ -1,18 +1,14 @@
 package io.github.gerarc.arqueo.uikit.theme;
 
+import static io.github.gerarc.arqueo.uikit.theme.utils.constants.FontsConstants.DEFAULT_SIZE;
+import static io.github.gerarc.arqueo.uikit.theme.utils.constants.FontsConstants.FILES;
+
 import java.io.IOException;
 import java.io.InputStream;
 import javafx.scene.text.Font;
 
 /** Loads the bundled static TTF fonts once; when one cannot be loaded the system fonts are used. */
-final class Fonts {
-
-    private static final String[] FILES = {
-        "PlusJakartaSans-Regular.ttf", "PlusJakartaSans-Medium.ttf",
-        "PlusJakartaSans-SemiBold.ttf", "PlusJakartaSans-Bold.ttf",
-        "JetBrainsMono-Regular.ttf", "JetBrainsMono-Medium.ttf", "JetBrainsMono-Bold.ttf"
-    };
-    private static final double DEFAULT_SIZE = 12;
+public final class Fonts {
 
     private static boolean loaded;
 
@@ -29,7 +25,7 @@ final class Fonts {
                 if (in != null) {
                     Font.loadFont(in, DEFAULT_SIZE);
                 }
-            } catch (IOException | RuntimeException ignored) {
+            } catch (IOException | RuntimeException _) {
                 // The system font is used instead.
             }
         }

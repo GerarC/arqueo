@@ -7,15 +7,16 @@ import io.github.gerarc.arqueo.domain.analytics.model.KindVolume;
 import io.github.gerarc.arqueo.domain.analytics.model.MonthlyFlow;
 import io.github.gerarc.arqueo.domain.analytics.model.RankedMovement;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryReport;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmodel.SummaryVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmodel.SummaryVm.DayVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmodel.SummaryVm.KindVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmodel.SummaryVm.MonthVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmodel.SummaryVm.PointVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmodel.SummaryVm.PositionVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmodel.SummaryVm.RankedVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.DayVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.InsightsVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.KindVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.MonthVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.PointVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.PositionVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.RankedVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmodel.SummaryVm;
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -49,7 +50,7 @@ public final class SummaryMapper {
                 report.topOutflows().stream().map(this::ranked).toList(),
                 report.topInflows().stream().map(this::ranked).toList(),
                 report.volumeByKind().stream().map(this::kind).toList(),
-                new SummaryVm.InsightsVm(percent(report.savingsRate()), percent(report.incomeChange()),
+                new InsightsVm(percent(report.savingsRate()), percent(report.incomeChange()),
                         percent(report.expenseChange()), percent(report.netChange())));
     }
 

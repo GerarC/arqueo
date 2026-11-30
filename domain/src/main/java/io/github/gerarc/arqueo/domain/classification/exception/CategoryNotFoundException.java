@@ -7,8 +7,6 @@ import java.util.UUID;
 /** The category the request refers to does not exist. */
 public class CategoryNotFoundException extends DomainException {
 
-    private static final long serialVersionUID = 1L;
-
     public CategoryNotFoundException(UUID categoryId) {
         super("classification.categoryNotFound", Map.of("categoryId", categoryId.toString()));
     }

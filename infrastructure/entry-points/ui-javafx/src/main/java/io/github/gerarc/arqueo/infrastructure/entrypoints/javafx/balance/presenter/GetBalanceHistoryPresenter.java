@@ -4,10 +4,9 @@ import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.api.GetBalanceHistoryServicePort;
 import io.github.gerarc.arqueo.domain.movement.model.BalanceHistory;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.mapper.BalanceMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.viewmodel.BalanceVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
@@ -16,17 +15,6 @@ import java.util.concurrent.Executor;
 
 /** Loads the balance history of one account (one per currency) over one calendar year off the UI thread and keeps the last answer. */
 public final class GetBalanceHistoryPresenter {
-
-    /** What the screen must be able to show. */
-    public interface View {
-
-        void showLoading();
-
-        /** One chart per currency of the account; never empty (one chart means a single-currency account). */
-        void showBalances(List<BalanceVm> balances);
-
-        void showError(ErrorVm error);
-    }
 
     private final GetBalanceHistoryServicePort service;
     private final Executor background;

@@ -1,14 +1,19 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.controller;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.utils.constants.AuditViewsControllerConstants.GAP;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.utils.constants.AuditViewsControllerConstants.TABLE_HEIGHT;
+
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.mapper.AuditMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.DocumentVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.DuplicateVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.FlaggedVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.IssueVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.JumpVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.StatementVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.presenter.GetAuditReportPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.utils.Page;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm.DocumentVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm.DuplicateVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm.FlaggedVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm.IssueVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm.JumpVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm.StatementVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
@@ -16,7 +21,7 @@ import io.github.gerarc.arqueo.uikit.component.atom.Badge;
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.component.molecule.Card;
 import io.github.gerarc.arqueo.uikit.component.molecule.ResponsiveGrid;
-import io.github.gerarc.arqueo.uikit.component.organism.ColumnOption;
+import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import java.util.Comparator;
@@ -27,33 +32,12 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
 
 /**
  * The three views fed by the audit report: Documents, Reconciliation and Audit. They share one presenter (one
  * load serves all three and the health pill); each view has its own scroll pane as root.
  */
-public final class AuditViewsController implements GetAuditReportPresenter.View {
-
-    private static final double GAP = 16;
-    private static final double TABLE_HEIGHT = 300;
-
-    /** One view: a scroll pane with a notice area, a loading line and the content. */
-    private static final class Page {
-        private final VBox notice = new VBox(6);
-        private final Label loading = new Label();
-        private final VBox content = new VBox(GAP);
-        private final ScrollPane root;
-
-        Page() {
-            loading.getStyleClass().add("uk-muted");
-            VBox column = new VBox(GAP, notice, loading, content);
-            column.getStyleClass().add("arqueo-summary-content");
-            root = new ScrollPane(column);
-            root.setFitToWidth(true);
-            root.getStyleClass().add("arqueo-summary");
-        }
-    }
+public final class AuditViewsController implements View {
 
     private final Messages messages;
     private final CodeMessages codes;

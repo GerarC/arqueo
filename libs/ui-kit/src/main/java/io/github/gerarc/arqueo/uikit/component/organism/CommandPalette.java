@@ -1,5 +1,10 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.CommandPaletteConstants.LIST_HEIGHT;
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.CommandPaletteConstants.TOP_MARGIN;
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.CommandPaletteConstants.WIDTH;
+
+import io.github.gerarc.arqueo.uikit.component.organism.model.Command;
 import java.text.Normalizer;
 import java.util.List;
 import java.util.Locale;
@@ -25,14 +30,6 @@ import javafx.scene.layout.VBox;
  * while closed it takes no space and no mouse. Every text is supplied by the caller.
  */
 public final class CommandPalette extends StackPane {
-
-    private static final double WIDTH = 560;
-    private static final double LIST_HEIGHT = 340;
-    private static final double TOP_MARGIN = 90;
-
-    /** One thing the palette can do: the group it is listed under, its name and what it does. */
-    public record Command(String group, String title, Runnable action) {
-    }
 
     private final TextField search = new TextField();
     private final ObservableList<Command> all = FXCollections.observableArrayList();

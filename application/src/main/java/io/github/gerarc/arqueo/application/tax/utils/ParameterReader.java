@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.application.tax.utils;
 
+import static io.github.gerarc.arqueo.application.tax.utils.constants.ParameterReaderConstants.HUNDRED;
+
 import io.github.gerarc.arqueo.domain.tax.model.ParameterStatus;
 import io.github.gerarc.arqueo.domain.tax.model.TaxParameterKey;
 import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
@@ -16,8 +18,6 @@ import java.util.Set;
  * warn about them. A key a calculation never asks for is never required.
  */
 public final class ParameterReader {
-
-    private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
 
     private final TaxParameters parameters;
     private final Set<TaxParameterKey> unconfirmed = new LinkedHashSet<>();

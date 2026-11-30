@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.application.movement.utils;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.gerarc.arqueo.application.movement.utils.constants.MovementListBuilderConstants;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
 import io.github.gerarc.arqueo.domain.movement.model.MovementFilter;
@@ -78,17 +79,17 @@ class MovementListBuilderTotalsTest {
     @Test
     void buildAllDoesNotTruncateWhileBuildCapsAtMaxRows() {
         List<StatementLine> lines = new ArrayList<>();
-        for (int i = 0; i <= MovementListBuilder.MAX_ROWS; i++) {
+        for (int i = 0; i <= MovementListBuilderConstants.MAX_ROWS; i++) {
             lines.add(line("m" + i, "-1.00", "COP", "Cafe Ejemplo", TransactionType.UNCLASSIFIED, i + 1));
         }
 
         MovementList capped = MovementListBuilder.build(lines, ALL_JANUARY);
         MovementList all = MovementListBuilder.buildAll(lines, ALL_JANUARY);
 
-        assertThat(capped.rows()).hasSize(MovementListBuilder.MAX_ROWS);
+        assertThat(capped.rows()).hasSize(MovementListBuilderConstants.MAX_ROWS);
         assertThat(capped.truncated()).isTrue();
-        assertThat(capped.totals().get(0).count()).isEqualTo(MovementListBuilder.MAX_ROWS + 1);
-        assertThat(all.rows()).hasSize(MovementListBuilder.MAX_ROWS + 1);
+        assertThat(capped.totals().get(0).count()).isEqualTo(MovementListBuilderConstants.MAX_ROWS + 1);
+        assertThat(all.rows()).hasSize(MovementListBuilderConstants.MAX_ROWS + 1);
         assertThat(all.truncated()).isFalse();
     }
 }

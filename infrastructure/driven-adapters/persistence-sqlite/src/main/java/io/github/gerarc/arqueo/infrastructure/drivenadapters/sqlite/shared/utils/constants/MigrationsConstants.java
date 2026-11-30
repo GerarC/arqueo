@@ -1,0 +1,26 @@
+package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.utils.constants;
+
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.migration.Migration;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.migration.Migrations;
+
+import java.util.List;
+
+/** Constants of {@link Migrations}. */
+public final class MigrationsConstants {
+
+    private MigrationsConstants() {
+    }
+
+    public static final List<Migration> ALL =
+            List.of(
+                    new Migration(1, "initial schema", "db/migration/V0001__initial_schema.sql"),
+                    new Migration(2, "account alias", "db/migration/V0002__account_alias.sql"),
+                    new Migration(3, "account link", "db/migration/V0003__account_link.sql"),
+                    new Migration(4, "transfer match", "db/migration/V0004__transfer_match.sql"),
+                    new Migration(5, "portfolio position", "db/migration/V0005__portfolio_position.sql"),
+                    new Migration(6, "classification", "db/migration/V0006__classification.sql"),
+                    new Migration(7, "tax entry", "db/migration/V0007__tax_entry.sql"),
+                    new Migration(8, "default rule types", "db/migration/V0008__default_rule_types.sql"),
+                    new Migration(9, "cash withdrawal type", "db/migration/V0009__cash_withdrawal_type.sql"),
+                    new Migration(10, "income certificate", "db/migration/V0010__income_certificate.sql"));
+}

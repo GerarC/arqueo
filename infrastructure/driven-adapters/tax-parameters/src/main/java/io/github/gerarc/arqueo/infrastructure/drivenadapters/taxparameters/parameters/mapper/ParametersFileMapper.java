@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.taxparameters.parameters.mapper;
 
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.taxparameters.parameters.utils.constants.ParametersFileMapperConstants.BRACKET;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.taxparameters.parameters.utils.constants.ParametersFileMapperConstants.TRM;
+
 import io.github.gerarc.arqueo.domain.tax.model.ParameterStatus;
 import io.github.gerarc.arqueo.domain.tax.model.TaxBracket;
 import io.github.gerarc.arqueo.domain.tax.model.TaxParameter;
@@ -24,9 +27,6 @@ import java.util.TreeMap;
  * exchange rates as {@code trm.USD=value}. A blank value means EMPTY. Unknown keys are ignored.
  */
 public final class ParametersFileMapper {
-
-    private static final String BRACKET = "bracket.";
-    private static final String TRM = "trm.";
 
     private ParametersFileMapper() {
     }

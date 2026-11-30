@@ -19,9 +19,6 @@ public record TransferMatch(
         String ruleCode,
         TransferMatchStatus status) {
 
-    /** Same absolute amount, same booking date, same currency, opposite signs, different accounts. */
-    public static final String RULE_SAME_DAY_SAME_AMOUNT = "SAME_DAY_SAME_AMOUNT";
-
     public TransferMatch {
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(outflowMovementId, "outflowMovementId");

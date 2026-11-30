@@ -1,6 +1,9 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.FramedWindowConstants.BAR_HEIGHT;
+
 import io.github.gerarc.arqueo.uikit.component.molecule.WindowControls;
+import io.github.gerarc.arqueo.uikit.component.organism.model.FramedWindowTexts;
 import io.github.gerarc.arqueo.uikit.util.window.WindowChrome;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -19,17 +22,11 @@ import javafx.stage.StageStyle;
  */
 public final class FramedWindow {
 
-    private static final double BAR_HEIGHT = 44;
-
-    /** The tooltips of the window buttons. */
-    public record Texts(String minimize, String maximize, String restore, String close) {
-    }
-
     private FramedWindow() {
     }
 
     /** Makes the stage undecorated and returns the root to put in its scene: the title bar above the content. */
-    public static Region frame(Stage stage, String title, Node content, Texts texts) {
+    public static Region frame(Stage stage, String title, Node content, FramedWindowTexts texts) {
         stage.initStyle(StageStyle.UNDECORATED);
         Label label = new Label(title == null ? "" : title);
         label.getStyleClass().add("uk-app-title");

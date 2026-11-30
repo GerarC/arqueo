@@ -1,6 +1,10 @@
 package io.github.gerarc.arqueo.application.tax.utils;
 
+import static io.github.gerarc.arqueo.application.tax.utils.constants.FilingCalculatorConstants.NOT_A_CARD_PURCHASE;
+import static io.github.gerarc.arqueo.application.tax.utils.constants.FilingCalculatorConstants.NOT_A_PURCHASE;
+
 import io.github.gerarc.arqueo.application.analytics.utils.FlowClassifier;
+import io.github.gerarc.arqueo.application.tax.utils.constants.PesosConstants;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
@@ -15,7 +19,6 @@ import io.github.gerarc.arqueo.domain.tax.model.TaxWarning;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Currency;
-import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -37,12 +40,6 @@ import java.util.function.Predicate;
  * </ul>
  */
 public final class FilingCalculator {
-
-    private static final Set<TransactionType> NOT_A_PURCHASE = EnumSet.of(TransactionType.WITHHOLDING_TAX,
-            TransactionType.FINANCIAL_TRANSACTION_TAX, TransactionType.MANAGEMENT_FEE, TransactionType.COMMISSION,
-            TransactionType.CARD_INTEREST);
-    private static final Set<TransactionType> NOT_A_CARD_PURCHASE = EnumSet.of(TransactionType.CARD_PAYMENT,
-            TransactionType.INTERNAL_TRANSFER);
 
     private FilingCalculator() {
     }
@@ -111,7 +108,7 @@ public final class FilingCalculator {
                 missingTrm.add(row.amount().currency().getCurrencyCode());
                 continue;
             }
-            if (!row.amount().currency().equals(Pesos.COP)) {
+            if (!row.amount().currency().equals(PesosConstants.COP)) {
                 converted[0] = true;
             }
             total = total.add(pesos.get().abs());

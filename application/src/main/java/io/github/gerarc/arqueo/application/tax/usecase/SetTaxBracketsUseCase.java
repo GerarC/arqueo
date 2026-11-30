@@ -1,12 +1,13 @@
 package io.github.gerarc.arqueo.application.tax.usecase;
 
+import static io.github.gerarc.arqueo.application.tax.utils.constants.SetTaxBracketsUseCaseConstants.HUNDRED;
+
 import io.github.gerarc.arqueo.domain.tax.api.SetTaxBracketsServicePort;
 import io.github.gerarc.arqueo.domain.tax.exception.InvalidTaxTableException;
 import io.github.gerarc.arqueo.domain.tax.model.SetTaxBracketsCommand;
 import io.github.gerarc.arqueo.domain.tax.model.TaxBracket;
 import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
 import io.github.gerarc.arqueo.domain.tax.spi.TaxParametersPort;
-import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -16,8 +17,6 @@ import java.util.Objects;
  * rate outside 0 to 100 or two rows with the same start are rejected. An empty table is accepted (it clears it).
  */
 public final class SetTaxBracketsUseCase implements SetTaxBracketsServicePort {
-
-    private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
 
     private final TaxParametersPort parameters;
 

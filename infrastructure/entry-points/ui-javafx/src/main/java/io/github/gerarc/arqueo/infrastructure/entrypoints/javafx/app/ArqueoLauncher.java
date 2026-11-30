@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.InvalidOptionsException;
 import java.util.Arrays;
 import javafx.application.Application;
 
@@ -15,7 +16,7 @@ public final class ArqueoLauncher {
     public static void main(String[] args) {
         try {
             LaunchOptions.parse(Arrays.asList(args));
-        } catch (LaunchOptions.InvalidOptionsException e) {
+        } catch (InvalidOptionsException e) {
             System.err.println(e.getMessage());
             System.exit(1);
         }

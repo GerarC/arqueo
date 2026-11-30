@@ -3,24 +3,15 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.pre
 import io.github.gerarc.arqueo.domain.coverage.api.ListYearsServicePort;
 import io.github.gerarc.arqueo.domain.coverage.model.YearEntry;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.mapper.NavigationMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavigationVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.Executor;
 
 /** Loads the years and accounts of the history off the UI thread and keeps the last answer. */
 public final class ListYearsPresenter {
-
-    /** What the screen must be able to show. */
-    public interface View {
-
-        void showNavigation(NavigationVm navigation);
-
-        void showError(ErrorVm error);
-    }
 
     private final ListYearsServicePort service;
     private final Executor background;

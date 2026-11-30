@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.uikit.component.atom;
 
+import static io.github.gerarc.arqueo.uikit.component.atom.utils.constants.IconButtonConstants.ACTIVE_CLASS;
+import static io.github.gerarc.arqueo.uikit.component.atom.utils.constants.IconButtonConstants.ICON_SIZE;
+
 import io.github.gerarc.arqueo.uikit.util.icon.Icon;
 import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
 import javafx.beans.property.BooleanProperty;
@@ -12,9 +15,6 @@ import javafx.scene.control.ContentDisplay;
  * one on screen), which changes its look.
  */
 public final class IconButton extends Button {
-
-    private static final double ICON_SIZE = 20;
-    private static final String ACTIVE_CLASS = "uk-icon-active";
 
     private final BooleanProperty active = new SimpleBooleanProperty(this, "active", false);
 

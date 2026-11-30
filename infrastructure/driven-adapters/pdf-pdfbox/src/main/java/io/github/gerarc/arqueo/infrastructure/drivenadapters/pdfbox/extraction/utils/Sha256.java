@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.utils;
 
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.utils.constants.Sha256Constants.BUFFER_SIZE;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -10,8 +12,6 @@ import java.util.HexFormat;
 
 /** Computes the SHA-256 of a file's bytes as lowercase hexadecimal. */
 public final class Sha256 {
-
-    private static final int BUFFER_SIZE = 8192;
 
     private Sha256() {
     }

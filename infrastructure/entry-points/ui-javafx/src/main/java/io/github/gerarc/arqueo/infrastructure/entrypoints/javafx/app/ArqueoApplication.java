@@ -1,5 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.constants.ArqueoApplicationConstants.CHECK_TIMEOUT_SECONDS;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.constants.ArqueoApplicationConstants.HEIGHT;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.constants.ArqueoApplicationConstants.MIN_HEIGHT;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.constants.ArqueoApplicationConstants.MIN_WIDTH;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.constants.ArqueoApplicationConstants.WIDTH;
+
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter.ChainedPdfPasswordProvider;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.ArqueoComposition;
@@ -11,13 +17,13 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.D
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.AccountNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.InstitutionNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.YearNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.SelectionState;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode.AccountNode;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode.InstitutionNode;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode.YearNode;
-import io.github.gerarc.arqueo.uikit.util.async.FxExecutors;
 import io.github.gerarc.arqueo.uikit.theme.Theme;
 import io.github.gerarc.arqueo.uikit.theme.ThemeManager;
+import io.github.gerarc.arqueo.uikit.util.async.FxExecutors;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.util.Locale;
@@ -37,12 +43,6 @@ import javafx.stage.StageStyle;
  * state that must survive a language change (the language itself, the presenters and the selection).
  */
 public final class ArqueoApplication extends Application {
-
-    private static final double WIDTH = 1100;
-    private static final double HEIGHT = 720;
-    private static final double MIN_WIDTH = 900;
-    private static final double MIN_HEIGHT = 600;
-    private static final long CHECK_TIMEOUT_SECONDS = 20;
 
     private final FxExecutors executors = new FxExecutors("arqueo-background");
     private final CompletableFuture<Void> firstLayout = new CompletableFuture<>();

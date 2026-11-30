@@ -1,11 +1,14 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.utils.constants.AccountViewControllerConstants.CHART_TAB;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.utils.constants.AccountViewControllerConstants.DOCUMENTS_TAB;
+
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.controller.BalanceChartController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.controller.DocumentsController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.controller.MovementsController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.AccountNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.SelectionState;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode.AccountNode;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -28,9 +31,6 @@ import javafx.scene.layout.VBox;
  * again only when the account or year changed, or after an import).
  */
 public final class AccountViewController {
-
-    private static final int DOCUMENTS_TAB = 1;
-    private static final int CHART_TAB = 2;
 
     private final Messages messages;
     private final MovementsController movements;
@@ -64,13 +64,13 @@ public final class AccountViewController {
         technical.setManaged(false);
         technical.setVisible(false);
         Button rename = new Button(messages.get("alias.action.rename"));
-        rename.setOnAction(event -> {
+        rename.setOnAction(_ -> {
             if (current != null) {
                 onRename.accept(current);
             }
         });
         Button link = new Button(messages.get("link.action.link"));
-        link.setOnAction(event -> {
+        link.setOnAction(_ -> {
             if (current != null) {
                 onLink.accept(current);
             }
@@ -89,7 +89,7 @@ public final class AccountViewController {
         tabs.getTabs().addAll(movementsTab, documentsTab, chartTab);
         tabs.getTabs().forEach(tab -> tab.setClosable(false));
         tabs.getSelectionModel().select(Math.min(selection.accountTab(), tabs.getTabs().size() - 1));
-        tabs.getSelectionModel().selectedIndexProperty().addListener((observable, previous, index) -> {
+        tabs.getSelectionModel().selectedIndexProperty().addListener((_, _, index) -> {
             selection.accountTab(index.intValue());
             loadTab(index.intValue());
         });
@@ -152,19 +152,19 @@ public final class AccountViewController {
 
     private java.util.concurrent.CompletableFuture<Void> checkTab(int index,
             java.util.concurrent.CompletableFuture<Void> answered) {
-        int previous = tabs.getSelectionModel().getSelectedIndex();
+        int prev = tabs.getSelectionModel().getSelectedIndex();
         // Reload even when the answer is already there, so the check always waits for a real answer.
         if (index == DOCUMENTS_TAB) {
             documentsStale = true;
         } else {
             balanceStale = true;
         }
-        if (previous == index) {
+        if (prev == index) {
             loadTab(index);
         } else {
             tabs.getSelectionModel().select(index);
         }
-        return answered.whenComplete((ignored, error) -> tabs.getSelectionModel().select(previous));
+        return answered.whenComplete((ignored, _) -> tabs.getSelectionModel().select(prev));
     }
 
     // ---------------------------------------------------------------------------------- tabs

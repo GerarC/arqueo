@@ -1,22 +1,21 @@
 package io.github.gerarc.arqueo.uikit.component.molecule;
 
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.ToastHostConstants.LIFETIME;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.ToastHostConstants.MARGIN;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.ToastHostConstants.MAX_VISIBLE;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.ToastHostConstants.MAX_WIDTH;
+
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import javafx.animation.PauseTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.layout.VBox;
-import javafx.util.Duration;
 
 /**
  * A stack of short messages that appear at the bottom right of the window and go away by themselves. Place it as a
  * child of the root stack pane of the window: it lets the mouse through, so it never blocks what is behind it.
  */
 public final class ToastHost extends VBox {
-
-    private static final double MAX_WIDTH = 440;
-    private static final double MARGIN = 16;
-    private static final Duration LIFETIME = Duration.seconds(4);
-    private static final int MAX_VISIBLE = 4;
 
     public ToastHost() {
         super(8);

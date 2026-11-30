@@ -4,12 +4,7 @@ import io.github.gerarc.arqueo.application.coverage.utils.CoverageCalculator;
 import io.github.gerarc.arqueo.application.coverage.utils.YearMembership;
 import io.github.gerarc.arqueo.domain.account.spi.AccountQueryPort;
 import io.github.gerarc.arqueo.domain.coverage.api.GetYearOverviewServicePort;
-import io.github.gerarc.arqueo.domain.coverage.model.AccountCoverage;
-import io.github.gerarc.arqueo.domain.coverage.model.AccountYear;
-import io.github.gerarc.arqueo.domain.coverage.model.BalanceBreak;
-import io.github.gerarc.arqueo.domain.coverage.model.CoverageReport;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
-import io.github.gerarc.arqueo.domain.coverage.model.YearOverview;
+import io.github.gerarc.arqueo.domain.coverage.model.*;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentOverview;
 import io.github.gerarc.arqueo.domain.importing.spi.DocumentQueryPort;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
@@ -62,7 +57,7 @@ public final class GetYearOverviewUseCase implements GetYearOverviewServicePort 
         List<BalanceBreak> breaks = coverage.balanceBreaks().stream()
                 .filter(brk -> brk.previousTo().getYear() == year || brk.nextFrom().getYear() == year)
                 .toList();
-        List<StatementPeriod> periods = coverage.documents().stream().map(document -> document.period()).toList();
+        List<StatementPeriod> periods = coverage.documents().stream().map(CoveredDocument::period).toList();
         return new AccountYear(
                 coverage.accountId(),
                 coverage.account(),

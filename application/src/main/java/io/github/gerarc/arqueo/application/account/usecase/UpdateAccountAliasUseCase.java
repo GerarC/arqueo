@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.application.account.usecase;
 
+import static io.github.gerarc.arqueo.application.account.utils.constants.UpdateAccountAliasUseCaseConstants.MAX_ALIAS_LENGTH;
+
 import io.github.gerarc.arqueo.domain.account.api.UpdateAccountAliasServicePort;
 import io.github.gerarc.arqueo.domain.account.exception.AccountNotFoundException;
 import io.github.gerarc.arqueo.domain.account.exception.InvalidAliasException;
@@ -15,9 +17,6 @@ import java.util.UUID;
 
 /** Sets or removes the alias of an account after normalising and validating it. */
 public final class UpdateAccountAliasUseCase implements UpdateAccountAliasServicePort {
-
-    /** Longest accepted alias, in characters (code points). */
-    public static final int MAX_ALIAS_LENGTH = 60;
 
     private final AccountCommandPort commands;
     private final AccountQueryPort queries;

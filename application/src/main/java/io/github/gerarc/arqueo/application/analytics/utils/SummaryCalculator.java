@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.application.analytics.utils;
 
+import static io.github.gerarc.arqueo.application.analytics.utils.constants.SummaryCalculatorConstants.TOP_SIZE;
+
 import io.github.gerarc.arqueo.domain.analytics.model.AccountPosition;
 import io.github.gerarc.arqueo.domain.analytics.model.DailyFlow;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
@@ -25,9 +27,6 @@ import java.util.UUID;
 
 /** Builds the summary report from the flow rows of a currency and range. Pure. */
 public final class SummaryCalculator {
-
-    /** Length of each top list. */
-    public static final int TOP_SIZE = 10;
 
     private SummaryCalculator() {
     }
@@ -55,8 +54,8 @@ public final class SummaryCalculator {
         Map<YearMonth, List<FlowRow>> months = new TreeMap<>();
         Map<LocalDate, List<FlowRow>> days = new TreeMap<>();
         for (FlowRow row : flows) {
-            months.computeIfAbsent(YearMonth.from(row.date()), k -> new ArrayList<>()).add(row);
-            days.computeIfAbsent(row.date(), k -> new ArrayList<>()).add(row);
+            months.computeIfAbsent(YearMonth.from(row.date()), _ -> new ArrayList<>()).add(row);
+            days.computeIfAbsent(row.date(), _ -> new ArrayList<>()).add(row);
         }
         List<MonthlyFlow> monthly = new ArrayList<>();
         months.forEach((month, list) -> monthly.add(new MonthlyFlow(month, totalsOf(list, zero))));
@@ -92,7 +91,7 @@ public final class SummaryCalculator {
     private static List<AccountPosition> positions(List<FlowRow> rows, Money zero) {
         Map<UUID, Map<YearMonth, Money>> perAccount = new TreeMap<>();
         for (FlowRow row : rows) {
-            perAccount.computeIfAbsent(row.accountId(), k -> new TreeMap<>())
+            perAccount.computeIfAbsent(row.accountId(), _ -> new TreeMap<>())
                     .merge(YearMonth.from(row.date()), row.amount(), Money::plus);
         }
         List<AccountPosition> positions = new ArrayList<>();

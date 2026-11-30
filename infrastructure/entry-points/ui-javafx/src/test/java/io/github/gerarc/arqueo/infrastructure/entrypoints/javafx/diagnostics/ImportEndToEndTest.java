@@ -13,9 +13,11 @@ import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentOverview;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
-import io.github.gerarc.arqueo.domain.importing.model.FileImportResult;
 import io.github.gerarc.arqueo.domain.importing.model.ImportReport;
 import io.github.gerarc.arqueo.domain.importing.model.ImportRequest;
+import io.github.gerarc.arqueo.domain.importing.model.Imported;
+import io.github.gerarc.arqueo.domain.importing.model.Unsupported;
+import io.github.gerarc.arqueo.domain.importing.model.UnsupportedReason;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferDetectionResult;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.utils.Sha256;
@@ -107,14 +109,14 @@ class ImportEndToEndTest {
         assertThat(report.alreadyImportedCount()).isZero();
         assertThat(report.failedCount()).isZero();
 
-        FileImportResult.Imported bancolombia = (FileImportResult.Imported) report.results().get(0);
-        FileImportResult.Imported nu = (FileImportResult.Imported) report.results().get(1);
+        Imported bancolombia = (Imported) report.results().get(0);
+        Imported nu = (Imported) report.results().get(1);
         assertThat(bancolombia.account().last4()).isEqualTo(BANCOLOMBIA_NUMBER.substring(7));
         assertThat(nu.account().last4()).isEqualTo(NU_NUMBER.substring(4));
         assertThat(bancolombia.parserId()).isNotEqualTo(nu.parserId());
-        assertThat(report.results().get(2)).isInstanceOfSatisfying(FileImportResult.Unsupported.class,
+        assertThat(report.results().get(2)).isInstanceOfSatisfying(Unsupported.class,
                 unsupported -> assertThat(unsupported.reason())
-                        .isEqualTo(FileImportResult.UnsupportedReason.NO_PARSER));
+                        .isEqualTo(UnsupportedReason.NO_PARSER));
     }
 
     @Test

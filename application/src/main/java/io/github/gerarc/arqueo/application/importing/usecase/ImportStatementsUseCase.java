@@ -1,31 +1,42 @@
 package io.github.gerarc.arqueo.application.importing.usecase;
 
-import io.github.gerarc.arqueo.domain.classification.api.ApplyClassificationRulesServicePort;
-import io.github.gerarc.arqueo.domain.classification.model.ApplyResult;
-import io.github.gerarc.arqueo.domain.importing.utils.FailureParams;
+import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.NOT_A_PDF_CODE;
+import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.NOT_RECONCILED;
+import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.NO_PARSER_CODE;
+import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.SHA_MISMATCH;
+import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.UNEXPECTED_ERROR;
+
 import io.github.gerarc.arqueo.application.importing.utils.OverlapCheck;
 import io.github.gerarc.arqueo.application.statement.utils.StatementParserRegistry;
+import io.github.gerarc.arqueo.domain.classification.api.ApplyClassificationRulesServicePort;
+import io.github.gerarc.arqueo.domain.classification.model.ApplyResult;
 import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionException;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
 import io.github.gerarc.arqueo.domain.importing.api.ImportStatementsServicePort;
+import io.github.gerarc.arqueo.domain.importing.model.AlreadyImported;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentImport;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentRejection;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
+import io.github.gerarc.arqueo.domain.importing.model.Failed;
 import io.github.gerarc.arqueo.domain.importing.model.FileImportResult;
 import io.github.gerarc.arqueo.domain.importing.model.ImportCounts;
 import io.github.gerarc.arqueo.domain.importing.model.ImportProgressListener;
 import io.github.gerarc.arqueo.domain.importing.model.ImportReport;
-import io.github.gerarc.arqueo.domain.importing.model.ImportedStatement;
 import io.github.gerarc.arqueo.domain.importing.model.ImportRequest;
+import io.github.gerarc.arqueo.domain.importing.model.Imported;
+import io.github.gerarc.arqueo.domain.importing.model.ImportedStatement;
 import io.github.gerarc.arqueo.domain.importing.model.KnownDocument;
 import io.github.gerarc.arqueo.domain.importing.model.OverlappingStatement;
 import io.github.gerarc.arqueo.domain.importing.model.SourceFile;
 import io.github.gerarc.arqueo.domain.importing.model.SourceFileKind;
+import io.github.gerarc.arqueo.domain.importing.model.Unsupported;
+import io.github.gerarc.arqueo.domain.importing.model.UnsupportedReason;
 import io.github.gerarc.arqueo.domain.importing.spi.DocumentCommandPort;
 import io.github.gerarc.arqueo.domain.importing.spi.DocumentFileSource;
+import io.github.gerarc.arqueo.domain.importing.utils.FailureParams;
 import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
@@ -51,12 +62,6 @@ import java.util.UUID;
  * anything: what happened to each file travels in the report as codes and parameters.
  */
 public final class ImportStatementsUseCase implements ImportStatementsServicePort {
-
-    static final String SHA_MISMATCH = "import.shaMismatch";
-    static final String UNEXPECTED_ERROR = "import.unexpectedError";
-    static final String NOT_RECONCILED = "import.notReconciled";
-    private static final String NO_PARSER_CODE = "statement.unsupported";
-    private static final String NOT_A_PDF_CODE = "import.notAPdf";
 
     private final DocumentFileSource files;
     private final PdfTextExtractor extractor;
@@ -111,7 +116,7 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
             position++;
             FileImportResult result;
             if (file.sha256().isPresent() && !seen.add(file.sha256().get())) {
-                result = new FileImportResult.AlreadyImported(file.sha256().get());
+                result = new AlreadyImported(file.sha256().get());
             } else {
                 result = importFile(file);
             }
@@ -119,7 +124,7 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
             int number = position;
             notifyListener(() -> listener.fileFinished(number, file.path(), result));
         }
-        if (results.stream().anyMatch(FileImportResult.Imported.class::isInstance)) {
+        if (results.stream().anyMatch(Imported.class::isInstance)) {
             detectTransfers();
             classify();
         }
@@ -163,12 +168,12 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
         Optional<String> sha = file.sha256();
         if (file.kind() != SourceFileKind.PDF) {
             sha.ifPresent(hash -> reject(hash, DocumentStatus.UNSUPPORTED, NOT_A_PDF_CODE, Map.of()));
-            return new FileImportResult.Unsupported(sha, FileImportResult.UnsupportedReason.NOT_A_PDF);
+            return new Unsupported(sha, UnsupportedReason.NOT_A_PDF);
         }
         if (sha.isPresent()) {
             Optional<KnownDocument> known = documents.findBySha256(sha.get());
             if (known.isPresent() && known.get().status() == DocumentStatus.IMPORTED) {
-                return new FileImportResult.AlreadyImported(sha.get());
+                return new AlreadyImported(sha.get());
             }
         }
 
@@ -189,9 +194,9 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
         StatementParser parser;
         try {
             parser = registry.select(extracted);
-        } catch (UnsupportedStatementException e) {
+        } catch (UnsupportedStatementException _) {
             reject(hash, DocumentStatus.UNSUPPORTED, NO_PARSER_CODE, Map.of());
-            return new FileImportResult.Unsupported(knownSha, FileImportResult.UnsupportedReason.NO_PARSER);
+            return new Unsupported(knownSha, UnsupportedReason.NO_PARSER);
         } catch (DomainException e) {
             return failed(knownSha, e.code(), FailureParams.sanitize(e.params()));
         } catch (RuntimeException e) {
@@ -236,8 +241,8 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
 
         ImportCounts counts = documents.saveImported(
                 new DocumentImport(FactIds.document(sha256), sha256, parserId, imported, issues, clock.now()));
-        Statement first = statements.get(0);
-        return new FileImportResult.Imported(sha256, parserId, first.account(), first.period(),
+        Statement first = statements.getFirst();
+        return new Imported(sha256, parserId, first.account(), first.period(),
                 counts.newMovements(), counts.matchedMovements(), issues);
     }
 
@@ -251,7 +256,7 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
 
     private FileImportResult failed(Optional<String> sha256, String code, Map<String, String> params) {
         sha256.ifPresent(hash -> reject(hash, DocumentStatus.FAILED, code, params));
-        return new FileImportResult.Failed(sha256, code, params);
+        return new Failed(sha256, code, params);
     }
 
     private void reject(String sha256, DocumentStatus status, String code, Map<String, String> params) {

@@ -1,66 +1,39 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.controller.AuditViewsController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.LayoutPreference;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.ActiveFiltersController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.FilterPanelController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.MovementFiltersController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.MovementExtras;
-import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.controller.SettingsController;
-import io.github.gerarc.arqueo.uikit.component.atom.IconButton;
-import io.github.gerarc.arqueo.uikit.util.icon.Icon;
-import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyCodeCombination;
-import javafx.scene.input.KeyCombination;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.constants.MainWindowConstants.NARROW_WIDTH;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.constants.MainWindowConstants.RAIL_WIDTH;
+
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
+import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDetailQuery;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.controller.ClassificationController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.controller.TaxController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.mapper.TaxMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.CategoryNames;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.ClassificationErrors;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.ClassificationMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.controller.MovementInspectorController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.mapper.MovementDetailMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.viewmodel.MovementRowVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.mapper.MovementExportMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter.ExportMovementsPresenter;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter.QueryMovementsPresenter;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.controller.PrivacyController;
-import io.github.gerarc.arqueo.uikit.component.molecule.ToastHost;
-import javafx.stage.FileChooser;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.ThemePreference;
-import io.github.gerarc.arqueo.uikit.component.organism.CommandPalette;
-import io.github.gerarc.arqueo.uikit.theme.ThemeManager;
-import io.github.gerarc.arqueo.uikit.theme.ThemeVariant;
-import java.util.ArrayList;
-import javafx.print.PageLayout;
-import javafx.print.PrinterJob;
-import javafx.scene.transform.Scale;
-import java.time.LocalDate;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller.BehaviourController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.mapper.BehaviourMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.controller.RecurringController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.mapper.RecurringMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.mapper.AuditMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm;
-import io.github.gerarc.arqueo.uikit.component.atom.Badge;
-import io.github.gerarc.arqueo.uikit.theme.Tone;
-import javafx.scene.Node;
+import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.AccountAliasController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.AccountLinkController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.AccountViewController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.mapper.AccountLabelMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmodel.AccountRef;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.ViewMode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.controller.AuditViewsController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.mapper.AuditMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.controller.BalanceChartController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.mapper.BalanceMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller.BehaviourController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.mapper.BehaviourMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.controller.ClassificationController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.CategoryNames;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.ClassificationErrors;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.ClassificationMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.LayoutPreference;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.ThemePreference;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.controller.DocumentsController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.mapper.DocumentsMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.ActiveFiltersController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.FilterPanelController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.MovementFiltersController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.DashboardFilter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.MovementExtras;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
@@ -68,51 +41,86 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.controller.ImportBarController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.mapper.ImportResultMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.model.Observed;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.controller.MovementInspectorController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.mapper.MovementDetailMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.controller.MovementsController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.mapper.MovementExportMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.mapper.MovementRowMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.model.Result;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter.QueryMovementsPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.viewmodel.MovementRowVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.controller.NavigationController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.mapper.NavigationMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.AccountNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.InstitutionNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.YearNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.SelectionState;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode.AccountNode;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode.InstitutionNode;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode.YearNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.NavNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavigationVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.controller.YearOverviewController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.mapper.YearOverviewMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.controller.PrivacyController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.controller.ProfileController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.mapper.ProfileMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.controller.RecurringController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.mapper.RecurringMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.controller.SettingsController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.controller.SummaryController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.mapper.SummaryMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.controller.TaxController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.mapper.TaxMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.controller.InternalTransfersController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.mapper.InternalTransferMapper;
+import io.github.gerarc.arqueo.uikit.component.atom.Badge;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
-import io.github.gerarc.arqueo.uikit.component.molecule.NavMenu;
-import io.github.gerarc.arqueo.uikit.component.template.AppShell;
+import io.github.gerarc.arqueo.uikit.component.atom.IconButton;
 import io.github.gerarc.arqueo.uikit.component.molecule.DropOverlay;
-import io.github.gerarc.arqueo.uikit.util.window.WindowChrome;
+import io.github.gerarc.arqueo.uikit.component.molecule.NavMenu;
+import io.github.gerarc.arqueo.uikit.component.molecule.ToastHost;
 import io.github.gerarc.arqueo.uikit.component.molecule.WindowControls;
+import io.github.gerarc.arqueo.uikit.component.organism.CommandPalette;
+import io.github.gerarc.arqueo.uikit.component.organism.model.Command;
+import io.github.gerarc.arqueo.uikit.component.template.AppShell;
+import io.github.gerarc.arqueo.uikit.theme.ThemeManager;
+import io.github.gerarc.arqueo.uikit.theme.ThemeVariant;
+import io.github.gerarc.arqueo.uikit.theme.Tone;
 import io.github.gerarc.arqueo.uikit.util.dnd.FileDrop;
+import io.github.gerarc.arqueo.uikit.util.icon.Icon;
+import io.github.gerarc.arqueo.uikit.util.window.WindowChrome;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Currency;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.print.PageLayout;
+import javafx.print.PrinterJob;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Separator;
 import javafx.scene.control.Tooltip;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.transform.Scale;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
@@ -122,14 +130,6 @@ import javafx.stage.Window;
  * change builds a new instance, which attaches to the same presenters and selection state.
  */
 final class MainWindow {
-
-    /** What the centre area shows: the selection of the tree, or one of the views of the global filter. */
-    private enum ViewMode { ACCOUNTS, SUMMARY, BEHAVIOUR, RECURRING, DOCUMENTS, RECONCILIATION, AUDIT, SETTINGS }
-
-    /** Below this window width the filters panel folds itself (until the window is wide again). */
-    private static final double NARROW_WIDTH = 900;
-    /** Width of the icon rail that stays at the edge of a folded side panel. */
-    private static final double RAIL_WIDTH = 44;
 
     private final Messages messages;
     private final EnumLabels labels;
@@ -162,6 +162,7 @@ final class MainWindow {
     private final AuditViewsController auditViews;
     private final BehaviourController behaviourView;
     private final RecurringController recurringView;
+    private final ProfileController profileView;
     /** Holds the health pill; a tone change builds a new badge instead of restyling the old one. */
     private final StackPane healthPill = new StackPane();
     private NavMenu<ViewMode> viewMenu;
@@ -231,6 +232,7 @@ final class MainWindow {
                 presenters.behaviour());
         recurringView = new RecurringController(messages, formats, new RecurringMapper(messages, formats),
                 presenters.recurring());
+        profileView = new ProfileController(messages, formats, new ProfileMapper(messages), presenters.profile());
         showHealth(messages.get("health.checking"), Tone.NEUTRAL);
         auditViews = new AuditViewsController(messages, new AuditMapper(messages, formats, labels, this::accountLabel),
                 presenters.audit(), transfersWindow::open, this::healthChanged);
@@ -296,6 +298,7 @@ final class MainWindow {
         inspector.start();
         behaviourView.start();
         recurringView.start();
+        profileView.start();
         importBar.start(new ImportResultMapper(messages, formats, labels, codes), this::importFinished);
         // The views obey the global filter: they get its current state now and every later change.
         applyFilter();
@@ -395,7 +398,7 @@ final class MainWindow {
         CodeMessages codes = new CodeMessages(messages);
         MovementExportMapper mapper = new MovementExportMapper(messages, labels,
                 id -> accountLabel(id).orElse(messages.get("transfers.account.unknown")));
-        presenters.exportMovements().export(request.get(), target, mapper, new ExportMovementsPresenter.Result() {
+        presenters.exportMovements().export(request.get(), target, mapper, new Result() {
             @Override
             public void exported(Path file, int rows) {
                 toasts.show(messages.get("export.done", rows, file.getFileName().toString()), Tone.SUCCESS);
@@ -481,6 +484,8 @@ final class MainWindow {
             behaviourView.load(currency, range, scope());
         } else if (mode == ViewMode.RECURRING) {
             recurringView.load(currency, range, scope());
+        } else if (mode == ViewMode.PROFILE) {
+            profileView.load(currency, range, scope());
         }
     }
 
@@ -509,6 +514,7 @@ final class MainWindow {
             case SUMMARY -> summaryView.root();
             case BEHAVIOUR -> behaviourView.root();
             case RECURRING -> recurringView.root();
+            case PROFILE -> profileView.root();
             case DOCUMENTS -> auditViews.documentsRoot();
             case RECONCILIATION -> auditViews.reconciliationRoot();
             case AUDIT -> auditViews.auditRoot();
@@ -523,6 +529,7 @@ final class MainWindow {
             case SUMMARY -> "view.mode.summary";
             case BEHAVIOUR -> "view.mode.behaviour";
             case RECURRING -> "view.mode.recurring";
+            case PROFILE -> "view.mode.profile";
             case DOCUMENTS -> "view.mode.documents";
             case RECONCILIATION -> "view.mode.reconciliation";
             case AUDIT -> "view.mode.audit";
@@ -656,7 +663,7 @@ final class MainWindow {
      * Imports the paths through the window's own import area and completes, after the navigation was refreshed,
      * with what that area showed (exceptionally when the import failed).
      */
-    CompletableFuture<ImportBarController.Observed> importAndAwait(List<Path> paths) {
+    CompletableFuture<Observed> importAndAwait(List<Path> paths) {
         return importBar.importAndObserve(paths).thenComposeAsync(observed -> {
             CompletableFuture<Void> refreshed = navigationRefresh == null
                     ? CompletableFuture.completedFuture(null) : navigationRefresh;
@@ -792,6 +799,7 @@ final class MainWindow {
             case SUMMARY -> Icon.SUMMARY;
             case BEHAVIOUR -> Icon.BEHAVIOUR;
             case RECURRING -> Icon.RECURRING;
+            case PROFILE -> Icon.PROFILE;
             case DOCUMENTS -> Icon.DOCUMENTS;
             case RECONCILIATION -> Icon.RECONCILIATION;
             case AUDIT -> Icon.AUDIT;
@@ -851,32 +859,32 @@ final class MainWindow {
         String views = messages.get("palette.group.view");
         String actions = messages.get("palette.group.action");
         String themes = messages.get("palette.group.theme");
-        List<CommandPalette.Command> commands = new ArrayList<>();
+        List<Command> commands = new ArrayList<>();
         for (ViewMode viewMode : ViewMode.values()) {
-            commands.add(new CommandPalette.Command(views, viewLabel(viewMode), () -> viewMenu.select(viewMode)));
+            commands.add(new Command(views, viewLabel(viewMode), () -> viewMenu.select(viewMode)));
         }
-        commands.add(new CommandPalette.Command(actions, messages.get("palette.privacy"),
+        commands.add(new Command(actions, messages.get("palette.privacy"),
                 () -> privacy.enabledProperty().set(!privacy.enabledProperty().get())));
-        commands.add(new CommandPalette.Command(actions, messages.get("palette.panel.left"),
+        commands.add(new Command(actions, messages.get("palette.panel.left"),
                 () -> userLeft(!shell.leftExpandedProperty().get())));
-        commands.add(new CommandPalette.Command(actions, messages.get("palette.panel.right"),
+        commands.add(new Command(actions, messages.get("palette.panel.right"),
                 () -> userRight(!shell.rightExpandedProperty().get())));
-        commands.add(new CommandPalette.Command(actions, messages.get("transfers.action.open"), transfersWindow::open));
-        commands.add(new CommandPalette.Command(actions, messages.get("classification.action.open"),
+        commands.add(new Command(actions, messages.get("transfers.action.open"), transfersWindow::open));
+        commands.add(new Command(actions, messages.get("classification.action.open"),
                 classificationWindow::open));
-        commands.add(new CommandPalette.Command(actions, messages.get("tax.action.open"), taxWindow::open));
-        commands.add(new CommandPalette.Command(actions, messages.get("palette.import.files"), importBar::chooseFiles));
-        commands.add(new CommandPalette.Command(actions, messages.get("palette.import.folder"),
+        commands.add(new Command(actions, messages.get("tax.action.open"), taxWindow::open));
+        commands.add(new Command(actions, messages.get("palette.import.files"), importBar::chooseFiles));
+        commands.add(new Command(actions, messages.get("palette.import.folder"),
                 importBar::chooseFolder));
-        commands.add(new CommandPalette.Command(actions, messages.get("filters.chip.clearAll"),
+        commands.add(new Command(actions, messages.get("filters.chip.clearAll"),
                 activeFilters::clearAll));
         if (mode == ViewMode.ACCOUNTS && shown != null) {
-            commands.add(new CommandPalette.Command(actions, messages.get("export.csv"), () -> exportMovements(
+            commands.add(new Command(actions, messages.get("export.csv"), () -> exportMovements(
                     shown instanceof AccountNode ? presenters.accountMovements() : presenters.combinedMovements())));
         }
-        commands.add(new CommandPalette.Command(actions, messages.get("palette.print"), this::printView));
+        commands.add(new Command(actions, messages.get("palette.print"), this::printView));
         for (ThemeVariant variant : ThemeVariant.values()) {
-            commands.add(new CommandPalette.Command(themes, themeName(variant), () -> {
+            commands.add(new Command(themes, themeName(variant), () -> {
                 ThemeManager.instance().select(variant);
                 new ThemePreference().save(variant);
                 toasts.show(messages.get("palette.theme.done", themeName(variant)), Tone.SUCCESS);

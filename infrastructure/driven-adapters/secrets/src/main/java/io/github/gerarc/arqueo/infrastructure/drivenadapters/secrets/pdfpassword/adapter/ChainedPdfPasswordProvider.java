@@ -1,6 +1,10 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter;
 
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.utils.constants.ChainedPdfPasswordProviderConstants.ENVIRONMENT_VARIABLE;
+
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.utils.helpers.PasswordPrompter;
+
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -16,9 +20,6 @@ import java.util.function.Supplier;
  */
 public final class ChainedPdfPasswordProvider implements PdfPasswordProvider {
 
-    /** Name of the environment variable holding a PDF password. */
-    public static final String ENVIRONMENT_VARIABLE = "FINANCIAL_PDF_PASSWORD";
-
     private final Supplier<Optional<char[]>> environmentSource;
     private final PasswordPrompter prompter;
     private final List<char[]> sessionCache = new ArrayList<>();
@@ -28,7 +29,7 @@ public final class ChainedPdfPasswordProvider implements PdfPasswordProvider {
         this.prompter = prompter;
     }
 
-    /** Reads {@value #ENVIRONMENT_VARIABLE} from the process environment. */
+    /** Reads ENVIRONMENT_VARIABLE from the process environment. */
     public static ChainedPdfPasswordProvider fromEnvironment(PasswordPrompter prompter) {
         return new ChainedPdfPasswordProvider(() -> {
             String value = System.getenv(ENVIRONMENT_VARIABLE);
@@ -62,6 +63,6 @@ public final class ChainedPdfPasswordProvider implements PdfPasswordProvider {
     @Override
     public synchronized void accepted(char[] password) {
         sessionCache.removeIf(existing -> Arrays.equals(existing, password));
-        sessionCache.add(0, password.clone());
+        sessionCache.addFirst(password.clone());
     }
 }

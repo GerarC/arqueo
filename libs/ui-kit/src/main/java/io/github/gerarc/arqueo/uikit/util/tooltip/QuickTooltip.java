@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.uikit.util.tooltip;
 
+import static io.github.gerarc.arqueo.uikit.util.tooltip.utils.constants.QuickTooltipConstants.SHOW_DELAY;
+
 import javafx.scene.Node;
 import javafx.scene.control.Tooltip;
 import javafx.util.Duration;
@@ -9,8 +11,6 @@ import javafx.util.Duration;
  * They can be switched off all together (privacy mode hides the values they would show).
  */
 public final class QuickTooltip {
-
-    private static final Duration SHOW_DELAY = Duration.millis(50);
     private static volatile boolean enabled = true;
 
     private QuickTooltip() {
@@ -31,7 +31,7 @@ public final class QuickTooltip {
         tooltip.setShowDelay(SHOW_DELAY);
         tooltip.setHideDelay(Duration.ZERO);
         tooltip.setShowDuration(Duration.INDEFINITE);
-        tooltip.setOnShowing(event -> {
+        tooltip.setOnShowing(_ -> {
             if (!enabled) {
                 tooltip.hide();
             }

@@ -5,10 +5,10 @@ import io.github.gerarc.arqueo.domain.movement.api.ListAllMovementsServicePort;
 import io.github.gerarc.arqueo.domain.movement.model.MovementList;
 import io.github.gerarc.arqueo.domain.movement.model.MovementView;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.mapper.MovementExportMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.model.Result;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter.QueryMovementsPresenter.ExportRequest;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
@@ -20,14 +20,6 @@ import java.util.concurrent.Executor;
  * a table of text and writes the file.
  */
 public final class ExportMovementsPresenter {
-
-    /** What the screen is told when the export ends. */
-    public interface Result {
-
-        void exported(Path file, int rows);
-
-        void failed(ErrorVm error);
-    }
 
     private final ListAllMovementsServicePort movements;
     private final ExportTableServicePort exporter;
