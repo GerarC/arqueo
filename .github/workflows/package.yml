@@ -1,9 +1,12 @@
 name: Package
 
-# On main: build the desktop app. jpackage only builds for the OS it runs on, so there is one job per system:
-#   Windows -> Arqueo-setup-windows-x64.exe (installer) and Arqueo-windows-x64-portable.zip (unzip and run)
-#   Linux   -> Arqueo-x86_64.AppImage
-# The files are kept as workflow artifacts (download them from the run page).
+# On every push to main the pipeline gives the app a version, builds it and publishes a GitHub Release:
+#   version  <base>.<run number>, e.g. 0.1.7 (the base comes from appVersionBase in gradle.properties)
+#   Windows  Arqueo-setup-windows-x64.exe (installer) and Arqueo-windows-x64-portable.zip (unzip and run)
+#   Linux    Arqueo-x86_64.AppImage
+#   SHA256SUMS.txt with the sums of all of them
+# jpackage only builds for the OS it runs on, so there is one job per system. The release creates the tag v<version>.
+# A manual run (workflow_dispatch) from another branch builds the files as artifacts but publishes nothing.
 on:
   push:
     branches: [main]
@@ -11,7 +14,7 @@ on:
 
 concurrency:
   group: package-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -21,9 +24,25 @@ env:
   UI_BUILD: infrastructure/entry-points/ui-javafx/build
 
 jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.compute.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: compute
+        run: |
+          base=$(grep -E '^appVersionBase=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')
+          echo "version=${base}.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "Version: ${base}.${GITHUB_RUN_NUMBER}"
+
   windows:
     name: Windows (.exe)
+    needs: version
     runs-on: windows-latest
+    env:
+      APP_VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -41,9 +60,9 @@ jobs:
           $wix = Get-ChildItem "${env:ProgramFiles(x86)}" -Filter 'WiX Toolset*' -Directory | Select-Object -First 1
           if ($wix) { Add-Content -Path $env:GITHUB_PATH -Value (Join-Path $wix.FullName 'bin') }
       - name: Build and test
-        run: ./gradlew build --stacktrace
+        run: ./gradlew build "-PappVersion=${{ env.APP_VERSION }}" --stacktrace
       - name: Package
-        run: ./gradlew "${{ env.UI_MODULE }}:jpackageImage" "${{ env.UI_MODULE }}:jpackageInstaller" --stacktrace
+        run: ./gradlew "${{ env.UI_MODULE }}:jpackageImage" "${{ env.UI_MODULE }}:jpackageInstaller" "-PappVersion=${{ env.APP_VERSION }}" --stacktrace
       - name: Collect the files
         shell: pwsh
         run: |
@@ -62,8 +81,11 @@ jobs:
 
   linux:
     name: Linux (AppImage)
+    needs: version
     # The oldest runner image: an AppImage runs on systems with the same glibc or newer.
     runs-on: ubuntu-22.04
+    env:
+      APP_VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -74,9 +96,9 @@ jobs:
       - name: Install the libraries JavaFX needs
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgtk-3-0 libgl1 libxtst6
       - name: Build and test
-        run: xvfb-run -a ./gradlew build --stacktrace
+        run: xvfb-run -a ./gradlew build "-PappVersion=${{ env.APP_VERSION }}" --stacktrace
       - name: Package
-        run: ./gradlew "${{ env.UI_MODULE }}:jpackageImage" --stacktrace
+        run: ./gradlew "${{ env.UI_MODULE }}:jpackageImage" "-PappVersion=${{ env.APP_VERSION }}" --stacktrace
       - name: Build the AppImage
         run: |
           mkdir -p dist
@@ -87,3 +109,31 @@ jobs:
           name: arqueo-linux
           path: dist/*
           if-no-files-found: error
+
+  release:
+    name: Publish the release
+    # Only from main: other branches keep just the artifacts.
+    if: github.ref == 'refs/heads/main'
+    needs: [version, windows, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create the release and its tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          cd dist
+          cat SHA256SUMS-*.txt > SHA256SUMS.txt
+          rm SHA256SUMS-*.txt
+          gh release create "v${VERSION}" ./* \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Arqueo ${VERSION}" \
+            --generate-notes \
+            --latest
