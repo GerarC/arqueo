@@ -4,19 +4,20 @@ import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.mapper.NavigationMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.AccountNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.InstitutionGroup;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.InstitutionNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.View;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.YearNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.ListYearsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.SelectionState;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode.AccountNode;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode.InstitutionNode;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode.YearNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.NavNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavigationVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavigationVm.InstitutionGroup;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
-import io.github.gerarc.arqueo.uikit.component.organism.GenericTree;
-import io.github.gerarc.arqueo.uikit.component.organism.GenericTree.RowContent;
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
+import io.github.gerarc.arqueo.uikit.component.organism.GenericTree;
+import io.github.gerarc.arqueo.uikit.component.organism.model.RowContent;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,8 +26,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
-import javafx.scene.control.Button;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.Tooltip;
@@ -35,7 +36,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 /** The tree on the left: years newest first, institutions inside each year, accounts inside each institution. */
-public final class NavigationController implements ListYearsPresenter.View {
+public final class NavigationController implements View {
 
     private final Messages messages;
     private final CodeMessages codes;
@@ -157,8 +158,8 @@ public final class NavigationController implements ListYearsPresenter.View {
         if (navigation.isEmpty()) {
             root.getChildren().setAll(new EmptyState(messages.get("nav.empty"), messages.get("nav.empty.hint")));
         } else {
-            List<GenericTree.Node<NavNode>> roots = new ArrayList<>();
-            navigation.years().forEach(group -> roots.add(new GenericTree.Node<>(group.year(),
+            List<io.github.gerarc.arqueo.uikit.component.organism.model.Node<NavNode>> roots = new ArrayList<>();
+            navigation.years().forEach(group -> roots.add(new io.github.gerarc.arqueo.uikit.component.organism.model.Node<>(group.year(),
                     group.institutions().stream().map(this::institutionNode).toList())));
             tree.setRoots(roots);
             int newestYear = navigation.years().get(0).year().year();
@@ -184,9 +185,9 @@ public final class NavigationController implements ListYearsPresenter.View {
 
     // ----------------------------------------------------------------------------------- build
 
-    private GenericTree.Node<NavNode> institutionNode(InstitutionGroup group) {
-        return new GenericTree.Node<>(group.institution(),
-                group.accounts().stream().<GenericTree.Node<NavNode>>map(GenericTree.Node::leaf).toList());
+    private io.github.gerarc.arqueo.uikit.component.organism.model.Node<NavNode> institutionNode(InstitutionGroup group) {
+        return new io.github.gerarc.arqueo.uikit.component.organism.model.Node<>(group.institution(),
+                group.accounts().stream().<io.github.gerarc.arqueo.uikit.component.organism.model.Node<NavNode>>map(io.github.gerarc.arqueo.uikit.component.organism.model.Node::leaf).toList());
     }
 
     private static String text(NavNode node) {

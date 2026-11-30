@@ -1,7 +1,9 @@
 package io.github.gerarc.arqueo.domain.shared.utils;
 
+import static io.github.gerarc.arqueo.domain.shared.utils.constants.DescriptionKeyConstants.DIGITS;
+import static io.github.gerarc.arqueo.domain.shared.utils.constants.DescriptionKeyConstants.SPACES;
+
 import java.util.Locale;
-import java.util.regex.Pattern;
 
 /**
  * Turns the description of a movement into a key that stays the same when only the variable parts change (dates,
@@ -9,9 +11,6 @@ import java.util.regex.Pattern;
  * movements that come back and to compare an amount with the usual amounts of its kind. Pure.
  */
 public final class DescriptionKey {
-
-    private static final Pattern DIGITS = Pattern.compile("\\d+");
-    private static final Pattern SPACES = Pattern.compile("\\s+");
 
     private DescriptionKey() {
     }

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.InvalidOptionsException;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
@@ -24,15 +25,6 @@ import java.util.Optional;
  */
 public record LaunchOptions(Optional<Path> database, boolean demo, Optional<SupportedLanguage> language,
         boolean checkStartup) {
-
-    /** Thrown for an option that is unknown or has a bad value; the message is meant for the console. */
-    public static final class InvalidOptionsException extends IllegalArgumentException {
-        private static final long serialVersionUID = 1L;
-
-        public InvalidOptionsException(String message) {
-            super(message);
-        }
-    }
 
     public static LaunchOptions parse(List<String> args) {
         Optional<Path> database = Optional.empty();

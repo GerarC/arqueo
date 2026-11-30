@@ -4,7 +4,7 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.suppo
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteAdapterException;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.exception.SqliteAdapterException;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.Sql;
 import java.io.IOException;

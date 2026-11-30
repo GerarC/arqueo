@@ -6,6 +6,7 @@ import io.github.gerarc.arqueo.domain.importing.model.ImportProgressListener;
 import io.github.gerarc.arqueo.domain.importing.model.ImportReport;
 import io.github.gerarc.arqueo.domain.importing.model.ImportRequest;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.mapper.ImportResultMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.model.Entry;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.viewmodel.ImportRowVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.viewmodel.ImportSummaryVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
@@ -35,10 +36,6 @@ public final class ImportStatementsPresenter {
         void importFinished(ImportSummaryVm summary);
 
         void showError(ErrorVm error);
-    }
-
-    /** One finished file; the name is kept in memory for display only. */
-    private record Entry(int position, String fileName, FileImportResult result) {
     }
 
     private final ImportStatementsServicePort service;

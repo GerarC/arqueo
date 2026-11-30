@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.data
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.exception.SqliteAdapterException;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.SyntheticData;
 import java.nio.file.Path;
 import java.sql.Connection;

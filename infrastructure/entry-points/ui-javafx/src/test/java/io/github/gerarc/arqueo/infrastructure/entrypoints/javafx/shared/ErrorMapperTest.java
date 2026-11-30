@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.github.gerarc.arqueo.domain.account.exception.InvalidAliasException;
 import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.constants.ErrorMapperConstants;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -41,7 +42,7 @@ class ErrorMapperTest {
     void plainFailureWithoutDomainCodeIsTheUnexpectedCodeWithNoParameters() {
         ErrorVm error = ErrorMapper.toErrorVm(new IllegalArgumentException("internal detail"));
 
-        assertThat(error.code()).isEqualTo(ErrorMapper.UNEXPECTED_CODE);
+        assertThat(error.code()).isEqualTo(ErrorMapperConstants.UNEXPECTED_CODE);
         assertThat(error.code()).isEqualTo("ui.unexpected");
         assertThat(error.params()).isEmpty();
     }
@@ -58,6 +59,6 @@ class ErrorMapperTest {
     void failureWithAnEmptyCauseChainIsHandledWithoutLoopingForever() {
         ErrorVm error = ErrorMapper.toErrorVm(new RuntimeException("no cause"));
 
-        assertThat(error.code()).isEqualTo(ErrorMapper.UNEXPECTED_CODE);
+        assertThat(error.code()).isEqualTo(ErrorMapperConstants.UNEXPECTED_CODE);
     }
 }

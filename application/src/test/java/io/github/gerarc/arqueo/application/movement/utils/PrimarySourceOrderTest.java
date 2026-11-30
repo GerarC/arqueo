@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.application.movement.utils;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.gerarc.arqueo.application.movement.utils.constants.PrimarySourceOrderConstants;
 import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
@@ -30,7 +31,7 @@ class PrimarySourceOrderTest {
         StatementLine earlier = line("f".repeat(64), LocalDate.of(2024, 12, 1), 1);
 
         List<StatementLine> ordered = List.of(later, earlier).stream()
-                .sorted(PrimarySourceOrder.COMPARATOR).toList();
+                .sorted(PrimarySourceOrderConstants.COMPARATOR).toList();
 
         assertThat(ordered).containsExactly(earlier, later);
     }
@@ -41,7 +42,7 @@ class PrimarySourceOrderTest {
         StatementLine first = line("a".repeat(64), LocalDate.of(2025, 1, 1), 9);
 
         List<StatementLine> ordered = List.of(second, first).stream()
-                .sorted(PrimarySourceOrder.COMPARATOR).toList();
+                .sorted(PrimarySourceOrderConstants.COMPARATOR).toList();
 
         assertThat(ordered).containsExactly(first, second);
     }
@@ -52,7 +53,7 @@ class PrimarySourceOrderTest {
         StatementLine row2 = line("c".repeat(64), LocalDate.of(2025, 1, 1), 2);
 
         List<StatementLine> ordered = List.of(row3, row2).stream()
-                .sorted(PrimarySourceOrder.COMPARATOR).toList();
+                .sorted(PrimarySourceOrderConstants.COMPARATOR).toList();
 
         assertThat(ordered).containsExactly(row2, row3);
     }

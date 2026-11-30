@@ -1,5 +1,9 @@
 package io.github.gerarc.arqueo.application.analytics.utils;
 
+import static io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants.MAX_CADENCE_DAYS;
+import static io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants.MIN_CADENCE_DAYS;
+import static io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants.PROJECTION_DAYS;
+
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.analytics.model.ProjectionPoint;
@@ -7,6 +11,7 @@ import io.github.gerarc.arqueo.domain.analytics.model.RecurringPayment;
 import io.github.gerarc.arqueo.domain.analytics.model.RecurringReport;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
+import io.github.gerarc.arqueo.domain.shared.utils.DescriptionKey;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -18,17 +23,9 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import io.github.gerarc.arqueo.domain.shared.utils.DescriptionKey;
 
 /** Finds the recurring movements and projects the balance from them. Pure. */
 public final class RecurringCalculator {
-
-    /** How many days after the last movement the projection covers. */
-    public static final int PROJECTION_DAYS = 90;
-    /** Movements that come back more often than this many days are not projected (too noisy). */
-    static final int MIN_CADENCE_DAYS = 5;
-    /** Movements that come back less often than this many days are not projected (too rare to trust). */
-    static final int MAX_CADENCE_DAYS = 65;
 
     private RecurringCalculator() {
     }
@@ -44,7 +41,7 @@ public final class RecurringCalculator {
             FlowKind kind = FlowClassifier.classify(row);
             if ((kind == FlowKind.INCOME || kind == FlowKind.EXPENSE) && row.amount().signum() != 0
                     && !row.description().isBlank()) {
-                groups.computeIfAbsent(key(row), k -> new ArrayList<>()).add(row);
+                groups.computeIfAbsent(key(row), _ -> new ArrayList<>()).add(row);
             }
         }
         List<RecurringPayment> payments = new ArrayList<>();

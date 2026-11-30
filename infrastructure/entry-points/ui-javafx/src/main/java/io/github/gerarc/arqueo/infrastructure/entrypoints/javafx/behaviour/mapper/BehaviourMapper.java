@@ -1,12 +1,14 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.mapper;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.utils.constants.BehaviourMapperConstants.SPENDING_STEPS;
+
 import io.github.gerarc.arqueo.domain.analytics.model.BehaviourReport;
 import io.github.gerarc.arqueo.domain.analytics.model.DailySpend;
 import io.github.gerarc.arqueo.domain.analytics.model.WeekdaySpend;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.model.HeatCellVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.model.WeekdayVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.model.YearVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.viewmodel.BehaviourVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.viewmodel.BehaviourVm.HeatCellVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.viewmodel.BehaviourVm.WeekdayVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.viewmodel.BehaviourVm.YearVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import java.math.BigDecimal;
@@ -19,9 +21,6 @@ import java.util.TreeMap;
 
 /** Turns a behaviour report into the view model of the Behaviour view. */
 public final class BehaviourMapper {
-
-    /** The colour steps above "nothing" (the heat map has this many shades of spending). */
-    static final int SPENDING_STEPS = 4;
 
     private final Messages messages;
     private final DisplayFormats formats;

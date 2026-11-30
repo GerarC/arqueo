@@ -3,26 +3,15 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.prese
 import io.github.gerarc.arqueo.domain.coverage.api.GetYearOverviewServicePort;
 import io.github.gerarc.arqueo.domain.coverage.model.YearOverview;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.mapper.YearOverviewMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.viewmodel.YearOverviewVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.Executor;
 
 /** Loads the overview of one year off the UI thread and keeps the last answer. */
 public final class GetYearOverviewPresenter {
-
-    /** What the screen must be able to show. */
-    public interface View {
-
-        void showLoading();
-
-        void showYearOverview(YearOverviewVm overview);
-
-        void showError(ErrorVm error);
-    }
 
     private final GetYearOverviewServicePort service;
     private final Executor background;

@@ -1,5 +1,12 @@
 package io.github.gerarc.arqueo.application.tax.usecase;
 
+import static io.github.gerarc.arqueo.application.tax.utils.constants.GetTaxReportUseCaseConstants.CHECKLIST;
+import static io.github.gerarc.arqueo.application.tax.utils.constants.GetTaxReportUseCaseConstants.NO_PAYROLL;
+import static io.github.gerarc.arqueo.application.tax.utils.constants.GetTaxReportUseCaseConstants.PAYROLL_DIFFERENCE;
+import static io.github.gerarc.arqueo.application.tax.utils.constants.GetTaxReportUseCaseConstants.PAYROLL_TOLERANCE_PERCENT;
+
+import io.github.gerarc.arqueo.domain.certificate.api.GetPayrollCrossChecksServicePort;
+import io.github.gerarc.arqueo.domain.certificate.model.PayrollCrossCheck;
 import io.github.gerarc.arqueo.domain.tax.api.EvaluateFilingObligationServicePort;
 import io.github.gerarc.arqueo.domain.tax.api.GetEquityReportServicePort;
 import io.github.gerarc.arqueo.domain.tax.api.GetTaxIncomeReportServicePort;
@@ -29,27 +36,25 @@ import java.util.Optional;
  */
 public final class GetTaxReportUseCase implements GetTaxReportServicePort {
 
-    /** Codes of the documents to gather before filing; the UI translates them. */
-    public static final List<String> CHECKLIST = List.of("rut", "signature", "exogena", "form220", "bankCertificates",
-            "cardStatements", "mortgage", "health", "voluntaryContributions", "dependents", "icetex", "donations",
-            "property", "debts", "form160");
-
     private final GetTaxParametersServicePort parameters;
     private final EvaluateFilingObligationServicePort filing;
     private final GetEquityReportServicePort equity;
     private final GetTaxIncomeReportServicePort income;
     private final GetTaxSimulationServicePort simulation;
     private final ListTaxEntriesServicePort entries;
+    private final GetPayrollCrossChecksServicePort payrollChecks;
 
     public GetTaxReportUseCase(GetTaxParametersServicePort parameters, EvaluateFilingObligationServicePort filing,
             GetEquityReportServicePort equity, GetTaxIncomeReportServicePort income,
-            GetTaxSimulationServicePort simulation, ListTaxEntriesServicePort entries) {
+            GetTaxSimulationServicePort simulation, ListTaxEntriesServicePort entries,
+            GetPayrollCrossChecksServicePort payrollChecks) {
         this.parameters = Objects.requireNonNull(parameters, "parameters");
         this.filing = Objects.requireNonNull(filing, "filing");
         this.equity = Objects.requireNonNull(equity, "equity");
         this.income = Objects.requireNonNull(income, "income");
         this.simulation = Objects.requireNonNull(simulation, "simulation");
         this.entries = Objects.requireNonNull(entries, "entries");
+        this.payrollChecks = Objects.requireNonNull(payrollChecks, "payrollChecks");
     }
 
     @Override
@@ -80,8 +85,24 @@ public final class GetTaxReportUseCase implements GetTaxReportServicePort {
         addAll(warnings, equityReport.warnings());
         addAll(warnings, incomeReport.warnings());
         simulationReport.ifPresent(r -> addAll(warnings, r.warnings()));
+        addAll(warnings, payrollWarnings(payrollChecks.getPayrollCrossChecks(year)));
         return new TaxReport(year, params, filingReport, equityReport, incomeReport, simulationReport,
                 entries.listTaxEntries(year), CHECKLIST, warnings);
+    }
+
+    /** A certificate whose payroll deposits are missing, or differ by more than the tolerance, is flagged. */
+    private static List<TaxWarning> payrollWarnings(List<PayrollCrossCheck> checks) {
+        List<TaxWarning> warnings = new ArrayList<>();
+        for (PayrollCrossCheck check : checks) {
+            String certified = check.certified().toPlainString();
+            if (!check.hasDeposits()) {
+                warnings.add(TaxWarning.of(NO_PAYROLL, "certified", certified));
+            } else if (check.differencePercent().compareTo(PAYROLL_TOLERANCE_PERCENT) > 0) {
+                warnings.add(TaxWarning.of(PAYROLL_DIFFERENCE, "certified", certified, "deposits",
+                        check.deposits().toPlainString(), "percent", check.differencePercent().toPlainString()));
+            }
+        }
+        return warnings;
     }
 
     private static TaxWarning missing(MissingTaxParametersException e) {

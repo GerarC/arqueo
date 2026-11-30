@@ -12,12 +12,6 @@ import java.util.Objects;
  */
 public record DocumentIssue(Severity severity, String code, Map<String, String> params) {
 
-    /** How serious an issue is. */
-    public enum Severity {
-        ERROR,
-        WARNING
-    }
-
     public DocumentIssue {
         Objects.requireNonNull(severity, "severity");
         Objects.requireNonNull(code, "code");

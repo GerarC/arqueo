@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.controller;
 
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.mapper.DocumentsMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.presenter.GetAccountDocumentsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.viewmodel.DocumentRowVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.viewmodel.DocumentsVm;
@@ -27,7 +28,7 @@ import javafx.scene.layout.VBox;
  * The statements of one account in one year, with the gaps and balance breaks below the table. The logic lives in
  * the {@link GetAccountDocumentsPresenter}.
  */
-public final class DocumentsController implements GetAccountDocumentsPresenter.View {
+public final class DocumentsController implements View {
 
     private final Messages messages;
     private final CodeMessages codes;

@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.domain.analytics.model;
 
+import static io.github.gerarc.arqueo.domain.analytics.utils.constants.SummaryReportConstants.FRACTION_SCALE;
+
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -12,9 +14,6 @@ import java.util.function.Function;
 public record SummaryReport(Currency currency, DateRange range, FlowTotals totals, List<MonthlyFlow> monthly,
         List<DailyFlow> daily, List<RankedMovement> topOutflows, List<RankedMovement> topInflows,
         List<KindVolume> volumeByKind, List<AccountPosition> positions, int internalCount) {
-
-    /** Decimals of the fractions the derived figures return (four decimals: 0.1234 is 12.34 %). */
-    private static final int FRACTION_SCALE = 4;
 
     /** The share of the income that was not spent: net divided by income; empty when there is no income. */
     public Optional<BigDecimal> savingsRate() {

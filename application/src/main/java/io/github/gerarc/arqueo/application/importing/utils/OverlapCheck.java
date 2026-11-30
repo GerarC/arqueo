@@ -1,7 +1,10 @@
 package io.github.gerarc.arqueo.application.importing.utils;
 
+import static io.github.gerarc.arqueo.application.importing.utils.constants.OverlapCheckConstants.OVERLAP_MISMATCH;
+
 import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue;
 import io.github.gerarc.arqueo.domain.importing.model.OverlappingStatement;
+import io.github.gerarc.arqueo.domain.importing.model.Severity;
 import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import java.time.LocalDate;
@@ -16,9 +19,6 @@ import java.util.Map;
  * if not, a warning is produced and the import goes on. Pure.
  */
 public final class OverlapCheck {
-
-    /** Code of the warning produced when two statements disagree on their shared days. */
-    public static final String OVERLAP_MISMATCH = "OVERLAP_MISMATCH";
 
     private OverlapCheck() {
     }
@@ -44,7 +44,7 @@ public final class OverlapCheck {
             int onlyInThis = surplus(mine, theirs);
             int onlyInOther = surplus(theirs, mine);
             if (onlyInThis != 0 || onlyInOther != 0) {
-                issues.add(new DocumentIssue(DocumentIssue.Severity.WARNING, OVERLAP_MISMATCH, Map.of(
+                issues.add(new DocumentIssue(Severity.WARNING, OVERLAP_MISMATCH, Map.of(
                         "otherDocumentId", other.documentId().toString(),
                         "from", from.toString(),
                         "to", to.toString(),

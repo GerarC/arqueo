@@ -1,18 +1,13 @@
 package io.github.gerarc.arqueo.uikit.demo;
 
+import static io.github.gerarc.arqueo.uikit.demo.utils.constants.KitDemoApplicationConstants.CHECK_TIMEOUT_SECONDS;
+import static io.github.gerarc.arqueo.uikit.demo.utils.constants.KitDemoApplicationConstants.DATE;
+import static io.github.gerarc.arqueo.uikit.demo.utils.constants.KitDemoApplicationConstants.MONEY;
+
 import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
 import io.github.gerarc.arqueo.uikit.component.atom.Badge;
 import io.github.gerarc.arqueo.uikit.component.atom.CopyableText;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
-import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
-import io.github.gerarc.arqueo.uikit.component.organism.ColumnOption;
-import io.github.gerarc.arqueo.uikit.component.organism.GenericTree;
-import io.github.gerarc.arqueo.uikit.component.organism.LineChartView;
-import io.github.gerarc.arqueo.uikit.util.file.FilePickers;
-import io.github.gerarc.arqueo.uikit.component.organism.SecretPromptDialog;
-import io.github.gerarc.arqueo.uikit.component.organism.TextPromptDialog;
-import io.github.gerarc.arqueo.uikit.util.dnd.FileDrop;
-import io.github.gerarc.arqueo.uikit.component.template.AppShell;
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.component.molecule.Card;
 import io.github.gerarc.arqueo.uikit.component.molecule.CollapsiblePanel;
@@ -20,11 +15,24 @@ import io.github.gerarc.arqueo.uikit.component.molecule.DateRangePicker;
 import io.github.gerarc.arqueo.uikit.component.molecule.DropOverlay;
 import io.github.gerarc.arqueo.uikit.component.molecule.SearchField;
 import io.github.gerarc.arqueo.uikit.component.molecule.SegmentedToggle;
+import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
+import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
+import io.github.gerarc.arqueo.uikit.component.organism.GenericTree;
+import io.github.gerarc.arqueo.uikit.component.organism.LineChartView;
+import io.github.gerarc.arqueo.uikit.component.organism.SecretPromptDialog;
+import io.github.gerarc.arqueo.uikit.component.organism.TextPromptDialog;
+import io.github.gerarc.arqueo.uikit.component.organism.model.LineChartViewSeries;
+import io.github.gerarc.arqueo.uikit.component.organism.model.Point;
+import io.github.gerarc.arqueo.uikit.component.organism.model.RowContent;
+import io.github.gerarc.arqueo.uikit.component.organism.model.SecretPromptDialogTexts;
+import io.github.gerarc.arqueo.uikit.component.organism.model.TextPromptDialogTexts;
+import io.github.gerarc.arqueo.uikit.component.template.AppShell;
 import io.github.gerarc.arqueo.uikit.theme.Theme;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
+import io.github.gerarc.arqueo.uikit.util.dnd.FileDrop;
+import io.github.gerarc.arqueo.uikit.util.file.FilePickers;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -44,10 +52,6 @@ import javafx.stage.Stage;
 
 /** A window that shows every component of the kit and every variant, with invented sample data. */
 public final class KitDemoApplication extends Application {
-
-    private static final long CHECK_TIMEOUT_SECONDS = 20;
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ISO_LOCAL_DATE;
-    private static final Function<BigDecimal, String> MONEY = value -> String.format("$ %,.2f", value);
 
     private Stage stage;
 
@@ -145,7 +149,7 @@ public final class KitDemoApplication extends Application {
         SearchField search = new SearchField("Search (debounced)");
         Label echo = new Label();
         echo.getStyleClass().add("uk-muted");
-        search.debouncedTextProperty().addListener((observable, previous, current) -> echo.setText("Search: " + current));
+        search.debouncedTextProperty().addListener((_, _, current) -> echo.setText("Search: " + current));
         SegmentedToggle<String> toggle = new SegmentedToggle<>(List.of("All", "Incoming", "Outgoing"),
                 Function.identity());
         DateRangePicker range = new DateRangePicker("From", "To", "Clear dates");
@@ -173,6 +177,16 @@ public final class KitDemoApplication extends Application {
     }
 
     private static Node tree() {
+        GenericTree<String> tree = getStringGenericTree();
+        tree.setRoots(List.of(
+                new io.github.gerarc.arqueo.uikit.component.organism.model.Node<>("2026", List.of(io.github.gerarc.arqueo.uikit.component.organism.model.Node.leaf("Alpha"), io.github.gerarc.arqueo.uikit.component.organism.model.Node.leaf("Beta"))),
+                new io.github.gerarc.arqueo.uikit.component.organism.model.Node<>("2025", List.of(io.github.gerarc.arqueo.uikit.component.organism.model.Node.leaf("Gamma")))));
+        tree.expandAll();
+        tree.setPrefHeight(160);
+        return tree;
+    }
+
+    private static GenericTree<String> getStringGenericTree() {
         GenericTree<String> tree = new GenericTree<>(Function.identity(), value -> switch (value) {
             case "Alpha" -> Tone.SUCCESS;
             case "Beta" -> Tone.WARNING;
@@ -184,25 +198,20 @@ public final class KitDemoApplication extends Application {
             cell.setContextMenu(value == null ? null : new javafx.scene.control.ContextMenu(
                     new javafx.scene.control.MenuItem("Context menu of " + value)));
         });
-        tree.setRoots(List.of(
-                new GenericTree.Node<>("2026", List.of(GenericTree.Node.leaf("Alpha"), GenericTree.Node.leaf("Beta"))),
-                new GenericTree.Node<>("2025", List.of(GenericTree.Node.leaf("Gamma")))));
-        tree.expandAll();
-        tree.setPrefHeight(160);
         return tree;
     }
 
     /** Three levels (year, entity, account) with avatars, secondary text, trailing counts and a hover-only action. */
     private static Node richTree() {
-        GenericTree<String> tree = new GenericTree<String>(Function.identity(), null)
+        GenericTree<String> tree = new GenericTree<>(Function.identity(), null)
                 .rowContent(value -> switch (value) {
-                    case "2026" -> new GenericTree.RowContent("2026", "3 accounts", null, null, "3");
-                    case "2025" -> new GenericTree.RowContent("2025", "1 account", null, null, "1");
-                    case "Sample Bank" -> new GenericTree.RowContent("Sample Bank", null, "S", Tone.INFO, "2");
-                    case "Other Bank" -> new GenericTree.RowContent("Other Bank", null, "O", Tone.INFO, "1");
-                    case "Holiday fund" -> new GenericTree.RowContent("Holiday fund", "Savings ****1234", "SA",
+                    case "2026" -> new RowContent("2026", "3 accounts", null, null, "3");
+                    case "2025" -> new RowContent("2025", "1 account", null, null, "1");
+                    case "Sample Bank" -> new RowContent("Sample Bank", null, "S", Tone.INFO, "2");
+                    case "Other Bank" -> new RowContent("Other Bank", null, "O", Tone.INFO, "1");
+                    case "Holiday fund" -> new RowContent("Holiday fund", "Savings ****1234", "SA",
                             Tone.NEUTRAL, null);
-                    default -> new GenericTree.RowContent(value, null, "CC", Tone.NEUTRAL, null);
+                    default -> new RowContent(value, null, "CC", Tone.NEUTRAL, null);
                 })
                 .rowAction(value -> {
                     if (value.length() > 5 && !value.endsWith("Bank")) {
@@ -213,12 +222,12 @@ public final class KitDemoApplication extends Application {
                     return null;
                 });
         tree.setRoots(List.of(
-                new GenericTree.Node<>("2026", List.of(
-                        new GenericTree.Node<>("Sample Bank", List.of(GenericTree.Node.leaf("Holiday fund"),
-                                GenericTree.Node.leaf("Card ****9876"))),
-                        new GenericTree.Node<>("Other Bank", List.of(GenericTree.Node.leaf("Card ****4321"))))),
-                new GenericTree.Node<>("2025", List.of(
-                        new GenericTree.Node<>("Sample Bank", List.of(GenericTree.Node.leaf("Holiday fund")))))));
+                new io.github.gerarc.arqueo.uikit.component.organism.model.Node<>("2026", List.of(
+                        new io.github.gerarc.arqueo.uikit.component.organism.model.Node<>("Sample Bank", List.of(io.github.gerarc.arqueo.uikit.component.organism.model.Node.leaf("Holiday fund"),
+                                io.github.gerarc.arqueo.uikit.component.organism.model.Node.leaf("Card ****9876"))),
+                        new io.github.gerarc.arqueo.uikit.component.organism.model.Node<>("Other Bank", List.of(io.github.gerarc.arqueo.uikit.component.organism.model.Node.leaf("Card ****4321"))))),
+                new io.github.gerarc.arqueo.uikit.component.organism.model.Node<>("2025", List.of(
+                        new io.github.gerarc.arqueo.uikit.component.organism.model.Node<>("Sample Bank", List.of(io.github.gerarc.arqueo.uikit.component.organism.model.Node.leaf("Holiday fund")))))));
         tree.expandWhere(value -> !"2025".equals(value));
         tree.setPrefHeight(300);
         tree.setMaxWidth(320);
@@ -227,38 +236,38 @@ public final class KitDemoApplication extends Application {
 
     private static Node chart() {
         LocalDate start = LocalDate.of(2025, 1, 1);
-        List<LineChartView.Point> first = new java.util.ArrayList<>();
-        List<LineChartView.Point> second = new java.util.ArrayList<>();
+        List<Point> first = new java.util.ArrayList<>();
+        List<Point> second = new java.util.ArrayList<>();
         for (int month = 0; month < 12; month++) {
-            first.add(new LineChartView.Point(start.plusMonths(month), 1000 + month * 120 + (month % 3) * 80));
-            second.add(new LineChartView.Point(start.plusMonths(month), 600 + month * 60));
+            first.add(new Point(start.plusMonths(month), 1000 + month * 120 + (month % 3) * 80));
+            second.add(new Point(start.plusMonths(month), 600 + month * 60));
         }
         LineChartView chart = new LineChartView("Date", "Value", DATE::format,
                 (series, date, value) -> series + " " + DATE.format(date) + ": " + String.format("%,.0f", value));
-        chart.setSeries(List.of(new LineChartView.Series("Sample A", first), new LineChartView.Series("Sample B", second)));
+        chart.setSeries(List.of(new LineChartViewSeries("Sample A", first), new LineChartViewSeries("Sample B", second)));
         chart.setPrefHeight(300);
         return chart;
     }
 
     private Node dialogs(Label status) {
         Button secret = new Button("Secret prompt");
-        secret.setOnAction(event -> {
-            var answer = SecretPromptDialog.show(stage, new SecretPromptDialog.Texts(
+        secret.setOnAction(_ -> {
+            var answer = SecretPromptDialog.show(stage, new SecretPromptDialogTexts(
                     "Secret", "Enter a sample secret", "Secret", "OK", "Cancel"));
             status.setText(answer.map(chars -> "Secret received (" + chars.length + " characters).")
                     .orElse("Secret prompt cancelled."));
             answer.ifPresent(chars -> java.util.Arrays.fill(chars, '\0'));
         });
         Button text = new Button("Text prompt");
-        text.setOnAction(event -> status.setText(TextPromptDialog.show(stage, new TextPromptDialog.Texts(
+        text.setOnAction(_ -> status.setText(TextPromptDialog.show(stage, new TextPromptDialogTexts(
                 "Text", "Enter a short text", "Text", "OK", "Cancel"), "initial", 20)
                 .map(value -> "Text received: " + value).orElse("Text prompt cancelled.")));
         Button files = new Button("Open files");
-        files.setOnAction(event -> status.setText(FilePickers.openFiles(stage, "Choose files", "Text files", "txt")
+        files.setOnAction(_ -> status.setText(FilePickers.openFiles(stage, "Choose files", "Text files", "txt")
                 .size() + " file(s) chosen."));
         Button folder = new Button("Choose folder");
-        folder.setOnAction(event -> status.setText(FilePickers.chooseDirectory(stage, "Choose a folder")
-                .map(path -> "Folder chosen.").orElse("Folder choice cancelled.")));
+        folder.setOnAction(_ -> status.setText(FilePickers.chooseDirectory(stage, "Choose a folder")
+                .map(_ -> "Folder chosen.").orElse("Folder choice cancelled.")));
         return new HBox(8, secret, text, files, folder);
     }
 

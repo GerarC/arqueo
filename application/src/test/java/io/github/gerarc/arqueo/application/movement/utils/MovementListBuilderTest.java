@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.application.movement.utils;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.gerarc.arqueo.application.movement.utils.constants.MovementListBuilderConstants;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
 import io.github.gerarc.arqueo.domain.movement.model.MovementFilter;
@@ -115,28 +116,28 @@ class MovementListBuilderTest {
     @Test
     void moreThanMaxRowsIsTruncatedAndFlagged() {
         List<StatementLine> lines = new ArrayList<>();
-        for (int i = 1; i <= MovementListBuilder.MAX_ROWS + 1; i++) {
+        for (int i = 1; i <= MovementListBuilderConstants.MAX_ROWS + 1; i++) {
             lines.add(line(SAVINGS, SHA_EARLY, LocalDate.of(2025, 1, 1), i, "row-" + i,
                     LocalDate.of(2025, 1, 2), "-1.00", "Row " + i));
         }
 
         MovementList list = MovementListBuilder.build(lines, ALL_JANUARY);
 
-        assertThat(list.rows()).hasSize(MovementListBuilder.MAX_ROWS);
+        assertThat(list.rows()).hasSize(MovementListBuilderConstants.MAX_ROWS);
         assertThat(list.truncated()).isTrue();
     }
 
     @Test
     void exactlyMaxRowsIsNotTruncated() {
         List<StatementLine> lines = new ArrayList<>();
-        for (int i = 1; i <= MovementListBuilder.MAX_ROWS; i++) {
+        for (int i = 1; i <= MovementListBuilderConstants.MAX_ROWS; i++) {
             lines.add(line(SAVINGS, SHA_EARLY, LocalDate.of(2025, 1, 1), i, "row-" + i,
                     LocalDate.of(2025, 1, 2), "-1.00", "Row " + i));
         }
 
         MovementList list = MovementListBuilder.build(lines, ALL_JANUARY);
 
-        assertThat(list.rows()).hasSize(MovementListBuilder.MAX_ROWS);
+        assertThat(list.rows()).hasSize(MovementListBuilderConstants.MAX_ROWS);
         assertThat(list.truncated()).isFalse();
     }
 }

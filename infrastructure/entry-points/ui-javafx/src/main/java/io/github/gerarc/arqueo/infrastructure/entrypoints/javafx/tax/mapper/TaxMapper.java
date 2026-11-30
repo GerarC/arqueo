@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.mapper;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.utils.constants.TaxMapperConstants.COP;
+
 import io.github.gerarc.arqueo.domain.export.model.TabularExport;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.tax.model.EquityLine;
@@ -17,6 +19,7 @@ import io.github.gerarc.arqueo.domain.tax.model.TaxReport;
 import io.github.gerarc.arqueo.domain.tax.model.TaxWarning;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.model.Cell;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.BracketVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.ParameterVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.TaxEntryVm;
@@ -39,12 +42,6 @@ import java.util.function.Function;
  * plain number.
  */
 public final class TaxMapper {
-
-    private static final Currency COP = Currency.getInstance("COP");
-
-    /** One line before formatting: an amount or a text, and a note. */
-    public record Cell(String label, Optional<BigDecimal> amount, String text, String note) {
-    }
 
     private final Messages messages;
     private final DisplayFormats formats;

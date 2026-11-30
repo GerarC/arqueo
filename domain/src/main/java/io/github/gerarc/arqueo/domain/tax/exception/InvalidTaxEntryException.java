@@ -6,8 +6,6 @@ import java.util.Map;
 /** A manual entry cannot be accepted. */
 public class InvalidTaxEntryException extends DomainException {
 
-    private static final long serialVersionUID = 1L;
-
     private InvalidTaxEntryException(String code, Map<String, String> params) {
         super(code, params);
     }

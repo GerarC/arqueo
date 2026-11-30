@@ -4,10 +4,9 @@ import io.github.gerarc.arqueo.domain.audit.api.GetAuditReportServicePort;
 import io.github.gerarc.arqueo.domain.audit.model.AuditReport;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.mapper.AuditMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -15,16 +14,6 @@ import java.util.concurrent.Executor;
 
 /** Loads the audit report of a range off the UI thread and keeps the last answer. */
 public final class GetAuditReportPresenter {
-
-    /** What the screen must be able to show. */
-    public interface View {
-
-        void showLoading();
-
-        void showReport(AuditVm report);
-
-        void showError(ErrorVm error);
-    }
 
     private final GetAuditReportServicePort service;
     private final Executor background;

@@ -1,10 +1,13 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.controller;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.utils.constants.YearOverviewControllerConstants.CARD_MIN_WIDTH;
+
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.controller.MovementsController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.SelectionState;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.mapper.YearOverviewMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.presenter.GetYearOverviewPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.viewmodel.AccountCardVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.viewmodel.BadgeVm;
@@ -40,7 +43,7 @@ import javafx.scene.layout.VBox;
  * What the centre shows for a year: a tab with one card per account (and the documents not imported) and a tab
  * with the movements of all the accounts of the year.
  */
-public final class YearOverviewController implements GetYearOverviewPresenter.View {
+public final class YearOverviewController implements View {
 
     private final Messages messages;
     private final CodeMessages codes;
@@ -51,8 +54,6 @@ public final class YearOverviewController implements GetYearOverviewPresenter.Vi
     private final BiConsumer<Integer, UUID> onOpenAccount;
 
     private final Label title = new Label();
-    /** Narrowest an account card may get before the grid drops a column. */
-    private static final double CARD_MIN_WIDTH = 340;
 
     private final VBox summary = new VBox(12);
     private final TabPane tabs = new TabPane();

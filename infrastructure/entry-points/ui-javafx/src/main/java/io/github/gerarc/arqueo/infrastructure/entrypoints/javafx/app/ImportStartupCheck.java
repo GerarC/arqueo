@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.controller.ImportBarController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.model.Observed;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -38,7 +38,7 @@ final class ImportStartupCheck {
                 .whenComplete((ignored, error) -> delete(root, emptyFolder, textFile));
     }
 
-    private static void verify(ImportBarController.Observed observed, Messages messages) {
+    private static void verify(Observed observed, Messages messages) {
         if (observed.total() == null || observed.total() != 1) {
             throw new IllegalStateException("Import check: expected started(1), saw " + observed.total());
         }

@@ -1,18 +1,19 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.adapter;
 
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.utils.constants.PdfBoxTextExtractorConstants.PARAM_FILE_NAME;
+
 import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionException;
-import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionException.Reason;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
+import io.github.gerarc.arqueo.domain.extraction.model.Reason;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.utils.Sha256;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.utils.WordCollector;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
-
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.utils.Sha256;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.utils.WordCollector;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException;
@@ -24,8 +25,6 @@ import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException;
  * {@link PdfPasswordProvider} are tried, then the user is asked (ADR 0011).
  */
 public final class PdfBoxTextExtractor implements PdfTextExtractor {
-
-    private static final String PARAM_FILE_NAME = "fileName";
 
     @Override
     public ExtractedDocument extract(Path file, PdfPasswordProvider passwords) {
@@ -50,7 +49,7 @@ public final class PdfBoxTextExtractor implements PdfTextExtractor {
     private static PDDocument open(Path file, PdfPasswordProvider passwords) {
         try {
             return Loader.loadPDF(file.toFile());
-        } catch (InvalidPasswordException e) {
+        } catch (InvalidPasswordException _) {
             // protected: fall through to the passwords below
         } catch (IOException e) {
             throw new PdfExtractionException(Reason.UNREADABLE_PDF, params(file), e);
@@ -84,10 +83,10 @@ public final class PdfBoxTextExtractor implements PdfTextExtractor {
             PDDocument document = Loader.loadPDF(file.toFile(), new String(password));
             passwords.accepted(password);
             return Optional.of(document);
-        } catch (InvalidPasswordException e) {
+        } catch (InvalidPasswordException _) {
             return Optional.empty();
-        } catch (IOException e) {
-            throw new PdfExtractionException(Reason.UNREADABLE_PDF, params(file), e);
+        } catch (IOException ioException) {
+            throw new PdfExtractionException(Reason.UNREADABLE_PDF, params(file), ioException);
         } finally {
             Arrays.fill(password, '\0');
         }

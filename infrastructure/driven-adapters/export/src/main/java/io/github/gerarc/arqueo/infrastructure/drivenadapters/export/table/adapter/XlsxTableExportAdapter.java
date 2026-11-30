@@ -1,8 +1,12 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.export.table.adapter;
 
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.export.table.utils.constants.XlsxTableExportAdapterConstants.COLUMN_WIDTH;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.export.table.utils.constants.XlsxTableExportAdapterConstants.SHEET;
+
 import io.github.gerarc.arqueo.domain.export.exception.ExportException;
 import io.github.gerarc.arqueo.domain.export.model.TabularExport;
 import io.github.gerarc.arqueo.domain.export.spi.TableExportPort;
+import io.github.gerarc.arqueo.domain.export.utils.constants.ExportExceptionConstants;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Files;
@@ -21,9 +25,6 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
  * measuring, which needs a display).
  */
 public final class XlsxTableExportAdapter implements TableExportPort {
-
-    private static final String SHEET = "Arqueo";
-    private static final int COLUMN_WIDTH = 28 * 256;
 
     @Override
     public void write(Path target, TabularExport table) {
@@ -45,7 +46,7 @@ public final class XlsxTableExportAdapter implements TableExportPort {
             }
             workbook.write(out);
         } catch (IOException e) {
-            throw new ExportException(ExportException.WRITE_FAILED, e);
+            throw new ExportException(ExportExceptionConstants.WRITE_FAILED, e);
         }
     }
 

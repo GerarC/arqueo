@@ -2,10 +2,10 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.presen
 
 import io.github.gerarc.arqueo.domain.account.api.LinkPreviousAccountServicePort;
 import io.github.gerarc.arqueo.domain.account.model.LinkPreviousAccountCommand;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.model.LinkPreviousAccountPresenterView;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmodel.LinkUpdatedVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -14,18 +14,10 @@ import java.util.concurrent.Executor;
 /** Links an account to its previous account (or removes the link) off the UI thread and reports the outcome. */
 public final class LinkPreviousAccountPresenter {
 
-    /** What the screen must be able to show. */
-    public interface View {
-
-        void linkUpdated(LinkUpdatedVm updated);
-
-        void linkFailed(ErrorVm error);
-    }
-
     private final LinkPreviousAccountServicePort service;
     private final Executor background;
     private final Executor ui;
-    private View view;
+    private LinkPreviousAccountPresenterView view;
 
     public LinkPreviousAccountPresenter(LinkPreviousAccountServicePort service, Executor background, Executor ui) {
         this.service = Objects.requireNonNull(service, "service");
@@ -34,7 +26,7 @@ public final class LinkPreviousAccountPresenter {
     }
 
     /** Connects the (new) view; call again after the window is rebuilt, for instance on a language change. */
-    public void attach(View newView) {
+    public void attach(LinkPreviousAccountPresenterView newView) {
         this.view = Objects.requireNonNull(newView, "view");
     }
 

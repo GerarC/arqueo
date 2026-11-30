@@ -1,5 +1,10 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.LineChartViewConstants.TOOLTIP_OFFSET;
+
+import io.github.gerarc.arqueo.uikit.component.organism.model.LineChartViewSeries;
+import io.github.gerarc.arqueo.uikit.component.organism.model.LineChartViewTooltipFormatter;
+import io.github.gerarc.arqueo.uikit.component.organism.model.Point;
 import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -21,35 +26,15 @@ import javafx.util.StringConverter;
  */
 public final class LineChartView extends StackPane {
 
-    private static final double TOOLTIP_OFFSET = 14;
-
-    /** One point of a series. */
-    public record Point(LocalDate date, double value) {
-    }
-
-    /** A named line. */
-    public record Series(String name, List<Point> points) {
-
-        public Series {
-            points = List.copyOf(points);
-        }
-    }
-
-    /** Builds the tooltip text of a point. */
-    @FunctionalInterface
-    public interface TooltipFormatter {
-        String format(String seriesName, LocalDate date, double value);
-    }
-
     private final NumberAxis xAxis = new NumberAxis();
     private final NumberAxis yAxis = new NumberAxis();
     private final LineChart<Number, Number> chart = new LineChart<>(xAxis, yAxis);
-    private final TooltipFormatter tooltip;
+    private final LineChartViewTooltipFormatter tooltip;
     private final Tooltip hover = new Tooltip();
-    private List<Series> lines = List.of();
+    private List<LineChartViewSeries> lines = List.of();
 
     public LineChartView(String xLabel, String yLabel, Function<LocalDate, String> dateText,
-            TooltipFormatter tooltip) {
+            LineChartViewTooltipFormatter tooltip) {
         this.tooltip = tooltip;
         xAxis.setLabel(xLabel);
         yAxis.setLabel(yLabel);
@@ -70,18 +55,18 @@ public final class LineChartView extends StackPane {
         });
         chart.setAnimated(false);
         chart.setOnMouseMoved(this::showValues);
-        chart.setOnMouseExited(event -> hover.hide());
+        chart.setOnMouseExited(_ -> hover.hide());
         getChildren().add(chart);
     }
 
     /** Replaces the lines of the chart. */
-    public void setSeries(List<Series> newLines) {
+    public void setSeries(List<LineChartViewSeries> newLines) {
         hover.hide();
         lines = List.copyOf(newLines);
         chart.getData().clear();
         long first = Long.MAX_VALUE;
         long last = Long.MIN_VALUE;
-        for (Series line : lines) {
+        for (LineChartViewSeries line : lines) {
             XYChart.Series<Number, Number> series = new XYChart.Series<>();
             series.setName(line.name());
             for (Point point : line.points()) {
@@ -117,7 +102,7 @@ public final class LineChartView extends StackPane {
             return;
         }
         List<String> rows = new ArrayList<>();
-        for (Series line : lines) {
+        for (LineChartViewSeries line : lines) {
             line.points().stream().min(Comparator.comparingDouble(point -> Math.abs(point.date().toEpochDay() - day)))
                     .ifPresent(point -> rows.add(tooltip.format(line.name(), point.date(), point.value())));
         }

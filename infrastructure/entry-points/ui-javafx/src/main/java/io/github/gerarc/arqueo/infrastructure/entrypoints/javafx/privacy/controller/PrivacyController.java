@@ -1,5 +1,9 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.controller;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.utils.constants.PrivacyControllerConstants.BLUR_RADIUS;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.utils.constants.PrivacyControllerConstants.SENSITIVE;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.utils.constants.PrivacyControllerConstants.SWEEP;
+
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
 import javafx.animation.KeyFrame;
@@ -14,7 +18,6 @@ import javafx.scene.effect.GaussianBlur;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
-import javafx.util.Duration;
 
 /**
  * Privacy mode: while it is on, the amounts, the tables, the charts and the account tree are blurred and the value
@@ -22,13 +25,6 @@ import javafx.util.Duration;
  * stored). The views rebuild their content all the time, so a light sweep keeps the blur on whatever is on screen.
  */
 public final class PrivacyController {
-
-    /** Style classes of the nodes that show figures or names. */
-    private static final String[] SENSITIVE = {
-            ".table-view", ".chart", ".arqueo-kpi-value", ".uk-amount", ".uk-heat-map", ".tree-view",
-            ".arqueo-inspector-description"};
-    private static final double BLUR_RADIUS = 14;
-    private static final Duration SWEEP = Duration.millis(300);
 
     private final BooleanProperty enabled = new SimpleBooleanProperty(this, "enabled", false);
     private final Timeline sweep = new Timeline();

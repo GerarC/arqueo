@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.viewmodel;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.model.SourceVm;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -30,10 +31,5 @@ public record MovementDetailVm(String description, String dateText, String accou
             String amountText, String typeText, String kindText, boolean internalTransfer, List<SourceVm> sources) {
         this(description, dateText, accountLabel, amount, amountText, typeText, kindText, internalTransfer, sources,
                 "");
-    }
-
-    /** One place the movement appears. */
-    public record SourceVm(String periodText, String documentPrefix, String documentFull, String positionText,
-            String description, String balanceText) {
     }
 }

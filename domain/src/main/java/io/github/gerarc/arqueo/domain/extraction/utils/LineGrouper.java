@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.domain.extraction.utils;
 
+import static io.github.gerarc.arqueo.domain.extraction.utils.constants.LineGrouperConstants.DEFAULT_Y_TOLERANCE;
+
 import io.github.gerarc.arqueo.domain.extraction.model.TextLine;
 import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
 import java.util.ArrayList;
@@ -11,12 +13,6 @@ import java.util.List;
  * never by position in a plain-text dump
  */
 public final class LineGrouper {
-
-    /**
-     * Tolerance used everywhere lines are numbered for a {@code SourceRef}: the line number of a figure is only
-     * meaningful with the grouping that produced it.
-     */
-    public static final double DEFAULT_Y_TOLERANCE = 2.0;
 
     private LineGrouper() {
     }

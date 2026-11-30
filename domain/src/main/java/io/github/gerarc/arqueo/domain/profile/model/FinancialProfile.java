@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.domain.profile.model;
 
+import static io.github.gerarc.arqueo.domain.profile.utils.constants.FinancialProfileConstants.FRACTION_SCALE;
+
 import io.github.gerarc.arqueo.domain.analytics.model.FlowTotals;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
@@ -24,11 +26,9 @@ public record FinancialProfile(Currency currency, DateRange range, FlowTotals to
         Optional<BigDecimal> savingsRate, Money averageMonthlySpend, List<CategorySpend> spendingByCategory,
         List<CostLine> costs, Money totalCosts, List<NetWorthPoint> netWorth) {
 
-    private static final int FRACTION_SCALE = 4;
-
     /** The last point of the net worth, if there is one. */
     public Optional<NetWorthPoint> latest() {
-        return netWorth.isEmpty() ? Optional.empty() : Optional.of(netWorth.get(netWorth.size() - 1));
+        return netWorth.isEmpty() ? Optional.empty() : Optional.of(netWorth.getLast());
     }
 
     /** How many months the liquid money would cover at the average spending; empty without spending or balances. */

@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.controller;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.utils.constants.MovementsControllerConstants.ALL_ACCOUNTS;
+
 import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmodel.AccountRef;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
@@ -7,6 +9,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFor
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.mapper.MovementRowMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter.QueryMovementsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.viewmodel.FilterState;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.viewmodel.MovementRowVm;
@@ -14,14 +17,13 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.viewm
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
 import io.github.gerarc.arqueo.uikit.component.atom.Badge;
-import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
-import javafx.scene.layout.HBox;
 import io.github.gerarc.arqueo.uikit.component.atom.CopyableText;
-import io.github.gerarc.arqueo.uikit.component.organism.ColumnOption;
-import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.component.molecule.SegmentedToggle;
+import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
+import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
+import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -34,6 +36,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
@@ -44,10 +47,7 @@ import javafx.util.StringConverter;
  * filter of the top bar. It serves two screens: one account of a year, and (with the account
  * column and the account filter) all accounts of a year. The logic lives in the {@link QueryMovementsPresenter}.
  */
-public final class MovementsController implements QueryMovementsPresenter.View {
-
-    /** Stands for "all accounts" in the account filter. */
-    private static final AccountRef ALL_ACCOUNTS = new AccountRef(null, "", "");
+public final class MovementsController implements View {
 
     private final Messages messages;
     private final CodeMessages codes;

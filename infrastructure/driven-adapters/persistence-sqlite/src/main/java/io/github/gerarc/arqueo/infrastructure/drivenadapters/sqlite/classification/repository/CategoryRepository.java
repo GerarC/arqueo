@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.repository;
 
 import io.github.gerarc.arqueo.domain.classification.model.Category;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.row.ClassificationRows.CategoryRow;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.model.CategoryRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import java.sql.Connection;
 import java.time.Instant;

@@ -1,5 +1,9 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.utils.constants.DashboardFilterConstants.COP;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.utils.constants.DashboardFilterConstants.EARLIEST;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.utils.constants.DashboardFilterConstants.LATEST;
+
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import java.math.BigDecimal;
@@ -24,16 +28,6 @@ import javafx.beans.property.StringProperty;
  * user change, even when a change moves several properties (choosing a range sets its kind and both dates).
  */
 public final class DashboardFilter {
-
-    /** The shortcut a range comes from; {@link #CUSTOM} when the dates were typed or picked. */
-    public enum RangeKind { LAST_30_DAYS, THIS_MONTH, YEAR_TO_DATE, ALL, CUSTOM }
-
-    /** Stand-in for an open start in {@link #toDateRange()} (the domain range has no open ends). */
-    public static final LocalDate EARLIEST = LocalDate.of(1900, 1, 1);
-    /** Stand-in for an open end in {@link #toDateRange()}. */
-    public static final LocalDate LATEST = LocalDate.of(9999, 12, 31);
-
-    private static final String COP = "COP";
 
     private final Clock clock;
     private final ObjectProperty<Currency> currency = new SimpleObjectProperty<>(this, "currency");

@@ -1,8 +1,13 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.export.table.adapter;
 
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.export.table.utils.constants.CsvTableExportAdapterConstants.BOM;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.export.table.utils.constants.CsvTableExportAdapterConstants.LINE_END;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.export.table.utils.constants.CsvTableExportAdapterConstants.PLAIN_NUMBER;
+
 import io.github.gerarc.arqueo.domain.export.exception.ExportException;
 import io.github.gerarc.arqueo.domain.export.model.TabularExport;
 import io.github.gerarc.arqueo.domain.export.spi.TableExportPort;
+import io.github.gerarc.arqueo.domain.export.utils.constants.ExportExceptionConstants;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -10,7 +15,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.List;
-import java.util.regex.Pattern;
 
 /**
  * Writes a table as a CSV file: UTF-8 with a byte order mark (so Excel reads the accents), commas, CRLF line ends and
@@ -19,10 +23,6 @@ import java.util.regex.Pattern;
  * never run as a formula.
  */
 public final class CsvTableExportAdapter implements TableExportPort {
-
-    private static final String BOM = "﻿";
-    private static final String LINE_END = "\r\n";
-    private static final Pattern PLAIN_NUMBER = Pattern.compile("[-+]?\\d+(\\.\\d+)?");
 
     @Override
     public void write(Path target, TabularExport table) {
@@ -34,7 +34,7 @@ public final class CsvTableExportAdapter implements TableExportPort {
                 line(out, row);
             }
         } catch (IOException e) {
-            throw new ExportException(ExportException.WRITE_FAILED, e);
+            throw new ExportException(ExportExceptionConstants.WRITE_FAILED, e);
         }
     }
 

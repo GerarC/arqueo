@@ -1,5 +1,10 @@
 package io.github.gerarc.arqueo.uikit.component.molecule;
 
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.WindowControlsConstants.CLOSE_ICON;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.WindowControlsConstants.MAXIMIZE_ICON;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.WindowControlsConstants.MINIMIZE_ICON;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.WindowControlsConstants.RESTORE_ICON;
+
 import io.github.gerarc.arqueo.uikit.util.window.WindowChrome;
 import javafx.beans.value.ChangeListener;
 import javafx.geometry.Pos;
@@ -15,11 +20,6 @@ import javafx.stage.Stage;
  * maximize button follows the state kept by {@link WindowChrome}. The tooltips come from the caller (the kit has no bundles).
  */
 public final class WindowControls extends HBox {
-
-    private static final String MINIMIZE_ICON = "M0 4.5H10V5.5H0Z";
-    private static final String MAXIMIZE_ICON = "M0 0H10V10H0Z M1 1V9H9V1Z";
-    private static final String RESTORE_ICON = "M0 2H8V10H0Z M1 3V9H7V3Z M2 0H10V8H9V1H2Z";
-    private static final String CLOSE_ICON = "M0 0L10 10M10 0L0 10";
 
     private final Button maximize = new Button();
     private final ChangeListener<Boolean> stateListener = (observable, previous, maximized) -> refreshMaximize(maximized);

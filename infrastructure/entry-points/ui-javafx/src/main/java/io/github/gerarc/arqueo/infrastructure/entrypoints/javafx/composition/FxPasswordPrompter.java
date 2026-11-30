@@ -1,8 +1,9 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition;
 
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter.PasswordPrompter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.utils.helpers.PasswordPrompter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.uikit.component.organism.SecretPromptDialog;
+import io.github.gerarc.arqueo.uikit.component.organism.model.SecretPromptDialogTexts;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -33,9 +34,9 @@ public final class FxPasswordPrompter implements PasswordPrompter {
         return SecretPromptDialog.promptFromWorker(owner, texts(shown));
     }
 
-    private SecretPromptDialog.Texts texts(String shownName) {
+    private SecretPromptDialogTexts texts(String shownName) {
         Messages messages = currentMessages.get();
-        return new SecretPromptDialog.Texts(
+        return new SecretPromptDialogTexts(
                 messages.get("password.dialog.title"),
                 messages.get("password.dialog.header", shownName),
                 messages.get("password.dialog.label"),

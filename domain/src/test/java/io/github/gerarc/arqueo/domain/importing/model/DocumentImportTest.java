@@ -112,7 +112,7 @@ class DocumentImportTest {
     void copiesStatementsAndIssuesSoLaterChangesDoNotLeakIn() {
         List<ImportedStatement> statements = new ArrayList<>(List.of(imported(0, 1, "COP")));
         List<DocumentIssue> issues = new ArrayList<>(List.of(
-                new DocumentIssue(DocumentIssue.Severity.WARNING, "OVERLAP_MISMATCH", Map.of())));
+                new DocumentIssue(Severity.WARNING, "OVERLAP_MISMATCH", Map.of())));
         DocumentImport document = document(statements, issues);
 
         statements.clear();

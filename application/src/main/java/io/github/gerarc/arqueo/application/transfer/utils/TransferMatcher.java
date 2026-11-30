@@ -1,12 +1,11 @@
 package io.github.gerarc.arqueo.application.transfer.utils;
 
+import static io.github.gerarc.arqueo.application.transfer.utils.constants.TransferMatcherConstants.ORDER;
+
+import io.github.gerarc.arqueo.application.transfer.model.Group;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferCandidate;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferPair;
-import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.Currency;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,13 +18,6 @@ import java.util.UUID;
  * absolute amount, opposite signs, different accounts. Pure and deterministic.
  */
 public final class TransferMatcher {
-
-    private static final Comparator<TransferCandidate> ORDER = Comparator
-            .comparing(TransferCandidate::accountId)
-            .thenComparing(TransferCandidate::movementId);
-
-    private record Group(Currency currency, LocalDate date, BigDecimal absolute) {
-    }
 
     private TransferMatcher() {
     }
@@ -42,7 +34,7 @@ public final class TransferMatcher {
             if (candidate.amount().signum() != 0) {
                 Group key = new Group(candidate.amount().currency(), candidate.date(),
                         candidate.amount().amount().abs());
-                groups.computeIfAbsent(key, k -> new ArrayList<>()).add(candidate);
+                groups.computeIfAbsent(key, _ -> new ArrayList<>()).add(candidate);
             }
         }
         List<TransferPair> pairs = new ArrayList<>();

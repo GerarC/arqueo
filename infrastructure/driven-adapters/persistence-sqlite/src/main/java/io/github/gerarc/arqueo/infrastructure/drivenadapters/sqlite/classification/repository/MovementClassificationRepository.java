@@ -1,11 +1,13 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.repository;
 
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.utils.constants.MovementClassificationRepositoryConstants.LIVE_SOURCE;
+
 import io.github.gerarc.arqueo.domain.classification.model.MovementClassification;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.row.ClassificationRows.CandidateRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.row.ClassificationRows.RuleClassificationRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.row.ClassificationRows.UnclassifiedRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.EffectiveClassification;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.model.CandidateRow;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.model.RuleClassificationRow;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.model.UnclassifiedRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.utils.constants.EffectiveClassificationConstants;
 import java.sql.Connection;
 import java.time.Instant;
 import java.util.HashMap;
@@ -15,13 +17,6 @@ import java.util.UUID;
 
 /** SQL of the {@code movement_classification} table and of the movement reads the rules need. */
 public final class MovementClassificationRepository {
-
-    private static final String LIVE_SOURCE =
-            " FROM movement_source ms"
-                    + " JOIN statement s ON s.id = ms.statement_id"
-                    + " JOIN document d ON d.id = s.document_id"
-                    + " WHERE ms.movement_id = m.id AND ms.deleted_at IS NULL AND s.deleted_at IS NULL"
-                    + " AND d.deleted_at IS NULL AND d.status = 'IMPORTED'";
 
     private final Connection connection;
 
@@ -109,8 +104,8 @@ public final class MovementClassificationRepository {
                 "SELECT m.id, m.account_id, m.booking_date, m.amount, m.currency,"
                         + " (SELECT ms.description" + LIVE_SOURCE
                         + " ORDER BY s.period_from, d.sha256, ms.row_ordinal LIMIT 1)"
-                        + " FROM movement m" + EffectiveClassification.JOIN
-                        + " WHERE m.deleted_at IS NULL AND " + EffectiveClassification.TYPE + " = 'UNCLASSIFIED'"
+                        + " FROM movement m" + EffectiveClassificationConstants.JOIN
+                        + " WHERE m.deleted_at IS NULL AND " + EffectiveClassificationConstants.TYPE + " = 'UNCLASSIFIED'"
                         + " AND m.booking_date >= ? AND m.booking_date <= ?"
                         + " AND EXISTS (SELECT 1" + LIVE_SOURCE + ") ORDER BY m.booking_date DESC, m.id",
                 rs -> new UnclassifiedRow(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
@@ -122,7 +117,7 @@ public final class MovementClassificationRepository {
     public Map<String, Long> countByType() {
         Map<String, Long> counts = new HashMap<>();
         Jdbc.query(connection,
-                "SELECT " + EffectiveClassification.TYPE + ", COUNT(*) FROM movement m" + EffectiveClassification.JOIN
+                "SELECT " + EffectiveClassificationConstants.TYPE + ", COUNT(*) FROM movement m" + EffectiveClassificationConstants.JOIN
                         + " WHERE m.deleted_at IS NULL AND EXISTS (SELECT 1" + LIVE_SOURCE + ") GROUP BY 1",
                 rs -> counts.put(rs.getString(1), rs.getLong(2)));
         return counts;
@@ -132,8 +127,8 @@ public final class MovementClassificationRepository {
     public Map<String, Long> countByCategory() {
         Map<String, Long> counts = new HashMap<>();
         Jdbc.query(connection,
-                "SELECT " + EffectiveClassification.CATEGORY + ", COUNT(*) FROM movement m"
-                        + EffectiveClassification.JOIN
+                "SELECT " + EffectiveClassificationConstants.CATEGORY + ", COUNT(*) FROM movement m"
+                        + EffectiveClassificationConstants.JOIN
                         + " WHERE m.deleted_at IS NULL AND EXISTS (SELECT 1" + LIVE_SOURCE + ") GROUP BY 1",
                 rs -> counts.put(rs.getString(1), rs.getLong(2)));
         return counts;

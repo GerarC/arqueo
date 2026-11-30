@@ -2,8 +2,12 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n;
 
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
+import io.github.gerarc.arqueo.domain.importing.model.AlreadyImported;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
+import io.github.gerarc.arqueo.domain.importing.model.Failed;
 import io.github.gerarc.arqueo.domain.importing.model.FileImportResult;
+import io.github.gerarc.arqueo.domain.importing.model.Imported;
+import io.github.gerarc.arqueo.domain.importing.model.Unsupported;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
@@ -90,10 +94,10 @@ public final class EnumLabels {
 
     public String importStatus(FileImportResult result) {
         return switch (result) {
-            case FileImportResult.Imported imported -> messages.get("import.status.imported");
-            case FileImportResult.AlreadyImported already -> messages.get("import.status.alreadyImported");
-            case FileImportResult.Failed failed -> messages.get("import.status.failed");
-            case FileImportResult.Unsupported unsupported -> messages.get("import.status.unsupported");
+            case Imported imported -> messages.get("import.status.imported");
+            case AlreadyImported already -> messages.get("import.status.alreadyImported");
+            case Failed failed -> messages.get("import.status.failed");
+            case Unsupported unsupported -> messages.get("import.status.unsupported");
         };
     }
 

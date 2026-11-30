@@ -41,25 +41,8 @@ public final class EquityCalculator {
             warnings.add(TaxWarning.of("tax.equity.noData", "year", Integer.toString(year)));
         }
         for (LedgerBalance ledger : balances) {
-            Money balance = ledger.balance();
-            if (balance.amount().signum() == 0) {
-                continue;
-            }
-            boolean debt = balance.amount().signum() < 0;
-            if (!debt && ledger.account().kind() == AccountKind.CREDIT_CARD) {
-                continue;
-            }
-            Money shown = new Money(balance.amount().abs(), balance.currency());
-            EquityLine line = new EquityLine(Optional.of(ledger.accountId()), Optional.empty(), label(ledger.account()),
-                    ledger.asOf(), shown, Pesos.of(shown, parameters));
-            (debt ? debts : assets).add(line);
-            if (!ledger.exact()) {
-                warnings.add(TaxWarning.of("tax.equity.notAtYearEnd", "account", label(ledger.account()), "asOf",
-                        ledger.asOf().toString(), "id", ledger.accountId().toString()));
-            }
-            if (!ledger.reconciled()) {
-                warnings.add(TaxWarning.of("tax.equity.notReconciled", "account", label(ledger.account()), "id",
-                        ledger.accountId().toString()));
+            if (countsInEquity(ledger)) {
+                addLedger(ledger, parameters, assets, debts, warnings);
             }
         }
         for (TaxEntry entry : entries) {
@@ -75,11 +58,37 @@ public final class EquityCalculator {
         return new EquityReport(year, assets, debts, gross, owed, gross.subtract(owed), warnings);
     }
 
+    /** A zero balance has nothing to show, and a credit balance on a card is ignored. */
+    private static boolean countsInEquity(LedgerBalance ledger) {
+        int sign = ledger.balance().amount().signum();
+        return sign != 0 && !(sign > 0 && ledger.account().kind() == AccountKind.CREDIT_CARD);
+    }
+
+    /** Adds the ledger as an asset or a debt, with a warning when it is not at year end or does not reconcile. */
+    private static void addLedger(LedgerBalance ledger, TaxParameters parameters, List<EquityLine> assets,
+            List<EquityLine> debts, List<TaxWarning> warnings) {
+        Money balance = ledger.balance();
+        boolean debt = balance.amount().signum() < 0;
+        Money shown = new Money(balance.amount().abs(), balance.currency());
+        EquityLine line = new EquityLine(Optional.of(ledger.accountId()), Optional.empty(), label(ledger.account()),
+                ledger.asOf(), shown, Pesos.of(shown, parameters));
+        (debt ? debts : assets).add(line);
+        if (!ledger.exact()) {
+            warnings.add(TaxWarning.of("tax.equity.notAtYearEnd", "account", label(ledger.account()), "asOf",
+                    ledger.asOf().toString(), "id", ledger.accountId().toString()));
+        }
+        if (!ledger.reconciled()) {
+            warnings.add(TaxWarning.of("tax.equity.notReconciled", "account", label(ledger.account()), "id",
+                    ledger.accountId().toString()));
+        }
+    }
+
     private static BigDecimal total(List<EquityLine> lines, Set<String> missingTrm) {
         BigDecimal sum = BigDecimal.ZERO;
         for (EquityLine line : lines) {
-            if (line.pesos().isPresent()) {
-                sum = sum.add(line.pesos().get());
+            Optional<BigDecimal> pesos = line.pesos();
+            if (pesos.isPresent()) {
+                sum = sum.add(pesos.get());
             } else {
                 missingTrm.add(line.original().currency().getCurrencyCode());
             }

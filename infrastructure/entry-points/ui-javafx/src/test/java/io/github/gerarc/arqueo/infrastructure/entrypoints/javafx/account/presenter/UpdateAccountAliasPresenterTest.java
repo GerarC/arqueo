@@ -11,6 +11,7 @@ import io.github.gerarc.arqueo.domain.account.model.AccountSummary;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
 import io.github.gerarc.arqueo.domain.account.model.UpdateAccountAliasCommand;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.mapper.AccountLabelMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.model.UpdateAccountAliasPresenterView;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmodel.AliasUpdatedVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
@@ -28,7 +29,7 @@ class UpdateAccountAliasPresenterTest {
     private static final Account NU_ACCOUNT = Account.identify(new Institution("nu"), AccountKind.SAVINGS,
             "8000900010002222");
 
-    private static final class FakeView implements UpdateAccountAliasPresenter.View {
+    private static final class FakeView implements UpdateAccountAliasPresenterView {
         final List<AliasUpdatedVm> updated = new ArrayList<>();
         final List<ErrorVm> failed = new ArrayList<>();
 

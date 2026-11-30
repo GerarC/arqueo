@@ -1,18 +1,22 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.controller;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.utils.constants.MovementInspectorControllerConstants.SOURCES_HEIGHT;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.utils.constants.MovementInspectorControllerConstants.WIDTH;
+
 import io.github.gerarc.arqueo.domain.movement.model.MovementDetailQuery;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.mapper.MovementDetailMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.model.SourceVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.presenter.GetMovementDetailPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.viewmodel.MovementDetailVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.viewmodel.MovementDetailVm.SourceVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
 import io.github.gerarc.arqueo.uikit.component.atom.Badge;
 import io.github.gerarc.arqueo.uikit.component.atom.CopyableText;
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
-import io.github.gerarc.arqueo.uikit.component.organism.ColumnOption;
+import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import java.util.Objects;
@@ -32,10 +36,7 @@ import javafx.scene.layout.VBox;
  * to the statement, page and line it comes from. It stays hidden until a movement is chosen; the logic lives in the
  * {@link GetMovementDetailPresenter}.
  */
-public final class MovementInspectorController implements GetMovementDetailPresenter.View {
-
-    private static final double WIDTH = 440;
-    private static final double SOURCES_HEIGHT = 220;
+public final class MovementInspectorController implements View {
 
     private final Messages messages;
     private final CodeMessages codes;

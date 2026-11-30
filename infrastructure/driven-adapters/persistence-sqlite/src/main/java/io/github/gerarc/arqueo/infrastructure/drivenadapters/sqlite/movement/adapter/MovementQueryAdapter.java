@@ -31,9 +31,7 @@ public final class MovementQueryAdapter implements MovementQueryPort {
         String to = overlapping.to().toString();
         try (Connection connection = database.connect()) {
             MovementReader reader = new MovementReader(connection);
-            List<StatementLineRow> rows = accountId.isPresent()
-                    ? reader.findLines(accountId.get().toString(), from, to)
-                    : reader.findLines(from, to);
+            List<StatementLineRow> rows = accountId.map(uuid -> reader.findLines(uuid.toString(), from, to)).orElseGet(() -> reader.findLines(from, to));
             return rows.stream().map(mapper::toLine).toList();
         } catch (SQLException e) {
             throw Jdbc.failure(e);

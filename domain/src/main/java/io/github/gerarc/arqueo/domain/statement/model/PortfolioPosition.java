@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.domain.statement.model;
 
+import static io.github.gerarc.arqueo.domain.statement.utils.constants.PortfolioPositionConstants.MAX_LABEL_LENGTH;
+
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import java.math.BigDecimal;
@@ -27,9 +29,6 @@ public record PortfolioPosition(
         Optional<LocalDate> acquiredOn,
         Money value,
         SourceRef source) {
-
-    /** Longest label accepted. */
-    public static final int MAX_LABEL_LENGTH = 80;
 
     public PortfolioPosition {
         Objects.requireNonNull(kind, "kind");

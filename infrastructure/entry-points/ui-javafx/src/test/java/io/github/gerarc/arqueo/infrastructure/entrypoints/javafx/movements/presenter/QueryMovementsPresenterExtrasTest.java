@@ -11,6 +11,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFor
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.mapper.MovementRowMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.viewmodel.MovementsVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import java.math.BigDecimal;
@@ -23,7 +24,7 @@ import org.junit.jupiter.api.Test;
 
 class QueryMovementsPresenterExtrasTest {
 
-    private static final class NoopView implements QueryMovementsPresenter.View {
+    private static final class NoopView implements View {
         @Override
         public void showLoading() {
         }

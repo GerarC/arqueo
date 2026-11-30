@@ -12,6 +12,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFor
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.model.SourceVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.viewmodel.MovementDetailVm;
 import java.time.LocalDate;
 import java.util.List;
@@ -46,7 +47,7 @@ class MovementDetailMapperTest {
         MovementDetailVm vm = mapper().map(detail);
 
         assertThat(vm.description()).isEqualTo("Synthetic primary");
-        assertThat(vm.sources()).extracting(MovementDetailVm.SourceVm::description)
+        assertThat(vm.sources()).extracting(SourceVm::description)
                 .containsExactly("Synthetic primary", "Synthetic secondary");
     }
 

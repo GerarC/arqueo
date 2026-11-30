@@ -1,6 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel;
 
-import io.github.gerarc.arqueo.uikit.theme.Tone;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.DocumentVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.DuplicateVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.FlaggedVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.IssueVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.JumpVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.StatementVm;
 import java.util.List;
 
 /**
@@ -32,33 +37,4 @@ public record AuditVm(
         int rejectedDocuments,
         int unchainedStatements,
         boolean severe) {
-
-    /** A document of the store. */
-    public record DocumentVm(String shaPrefix, String statusText, Tone statusTone, String parserText, int attempts) {
-    }
-
-    /** A finding about a document. */
-    public record IssueVm(String shaPrefix, String severityText, Tone severityTone, String text) {
-    }
-
-    /** A statement with its reconciliation figures. */
-    public record StatementVm(String periodText, String accountLabel, String kindText, String parserText,
-            String reconciliationText, Tone reconciliationTone, String shaPrefix, String openingText,
-            String netText, String closingText, String differenceText, String chainText, Tone chainTone) {
-    }
-
-    /** A break in the printed balances. */
-    public record JumpVm(String dateText, String accountLabel, String description, String expectedText,
-            String printedText, String differenceText) {
-    }
-
-    /** Movements that may be one read twice. */
-    public record DuplicateVm(String dateText, String accountLabel, String description, String amountText,
-            int count) {
-    }
-
-    /** A movement the audit lists. */
-    public record FlaggedVm(String dateText, String accountLabel, String description, String typeText,
-            String amountText) {
-    }
 }

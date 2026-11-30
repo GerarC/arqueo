@@ -1,17 +1,18 @@
 package io.github.gerarc.arqueo.application.movement.utils;
 
+import static io.github.gerarc.arqueo.application.movement.utils.constants.BalanceHistoryCalculatorConstants.STATEMENT_ORDER;
+
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.model.BalanceHistory;
 import io.github.gerarc.arqueo.domain.movement.model.BalancePoint;
 import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
-import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Currency;
 import java.util.Comparator;
+import java.util.Currency;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -30,10 +31,6 @@ import java.util.stream.Collectors;
  * range, the balance carried in from before it is given as a point on that day.
  */
 public final class BalanceHistoryCalculator {
-
-    private static final Comparator<StatementOverview> STATEMENT_ORDER = Comparator
-            .comparing((StatementOverview s) -> s.period().from())
-            .thenComparing(StatementOverview::sha256);
 
     private BalanceHistoryCalculator() {
     }

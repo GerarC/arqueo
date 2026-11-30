@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter;
 
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.NavNode;
 
 /** What the user has selected, kept outside the window so a rebuild (language change) can restore it. */
 public final class SelectionState {

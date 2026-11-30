@@ -1,7 +1,9 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.repository;
 
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.utils.constants.ClassificationRuleRepositoryConstants.COLUMNS;
+
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationRule;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.row.ClassificationRows.RuleRow;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.model.RuleRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import java.sql.Connection;
 import java.time.Instant;
@@ -10,10 +12,6 @@ import java.util.UUID;
 
 /** SQL of the {@code classification_rule} table. */
 public final class ClassificationRuleRepository {
-
-    private static final String COLUMNS =
-            "SELECT id, priority, enabled, builtin, match_mode, pattern, account_kind, institution, sign,"
-                    + " transaction_type, category_id FROM classification_rule WHERE deleted_at IS NULL";
 
     private final Connection connection;
 
