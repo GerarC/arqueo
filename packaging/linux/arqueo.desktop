@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Arqueo
+Comment=Personal bank statements, Colombian income-tax working report and financial profile
+Exec=Arqueo
+Icon=arqueo
+Categories=Office;Finance;
+Terminal=false
