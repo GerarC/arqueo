@@ -1,12 +1,16 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.utils.constants.BehaviourControllerConstants.CHART_HEIGHT;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.utils.constants.BehaviourControllerConstants.GAP;
+
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.mapper.BehaviourMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.model.HeatCellVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.model.View;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.model.YearVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.presenter.GetBehaviourReportPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.viewmodel.BehaviourVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.viewmodel.BehaviourVm.HeatCellVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.viewmodel.BehaviourVm.YearVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
@@ -18,6 +22,9 @@ import io.github.gerarc.arqueo.uikit.component.molecule.Card;
 import io.github.gerarc.arqueo.uikit.component.molecule.ResponsiveGrid;
 import io.github.gerarc.arqueo.uikit.component.organism.BarChartView;
 import io.github.gerarc.arqueo.uikit.component.organism.CalendarHeatMap;
+import io.github.gerarc.arqueo.uikit.component.organism.model.Bar;
+import io.github.gerarc.arqueo.uikit.component.organism.model.BarChartViewSeries;
+import io.github.gerarc.arqueo.uikit.component.organism.model.Cell;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
 import java.math.BigDecimal;
@@ -39,10 +46,7 @@ import javafx.scene.layout.VBox;
  * The Behaviour view: when the money is spent. Spending by day of the week, the two halves of the month and one
  * calendar heat map per year. Its root is a scroll pane; the logic lives in the presenter.
  */
-public final class BehaviourController implements GetBehaviourReportPresenter.View {
-
-    private static final double GAP = 16;
-    private static final double CHART_HEIGHT = 300;
+public final class BehaviourController implements View {
 
     private final Messages messages;
     private final CodeMessages codes;
@@ -147,8 +151,8 @@ public final class BehaviourController implements GetBehaviourReportPresenter.Vi
                 messages.get("summary.axis.amount"),
                 (series, category, value) -> messages.get("summary.tooltip.bar", series, category,
                         money(BigDecimal.valueOf(value), currency)));
-        chart.setSeries(List.of(new BarChartView.Series(messages.get("behaviour.series.spent"),
-                behaviour.weekdays().stream().map(day -> new BarChartView.Bar(day.label(), day.spent())).toList())));
+        chart.setSeries(List.of(new BarChartViewSeries(messages.get("behaviour.series.spent"),
+                behaviour.weekdays().stream().map(day -> new Bar(day.label(), day.spent())).toList())));
         chart.setPrefHeight(CHART_HEIGHT);
         return chart;
     }
@@ -183,9 +187,9 @@ public final class BehaviourController implements GetBehaviourReportPresenter.Vi
     }
 
     private Node calendar(YearVm year) {
-        Map<LocalDate, CalendarHeatMap.Cell> cells = new HashMap<>();
+        Map<LocalDate, Cell> cells = new HashMap<>();
         for (HeatCellVm cell : year.cells()) {
-            cells.put(cell.date(), new CalendarHeatMap.Cell(cell.level(), cell.tooltip()));
+            cells.put(cell.date(), new Cell(cell.level(), cell.tooltip()));
         }
         CalendarHeatMap map = new CalendarHeatMap(year.year(), cells,
                 month -> month.getDisplayName(TextStyle.SHORT, formats.formatLocale()),

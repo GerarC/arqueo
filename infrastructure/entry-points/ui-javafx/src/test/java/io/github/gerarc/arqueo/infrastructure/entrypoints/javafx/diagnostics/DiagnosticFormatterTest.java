@@ -7,6 +7,7 @@ import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
 import io.github.gerarc.arqueo.domain.extraction.model.TextLine;
 import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.model.Options;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -62,7 +63,7 @@ class DiagnosticFormatterTest {
 
     @Test
     void parsesOptions() {
-        PdfExtractionDiagnostic.Options options = PdfExtractionDiagnostic.Options.parse(
+        Options options = Options.parse(
                 new String[] {"a.pdf", "--page", "3", "--no-mask", "--ytol", "1.5", "--out", "o.txt"});
 
         assertThat(options.file()).isEqualTo(Path.of("a.pdf"));
@@ -75,9 +76,9 @@ class DiagnosticFormatterTest {
 
     @Test
     void rejectsMissingFileAndUnknownOptions() {
-        assertThatThrownBy(() -> PdfExtractionDiagnostic.Options.parse(new String[] {"--summary"}))
+        assertThatThrownBy(() -> Options.parse(new String[] {"--summary"}))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> PdfExtractionDiagnostic.Options.parse(new String[] {"a.pdf", "--bogus"}))
+        assertThatThrownBy(() -> Options.parse(new String[] {"a.pdf", "--bogus"}))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

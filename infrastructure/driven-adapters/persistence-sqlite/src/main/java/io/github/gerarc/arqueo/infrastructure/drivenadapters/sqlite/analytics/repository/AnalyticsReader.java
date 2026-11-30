@@ -1,7 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.analytics.repository;
 
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.analytics.utils.constants.AnalyticsReaderConstants.SELECT;
+
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.analytics.row.FlowRowRecord;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.EffectiveClassification;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -14,23 +15,6 @@ import java.util.List;
  * in the order of ADR 0018 (earliest statement period start, file hash, row).
  */
 public final class AnalyticsReader {
-
-    private static final String LIVE_SOURCE =
-            " FROM movement_source ms"
-                    + " JOIN statement s ON s.id = ms.statement_id"
-                    + " JOIN document d ON d.id = s.document_id"
-                    + " WHERE ms.movement_id = m.id AND ms.deleted_at IS NULL AND s.deleted_at IS NULL"
-                    + " AND d.deleted_at IS NULL AND d.status = 'IMPORTED'";
-    private static final String SELECT =
-            "SELECT m.id, m.account_id, m.booking_date, m.amount, m.currency, " + EffectiveClassification.TYPE + ","
-                    + " " + EffectiveClassification.IN_TRANSFER + ","
-                    + " (SELECT ms.description" + LIVE_SOURCE
-                    + " ORDER BY s.period_from, d.sha256, ms.row_ordinal LIMIT 1),"
-                    + " " + EffectiveClassification.CATEGORY
-                    + " FROM movement m" + EffectiveClassification.JOIN
-                    + " WHERE m.deleted_at IS NULL AND m.currency = ? AND m.booking_date >= ? AND m.booking_date <= ?"
-                    + " AND EXISTS (SELECT 1" + LIVE_SOURCE + ")"
-                    + " ORDER BY m.booking_date, m.id";
 
     private final Connection connection;
 

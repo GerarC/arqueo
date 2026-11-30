@@ -14,6 +14,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.mapper.NavigationMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavigationVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import java.util.ArrayList;
@@ -28,7 +29,7 @@ class ListYearsPresenterTest {
     private static final UUID ACCOUNT = UUID.fromString("00000000-0000-4000-8000-000000000101");
 
     /** Records what the presenter showed. */
-    private static final class FakeView implements ListYearsPresenter.View {
+    private static final class FakeView implements View {
         final List<NavigationVm> navigations = new ArrayList<>();
         final List<ErrorVm> errors = new ArrayList<>();
 

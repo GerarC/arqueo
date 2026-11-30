@@ -10,7 +10,7 @@ import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmodel.SummaryVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.InsightsVm;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.Currency;
@@ -44,7 +44,7 @@ class SummaryMapperTest {
                 new MonthlyFlow(YearMonth.of(2025, 1), totals("800", "-300")),
                 new MonthlyFlow(YearMonth.of(2025, 2), totals("1000", "-400")));
 
-        SummaryVm.InsightsVm insights = MAPPER.map(report(totals("1000", "-400"), months)).insights();
+        InsightsVm insights = MAPPER.map(report(totals("1000", "-400"), months)).insights();
 
         assertThat(insights.savingsRatePercent()).isCloseTo(60.0, org.assertj.core.data.Offset.offset(0.01));
         assertThat(insights.incomeChangePercent()).isCloseTo(25.0, org.assertj.core.data.Offset.offset(0.01));
@@ -57,7 +57,7 @@ class SummaryMapperTest {
         // No income, and only one month: no savings rate and no change to compare.
         List<MonthlyFlow> months = List.of(new MonthlyFlow(YearMonth.of(2025, 1), totals("0", "-50")));
 
-        SummaryVm.InsightsVm insights = MAPPER.map(report(totals("0", "-50"), months)).insights();
+        InsightsVm insights = MAPPER.map(report(totals("0", "-50"), months)).insights();
 
         assertThat(insights.savingsRatePercent()).isNull();
         assertThat(insights.incomeChangePercent()).isNull();

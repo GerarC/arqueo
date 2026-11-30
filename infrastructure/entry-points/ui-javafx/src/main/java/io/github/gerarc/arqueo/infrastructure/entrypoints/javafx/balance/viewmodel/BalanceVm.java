@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.viewmodel;
 
-import java.time.LocalDate;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.model.PointVm;
 import java.util.List;
 
 /**
@@ -23,9 +23,5 @@ public record BalanceVm(String seriesName, String currency, List<PointVm> points
 
     public boolean empty() {
         return points.isEmpty();
-    }
-
-    /** One point: its day, the value to plot and the balance text for its tooltip. */
-    public record PointVm(LocalDate date, double plotted, String balanceText) {
     }
 }

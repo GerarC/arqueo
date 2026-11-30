@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
+import io.github.gerarc.arqueo.uikit.component.organism.model.SecretPromptDialogTexts;
 import java.util.Optional;
 import java.util.function.Supplier;
 import javafx.geometry.Insets;
@@ -17,15 +18,11 @@ import javafx.stage.Window;
  */
 public final class SecretPromptDialog {
 
-    /** The texts of the dialog. */
-    public record Texts(String title, String header, String label, String ok, String cancel) {
-    }
-
     private SecretPromptDialog() {
     }
 
     /** Shows the dialog and waits; must be called on the FX thread. Empty when cancelled. */
-    public static Optional<char[]> show(Window owner, Texts texts) {
+    public static Optional<char[]> show(Window owner, SecretPromptDialogTexts texts) {
         Dialog<char[]> dialog = new Dialog<>();
         dialog.initOwner(owner);
         dialog.setTitle(texts.title());
@@ -38,7 +35,7 @@ public final class SecretPromptDialog {
         VBox content = new VBox(8, new Label(texts.label()), field);
         content.setPadding(new Insets(8, 0, 0, 0));
         dialog.getDialogPane().setContent(content);
-        dialog.setOnShown(event -> field.requestFocus());
+        dialog.setOnShown(_ -> field.requestFocus());
         dialog.setResultConverter(button -> {
             if (button != ok) {
                 field.clear();
@@ -56,7 +53,7 @@ public final class SecretPromptDialog {
      * Asks from any thread: on a worker thread it hands the dialog to the FX thread and blocks until the
      * user answers.
      */
-    public static Optional<char[]> promptFromWorker(Supplier<Window> owner, Texts texts) {
+    public static Optional<char[]> promptFromWorker(Supplier<Window> owner, SecretPromptDialogTexts texts) {
         return FxCall.onFxThread(() -> show(owner == null ? null : owner.get(), texts));
     }
 }

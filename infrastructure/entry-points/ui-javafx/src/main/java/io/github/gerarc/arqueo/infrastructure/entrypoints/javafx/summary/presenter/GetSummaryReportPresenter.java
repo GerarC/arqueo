@@ -4,11 +4,10 @@ import io.github.gerarc.arqueo.domain.analytics.api.GetSummaryReportServicePort;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryReport;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.mapper.SummaryMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmodel.SummaryVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.mapper.SummaryMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.View;
 import java.util.Currency;
 import java.util.Objects;
 import java.util.Set;
@@ -17,18 +16,6 @@ import java.util.concurrent.Executor;
 
 /** Loads the summary report of one currency and range off the UI thread and keeps the last answer. */
 public final class GetSummaryReportPresenter {
-
-    /** What the screen must be able to show. */
-    public interface View {
-
-        void showLoading();
-
-        void showNoCurrency();
-
-        void showSummary(SummaryVm summary);
-
-        void showError(ErrorVm error);
-    }
 
     private final GetSummaryReportServicePort service;
     private final Executor background;

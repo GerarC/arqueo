@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.application.analytics.utils;
 
+import static io.github.gerarc.arqueo.application.analytics.utils.constants.BehaviourCalculatorConstants.FIRST_FORTNIGHT_LAST_DAY;
+
 import io.github.gerarc.arqueo.domain.analytics.model.BehaviourReport;
 import io.github.gerarc.arqueo.domain.analytics.model.DailySpend;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
@@ -19,9 +21,6 @@ import java.util.TreeMap;
 
 /** Builds the behaviour report from the flow rows of a currency and range. Pure. */
 public final class BehaviourCalculator {
-
-    /** Days 1 to this one belong to the first fortnight of a month. */
-    static final int FIRST_FORTNIGHT_LAST_DAY = 15;
 
     private BehaviourCalculator() {
     }

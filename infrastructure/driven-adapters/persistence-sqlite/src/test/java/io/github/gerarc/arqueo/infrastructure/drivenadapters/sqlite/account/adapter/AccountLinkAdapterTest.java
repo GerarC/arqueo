@@ -13,7 +13,7 @@ import io.github.gerarc.arqueo.domain.account.model.AccountSummary;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.adapter.DocumentCommandAdapter;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteAdapterException;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.exception.SqliteAdapterException;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.Sql;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.SyntheticData;

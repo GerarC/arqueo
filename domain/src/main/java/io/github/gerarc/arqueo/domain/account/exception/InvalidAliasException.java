@@ -6,8 +6,6 @@ import java.util.Map;
 /** The alias cannot be accepted: it is too long or contains control characters. */
 public class InvalidAliasException extends DomainException {
 
-    private static final long serialVersionUID = 1L;
-
     private InvalidAliasException(String code, Map<String, String> params) {
         super(code, params);
     }

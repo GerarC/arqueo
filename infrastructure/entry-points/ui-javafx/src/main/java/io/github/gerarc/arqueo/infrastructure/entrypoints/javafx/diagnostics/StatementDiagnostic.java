@@ -19,7 +19,7 @@ import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.adapter.PdfBoxTextExtractor;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.ArqueoComposition;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter.ChainedPdfPasswordProvider;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter.ConsolePasswordPrompter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.utils.helpers.ConsolePasswordPrompter;
 import java.io.PrintStream;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;

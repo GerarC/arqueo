@@ -3,19 +3,19 @@ package io.github.gerarc.arqueo.domain.audit.model;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
-import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue.Severity;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
+import io.github.gerarc.arqueo.domain.importing.model.Severity;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Currency;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.Currency;
 import org.junit.jupiter.api.Test;
 
 class AuditDomainTest {

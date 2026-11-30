@@ -4,28 +4,15 @@ import io.github.gerarc.arqueo.domain.movement.api.GetMovementDetailServicePort;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDetail;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDetailQuery;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.mapper.MovementDetailMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.viewmodel.MovementDetailVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.Executor;
 
 /** Loads the detail of one movement off the UI thread; an older answer never replaces a newer request. */
 public final class GetMovementDetailPresenter {
-
-    /** What the screen must be able to show. */
-    public interface View {
-
-        void showLoading();
-
-        void showDetail(MovementDetailVm detail);
-
-        void showNotFound();
-
-        void showError(ErrorVm error);
-    }
 
     private final GetMovementDetailServicePort service;
     private final Executor background;

@@ -12,7 +12,7 @@ import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.mapper.DocumentMapper;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.repository.DocumentRepository;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteAdapterException;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.exception.SqliteAdapterException;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.mapper.StatementMapper;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.repository.StatementReader;

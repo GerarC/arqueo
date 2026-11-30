@@ -1,8 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.controller;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.utils.constants.ImportBarControllerConstants.TABLE_HEIGHT;
+
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.mapper.ImportResultMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.model.Observed;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.presenter.ImportStatementsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.viewmodel.ImportRowVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.viewmodel.ImportSummaryVm;
@@ -10,8 +13,8 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmode
 import io.github.gerarc.arqueo.uikit.component.atom.Badge;
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.component.molecule.CollapsiblePanel;
+import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
-import io.github.gerarc.arqueo.uikit.component.organism.ColumnOption;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import io.github.gerarc.arqueo.uikit.util.file.FilePickers;
 import java.nio.file.Path;
@@ -41,12 +44,6 @@ import javafx.stage.Window;
  * and the summary. It also gives the toolbar its import menu. Drops and picks both end in the presenter.
  */
 public final class ImportBarController implements ImportStatementsPresenter.View {
-
-    private static final double TABLE_HEIGHT = 190;
-
-    /** What one import run showed, for the startup check. */
-    public record Observed(Integer total, List<ImportRowVm> rows, ImportSummaryVm summary) {
-    }
 
     private final Messages messages;
     private final CodeMessages codes;

@@ -6,8 +6,6 @@ import java.util.Map;
 /** A certificate cannot be read or its figures do not add up. The code says why; the UI translates it. */
 public class IncomeCertificateException extends DomainException {
 
-    private static final long serialVersionUID = 1L;
-
     private IncomeCertificateException(String code, Map<String, String> params) {
         super(code, params);
     }

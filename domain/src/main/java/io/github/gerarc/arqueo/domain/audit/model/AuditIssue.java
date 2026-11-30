@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.domain.audit.model;
 
-import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue.Severity;
+import io.github.gerarc.arqueo.domain.importing.model.Severity;
 import java.util.Map;
 import java.util.Objects;
 

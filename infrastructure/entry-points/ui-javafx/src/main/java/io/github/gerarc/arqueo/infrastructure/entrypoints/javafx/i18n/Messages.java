@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.utils.constants.MessagesConstants.BUNDLE_BASE_NAME;
+
 import java.text.MessageFormat;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -13,9 +15,6 @@ import java.util.ResourceBundle;
  * apostrophe must be doubled in patterns that take arguments.
  */
 public final class Messages {
-
-    /** Base name of the bundles; both {@code _en} and {@code _es} variants must define the same keys. */
-    public static final String BUNDLE_BASE_NAME = "io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.messages";
 
     private final SupportedLanguage language;
     private final ResourceBundle bundle;

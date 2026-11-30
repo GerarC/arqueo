@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.repository;
 
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.model.RejectedRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.row.DocumentRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.row.IssueRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
@@ -91,9 +92,5 @@ public final class DocumentRepository {
                 "SELECT key, value FROM document_issue_param WHERE issue_id = ? ORDER BY key",
                 rs -> params.put(rs.getString(1), rs.getString(2)), issueId);
         return params;
-    }
-
-    /** A rejected document with the id and code of its ERROR issue. */
-    public record RejectedRow(DocumentRow document, String issueId, String code) {
     }
 }

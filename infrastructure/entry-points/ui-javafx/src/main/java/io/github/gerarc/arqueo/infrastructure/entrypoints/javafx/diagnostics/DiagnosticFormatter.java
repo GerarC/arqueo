@@ -1,5 +1,9 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.utils.constants.DiagnosticFormatterConstants.COMPACT_DATE;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.utils.constants.DiagnosticFormatterConstants.EMAIL;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.utils.constants.DiagnosticFormatterConstants.LONG_DIGITS;
+
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
 import io.github.gerarc.arqueo.domain.extraction.model.TextLine;
@@ -8,7 +12,6 @@ import io.github.gerarc.arqueo.domain.extraction.utils.LineGrouper;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.regex.Pattern;
 
 /**
  * Formats extraction results for the developer diagnostic. This is a development tool, not user
@@ -18,12 +21,6 @@ import java.util.regex.Pattern;
  * hide names or addresses: only show pages that contain movements, or review locally with masking off.
  */
 public final class DiagnosticFormatter {
-
-    private static final Pattern LONG_DIGITS = Pattern.compile("\\d{7,}");
-    /** yyyyMMdd dates (used by the funds statements) must stay visible. */
-    private static final Pattern COMPACT_DATE =
-            Pattern.compile("(?:19|20)\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])");
-    private static final Pattern EMAIL = Pattern.compile("[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+");
 
     private DiagnosticFormatter() {
     }

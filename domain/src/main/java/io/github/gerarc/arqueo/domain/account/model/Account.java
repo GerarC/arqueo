@@ -1,11 +1,14 @@
 package io.github.gerarc.arqueo.domain.account.model;
 
+import static io.github.gerarc.arqueo.domain.account.utils.constants.AccountConstants.CARD_LAST4;
+import static io.github.gerarc.arqueo.domain.account.utils.constants.AccountConstants.LAST4;
+import static io.github.gerarc.arqueo.domain.account.utils.constants.AccountConstants.SHA256_HEX;
+
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.Objects;
-import java.util.regex.Pattern;
 
 /**
  * Identifies one of the user's accounts without keeping its full number, which is personal data.
@@ -17,10 +20,6 @@ import java.util.regex.Pattern;
  *                    that end in the same digits (see ADR 0015 for its limits)
  */
 public record Account(Institution institution, AccountKind kind, String last4, String numberHash) {
-
-    private static final Pattern LAST4 = Pattern.compile("[0-9A-Za-z]{1,4}");
-    private static final Pattern CARD_LAST4 = Pattern.compile("[0-9]{4}");
-    private static final Pattern SHA256_HEX = Pattern.compile("[0-9a-f]{64}");
 
     /**
      * Builds the identity of an account from its full number, which is hashed and never kept (ADR 0015).

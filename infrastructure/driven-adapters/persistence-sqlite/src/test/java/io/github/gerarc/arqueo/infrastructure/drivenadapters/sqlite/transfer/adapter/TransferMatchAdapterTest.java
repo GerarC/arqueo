@@ -21,8 +21,9 @@ import io.github.gerarc.arqueo.domain.transfer.model.TransferCandidate;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferMatch;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferMatchStatus;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferPair;
+import io.github.gerarc.arqueo.domain.transfer.utils.constants.TransferMatchConstants;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.adapter.DocumentCommandAdapter;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteAdapterException;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.exception.SqliteAdapterException;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.Sql;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.SyntheticData;
@@ -120,7 +121,7 @@ class TransferMatchAdapterTest {
     private static final UUID IN_DECEMBER = movementId(SECOND, SECOND_DECEMBER, 0);
 
     private static TransferMatch match(UUID outflow, UUID inflow) {
-        return new TransferMatch(UUID.randomUUID(), outflow, inflow, TransferMatch.RULE_SAME_DAY_SAME_AMOUNT,
+        return new TransferMatch(UUID.randomUUID(), outflow, inflow, TransferMatchConstants.RULE_SAME_DAY_SAME_AMOUNT,
                 TransferMatchStatus.ACTIVE);
     }
 

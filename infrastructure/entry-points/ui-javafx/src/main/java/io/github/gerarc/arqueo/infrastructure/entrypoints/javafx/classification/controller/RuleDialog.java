@@ -1,6 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.controller;
 
-import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.constants.RuleDialogConstants.FIELD_WIDTH;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.constants.RuleDialogConstants.MAX_PATTERN;
+
 import io.github.gerarc.arqueo.domain.classification.model.Category;
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationRuleDraft;
 import io.github.gerarc.arqueo.domain.classification.model.MatchMode;
@@ -8,12 +10,13 @@ import io.github.gerarc.arqueo.domain.classification.model.RuleSign;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.CategoryNames;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.ClassificationMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.model.Submitter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
+import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import java.util.Optional;
-import java.util.function.Consumer;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
@@ -35,15 +38,6 @@ import javafx.util.StringConverter;
  * dialog stays open.
  */
 final class RuleDialog {
-
-    /** Saves a draft; calls {@code onDone} when it was saved and {@code onError} with the text of the error. */
-    @FunctionalInterface
-    interface Submitter {
-        void submit(ClassificationRuleDraft draft, Runnable onDone, Consumer<String> onError);
-    }
-
-    private static final int MAX_PATTERN = 200;
-    private static final double FIELD_WIDTH = 320;
 
     private final Messages messages;
     private final EnumLabels labels;

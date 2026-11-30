@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.controller;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.utils.constants.SummaryControllerConstants.CHART_HEIGHT;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.utils.constants.SummaryControllerConstants.GAP;
+
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
@@ -8,22 +11,28 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFor
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.mapper.SummaryMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.InsightsVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.KindVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.RankedVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.presenter.GetSummaryReportPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmodel.SummaryVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmodel.SummaryVm.KindVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmodel.SummaryVm.RankedVm;
 import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
 import io.github.gerarc.arqueo.uikit.component.atom.Badge;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
-import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.component.molecule.Card;
 import io.github.gerarc.arqueo.uikit.component.molecule.ResponsiveGrid;
 import io.github.gerarc.arqueo.uikit.component.organism.BarChartView;
-import io.github.gerarc.arqueo.uikit.component.organism.ColumnOption;
+import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
 import io.github.gerarc.arqueo.uikit.component.organism.LineChartView;
+import io.github.gerarc.arqueo.uikit.component.organism.model.Bar;
+import io.github.gerarc.arqueo.uikit.component.organism.model.BarChartViewSeries;
+import io.github.gerarc.arqueo.uikit.component.organism.model.LineChartViewSeries;
+import io.github.gerarc.arqueo.uikit.component.organism.model.Point;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
+import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Currency;
@@ -38,10 +47,7 @@ import javafx.scene.layout.VBox;
  * The summary view: KPI cards, charts and top lists of one currency and range. Its root is a scroll pane; the logic
  * lives in the {@link GetSummaryReportPresenter}.
  */
-public final class SummaryController implements GetSummaryReportPresenter.View {
-
-    private static final double GAP = 16;
-    private static final double CHART_HEIGHT = 300;
+public final class SummaryController implements View {
 
     private final Messages messages;
     private final CodeMessages codes;
@@ -134,7 +140,7 @@ public final class SummaryController implements GetSummaryReportPresenter.View {
         }
         Currency currency = summary.currency();
         ResponsiveGrid kpis = new ResponsiveGrid(200, GAP);
-        SummaryVm.InsightsVm insights = summary.insights();
+        InsightsVm insights = summary.insights();
         kpis.getChildren().addAll(
                 new Card(messages.get("summary.kpi.income"),
                         withChange(amount(summary.income(), currency), insights.incomeChangePercent(), true)),
@@ -208,12 +214,12 @@ public final class SummaryController implements GetSummaryReportPresenter.View {
                 (series, category, value) -> messages.get("summary.tooltip.bar", series, category,
                         money(value, currency)));
         chart.setSeries(List.of(
-                new BarChartView.Series(messages.get("summary.series.income"), summary.months().stream()
-                        .map(month -> new BarChartView.Bar(month.label(), month.income())).toList()),
-                new BarChartView.Series(messages.get("summary.series.expense"), summary.months().stream()
-                        .map(month -> new BarChartView.Bar(month.label(), month.expense())).toList()),
-                new BarChartView.Series(messages.get("summary.series.net"), summary.months().stream()
-                        .map(month -> new BarChartView.Bar(month.label(), month.net())).toList())));
+                new BarChartViewSeries(messages.get("summary.series.income"), summary.months().stream()
+                        .map(month -> new Bar(month.label(), month.income())).toList()),
+                new BarChartViewSeries(messages.get("summary.series.expense"), summary.months().stream()
+                        .map(month -> new Bar(month.label(), month.expense())).toList()),
+                new BarChartViewSeries(messages.get("summary.series.net"), summary.months().stream()
+                        .map(month -> new Bar(month.label(), month.net())).toList())));
         chart.setPrefHeight(CHART_HEIGHT);
         chart.setOnBarClicked((series, category) -> summary.months().stream()
                 .filter(month -> month.label().equals(category)).findFirst().ifPresent(month -> {
@@ -227,18 +233,18 @@ public final class SummaryController implements GetSummaryReportPresenter.View {
     private Node dailyChart(SummaryVm summary, Currency currency) {
         LineChartView chart = lineChart(currency);
         chart.setSeries(List.of(
-                new LineChartView.Series(messages.get("summary.series.income"), summary.days().stream()
-                        .map(day -> new LineChartView.Point(day.date(), day.income())).toList()),
-                new LineChartView.Series(messages.get("summary.series.expense"), summary.days().stream()
-                        .map(day -> new LineChartView.Point(day.date(), day.expense())).toList())));
+                new LineChartViewSeries(messages.get("summary.series.income"), summary.days().stream()
+                        .map(day -> new Point(day.date(), day.income())).toList()),
+                new LineChartViewSeries(messages.get("summary.series.expense"), summary.days().stream()
+                        .map(day -> new Point(day.date(), day.expense())).toList())));
         return chart;
     }
 
     private Node positionsChart(SummaryVm summary, Currency currency) {
         LineChartView chart = lineChart(currency);
         chart.setSeries(summary.positions().stream()
-                .map(position -> new LineChartView.Series(position.accountLabel(), position.points().stream()
-                        .map(point -> new LineChartView.Point(point.date(), point.value())).toList()))
+                .map(position -> new LineChartViewSeries(position.accountLabel(), position.points().stream()
+                        .map(point -> new Point(point.date(), point.value())).toList()))
                 .toList());
         return chart;
     }

@@ -14,19 +14,19 @@ public record ImportReport(List<FileImportResult> results) {
     }
 
     public int importedCount() {
-        return count(FileImportResult.Imported.class);
+        return count(Imported.class);
     }
 
     public int alreadyImportedCount() {
-        return count(FileImportResult.AlreadyImported.class);
+        return count(AlreadyImported.class);
     }
 
     public int failedCount() {
-        return count(FileImportResult.Failed.class);
+        return count(Failed.class);
     }
 
     public int unsupportedCount() {
-        return count(FileImportResult.Unsupported.class);
+        return count(Unsupported.class);
     }
 
     private int count(Class<? extends FileImportResult> type) {

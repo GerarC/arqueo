@@ -1,14 +1,19 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.controller;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.utils.constants.ProfileControllerConstants.CHART_HEIGHT;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.utils.constants.ProfileControllerConstants.GAP;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.utils.constants.ProfileControllerConstants.TOP_CATEGORIES;
+
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.mapper.ProfileMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.model.CategoryVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.presenter.GetFinancialProfilePresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.viewmodel.ProfileVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.viewmodel.ProfileVm.CategoryVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
@@ -17,6 +22,10 @@ import io.github.gerarc.arqueo.uikit.component.molecule.Card;
 import io.github.gerarc.arqueo.uikit.component.molecule.ResponsiveGrid;
 import io.github.gerarc.arqueo.uikit.component.organism.BarChartView;
 import io.github.gerarc.arqueo.uikit.component.organism.LineChartView;
+import io.github.gerarc.arqueo.uikit.component.organism.model.Bar;
+import io.github.gerarc.arqueo.uikit.component.organism.model.BarChartViewSeries;
+import io.github.gerarc.arqueo.uikit.component.organism.model.LineChartViewSeries;
+import io.github.gerarc.arqueo.uikit.component.organism.model.Point;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -34,12 +43,7 @@ import javafx.scene.layout.VBox;
  * The Profile view: how the person is doing. Income, spending, savings rate, financial costs, net worth over time,
  * liquidity and debt. Its root is a scroll pane; the logic lives in the presenter.
  */
-public final class ProfileController implements GetFinancialProfilePresenter.View {
-
-    private static final double GAP = 16;
-    private static final double CHART_HEIGHT = 300;
-    /** Categories drawn in the spending chart; the rest are not charted (they stay in the table-less total). */
-    private static final int TOP_CATEGORIES = 10;
+public final class ProfileController implements View {
 
     private final Messages messages;
     private final CodeMessages codes;
@@ -185,8 +189,8 @@ public final class ProfileController implements GetFinancialProfilePresenter.Vie
                 (series, category, value) -> messages.get("summary.tooltip.bar", series, category,
                         money(BigDecimal.valueOf(value), currency)));
         List<CategoryVm> top = profile.categories().stream().limit(TOP_CATEGORIES).toList();
-        chart.setSeries(List.of(new BarChartView.Series(messages.get("profile.series.spent"),
-                top.stream().map(c -> new BarChartView.Bar(c.label(), c.amount())).toList())));
+        chart.setSeries(List.of(new BarChartViewSeries(messages.get("profile.series.spent"),
+                top.stream().map(c -> new Bar(c.label(), c.amount())).toList())));
         chart.setPrefHeight(CHART_HEIGHT);
         return chart;
     }
@@ -197,12 +201,12 @@ public final class ProfileController implements GetFinancialProfilePresenter.Vie
                 formats::date, (series, date, value) -> messages.get("summary.tooltip.line", series,
                         formats.date(date), money(BigDecimal.valueOf(value), currency)));
         chart.setSeries(List.of(
-                new LineChartView.Series(messages.get("profile.series.netWorth"), profile.worth().stream()
-                        .map(w -> new LineChartView.Point(w.date(), w.netWorth())).toList()),
-                new LineChartView.Series(messages.get("profile.series.assets"), profile.worth().stream()
-                        .map(w -> new LineChartView.Point(w.date(), w.assets())).toList()),
-                new LineChartView.Series(messages.get("profile.series.debts"), profile.worth().stream()
-                        .map(w -> new LineChartView.Point(w.date(), w.debts())).toList())));
+                new LineChartViewSeries(messages.get("profile.series.netWorth"), profile.worth().stream()
+                        .map(w -> new Point(w.date(), w.netWorth())).toList()),
+                new LineChartViewSeries(messages.get("profile.series.assets"), profile.worth().stream()
+                        .map(w -> new Point(w.date(), w.assets())).toList()),
+                new LineChartViewSeries(messages.get("profile.series.debts"), profile.worth().stream()
+                        .map(w -> new Point(w.date(), w.debts())).toList())));
         chart.setPrefHeight(CHART_HEIGHT);
         return chart;
     }

@@ -1,14 +1,23 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.utils.constants.ImportReportFormatterConstants.LONG_DIGIT_RUN;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.utils.constants.ImportReportFormatterConstants.MASK;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.utils.constants.ImportReportFormatterConstants.NONE;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.utils.constants.ImportReportFormatterConstants.SHA_PREFIX_LENGTH;
+
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.coverage.model.AccountCoverage;
 import io.github.gerarc.arqueo.domain.coverage.model.BalanceBreak;
 import io.github.gerarc.arqueo.domain.coverage.model.CoverageReport;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.importing.model.AlreadyImported;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentOverview;
+import io.github.gerarc.arqueo.domain.importing.model.Failed;
 import io.github.gerarc.arqueo.domain.importing.model.FileImportResult;
 import io.github.gerarc.arqueo.domain.importing.model.ImportReport;
+import io.github.gerarc.arqueo.domain.importing.model.Imported;
+import io.github.gerarc.arqueo.domain.importing.model.Unsupported;
 import io.github.gerarc.arqueo.domain.transfer.model.InternalTransferView;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferDetectionResult;
 import java.util.ArrayList;
@@ -17,7 +26,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.UUID;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -28,11 +36,6 @@ import java.util.stream.Collectors;
  * line of defence against personal identifiers.
  */
 public final class ImportReportFormatter {
-
-    private static final int SHA_PREFIX_LENGTH = 12;
-    private static final Pattern LONG_DIGIT_RUN = Pattern.compile("[0-9]{5,}");
-    private static final String MASK = "*****";
-    private static final String NONE = "-";
 
     private ImportReportFormatter() {
     }
@@ -108,19 +111,19 @@ public final class ImportReportFormatter {
 
     private static String formatResult(FileImportResult result) {
         return switch (result) {
-            case FileImportResult.Imported imported -> "IMPORTED sha=" + sha(Optional.of(imported.sha256()))
+            case Imported imported -> "IMPORTED sha=" + sha(Optional.of(imported.sha256()))
                     + " parser=" + mask(imported.parserId())
                     + " account=" + label(imported.account())
                     + " period=" + imported.period().from() + ".." + imported.period().to()
                     + " newMovements=" + imported.newMovements()
                     + " matchedMovements=" + imported.matchedMovements()
                     + " warnings=" + warnings(imported.issues());
-            case FileImportResult.AlreadyImported already ->
+            case AlreadyImported already ->
                     "ALREADY_IMPORTED sha=" + sha(Optional.of(already.sha256()));
-            case FileImportResult.Failed failed -> "FAILED sha=" + sha(failed.sha256())
+            case Failed failed -> "FAILED sha=" + sha(failed.sha256())
                     + " code=" + mask(failed.code())
                     + " params=" + params(failed.params());
-            case FileImportResult.Unsupported unsupported -> "UNSUPPORTED sha=" + sha(unsupported.sha256())
+            case Unsupported unsupported -> "UNSUPPORTED sha=" + sha(unsupported.sha256())
                     + " reason=" + unsupported.reason();
         };
     }

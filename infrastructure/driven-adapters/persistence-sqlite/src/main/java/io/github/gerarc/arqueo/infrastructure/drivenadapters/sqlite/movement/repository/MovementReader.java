@@ -1,7 +1,10 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.repository;
 
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.utils.constants.MovementReaderConstants.ACCOUNT_FILTER;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.utils.constants.MovementReaderConstants.LINE_ORDER;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.utils.constants.MovementReaderConstants.LINE_SELECT;
+
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.row.StatementLineRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.EffectiveClassification;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -13,22 +16,6 @@ import java.util.List;
  * and the document are all not soft-deleted and the document is imported.
  */
 public final class MovementReader {
-
-    private static final String LINE_SELECT =
-            "SELECT s.id, d.id, d.sha256, s.period_from, ms.row_ordinal, m.id, m.account_id, m.booking_date,"
-                    + " m.amount, m.currency, ms.description, ms.balance_after, ms.balance_currency,"
-                    + " ms.page, ms.line, " + EffectiveClassification.TYPE + ","
-                    + " " + EffectiveClassification.IN_TRANSFER + ", " + EffectiveClassification.CATEGORY
-                    + " FROM movement_source ms"
-                    + " JOIN movement m ON m.id = ms.movement_id"
-                    + " JOIN statement s ON s.id = ms.statement_id"
-                    + " JOIN document d ON d.id = s.document_id"
-                    + EffectiveClassification.JOIN
-                    + " WHERE ms.deleted_at IS NULL AND m.deleted_at IS NULL AND s.deleted_at IS NULL"
-                    + " AND d.deleted_at IS NULL AND d.status = 'IMPORTED'"
-                    + " AND s.period_from <= ? AND s.period_to >= ?";
-    private static final String ACCOUNT_FILTER = " AND s.account_id = ?";
-    private static final String LINE_ORDER = " ORDER BY s.period_from, d.sha256, s.ordinal, ms.row_ordinal";
 
     private final Connection connection;
 

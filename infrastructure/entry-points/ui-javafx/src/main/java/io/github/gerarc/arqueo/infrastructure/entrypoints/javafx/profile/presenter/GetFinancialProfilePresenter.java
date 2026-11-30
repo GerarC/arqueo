@@ -7,10 +7,9 @@ import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.profile.api.GetFinancialProfileServicePort;
 import io.github.gerarc.arqueo.domain.profile.model.FinancialProfile;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.mapper.ProfileMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.viewmodel.ProfileVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import java.util.Currency;
 import java.util.List;
 import java.util.Objects;
@@ -20,18 +19,6 @@ import java.util.concurrent.Executor;
 
 /** Loads the financial profile of one currency and range off the UI thread and keeps the last answer. */
 public final class GetFinancialProfilePresenter {
-
-    /** What the screen must be able to show. */
-    public interface View {
-
-        void showLoading();
-
-        void showNoCurrency();
-
-        void showProfile(ProfileVm profile);
-
-        void showError(ErrorVm error);
-    }
 
     private record Loaded(FinancialProfile profile, List<Category> categories) {
     }

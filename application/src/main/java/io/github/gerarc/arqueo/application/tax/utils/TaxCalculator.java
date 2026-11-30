@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.application.tax.utils;
 
+import static io.github.gerarc.arqueo.application.tax.utils.constants.TaxCalculatorConstants.HUNDRED;
+
 import io.github.gerarc.arqueo.domain.tax.exception.MissingTaxParametersException;
 import io.github.gerarc.arqueo.domain.tax.model.Depuration;
 import io.github.gerarc.arqueo.domain.tax.model.SimulationLine;
@@ -21,8 +23,6 @@ import java.util.List;
  * occasional gains, and the withholdings. The advance for next year (art. 807) is not computed. Pure.
  */
 public final class TaxCalculator {
-
-    private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
 
     private TaxCalculator() {
     }

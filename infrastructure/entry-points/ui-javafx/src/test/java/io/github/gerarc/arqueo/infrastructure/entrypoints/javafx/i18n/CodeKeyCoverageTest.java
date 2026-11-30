@@ -2,9 +2,10 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionException;
-import io.github.gerarc.arqueo.domain.statement.exception.StatementReconciliationException;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
+import io.github.gerarc.arqueo.domain.extraction.model.Reason;
+import io.github.gerarc.arqueo.domain.statement.model.Check;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.utils.constants.MessagesConstants;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.constants.ErrorMapperConstants;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -37,13 +38,13 @@ class CodeKeyCoverageTest {
 
     private static List<String> allCodes() {
         List<String> codes = new ArrayList<>();
-        Stream.of(PdfExtractionException.Reason.values())
+        Stream.of(Reason.values())
                 .forEach(reason -> codes.add("pdf.extraction." + reason.name()));
-        Stream.of(StatementReconciliationException.Check.values())
+        Stream.of(Check.values())
                 .forEach(check -> codes.add("statement.reconciliation." + check.name()));
         PARSE_REASONS.forEach(reason -> codes.add("statement.parse." + reason));
         codes.addAll(LITERAL_CODES);
-        codes.add(ErrorMapper.UNEXPECTED_CODE);
+        codes.add(ErrorMapperConstants.UNEXPECTED_CODE);
         return codes;
     }
 
@@ -52,8 +53,8 @@ class CodeKeyCoverageTest {
         assertThat(allCodes())
                 .contains("pdf.extraction.WRONG_PASSWORD", "statement.reconciliation.RUNNING_BALANCE",
                         "statement.parse.invalidDate")
-                .hasSize(PdfExtractionException.Reason.values().length
-                        + StatementReconciliationException.Check.values().length
+                .hasSize(Reason.values().length
+                        + Check.values().length
                         + PARSE_REASONS.size() + LITERAL_CODES.size() + 1);
     }
 
@@ -83,6 +84,6 @@ class CodeKeyCoverageTest {
     }
 
     private static ResourceBundle bundle(Locale locale) {
-        return ResourceBundle.getBundle(Messages.BUNDLE_BASE_NAME, locale);
+        return ResourceBundle.getBundle(MessagesConstants.BUNDLE_BASE_NAME, locale);
     }
 }

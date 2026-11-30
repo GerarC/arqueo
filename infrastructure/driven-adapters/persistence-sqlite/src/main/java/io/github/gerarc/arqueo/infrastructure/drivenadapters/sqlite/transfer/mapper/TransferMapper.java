@@ -34,7 +34,7 @@ public final class TransferMapper {
         if (sources.isEmpty()) {
             return Optional.empty();
         }
-        MovementSourceLineRow primary = sources.get(0);
+        MovementSourceLineRow primary = sources.getFirst();
         Optional<Money> balance = primary.balanceAfter() == null
                 ? Optional.empty()
                 : Optional.of(money(primary.balanceAfter(), primary.balanceCurrency()));

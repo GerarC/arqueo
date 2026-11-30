@@ -1,15 +1,21 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.controller;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.utils.constants.RecurringControllerConstants.CHART_HEIGHT;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.utils.constants.RecurringControllerConstants.GAP;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.utils.constants.RecurringControllerConstants.TABLE_HEIGHT;
+
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.mapper.RecurringMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model.PaymentVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model.ProjectionVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.presenter.GetRecurringReportPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.utils.constants.RecurringMapperConstants;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.viewmodel.RecurringVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.viewmodel.RecurringVm.PaymentVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.viewmodel.RecurringVm.ProjectionVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
@@ -17,9 +23,11 @@ import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.component.molecule.Card;
 import io.github.gerarc.arqueo.uikit.component.molecule.ResponsiveGrid;
 import io.github.gerarc.arqueo.uikit.component.molecule.SegmentedToggle;
-import io.github.gerarc.arqueo.uikit.component.organism.ColumnOption;
+import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
 import io.github.gerarc.arqueo.uikit.component.organism.LineChartView;
+import io.github.gerarc.arqueo.uikit.component.organism.model.LineChartViewSeries;
+import io.github.gerarc.arqueo.uikit.component.organism.model.Point;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -34,11 +42,7 @@ import javafx.scene.layout.VBox;
  * The Recurring view: the movements that come back (same description, direction and currency at least twice) and
  * a projection of the balance from them over 30, 60 or 90 days. Its root is a scroll pane.
  */
-public final class RecurringController implements GetRecurringReportPresenter.View {
-
-    private static final double GAP = 16;
-    private static final double CHART_HEIGHT = 300;
-    private static final double TABLE_HEIGHT = 360;
+public final class RecurringController implements View {
 
     private final Messages messages;
     private final CodeMessages codes;
@@ -50,7 +54,7 @@ public final class RecurringController implements GetRecurringReportPresenter.Vi
     private final VBox content = new VBox(GAP);
     private final ScrollPane root;
     private RecurringVm shown;
-    private int horizon = RecurringMapper.HORIZONS.getFirst();
+    private int horizon = RecurringMapperConstants.HORIZONS.getFirst();
 
     public RecurringController(Messages messages, DisplayFormats formats, RecurringMapper mapper,
             GetRecurringReportPresenter presenter) {
@@ -126,7 +130,7 @@ public final class RecurringController implements GetRecurringReportPresenter.Vi
                 new Card(messages.get("recurring.kpi.minimum"), amount(projection.minimum(), currency)),
                 new Card(messages.get("recurring.kpi.negativeDays"), plain(String.valueOf(projection.negativeDays())),
                         projection.negativeDays() == 0 ? Tone.SUCCESS : Tone.DANGER));
-        SegmentedToggle<Integer> horizons = new SegmentedToggle<>(RecurringMapper.HORIZONS,
+        SegmentedToggle<Integer> horizons = new SegmentedToggle<>(RecurringMapperConstants.HORIZONS,
                 days -> messages.get("recurring.horizon", days));
         horizons.setSelected(projection.horizonDays());
         horizons.selectedProperty().addListener((observable, previous, chosen) -> {
@@ -164,9 +168,9 @@ public final class RecurringController implements GetRecurringReportPresenter.Vi
                 messages.get("recurring.axis.balance"), formats::date,
                 (series, date, value) -> messages.get("summary.tooltip.line", series, formats.date(date),
                         money(BigDecimal.valueOf(value), currency)));
-        chart.setSeries(List.of(new LineChartView.Series(messages.get("recurring.series.projected"),
+        chart.setSeries(List.of(new LineChartViewSeries(messages.get("recurring.series.projected"),
                 projection.points().stream()
-                        .map(point -> new LineChartView.Point(point.date(), point.value())).toList())));
+                        .map(point -> new Point(point.date(), point.value())).toList())));
         chart.setPrefHeight(CHART_HEIGHT);
         return chart;
     }

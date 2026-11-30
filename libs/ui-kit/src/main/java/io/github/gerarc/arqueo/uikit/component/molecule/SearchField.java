@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.uikit.component.molecule;
 
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.SearchFieldConstants.DEFAULT_DELAY;
+
 import javafx.animation.PauseTransition;
 import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -11,8 +13,6 @@ import javafx.util.Duration;
  * given delay, so a listener can run a search without reacting to every key.
  */
 public final class SearchField extends TextField {
-
-    private static final Duration DEFAULT_DELAY = Duration.millis(300);
 
     private final ReadOnlyStringWrapper debouncedText = new ReadOnlyStringWrapper(this, "debouncedText", "");
     private final PauseTransition pause;

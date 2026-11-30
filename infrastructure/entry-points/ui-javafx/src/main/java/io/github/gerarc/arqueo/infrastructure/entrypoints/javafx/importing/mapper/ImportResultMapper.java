@@ -1,8 +1,12 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.mapper;
 
+import io.github.gerarc.arqueo.domain.importing.model.AlreadyImported;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue;
+import io.github.gerarc.arqueo.domain.importing.model.Failed;
 import io.github.gerarc.arqueo.domain.importing.model.FileImportResult;
 import io.github.gerarc.arqueo.domain.importing.model.ImportReport;
+import io.github.gerarc.arqueo.domain.importing.model.Imported;
+import io.github.gerarc.arqueo.domain.importing.model.Unsupported;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
@@ -48,26 +52,26 @@ public final class ImportResultMapper {
 
     private static Tone tone(FileImportResult result) {
         return switch (result) {
-            case FileImportResult.Imported imported -> Tone.SUCCESS;
-            case FileImportResult.AlreadyImported already -> Tone.NEUTRAL;
-            case FileImportResult.Failed failed -> Tone.DANGER;
-            case FileImportResult.Unsupported unsupported -> Tone.WARNING;
+            case Imported imported -> Tone.SUCCESS;
+            case AlreadyImported already -> Tone.NEUTRAL;
+            case Failed failed -> Tone.DANGER;
+            case Unsupported unsupported -> Tone.WARNING;
         };
     }
 
     private String detail(FileImportResult result) {
         return switch (result) {
-            case FileImportResult.Imported imported -> imported(imported);
-            case FileImportResult.AlreadyImported already -> messages.get("import.detail.alreadyImported");
-            case FileImportResult.Failed failed -> codes.describe(failed.code(), failed.params());
-            case FileImportResult.Unsupported unsupported -> switch (unsupported.reason()) {
+            case Imported imported -> imported(imported);
+            case AlreadyImported already -> messages.get("import.detail.alreadyImported");
+            case Failed failed -> codes.describe(failed.code(), failed.params());
+            case Unsupported unsupported -> switch (unsupported.reason()) {
                 case NO_PARSER -> messages.get("import.unsupported.noParser");
                 case NOT_A_PDF -> messages.get("import.unsupported.notAPdf");
             };
         };
     }
 
-    private String imported(FileImportResult.Imported imported) {
+    private String imported(Imported imported) {
         String text = messages.get("import.detail.imported", labels.account(imported.account()),
                 formats.date(imported.period().from()), formats.date(imported.period().to()),
                 String.valueOf(imported.newMovements()), String.valueOf(imported.matchedMovements()));

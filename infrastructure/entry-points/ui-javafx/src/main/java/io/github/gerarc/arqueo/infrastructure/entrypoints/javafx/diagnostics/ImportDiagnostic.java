@@ -1,5 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.utils.constants.ImportDiagnosticConstants.CLASSIFICATION_OPTION;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.utils.constants.ImportDiagnosticConstants.DB_OPTION;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.utils.constants.ImportDiagnosticConstants.PROMPT_OPTION;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.utils.constants.ImportDiagnosticConstants.SUMMARY_OPTION;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.utils.constants.ImportDiagnosticConstants.SUMMARY_TOP_SHOWN;
+
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.analytics.model.RankedMovement;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
@@ -14,8 +20,8 @@ import io.github.gerarc.arqueo.domain.importing.model.ImportReport;
 import io.github.gerarc.arqueo.domain.importing.model.ImportRequest;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferDetectionResult;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter.ChainedPdfPasswordProvider;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter.ConsolePasswordPrompter;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter.PasswordPrompter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.utils.helpers.ConsolePasswordPrompter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.utils.helpers.PasswordPrompter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.ArqueoComposition;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.AppDataDirectory;
 import java.io.PrintStream;
@@ -42,12 +48,6 @@ import java.util.UUID;
  * missing or wrong password makes the file FAILED. Exit codes: 0 ok, 1 usage, 2 unexpected failure.
  */
 public final class ImportDiagnostic {
-
-    private static final String DB_OPTION = "--db";
-    private static final String PROMPT_OPTION = "--prompt";
-    private static final String SUMMARY_OPTION = "--summary";
-    private static final String CLASSIFICATION_OPTION = "--classification";
-    private static final int SUMMARY_TOP_SHOWN = 3;
 
     private ImportDiagnostic() {
     }

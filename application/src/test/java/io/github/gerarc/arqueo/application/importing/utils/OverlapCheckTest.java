@@ -2,8 +2,10 @@ package io.github.gerarc.arqueo.application.importing.utils;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.gerarc.arqueo.application.importing.utils.constants.OverlapCheckConstants;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue;
 import io.github.gerarc.arqueo.domain.importing.model.OverlappingStatement;
+import io.github.gerarc.arqueo.domain.importing.model.Severity;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
@@ -60,8 +62,8 @@ class OverlapCheckTest {
         List<DocumentIssue> issues = OverlapCheck.check(JANUARY, mine, List.of(theirs));
 
         assertThat(issues).singleElement().satisfies(issue -> {
-            assertThat(issue.severity()).isEqualTo(DocumentIssue.Severity.WARNING);
-            assertThat(issue.code()).isEqualTo(OverlapCheck.OVERLAP_MISMATCH);
+            assertThat(issue.severity()).isEqualTo(Severity.WARNING);
+            assertThat(issue.code()).isEqualTo(OverlapCheckConstants.OVERLAP_MISMATCH);
             assertThat(issue.params())
                     .containsEntry("otherDocumentId", theirs.documentId().toString())
                     .containsEntry("from", "2026-01-01")

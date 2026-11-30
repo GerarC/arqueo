@@ -2,10 +2,8 @@ package io.github.gerarc.arqueo.application.tax.usecase;
 
 import io.github.gerarc.arqueo.application.tax.utils.DepurationCalculator;
 import io.github.gerarc.arqueo.application.tax.utils.IncomeCalculator;
-import io.github.gerarc.arqueo.application.tax.utils.TaxCalculator;
 import io.github.gerarc.arqueo.application.tax.utils.YearFlows;
 import io.github.gerarc.arqueo.domain.tax.api.GetDepurationServicePort;
-import io.github.gerarc.arqueo.domain.tax.model.Depuration;
 import io.github.gerarc.arqueo.domain.tax.model.Depuration;
 import io.github.gerarc.arqueo.domain.tax.model.TaxEntry;
 import io.github.gerarc.arqueo.domain.tax.model.TaxIncomeReport;

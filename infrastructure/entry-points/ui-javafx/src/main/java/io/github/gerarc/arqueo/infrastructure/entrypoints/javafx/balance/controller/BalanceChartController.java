@@ -1,9 +1,10 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.controller;
 
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.mapper.BalanceMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.model.PointVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.presenter.GetBalanceHistoryPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.viewmodel.BalanceVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.viewmodel.BalanceVm.PointVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
@@ -12,6 +13,8 @@ import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.component.molecule.SegmentedToggle;
 import io.github.gerarc.arqueo.uikit.component.organism.LineChartView;
+import io.github.gerarc.arqueo.uikit.component.organism.model.LineChartViewSeries;
+import io.github.gerarc.arqueo.uikit.component.organism.model.Point;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -28,7 +31,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 /** The balance line of one account over one year (one per currency, with a selector when there are several). The logic lives in the {@link GetBalanceHistoryPresenter}. */
-public final class BalanceChartController implements GetBalanceHistoryPresenter.View {
+public final class BalanceChartController implements View {
 
     private final Messages messages;
     private final CodeMessages codes;
@@ -162,7 +165,7 @@ public final class BalanceChartController implements GetBalanceHistoryPresenter.
             balanceTexts.clear();
             balance.points().forEach(point -> balanceTexts.put(point.date(), point.balanceText()));
             stats.setText(messages.get("balance.range", balance.minText(), balance.maxText()));
-            chart.setSeries(List.of(new LineChartView.Series(balance.seriesName(), balance.points().stream()
+            chart.setSeries(List.of(new LineChartViewSeries(balance.seriesName(), balance.points().stream()
                     .map(this::point).toList())));
             content.getChildren().setAll(chart);
         }
@@ -178,8 +181,8 @@ public final class BalanceChartController implements GetBalanceHistoryPresenter.
         complete(new IllegalStateException(text));
     }
 
-    private LineChartView.Point point(PointVm point) {
-        return new LineChartView.Point(point.date(), point.plotted());
+    private Point point(PointVm point) {
+        return new Point(point.date(), point.plotted());
     }
 
     private void complete(Throwable error) {

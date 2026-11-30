@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.DialogFrameConstants.BAR_HEIGHT;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Dialog;
@@ -14,8 +16,6 @@ import javafx.stage.Window;
  * Call it after the title is set and before the dialog is shown. A dialog is closed with its own buttons.
  */
 public final class DialogFrame {
-
-    private static final double BAR_HEIGHT = 40;
 
     private DialogFrame() {
     }

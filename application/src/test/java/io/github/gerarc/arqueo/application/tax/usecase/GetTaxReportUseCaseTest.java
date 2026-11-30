@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.application.tax.usecase;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.gerarc.arqueo.application.tax.utils.constants.GetTaxReportUseCaseConstants;
 import io.github.gerarc.arqueo.domain.tax.exception.MissingTaxParametersException;
 import io.github.gerarc.arqueo.domain.tax.model.EquityReport;
 import io.github.gerarc.arqueo.domain.tax.model.TaxIncomeReport;
@@ -28,6 +29,7 @@ class GetTaxReportUseCaseTest {
                 year -> {
                     throw new MissingTaxParametersException(year, "bracket");
                 },
+                year -> List.of(),
                 year -> List.of());
 
         TaxReport report = useCase.getTaxReport(new TaxReportQuery(2030, false));
@@ -37,6 +39,6 @@ class GetTaxReportUseCaseTest {
         assertThat(report.equity().year()).isEqualTo(2030);
         assertThat(report.warnings()).extracting(w -> w.params().get("parameter"))
                 .containsExactly("patrimonio.threshold.uvt", "bracket");
-        assertThat(report.checklist()).isEqualTo(GetTaxReportUseCase.CHECKLIST);
+        assertThat(report.checklist()).isEqualTo(GetTaxReportUseCaseConstants.CHECKLIST);
     }
 }

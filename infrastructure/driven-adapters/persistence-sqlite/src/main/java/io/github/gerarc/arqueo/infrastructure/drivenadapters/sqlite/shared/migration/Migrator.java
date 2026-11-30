@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.migration;
 
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteAdapterException;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.exception.SqliteAdapterException;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import java.io.IOException;
 import java.io.InputStream;
@@ -62,8 +62,9 @@ public final class Migrator {
         Jdbc.inTransaction(connection, () -> {
             try (Statement statement = connection.createStatement()) {
                 for (String sql : split(script)) {
-                    statement.execute(sql);
+                    statement.addBatch(sql);
                 }
+                statement.executeBatch();
             }
             Jdbc.execute(connection,
                     "INSERT INTO schema_version (version, description, checksum_sha256, applied_at)"

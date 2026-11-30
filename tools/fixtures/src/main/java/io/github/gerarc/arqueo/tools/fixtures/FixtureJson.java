@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.tools.fixtures;
 
+import static io.github.gerarc.arqueo.tools.fixtures.utils.constants.FixtureJsonConstants.MAPPER;
+
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import java.io.IOException;
 import java.io.InputStream;
@@ -9,12 +11,9 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import tools.jackson.databind.json.JsonMapper;
 
 /** Reads and writes the output of a PDF extraction as JSON, the format of parser fixtures. */
 public final class FixtureJson {
-
-    private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
     private FixtureJson() {
     }

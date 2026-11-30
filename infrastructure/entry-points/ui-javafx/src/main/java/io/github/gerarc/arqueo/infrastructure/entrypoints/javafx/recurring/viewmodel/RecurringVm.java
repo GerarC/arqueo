@@ -1,7 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.viewmodel;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model.PaymentVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model.ProjectionVm;
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.Currency;
 import java.util.List;
 
@@ -16,17 +17,4 @@ import java.util.List;
  */
 public record RecurringVm(Currency currency, boolean empty, List<PaymentVm> payments, BigDecimal startingBalance,
         List<ProjectionVm> projections) {
-
-    /** One recurring movement. */
-    public record PaymentVm(String description, int occurrences, String firstText, String lastText,
-            BigDecimal average, String cadenceText) {
-    }
-
-    /** The projected balance over one horizon, with its lowest point and the days spent below zero. */
-    public record ProjectionVm(int horizonDays, List<PointVm> points, BigDecimal minimum, int negativeDays) {
-    }
-
-    /** One point of the projected balance line. */
-    public record PointVm(LocalDate date, double value) {
-    }
 }

@@ -3,10 +3,8 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.pres
 import io.github.gerarc.arqueo.domain.transfer.api.ListInternalTransfersServicePort;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.mapper.InternalTransferMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.viewmodel.InternalTransferVm;
-import java.util.List;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.model.ListInternalTransfersPresenterView;
 import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.concurrent.Executor;
@@ -14,18 +12,10 @@ import java.util.concurrent.Executor;
 /** Lists every internal transfer off the UI thread and reports the rows to its view. */
 public final class ListInternalTransfersPresenter {
 
-    /** What the screen must be able to show. */
-    public interface View {
-
-        void transfersListed(List<InternalTransferVm> transfers);
-
-        void listFailed(ErrorVm error);
-    }
-
     private final ListInternalTransfersServicePort service;
     private final Executor background;
     private final Executor ui;
-    private View view;
+    private ListInternalTransfersPresenterView view;
     private InternalTransferMapper mapper;
 
     public ListInternalTransfersPresenter(ListInternalTransfersServicePort service, Executor background,
@@ -36,7 +26,7 @@ public final class ListInternalTransfersPresenter {
     }
 
     /** Connects the (new) view; call again after the window is rebuilt, for instance on a language change. */
-    public void attach(View newView, InternalTransferMapper newMapper) {
+    public void attach(ListInternalTransfersPresenterView newView, InternalTransferMapper newMapper) {
         this.view = Objects.requireNonNull(newView, "view");
         this.mapper = Objects.requireNonNull(newMapper, "mapper");
     }

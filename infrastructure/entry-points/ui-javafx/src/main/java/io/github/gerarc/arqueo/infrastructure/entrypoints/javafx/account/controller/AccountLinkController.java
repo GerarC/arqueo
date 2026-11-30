@@ -1,16 +1,17 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller;
 
-import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.model.Choice;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.model.LinkPreviousAccountPresenterView;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.presenter.LinkPreviousAccountPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmodel.LinkUpdatedVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode.AccountNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.AccountNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
+import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.function.Supplier;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
@@ -21,16 +22,7 @@ import javafx.stage.Window;
  * The "Link previous account" dialog: offers "None" and the other accounts of the same kind, hands the choice to the
  * presenter and reports a failure in words.
  */
-public final class AccountLinkController implements LinkPreviousAccountPresenter.View {
-
-    /** One entry of the choice box: the text shown and the account it stands for (empty for "None"). */
-    private record Choice(String text, Optional<UUID> accountId) {
-
-        @Override
-        public String toString() {
-            return text;
-        }
-    }
+public final class AccountLinkController implements LinkPreviousAccountPresenterView {
 
     private final Messages messages;
     private final CodeMessages codes;

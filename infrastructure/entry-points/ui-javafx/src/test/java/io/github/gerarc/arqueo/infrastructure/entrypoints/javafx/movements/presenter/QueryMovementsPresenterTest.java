@@ -8,8 +8,8 @@ import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
 import io.github.gerarc.arqueo.domain.movement.model.MovementFilter;
 import io.github.gerarc.arqueo.domain.movement.model.MovementList;
 import io.github.gerarc.arqueo.domain.movement.model.MovementQuery;
-import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
 import io.github.gerarc.arqueo.domain.movement.model.MovementView;
+import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmodel.AccountRef;
@@ -17,6 +17,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFor
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.mapper.MovementRowMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.viewmodel.FilterState;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.viewmodel.MovementsVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
@@ -35,7 +36,7 @@ class QueryMovementsPresenterTest {
     private static final UUID ACCOUNT = UUID.fromString("00000000-0000-4000-8000-000000000501");
     private static final UUID OTHER_ACCOUNT = UUID.fromString("00000000-0000-4000-8000-000000000502");
 
-    private static final class FakeView implements QueryMovementsPresenter.View {
+    private static final class FakeView implements View {
         int loadings;
         final List<MovementsVm> shown = new ArrayList<>();
         final List<ErrorVm> errors = new ArrayList<>();

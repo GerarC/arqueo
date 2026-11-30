@@ -8,11 +8,8 @@ import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.Currency;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
@@ -28,41 +25,58 @@ public final class NetWorthCalculator {
 
     public static List<NetWorthPoint> calculate(SummaryQuery query, List<StatementOverview> overviews) {
         Currency currency = query.currency();
-        Money zero = Money.zero(currency);
-        var byAccount = overviews.stream()
-                .filter(s -> s.currency().equals(currency) && query.includes(s.accountId()))
-                .collect(Collectors.groupingBy(StatementOverview::accountId));
+        Map<UUID, List<StatementOverview>> byAccount = getAccountsFromOverview(query, overviews, currency);
         List<NetWorthPoint> points = new ArrayList<>();
         for (YearMonth month = YearMonth.from(query.range().from()); !month.isAfter(YearMonth.from(query.range().to()));
                 month = month.plusMonths(1)) {
             LocalDate cutoff = month.atEndOfMonth().isAfter(query.range().to()) ? query.range().to()
                     : month.atEndOfMonth();
-            Money assets = zero;
-            Money liquid = zero;
-            Money debts = zero;
-            boolean any = false;
-            for (List<StatementOverview> statements : byAccount.values()) {
-                Optional<StatementOverview> last = latestUntil(statements, cutoff);
-                if (last.isEmpty()) {
-                    continue;
-                }
-                any = true;
-                BigDecimal balance = last.get().closingBalance().money().amount();
-                AccountKind kind = last.get().account().kind();
-                if (balance.signum() < 0) {
-                    debts = debts.plus(new Money(balance.abs(), currency));
-                } else if (kind != AccountKind.CREDIT_CARD) {
-                    assets = assets.plus(new Money(balance, currency));
-                    if (kind == AccountKind.SAVINGS) {
-                        liquid = liquid.plus(new Money(balance, currency));
-                    }
-                }
-            }
-            if (any) {
-                points.add(new NetWorthPoint(month, assets, liquid, debts, assets.minus(debts)));
-            }
+            pointAt(month, cutoff, byAccount, currency).ifPresent(points::add);
         }
         return points;
+    }
+
+    /** The position at the cutoff, or empty when no account has a balance yet. */
+    private static Optional<NetWorthPoint> pointAt(YearMonth month, LocalDate cutoff,
+            Map<UUID, List<StatementOverview>> byAccount, Currency currency) {
+        List<StatementOverview> latest = byAccount.values().stream()
+                .map(statements -> latestUntil(statements, cutoff))
+                .flatMap(Optional::stream)
+                .toList();
+        if (latest.isEmpty()) {
+            return Optional.empty();
+        }
+        Money assets = sumOf(latest, currency, NetWorthCalculator::isAsset);
+        Money liquid = sumOf(latest, currency, s -> isAsset(s) && s.account().kind() == AccountKind.SAVINGS);
+        Money debts = sumOf(latest, currency, NetWorthCalculator::isDebt);
+        return Optional.of(new NetWorthPoint(month, assets, liquid, debts, assets.minus(debts)));
+    }
+
+    /** A negative closing balance is a debt, whatever the account. */
+    private static boolean isDebt(StatementOverview statement) {
+        return statement.closingBalance().money().amount().signum() < 0;
+    }
+
+    /** A balance that is not negative is an asset, except on a credit card (a credit balance is ignored). */
+    private static boolean isAsset(StatementOverview statement) {
+        return !isDebt(statement) && statement.account().kind() != AccountKind.CREDIT_CARD;
+    }
+
+    private static Money sumOf(List<StatementOverview> statements, Currency currency,
+            Predicate<StatementOverview> filter) {
+        BigDecimal total = BigDecimal.ZERO;
+        for (StatementOverview statement : statements) {
+            if (filter.test(statement)) {
+                total = total.add(statement.closingBalance().money().amount().abs());
+            }
+        }
+        return new Money(total, currency);
+    }
+
+    private static Map<UUID, List<StatementOverview>> getAccountsFromOverview(SummaryQuery query, List<StatementOverview> overviews, Currency currency) {
+        return overviews.stream()
+                .filter(s -> s.currency().equals(currency) && query.includes(s.accountId()))
+                .collect(Collectors.groupingBy(StatementOverview::accountId));
     }
 
     private static Optional<StatementOverview> latestUntil(List<StatementOverview> statements, LocalDate cutoff) {

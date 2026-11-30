@@ -1,7 +1,12 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.utils.constants.FilterPanelControllerConstants.MIN_WIDTH;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.utils.constants.FilterPanelControllerConstants.PICKER_WIDTH;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.utils.constants.FilterPanelControllerConstants.SHORTCUTS;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.utils.constants.FilterPanelControllerConstants.WIDTH;
+
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.DashboardFilter;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.DashboardFilter.RangeKind;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.RangeKind;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.uikit.component.atom.IconButton;
 import io.github.gerarc.arqueo.uikit.component.molecule.DateRangePicker;
@@ -9,7 +14,6 @@ import io.github.gerarc.arqueo.uikit.component.molecule.SearchField;
 import io.github.gerarc.arqueo.uikit.component.molecule.SegmentedToggle;
 import io.github.gerarc.arqueo.uikit.util.icon.Icon;
 import java.util.Currency;
-import java.util.List;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -27,12 +31,6 @@ import javafx.util.StringConverter;
  * not to these controls.
  */
 public final class FilterPanelController {
-
-    private static final double WIDTH = 356;
-    private static final double MIN_WIDTH = 340;
-    private static final double PICKER_WIDTH = 146;
-    private static final List<RangeKind> SHORTCUTS = List.of(RangeKind.LAST_30_DAYS, RangeKind.THIS_MONTH,
-            RangeKind.YEAR_TO_DATE, RangeKind.ALL);
 
     private final DashboardFilter filter;
     private final ComboBox<Currency> currency = new ComboBox<>();

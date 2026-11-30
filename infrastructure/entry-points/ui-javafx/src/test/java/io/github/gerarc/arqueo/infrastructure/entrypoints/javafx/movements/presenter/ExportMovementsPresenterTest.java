@@ -15,6 +15,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.mapper.MovementExportMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.model.Result;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter.QueryMovementsPresenter.ExportRequest;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import java.nio.file.Path;
@@ -44,7 +45,7 @@ class ExportMovementsPresenterTest {
         }
     }
 
-    private static final class FakeResult implements ExportMovementsPresenter.Result {
+    private static final class FakeResult implements Result {
         final List<Integer> exported = new ArrayList<>();
         final List<ErrorVm> errors = new ArrayList<>();
 

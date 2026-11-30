@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database;
 
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.utils.constants.SqliteDatabaseConstants.BUSY_TIMEOUT_MILLIS;
+
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.exception.SqliteAdapterException;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.migration.Migrations;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.migration.Migrator;
 import java.io.IOException;
@@ -12,8 +15,6 @@ import org.sqlite.SQLiteConfig;
 
 /** A SQLite database file. Every call to {@link #connect()} opens a new connection with the standard pragmas. */
 public final class SqliteDatabase {
-
-    private static final int BUSY_TIMEOUT_MILLIS = 5000;
 
     private final String url;
     private final SQLiteConfig config;

@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database;
 
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.exception.SqliteAdapterException;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.model.RowMapper;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.model.TransactionWork;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -13,18 +16,6 @@ import java.util.List;
 public final class Jdbc {
 
     private Jdbc() {
-    }
-
-    /** Maps the current row of a result set. */
-    @FunctionalInterface
-    public interface RowMapper<T> {
-        T map(ResultSet resultSet) throws SQLException;
-    }
-
-    /** Work done inside a transaction. */
-    @FunctionalInterface
-    public interface TransactionWork<T> {
-        T run() throws SQLException;
     }
 
     /** Runs a statement with bound parameters. */
@@ -63,18 +54,22 @@ public final class Jdbc {
         try {
             boolean previous = connection.getAutoCommit();
             connection.setAutoCommit(false);
-            try {
-                T result = work.run();
-                connection.commit();
-                return result;
-            } catch (SQLException | RuntimeException e) {
-                rollbackQuietly(connection);
-                throw e;
-            } finally {
-                connection.setAutoCommit(previous);
-            }
+            return makeTransaction(connection, work, previous);
         } catch (SQLException e) {
             throw failure(e);
+        }
+    }
+
+    private static <T> T makeTransaction(Connection connection, TransactionWork<T> work, boolean previous) throws SQLException {
+        try {
+            T result = work.run();
+            connection.commit();
+            return result;
+        } catch (SQLException | RuntimeException e) {
+            rollbackQuietly(connection);
+            throw e;
+        } finally {
+            connection.setAutoCommit(previous);
         }
     }
 
@@ -86,7 +81,7 @@ public final class Jdbc {
     private static void rollbackQuietly(Connection connection) {
         try {
             connection.rollback();
-        } catch (SQLException ignored) {
+        } catch (SQLException _) {
             // The original failure is the one worth reporting.
         }
     }

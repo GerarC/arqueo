@@ -1,9 +1,12 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.GenericTreeConstants.AVATAR_SIZE;
+
+import io.github.gerarc.arqueo.uikit.component.organism.model.Node;
+import io.github.gerarc.arqueo.uikit.component.organism.model.RowContent;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiConsumer;
@@ -30,38 +33,6 @@ import javafx.scene.shape.Circle;
  * pill. The root is hidden; {@link #setRoots} gives the first level.
  */
 public final class GenericTree<T> extends StackPane {
-
-    /** A value with its children. */
-    public record Node<T>(T value, List<Node<T>> children) {
-
-        public Node {
-            children = List.copyOf(children);
-        }
-
-        public static <T> Node<T> leaf(T value) {
-            return new Node<>(value, List.of());
-        }
-    }
-
-    /**
-     * What a row shows when the tree uses {@link #rowContent}: an optional round avatar with a short text, a primary
-     * line, an optional muted secondary line and an optional muted pill at the right.
-     *
-     * @param primary      the main text (bold)
-     * @param secondary    a smaller muted second line, or null
-     * @param avatarText   the initial or short text inside the avatar, or null for no avatar
-     * @param avatarTone   the colour of the avatar (null means neutral)
-     * @param trailingText the text of the pill at the right (a count, for instance), or null
-     */
-    public record RowContent(String primary, String secondary, String avatarText, Tone avatarTone,
-            String trailingText) {
-
-        public RowContent {
-            Objects.requireNonNull(primary, "primary");
-        }
-    }
-
-    private static final double AVATAR_SIZE = 26;
 
     private final TreeView<T> tree = new TreeView<>(new TreeItem<>());
     private BiConsumer<TreeCell<T>, T> decorator;
@@ -124,7 +95,7 @@ public final class GenericTree<T> extends StackPane {
                 decorate(this, item);
             }
         });
-        tree.getSelectionModel().selectedItemProperty().addListener((observable, previous, current) ->
+        tree.getSelectionModel().selectedItemProperty().addListener((_, _, current) ->
                 selected.set(current == null ? null : current.getValue()));
         getChildren().add(tree);
     }

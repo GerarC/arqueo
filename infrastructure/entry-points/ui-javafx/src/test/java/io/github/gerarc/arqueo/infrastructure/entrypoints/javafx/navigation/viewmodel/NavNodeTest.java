@@ -3,9 +3,10 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.vie
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode.AccountNode;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavNode.InstitutionNode;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.AccountNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.InstitutionNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.YearNode;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -42,8 +43,8 @@ class NavNodeTest {
 
     @Test
     void yearNodeIsIdentifiedByItsYear() {
-        assertThat(new NavNode.YearNode(2025)).isEqualTo(new NavNode.YearNode(2025));
-        assertThat(new NavNode.YearNode(2025).year()).isEqualTo(2025);
+        assertThat(new YearNode(2025)).isEqualTo(new YearNode(2025));
+        assertThat(new YearNode(2025).year()).isEqualTo(2025);
     }
 
     @Test
@@ -73,7 +74,7 @@ class NavNodeTest {
     void institutionNodeIsNeverEqualToAYearNodeOrAnAccountNode() {
         InstitutionNode institution = new InstitutionNode(2025, "acme", "Acme");
 
-        assertThat(institution).isNotEqualTo(new NavNode.YearNode(2025));
+        assertThat(institution).isNotEqualTo(new YearNode(2025));
         assertThat(institution).isNotEqualTo(new AccountNode(2025, ACCOUNT, "x", "x", Optional.empty(), Optional.empty(), AccountKind.SAVINGS));
     }
 

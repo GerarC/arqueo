@@ -6,8 +6,8 @@ import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferCandidate;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferDetectionResult;
-import io.github.gerarc.arqueo.domain.transfer.model.TransferMatch;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferMatchStatus;
+import io.github.gerarc.arqueo.domain.transfer.utils.constants.TransferMatchConstants;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -52,7 +52,7 @@ class DetectInternalTransfersUseCaseTest {
         assertThat(store.allMatches()).singleElement().satisfies(match -> {
             assertThat(match.outflowMovementId()).isEqualTo(out.movementId());
             assertThat(match.inflowMovementId()).isEqualTo(in.movementId());
-            assertThat(match.ruleCode()).isEqualTo(TransferMatch.RULE_SAME_DAY_SAME_AMOUNT);
+            assertThat(match.ruleCode()).isEqualTo(TransferMatchConstants.RULE_SAME_DAY_SAME_AMOUNT);
             assertThat(match.status()).isEqualTo(TransferMatchStatus.ACTIVE);
         });
         assertThat(store.savedAt).containsExactly(NOW);

@@ -4,6 +4,7 @@ import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentOverview;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
 import io.github.gerarc.arqueo.domain.importing.model.KnownDocument;
+import io.github.gerarc.arqueo.domain.importing.model.Severity;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.row.DocumentRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.row.IssueRow;
 import java.util.ArrayList;
@@ -47,6 +48,6 @@ public final class DocumentMapper {
 
     /** The single ERROR issue of a rejected document. */
     public List<IssueRow> toRejectionRows(UUID documentId, String code, Map<String, String> params) {
-        return toIssueRows(documentId, List.of(new DocumentIssue(DocumentIssue.Severity.ERROR, code, params)));
+        return toIssueRows(documentId, List.of(new DocumentIssue(Severity.ERROR, code, params)));
     }
 }

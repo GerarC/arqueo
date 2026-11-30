@@ -2,6 +2,8 @@ package io.github.gerarc.arqueo.uikit.component.organism;
 
 import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
+import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
+import io.github.gerarc.arqueo.uikit.component.organism.utils.TextCell;
 import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -140,29 +142,5 @@ public final class DataTable<T> extends StackPane {
 
     private static <V> ObservableValue<V> valueOf(V value) {
         return Bindings.createObjectBinding(() -> value);
-    }
-
-    /** A cell that shows a formatted text with the alignment and wrapping chosen for its column. */
-    private static final class TextCell<T, V> extends TableCell<T, V> {
-
-        private final Function<? super V, String> format;
-
-        TextCell(Function<? super V, String> format, Set<ColumnOption> options) {
-            this.format = format;
-            if (options.contains(ColumnOption.RIGHT)) {
-                getStyleClass().add("uk-table-right");
-            } else if (options.contains(ColumnOption.CENTER)) {
-                getStyleClass().add("uk-table-center");
-            }
-            if (options.contains(ColumnOption.WRAP)) {
-                setWrapText(true);
-            }
-        }
-
-        @Override
-        protected void updateItem(V item, boolean empty) {
-            super.updateItem(item, empty);
-            setText(empty || item == null ? null : format.apply(item));
-        }
     }
 }

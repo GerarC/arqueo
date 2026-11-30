@@ -1,5 +1,12 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.CalendarHeatMapConstants.CELL;
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.CalendarHeatMapConstants.DAYS_IN_WEEK;
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.CalendarHeatMapConstants.FIRST_WEEK_COLUMN;
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.CalendarHeatMapConstants.LEVELS;
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.CalendarHeatMapConstants.MONTH_LABEL_SPAN;
+
+import io.github.gerarc.arqueo.uikit.component.organism.model.Cell;
 import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -14,23 +21,10 @@ import javafx.scene.layout.Region;
 /**
  * The days of one calendar year as a grid of small squares: one column per week, one row per day of the week
  * (Monday on top, with the short name of every day on the left), and a month name above the week each
- * month starts. The colour of a square is one of {@link #LEVELS} steps chosen by the caller (0 is "nothing"); the
+ * month starts. The colour of a square is one of LEVELS steps chosen by the caller (0 is "nothing"); the
  * colours come from the theme. Every square has a tooltip, also the days with nothing.
  */
 public final class CalendarHeatMap extends GridPane {
-
-    /** How many steps the colour scale has, from 0 (nothing) to the last one (the most). */
-    public static final int LEVELS = 5;
-
-    private static final double CELL = 13;
-    private static final int DAYS_IN_WEEK = 7;
-    private static final int MONTH_LABEL_SPAN = 4;
-    /** The first column holds the weekday names; the weeks start at the second. */
-    private static final int FIRST_WEEK_COLUMN = 1;
-
-    /** What one day shows: its colour step and the tooltip text. */
-    public record Cell(int level, String tooltip) {
-    }
 
     /**
      * Builds the map of a year.

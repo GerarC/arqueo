@@ -6,9 +6,12 @@ import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
 import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.BancolombiaSavingsParser;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.NuAccountParser;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.NuCardParser;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser.BancolombiaSavingsParser;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaSavingsParserConstants;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.parser.NuAccountParser;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.parser.NuCardParser;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAccountParserConstants;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants;
 import io.github.gerarc.arqueo.tools.fixtures.FixtureJson;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -35,9 +38,9 @@ class StatementParserDetectionTest {
     @Test
     void everyFixtureIsSupportedByExactlyTheParserNamedByItsFileNamePrefix() throws IOException {
         Map<String, StatementParser> byId = Map.of(
-                BancolombiaSavingsParser.ID, PARSERS.get(0),
-                NuAccountParser.ID, PARSERS.get(1),
-                NuCardParser.ID, PARSERS.get(2));
+                BancolombiaSavingsParserConstants.PARSER_ID, PARSERS.get(0),
+                NuAccountParserConstants.ID, PARSERS.get(1),
+                NuCardParserConstants.ID, PARSERS.get(2));
         List<Path> fixtures = fixtureFiles();
         assertThat(fixtures).as("fixtures found in %s", FIXTURES.toAbsolutePath()).hasSizeGreaterThanOrEqualTo(2);
 

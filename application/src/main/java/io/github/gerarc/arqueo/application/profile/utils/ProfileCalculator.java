@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.application.profile.utils;
 
+import static io.github.gerarc.arqueo.application.profile.utils.constants.ProfileCalculatorConstants.COST_TYPES;
+import static io.github.gerarc.arqueo.application.profile.utils.constants.ProfileCalculatorConstants.FRACTION_SCALE;
+
 import io.github.gerarc.arqueo.application.analytics.utils.FlowClassifier;
 import io.github.gerarc.arqueo.application.analytics.utils.SummaryCalculator;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
@@ -21,18 +24,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
 /** Builds the financial profile from the flow rows and the statements of a currency and range. Pure. */
 public final class ProfileCalculator {
-
-    /** The movement types that are the cost of having and using financial products. */
-    public static final Set<TransactionType> COST_TYPES = Set.of(TransactionType.WITHHOLDING_TAX,
-            TransactionType.FINANCIAL_TRANSACTION_TAX, TransactionType.MANAGEMENT_FEE, TransactionType.COMMISSION,
-            TransactionType.CARD_INTEREST);
-
-    private static final int FRACTION_SCALE = 4;
 
     private ProfileCalculator() {
     }
@@ -60,11 +55,11 @@ public final class ProfileCalculator {
         Money totalCosts = costLines.stream().map(CostLine::amount).reduce(zero, Money::plus);
 
         return new FinancialProfile(query.currency(), query.range(), summary.totals(), summary.savingsRate(),
-                average, byCategory(expenses, spent, zero), costLines, totalCosts,
+                average, byCategory(expenses, spent), costLines, totalCosts,
                 NetWorthCalculator.calculate(query, overviews));
     }
 
-    private static List<CategorySpend> byCategory(List<FlowRow> expenses, Money spent, Money zero) {
+    private static List<CategorySpend> byCategory(List<FlowRow> expenses, Money spent) {
         Map<Optional<UUID>, Money> sums = new LinkedHashMap<>();
         for (FlowRow row : expenses) {
             sums.merge(row.categoryId(), row.amount().negate(), Money::plus);

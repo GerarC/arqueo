@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
+import io.github.gerarc.arqueo.domain.statement.utils.constants.PortfolioPositionConstants;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
@@ -21,15 +22,15 @@ class PortfolioPositionTest {
 
     @Test
     void aLabelOfEightyCharactersIsTheLongestAccepted() {
-        String eighty = "F".repeat(PortfolioPosition.MAX_LABEL_LENGTH);
+        String eighty = "F".repeat(PortfolioPositionConstants.MAX_LABEL_LENGTH);
 
         assertThat(withLabel(eighty).label()).hasSize(80);
-        assertThat(PortfolioPosition.MAX_LABEL_LENGTH).isEqualTo(80);
+        assertThat(PortfolioPositionConstants.MAX_LABEL_LENGTH).isEqualTo(80);
     }
 
     @Test
     void aLabelOfEightyOneCharactersIsRefused() {
-        assertThatThrownBy(() -> withLabel("F".repeat(PortfolioPosition.MAX_LABEL_LENGTH + 1)))
+        assertThatThrownBy(() -> withLabel("F".repeat(PortfolioPositionConstants.MAX_LABEL_LENGTH + 1)))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("1 to 80 characters");
     }
