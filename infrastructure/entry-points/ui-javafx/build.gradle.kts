@@ -108,7 +108,10 @@ fun registerJpackage(taskName: String, packageType: String, summary: String, ext
                 .redirectError(ProcessBuilder.Redirect.DISCARD).start()
             val modules = jdeps.inputStream.bufferedReader().readText().trim()
             check(jdeps.waitFor() == 0 && modules.isNotEmpty()) { "jdeps could not list the modules the app needs" }
-            destination.get().asFile.deleteRecursively()
+            // jpackage leaves read-only files, which File.delete() cannot remove on Windows: make them writable first.
+            val previous = destination.get().asFile
+            previous.walkBottomUp().forEach { it.setWritable(true) }
+            check(previous.deleteRecursively()) { "Could not clean $previous: is a previous build of the app running?" }
             executable = bin.resolve("jpackage$suffix").absolutePath
             args(listOf(
                 "--type", packageType,
