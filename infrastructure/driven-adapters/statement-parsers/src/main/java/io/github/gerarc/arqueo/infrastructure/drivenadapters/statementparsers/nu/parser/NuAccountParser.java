@@ -71,6 +71,8 @@ import java.util.OptionalInt;
  */
 public final class NuAccountParser implements StatementParser {
 
+    private final System.Logger log = System.getLogger(NuAccountParser.class.getName());
+
     @Override
     public String id() {
         return ID;
@@ -94,7 +96,10 @@ public final class NuAccountParser implements StatementParser {
 
     @Override
     public List<Statement> parse(ExtractedDocument document) {
-        return List.of(parseStatement(document));
+        log.log(System.Logger.Level.DEBUG, "Parser {0} started, {1} pages", "NuAccountParser", document.pages().size());
+        List<Statement> result = List.of(parseStatement(document));
+        log.log(System.Logger.Level.DEBUG, "Parser {0} finished, {1} statements", "NuAccountParser", result.size());
+        return result;
     }
 
     private Statement parseStatement(ExtractedDocument document) {

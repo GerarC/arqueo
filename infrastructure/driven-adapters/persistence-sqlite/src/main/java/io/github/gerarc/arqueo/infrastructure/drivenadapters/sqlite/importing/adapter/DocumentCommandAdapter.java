@@ -33,6 +33,7 @@ import java.util.UUID;
  */
 public final class DocumentCommandAdapter implements DocumentCommandPort {
 
+    private final System.Logger log = System.getLogger(DocumentCommandAdapter.class.getName());
     private final SqliteDatabase database;
     private final DocumentMapper documentMapper = new DocumentMapper();
     private final StatementMapper statementMapper = new StatementMapper();
@@ -70,7 +71,7 @@ public final class DocumentCommandAdapter implements DocumentCommandPort {
     public ImportCounts saveImported(DocumentImport imported) {
         List<StatementRows> rows = statementMapper.toRows(imported);
         try (Connection connection = database.connect()) {
-            return Jdbc.inTransaction(connection, () -> {
+            ImportCounts saved = Jdbc.inTransaction(connection, () -> {
                 DocumentRepository documents = new DocumentRepository(connection);
                 documents.upsert(
                         imported.documentId(), imported.sha256(), DocumentStatus.IMPORTED, imported.parserId(),
@@ -89,6 +90,9 @@ public final class DocumentCommandAdapter implements DocumentCommandPort {
                 }
                 return new ImportCounts(created, matched);
             });
+            log.log(System.Logger.Level.DEBUG, "Saved imported document {0}: {1} new, {2} matched movements",
+                    imported.sha256().substring(0, 8), saved.newMovements(), saved.matchedMovements());
+            return saved;
         } catch (SQLException e) {
             throw Jdbc.failure(e);
         }
@@ -108,6 +112,8 @@ public final class DocumentCommandAdapter implements DocumentCommandPort {
                     return null; // a document that is already imported is never downgraded to a rejection
                 }
                 documents.upsert(documentId, rejection.sha256(), rejection.status(), null, rejection.at());
+                log.log(System.Logger.Level.DEBUG, "Saved rejected document {0}: {1}",
+                        rejection.sha256().substring(0, 8), rejection.status());
                 documents.replaceIssues(
                         documentId,
                         documentMapper.toRejectionRows(documentId, rejection.code(), rejection.params()),

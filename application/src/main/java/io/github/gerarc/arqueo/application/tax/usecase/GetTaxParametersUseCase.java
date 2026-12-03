@@ -8,6 +8,8 @@ import java.util.Objects;
 /** Reads the parameters of a year; a year with no file gets an empty template written for the user to fill in. */
 public final class GetTaxParametersUseCase implements GetTaxParametersServicePort {
 
+    private final System.Logger log = System.getLogger(GetTaxParametersUseCase.class.getName());
+
     private final TaxParametersPort parameters;
 
     public GetTaxParametersUseCase(TaxParametersPort parameters) {
@@ -19,6 +21,7 @@ public final class GetTaxParametersUseCase implements GetTaxParametersServicePor
         return parameters.find(year).orElseGet(() -> {
             TaxParameters template = TaxParameters.blank(year);
             parameters.save(template);
+            log.log(System.Logger.Level.INFO, "Blank tax parameters created for year {0}", year);
             return template;
         });
     }

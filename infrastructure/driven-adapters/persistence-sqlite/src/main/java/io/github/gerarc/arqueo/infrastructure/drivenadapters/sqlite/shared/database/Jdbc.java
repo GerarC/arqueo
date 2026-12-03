@@ -66,6 +66,9 @@ public final class Jdbc {
             connection.commit();
             return result;
         } catch (SQLException | RuntimeException e) {
+            System.Logger log = System.getLogger(Jdbc.class.getName());
+            log.log(System.Logger.Level.ERROR, "Transaction rolled back: {0}, SQLState {1}",
+                    e.getClass().getSimpleName(), e instanceof SQLException sql ? sql.getSQLState() : "n/a");
             rollbackQuietly(connection);
             throw e;
         } finally {

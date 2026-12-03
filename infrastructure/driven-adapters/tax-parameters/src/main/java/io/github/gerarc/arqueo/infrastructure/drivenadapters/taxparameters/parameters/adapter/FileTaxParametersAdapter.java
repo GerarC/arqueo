@@ -21,6 +21,7 @@ import java.util.Optional;
  */
 public final class FileTaxParametersAdapter implements TaxParametersPort {
 
+    private final System.Logger log = System.getLogger(FileTaxParametersAdapter.class.getName());
     private final Path directory;
 
     public FileTaxParametersAdapter(Path directory) {
@@ -32,7 +33,9 @@ public final class FileTaxParametersAdapter implements TaxParametersPort {
         try {
             Path file = file(year);
             if (Files.exists(file)) {
-                return Optional.of(ParametersFileMapper.parse(year, Files.readString(file, StandardCharsets.UTF_8)));
+                TaxParameters read = ParametersFileMapper.parse(year, Files.readString(file, StandardCharsets.UTF_8));
+                log.log(System.Logger.Level.INFO, "Tax parameters file read for year {0}", year);
+                return Optional.of(read);
             }
             try (InputStream bundled = getClass().getResourceAsStream("/tax/" + file.getFileName())) {
                 if (bundled == null) {
@@ -41,9 +44,11 @@ public final class FileTaxParametersAdapter implements TaxParametersPort {
                 String text = new String(bundled.readAllBytes(), StandardCharsets.UTF_8);
                 Files.createDirectories(directory);
                 Files.writeString(file, text, StandardCharsets.UTF_8);
+                log.log(System.Logger.Level.INFO, "Tax parameters file created for year {0}", year);
                 return Optional.of(ParametersFileMapper.parse(year, text));
             }
         } catch (IOException e) {
+            log.log(System.Logger.Level.ERROR, "Reading tax parameters for year {0} failed: {1}", year, e.getClass().getSimpleName());
             throw new UncheckedIOException(e);
         }
     }
@@ -67,7 +72,9 @@ public final class FileTaxParametersAdapter implements TaxParametersPort {
         try {
             Files.createDirectories(directory);
             Files.writeString(file(parameters.year()), ParametersFileMapper.write(parameters), StandardCharsets.UTF_8);
+            log.log(System.Logger.Level.INFO, "Tax parameters file saved for year {0}", parameters.year());
         } catch (IOException e) {
+            log.log(System.Logger.Level.ERROR, "Writing tax parameters for year {0} failed: {1}", parameters.year(), e.getClass().getSimpleName());
             throw new UncheckedIOException(e);
         }
     }

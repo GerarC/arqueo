@@ -53,6 +53,8 @@ import java.util.Optional;
  */
 public final class BancolombiaCardParser implements StatementParser {
 
+    private final System.Logger log = System.getLogger(BancolombiaCardParser.class.getName());
+
     @Override
     public String id() {
         return PARSER_ID;
@@ -76,6 +78,13 @@ public final class BancolombiaCardParser implements StatementParser {
 
     @Override
     public List<Statement> parse(ExtractedDocument document) {
+        log.log(System.Logger.Level.DEBUG, "Parser {0} started, {1} pages", "BancolombiaCardParser", document.pages().size());
+        List<Statement> result = parseDocument(document);
+        log.log(System.Logger.Level.DEBUG, "Parser {0} finished, {1} statements", "BancolombiaCardParser", result.size());
+        return result;
+    }
+
+    private List<Statement> parseDocument(ExtractedDocument document) {
         String sha = document.sha256();
         Layout layout = BancolombiaCardSections.split(DocumentLines.of(document));
         Account account = Account.identifyByLast4(INSTITUTION, AccountKind.CREDIT_CARD, layout.last4());
@@ -197,8 +206,8 @@ public final class BancolombiaCardParser implements StatementParser {
                 case FEE -> fees = fees.plus(row.printed());
                 case INTEREST -> interest = interest.plus(row.printed());
                 case PAYMENT, CREDIT_BALANCE_MOVED_IN -> credits = credits.plus(row.printed().negate());
-                case PURCHASE, CREDIT_BALANCE_MOVED_OUT -> debits = debits.plus(row.printed());
-                case CREDIT_BALANCE_REFUND -> {
+                case CREDIT_BALANCE_MOVED_OUT -> debits = debits.plus(row.printed());
+                case PURCHASE, CREDIT_BALANCE_REFUND -> {
                     if (row.printed().signum() < 0) {
                         credits = credits.plus(row.printed().negate());
                     } else {

@@ -26,6 +26,8 @@ import java.util.UUID;
  */
 public final class ApplyClassificationRulesUseCase implements ApplyClassificationRulesServicePort {
 
+    private final System.Logger log = System.getLogger(ApplyClassificationRulesUseCase.class.getName());
+
     private final ClassificationRuleQueryPort rules;
     private final MovementClassificationQueryPort queries;
     private final MovementClassificationCommandPort commands;
@@ -65,6 +67,8 @@ public final class ApplyClassificationRulesUseCase implements ApplyClassificatio
         if (!upserts.isEmpty() || !clears.isEmpty()) {
             commands.applyRuleResults(upserts, clears, clock.now());
         }
+        log.log(System.Logger.Level.INFO, "Classification rules applied: {0} matched, {1} written, {2} cleared",
+                desired.size(), upserts.size(), clears.size());
         return new ApplyResult(desired.size(), upserts.size(), clears.size());
     }
 }

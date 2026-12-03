@@ -13,6 +13,7 @@ import java.util.function.Consumer;
 /** Classifies (or clears) one movement by hand off the UI thread and reports the outcome to the caller. */
 public final class ClassifyMovementPresenter {
 
+    private final System.Logger log = System.getLogger(ClassifyMovementPresenter.class.getName());
     private final ClassifyMovementServicePort service;
     private final Executor background;
     private final Executor ui;
@@ -24,6 +25,7 @@ public final class ClassifyMovementPresenter {
     }
 
     public void classify(ClassifyMovementCommand command, Consumer<UUID> onSuccess, Consumer<ErrorVm> onError) {
+        log.log(System.Logger.Level.DEBUG, "Classify movement requested");
         BackgroundCalls.run(background, ui,
                 () -> classify(command),
                 onSuccess,

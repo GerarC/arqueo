@@ -57,6 +57,8 @@ import java.util.Optional;
  */
 public final class AcciValUnifiedParser implements StatementParser {
 
+    private final System.Logger log = System.getLogger(AcciValUnifiedParser.class.getName());
+
     @Override
     public String id() {
         return PARSER_ID;
@@ -74,6 +76,13 @@ public final class AcciValUnifiedParser implements StatementParser {
 
     @Override
     public List<Statement> parse(ExtractedDocument document) {
+        log.log(System.Logger.Level.DEBUG, "Parser {0} started, {1} pages", "AcciValUnifiedParser", document.pages().size());
+        List<Statement> result = parseDocument(document);
+        log.log(System.Logger.Level.DEBUG, "Parser {0} finished, {1} statements", "AcciValUnifiedParser", result.size());
+        return result;
+    }
+
+    private List<Statement> parseDocument(ExtractedDocument document) {
         String sha = document.sha256();
         List<Statement> statements = new ArrayList<>();
         for (PageContent page : document.pages()) {

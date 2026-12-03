@@ -38,6 +38,7 @@ public final class ImportStatementsPresenter {
         void showError(ErrorVm error);
     }
 
+    private final System.Logger log = System.getLogger(ImportStatementsPresenter.class.getName());
     private final ImportStatementsServicePort service;
     private final Executor background;
     private final Executor ui;
@@ -87,6 +88,7 @@ public final class ImportStatementsPresenter {
             view.showBusy();
             return;
         }
+        log.log(System.Logger.Level.DEBUG, "Import requested");
         busy = true;
         total = null;
         last = null;

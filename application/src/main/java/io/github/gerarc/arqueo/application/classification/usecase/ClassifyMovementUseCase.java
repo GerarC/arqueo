@@ -20,6 +20,8 @@ import java.util.Optional;
  */
 public final class ClassifyMovementUseCase implements ClassifyMovementServicePort {
 
+    private final System.Logger log = System.getLogger(ClassifyMovementUseCase.class.getName());
+
     private final MovementClassificationCommandPort commands;
     private final MovementClassificationQueryPort queries;
     private final CategoryQueryPort categories;
@@ -40,6 +42,8 @@ public final class ClassifyMovementUseCase implements ClassifyMovementServicePor
         if (!queries.movementExists(command.movementId())) {
             throw new ClassificationMovementNotFoundException(command.movementId());
         }
+        log.log(System.Logger.Level.DEBUG, "Classifying movement {0} (clear: {1})", command.movementId(),
+                command.clears());
         if (command.clears()) {
             commands.clearManual(command.movementId(), clock.now());
             apply.applyClassificationRules();
