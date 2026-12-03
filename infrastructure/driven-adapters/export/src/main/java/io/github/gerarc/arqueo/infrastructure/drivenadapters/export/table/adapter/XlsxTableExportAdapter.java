@@ -26,6 +26,8 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
  */
 public final class XlsxTableExportAdapter implements TableExportPort {
 
+    private final System.Logger log = System.getLogger(XlsxTableExportAdapter.class.getName());
+
     @Override
     public void write(Path target, TabularExport table) {
         try (XSSFWorkbook workbook = new XSSFWorkbook();
@@ -45,7 +47,9 @@ public final class XlsxTableExportAdapter implements TableExportPort {
                 sheet.setColumnWidth(column, COLUMN_WIDTH);
             }
             workbook.write(out);
+            log.log(System.Logger.Level.INFO, "XLSX export finished: {0} rows", table.rows().size());
         } catch (IOException e) {
+            log.log(System.Logger.Level.ERROR, "XLSX export failed: {0}", e.getClass().getSimpleName());
             throw new ExportException(ExportExceptionConstants.WRITE_FAILED, e);
         }
     }

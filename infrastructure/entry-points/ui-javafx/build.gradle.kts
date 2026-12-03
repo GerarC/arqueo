@@ -14,6 +14,9 @@ dependencies {
     implementation(project(":infrastructure:driven-adapters:tax-parameters"))
     implementation(project(":infrastructure:driven-adapters:statement-parsers"))
     implementation(project(":libs:ui-kit"))
+    // Logging backend (ADR 0028): the code logs through System.Logger; this is the only module that knows logback.
+    implementation(libs.logback.classic)
+    runtimeOnly(libs.slf4j.jdk.platform.logging)
     testImplementation(libs.archunit)
     // Test-only: reads the synthetic extraction fixtures of the statement parsers (end-to-end import test).
     testImplementation(project(":tools:fixtures"))

@@ -11,6 +11,8 @@ import java.util.Objects;
 /** Changes a manual entry after the same validation as a new one. */
 public final class UpdateTaxEntryUseCase implements UpdateTaxEntryServicePort {
 
+    private final System.Logger log = System.getLogger(UpdateTaxEntryUseCase.class.getName());
+
     private final TaxEntryCommandPort commands;
     private final ClockPort clock;
 
@@ -25,6 +27,8 @@ public final class UpdateTaxEntryUseCase implements UpdateTaxEntryServicePort {
         TaxEntry entry = new TaxEntry(command.id(), command.year(), command.block(), command.concept().strip(),
                 command.amount(), command.reference().strip());
         commands.update(entry, clock.now());
+        log.log(System.Logger.Level.INFO, "Tax entry {0} updated in block {1}, year {2}", entry.id(), entry.block(),
+                entry.year());
         return entry;
     }
 }

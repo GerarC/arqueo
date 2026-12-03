@@ -32,6 +32,7 @@ import java.util.function.Consumer;
 /** Runs the tax use cases off the UI thread and reports the outcome to the window. */
 public final class TaxPresenter {
 
+    private final System.Logger log = System.getLogger(TaxPresenter.class.getName());
     private final GetTaxReportServicePort report;
     private final SetTaxParameterServicePort setParameter;
     private final SetTaxBracketsServicePort setBrackets;
@@ -76,11 +77,13 @@ public final class TaxPresenter {
     }
 
     public void setParameter(SetTaxParameterCommand command, Runnable onSuccess, Consumer<ErrorVm> onError) {
+        log.log(System.Logger.Level.DEBUG, "Set tax parameter requested");
         BackgroundCalls.run(background, ui, () -> setParameter.setTaxParameter(command), ignored -> onSuccess.run(),
                 fail(onError));
     }
 
     public void setBrackets(SetTaxBracketsCommand command, Runnable onSuccess, Consumer<ErrorVm> onError) {
+        log.log(System.Logger.Level.DEBUG, "Set tax brackets requested");
         BackgroundCalls.run(background, ui, () -> setBrackets.setTaxBrackets(command), ignored -> onSuccess.run(),
                 fail(onError));
     }
@@ -96,6 +99,7 @@ public final class TaxPresenter {
     }
 
     public void setTrm(SetTrmCommand command, Runnable onSuccess, Consumer<ErrorVm> onError) {
+        log.log(System.Logger.Level.DEBUG, "Set TRM requested");
         BackgroundCalls.run(background, ui, () -> setTrm.setTrm(command), ignored -> onSuccess.run(), fail(onError));
     }
 

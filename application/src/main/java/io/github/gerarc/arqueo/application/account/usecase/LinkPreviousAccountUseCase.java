@@ -21,6 +21,8 @@ import java.util.UUID;
  */
 public final class LinkPreviousAccountUseCase implements LinkPreviousAccountServicePort {
 
+    private final System.Logger log = System.getLogger(LinkPreviousAccountUseCase.class.getName());
+
     private final AccountCommandPort commands;
     private final AccountQueryPort queries;
     private final ClockPort clock;
@@ -36,6 +38,7 @@ public final class LinkPreviousAccountUseCase implements LinkPreviousAccountServ
         UUID accountId = command.accountId();
         AccountSummary account = queries.findAccount(accountId)
                 .orElseThrow(() -> new AccountNotFoundException(accountId));
+        log.log(System.Logger.Level.DEBUG, "Updating previous-account link of account {0}", accountId);
         Instant at = clock.now();
         if (command.previousAccountId().isEmpty()) {
             commands.removeLink(accountId, at);

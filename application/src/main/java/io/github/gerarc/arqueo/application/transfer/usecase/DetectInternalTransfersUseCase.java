@@ -18,6 +18,8 @@ import java.util.UUID;
 /** Finds the new internal transfers and registers them as active matches. */
 public final class DetectInternalTransfersUseCase implements DetectInternalTransfersServicePort {
 
+    private final System.Logger log = System.getLogger(DetectInternalTransfersUseCase.class.getName());
+
     private final TransferMatchCommandPort commands;
     private final TransferMatchQueryPort queries;
     private final ClockPort clock;
@@ -41,6 +43,9 @@ public final class DetectInternalTransfersUseCase implements DetectInternalTrans
         if (!matches.isEmpty()) {
             commands.saveNew(matches, clock.now());
         }
-        return new TransferDetectionResult(matches.size(), queries.findActive(OptionalInt.empty()).size());
+        int active = queries.findActive(OptionalInt.empty()).size();
+        log.log(System.Logger.Level.INFO, "Internal transfers detected: {0} created, {1} active", matches.size(),
+                active);
+        return new TransferDetectionResult(matches.size(), active);
     }
 }

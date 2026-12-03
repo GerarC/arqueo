@@ -12,6 +12,8 @@ import java.util.UUID;
 /** Creates a category with a free-text name (rule 03: user-created categories are not translated). */
 public final class CreateCategoryUseCase implements CreateCategoryServicePort {
 
+    private final System.Logger log = System.getLogger(CreateCategoryUseCase.class.getName());
+
     private final CategoryCommandPort commands;
     private final ClockPort clock;
 
@@ -25,6 +27,7 @@ public final class CreateCategoryUseCase implements CreateCategoryServicePort {
         Category category = Category.custom(UUID.randomUUID(), ClassificationValidations.categoryName(command.name()),
                 command.kind());
         commands.insert(category, clock.now());
+        log.log(System.Logger.Level.DEBUG, "Category {0} created", category.id());
         return category;
     }
 }

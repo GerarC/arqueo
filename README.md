@@ -13,7 +13,10 @@ financial institutions send you and turns them into something you can trust:
 3. **Financial profile and summary**, computed deterministically and explained: income, spending by
    category, savings rate, net worth over time, liquidity, debt and financial costs. No AI involved.
 
-> **Status:** early development. Phase 0 (project skeleton) only: no feature works yet.
+> **Status:** active development, not released yet. The desktop app already imports and reconciles
+> statements from Bancolombia (savings, cards and funds), Nu (account and card) and Acciones y Valores;
+> it shows a dashboard, a financial profile and a working income-tax report with CSV/XLSX export.
+> Form 220 income certificates are partially supported (parser, storage and payroll cross-check).
 
 ## Privacy
 
@@ -28,7 +31,7 @@ financial institutions send you and turns them into something you can trust:
 
 ## Free software and hosted service
 
-Arqueo is free software under the [GNU AGPL-3.0](LICENSE). The desktop app is complete and free:
+Arqueo is free software under the [GNU AGPL-3.0](LICENSE). The desktop app is free and works offline:
 importing, validation, history, tax report, profile and export all work without an account, without
 a connection and without limits. Functions are never removed from the local app to push a paid plan.
 
@@ -49,13 +52,16 @@ domain  <-  application  <-  infrastructure/*
 | Module | Role |
 |---|---|
 | `domain` | Canonical model, input ports (`api`), output ports (`spi`), domain exceptions, pure utilities. Depends on nothing. |
-| `application` | Use case implementations (tax report, profile calculations). Depends only on `domain`. |
+| `application` | Use case implementations for every feature (import, queries, classification, analytics, tax, profile, certificates). Depends only on `domain`. |
 | `infrastructure/driven-adapters/pdf-pdfbox` | PDF text extraction with coordinates (Apache PDFBox). |
-| `infrastructure/driven-adapters/statement-parsers` | One parser per statement format. |
+| `infrastructure/driven-adapters/statement-parsers` | One parser per statement format, plus the Form 220 certificate parser. |
 | `infrastructure/driven-adapters/persistence-sqlite` | Repositories on SQLite. |
 | `infrastructure/driven-adapters/secrets` | Secret storage (OS keychain, or ask the user). |
-| `infrastructure/driven-adapters/export` | CSV / XLSX report export. |
+| `infrastructure/driven-adapters/tax-parameters` | Tax parameter templates per year, with a status per value (confirmed, unconfirmed or empty). |
+| `infrastructure/driven-adapters/export` | CSV / XLSX table export. |
 | `infrastructure/entry-points/ui-javafx` | JavaFX desktop UI and composition root (`main`). |
+| `libs/ui-kit` | Shared JavaFX look and feel, charts and async helpers. |
+| `tools/fixtures` | Test tooling: fixture anonymization and generation (not shipped). |
 
 Adapters are split into driven adapters (implement the output ports of `domain`) and entry points (drive the use cases). Adapters never depend on each other; the wiring happens only in `ui-javafx`.
 
@@ -67,20 +73,19 @@ Spanish) from day one: user-visible text lives in `messages_en.properties` /
 
 ## TODO
 
-Planned, not built yet. Items the first versions deliberately leave out:
+Planned or still incomplete. Items the first versions deliberately leave out:
 
-- **Tax report, items that are not in any statement.** Entered by hand as tax entries, with a reference to
-  the supporting document, when the user has them: property and vehicles, loans and other debts,
-  dependents, housing and student-loan interest, prepaid health, donations, rentals, honoraria,
-  occasional gains, foreign pensions, assets abroad (form 160).
-- **Tax report, dividends.** A parser for dividends needs a real brokerage statement of a month that
-  has one; until then they are entered by hand.
+- **Tax report, dividends parser.** Dividends are already supported as hand-entered tax entries; a parser
+  for brokerage statements needs a real example of a month that has them.
 - **Tax report, independent contractors** (fees, costs, the 60 % flag). Employees only for now.
 - **Tax report, DIAN information.** Import the DIAN third-party information file (exógena) or the suggested
   declaration, to compare it with the report.
-- **Tax certificates.** Yearly certificates of banks, trusts and brokers, cross-checked with statements.
-- **Tax parameters.** Official-source check of every yearly value (each value has a status:
-  confirmed, unconfirmed or empty to fill by hand).
+- **Financial tax certificates** (banks, trusts and brokers), cross-checked with statements. Form 220 income
+  certificates and their payroll cross-check already work.
+- **Payslips.** Parse payslips, cross-check them with payroll deposits and Form 220, and feed gross income
+  and deductions to the financial profile.
+- **Tax parameters, official-source review.** The 2025 template ships with a status per value; values still
+  marked unconfirmed or empty must be checked against DIAN sources.
 
 ## Building
 
@@ -96,6 +101,13 @@ Requirements:
 ```bash
 ./gradlew build        # Linux / macOS
 gradlew.bat build      # Windows
+```
+
+Self-contained builds (jpackage only builds for the OS it runs on):
+
+```bash
+./gradlew :infrastructure:entry-points:ui-javafx:jpackageImage      # app folder
+./gradlew :infrastructure:entry-points:ui-javafx:jpackageInstaller  # Windows .exe (needs WiX 3)
 ```
 
 ## Contributing

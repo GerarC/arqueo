@@ -1,5 +1,12 @@
 package io.github.gerarc.arqueo.application.importing.usecase;
 
+import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.LOGGABLE_PARAMS;
+import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.LOGGED_STACK_FRAMES;
+import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.NO_PARSER;
+import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.STAGE_EXTRACT;
+import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.STAGE_PARSE;
+import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.STAGE_RECONCILE;
+import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.STAGE_SELECT_PARSER;
 import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.NOT_A_PDF_CODE;
 import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.NOT_RECONCILED;
 import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.NO_PARSER_CODE;
@@ -63,6 +70,8 @@ import java.util.UUID;
  */
 public final class ImportStatementsUseCase implements ImportStatementsServicePort {
 
+    private final System.Logger log = System.getLogger(ImportStatementsUseCase.class.getName());
+
     private final DocumentFileSource files;
     private final PdfTextExtractor extractor;
     private final PdfPasswordProvider passwords;
@@ -110,10 +119,14 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
         List<FileImportResult> results = new ArrayList<>();
         List<SourceFile> listed = files.list(request.sources());
         ImportProgressListener listener = request.listener();
+        log.log(System.Logger.Level.INFO, "Import started: {0} files found in {1} sources", listed.size(),
+                request.sources().size());
+        long batchStart = System.nanoTime();
         notifyListener(() -> listener.started(listed.size()));
         int position = 0;
         for (SourceFile file : listed) {
             position++;
+            long fileStart = System.nanoTime();
             FileImportResult result;
             if (file.sha256().isPresent() && !seen.add(file.sha256().get())) {
                 result = new AlreadyImported(file.sha256().get());
@@ -121,6 +134,7 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
                 result = importFile(file);
             }
             results.add(result);
+            logOutcome(position, listed.size(), result, millisSince(fileStart));
             int number = position;
             notifyListener(() -> listener.fileFinished(number, file.path(), result));
         }
@@ -128,7 +142,58 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
             detectTransfers();
             classify();
         }
+        logSummary(results, millisSince(batchStart));
         return new ImportReport(results);
+    }
+
+    private static String sha8Of(FileImportResult result) {
+        Optional<String> sha = switch (result) {
+            case Failed failed -> failed.sha256();
+            case Unsupported unsupported -> unsupported.sha256();
+            case AlreadyImported already -> Optional.of(already.sha256());
+            case Imported imported -> Optional.of(imported.sha256());
+            default -> Optional.empty();
+        };
+        return sha.map(ImportStatementsUseCase::sha8).orElse("none");
+    }
+
+    private static long millisSince(long startNanos) {
+        return (System.nanoTime() - startNanos) / 1_000_000;
+    }
+
+    /** One line per file that did something; files already in the store are logged at DEBUG and counted at the end. */
+    private void logOutcome(int number, int total, FileImportResult result, long millis) {
+        String sha8 = sha8Of(result);
+        switch (result) {
+            case Imported imported -> log.log(System.Logger.Level.INFO,
+                    "File {0}/{1} ({2}) imported by {3}: {4} {5}, period {6}, {7} new and {8} already known"
+                            + " movements, {9} issues, {10} ms",
+                    number, total, sha8, imported.parserId(), imported.account().institution().code(),
+                    imported.account().kind(), imported.period(), imported.newMovements(),
+                    imported.matchedMovements(), imported.issues().size(), millis);
+            case Unsupported unsupported -> log.log(System.Logger.Level.WARNING,
+                    "File {0}/{1} ({2}) skipped, unsupported: {3}, {4} ms", number, total, sha8,
+                    unsupported.reason(), millis);
+            case Failed failed -> log.log(System.Logger.Level.DEBUG,
+                    "File {0}/{1} ({2}) failed: {3}, {4} ms", number, total, sha8, failed.code(), millis);
+            case AlreadyImported ignored -> log.log(System.Logger.Level.DEBUG,
+                    "File {0}/{1} ({2}) already imported, {3} ms", number, total, sha8, millis);
+            default -> log.log(System.Logger.Level.DEBUG, "File {0}/{1} ({2}): {3}, {4} ms", number, total, sha8,
+                    result.getClass().getSimpleName(), millis);
+        }
+    }
+
+    private void logSummary(List<FileImportResult> results, long millis) {
+        long imported = results.stream().filter(Imported.class::isInstance).count();
+        long already = results.stream().filter(AlreadyImported.class::isInstance).count();
+        long failed = results.stream().filter(Failed.class::isInstance).count();
+        long unsupported = results.stream().filter(Unsupported.class::isInstance).count();
+        int newMovements = results.stream().filter(Imported.class::isInstance).map(Imported.class::cast)
+                .mapToInt(Imported::newMovements).sum();
+        log.log(System.Logger.Level.INFO,
+                "Import finished in {0} ms: {1} files, {2} imported ({3} new movements), {4} already imported,"
+                        + " {5} failed, {6} unsupported",
+                millis, results.size(), imported, newMovements, already, failed, unsupported);
     }
 
     /**
@@ -138,8 +203,8 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
     private void detectTransfers() {
         try {
             transferDetection.detectInternalTransfers();
-        } catch (RuntimeException _) {
-            // detection is best effort
+        } catch (RuntimeException e) {
+            log.log(System.Logger.Level.ERROR, "Transfer detection failed after import", e);
         }
     }
 
@@ -150,8 +215,8 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
     private void classify() {
         try {
             classification.applyClassificationRules();
-        } catch (RuntimeException _) {
-            // classification is best effort
+        } catch (RuntimeException e) {
+            log.log(System.Logger.Level.ERROR, "Classification failed after import", e);
         }
     }
 
@@ -181,12 +246,12 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
         try {
             extracted = extractor.extract(file.path(), passwords);
         } catch (PdfExtractionException e) {
-            return failed(sha, e.code(), FailureParams.sanitize(e.params()));
+            return failed(STAGE_EXTRACT, NO_PARSER, sha, e.code(), FailureParams.sanitize(e.params()));
         } catch (RuntimeException e) {
-            return failed(sha, UNEXPECTED_ERROR, unexpected(e));
+            return failed(STAGE_EXTRACT, NO_PARSER, sha, UNEXPECTED_ERROR, unexpected(e));
         }
         if (sha.isPresent() && !sha.get().equals(extracted.sha256())) {
-            return failed(sha, SHA_MISMATCH, Map.of());
+            return failed(STAGE_EXTRACT, NO_PARSER, sha, SHA_MISMATCH, Map.of());
         }
         String hash = extracted.sha256();
         Optional<String> knownSha = Optional.of(hash);
@@ -198,21 +263,21 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
             reject(hash, DocumentStatus.UNSUPPORTED, NO_PARSER_CODE, Map.of());
             return new Unsupported(knownSha, UnsupportedReason.NO_PARSER);
         } catch (DomainException e) {
-            return failed(knownSha, e.code(), FailureParams.sanitize(e.params()));
+            return failed(STAGE_SELECT_PARSER, NO_PARSER, knownSha, e.code(), FailureParams.sanitize(e.params()));
         } catch (RuntimeException e) {
-            return failed(knownSha, UNEXPECTED_ERROR, unexpected(e));
+            return failed(STAGE_SELECT_PARSER, NO_PARSER, knownSha, UNEXPECTED_ERROR, unexpected(e));
         }
 
         List<Statement> parsed;
         try {
             parsed = parser.parse(extracted);
         } catch (DomainException e) {
-            return failed(knownSha, e.code(), FailureParams.sanitize(e.params()));
+            return failed(STAGE_PARSE, parser.id(), knownSha, e.code(), FailureParams.sanitize(e.params()));
         } catch (RuntimeException e) {
-            return failed(knownSha, UNEXPECTED_ERROR, unexpected(e));
+            return failed(STAGE_PARSE, parser.id(), knownSha, UNEXPECTED_ERROR, unexpected(e));
         }
         if (parsed.isEmpty()) {
-            return failed(knownSha, UNEXPECTED_ERROR, Map.of("exception", "EmptyParseResult"));
+            return failed(STAGE_PARSE, parser.id(), knownSha, UNEXPECTED_ERROR, Map.of("exception", "EmptyParseResult"));
         }
 
         return store(hash, parser.id(), parsed);
@@ -225,7 +290,12 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
      */
     private FileImportResult store(String sha256, String parserId, List<Statement> statements) {
         if (statements.stream().anyMatch(s -> s.reconciliation() == ReconciliationStatus.NOT_RECONCILED)) {
-            return failed(Optional.of(sha256), NOT_RECONCILED, Map.of());
+            List<Statement> broken = statements.stream()
+                    .filter(statement -> statement.reconciliation() == ReconciliationStatus.NOT_RECONCILED).toList();
+            log.log(System.Logger.Level.WARNING, "File {0}: {1} of {2} statements do not reconcile ({3})",
+                    sha8(sha256), broken.size(), statements.size(),
+                    broken.stream().map(statement -> statement.getClass().getSimpleName()).distinct().toList());
+            return failed(STAGE_RECONCILE, parserId, Optional.of(sha256), NOT_RECONCILED, Map.of());
         }
         List<ImportedStatement> imported = new ArrayList<>();
         List<DocumentIssue> issues = new ArrayList<>();
@@ -250,13 +320,35 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
      * Only the exception class is kept: its message could contain text of the document (personal data). A bug in
      * one file must not stop the rest of the batch; failures of the store itself are not caught here and do abort.
      */
-    private static Map<String, String> unexpected(RuntimeException e) {
+    private Map<String, String> unexpected(RuntimeException e) {
+        String frames = java.util.Arrays.stream(e.getStackTrace()).limit(LOGGED_STACK_FRAMES)
+                .map(StackTraceElement::toString).collect(java.util.stream.Collectors.joining(" <- "));
+        log.log(System.Logger.Level.ERROR, "Unexpected {0} while importing a file, at {1}",
+                e.getClass().getSimpleName(), frames);
         return Map.of("exception", e.getClass().getSimpleName());
     }
 
-    private FileImportResult failed(Optional<String> sha256, String code, Map<String, String> params) {
+    private FileImportResult failed(String stage, String parserId, Optional<String> sha256, String code,
+            Map<String, String> params) {
+        log.log(System.Logger.Level.WARNING, "File {0} failed at {1} (parser {2}): {3} {4}",
+                sha256.map(ImportStatementsUseCase::sha8).orElse("none"), stage, parserId, code, loggable(params));
         sha256.ifPresent(hash -> reject(hash, DocumentStatus.FAILED, code, params));
         return new Failed(sha256, code, params);
+    }
+
+    /** Only the parameters that are safe to log (see LOGGABLE_PARAMS), in a stable order. */
+    private static Map<String, String> loggable(Map<String, String> params) {
+        Map<String, String> safe = new java.util.TreeMap<>();
+        params.forEach((key, value) -> {
+            if (LOGGABLE_PARAMS.contains(key)) {
+                safe.put(key, value);
+            }
+        });
+        return safe;
+    }
+
+    private static String sha8(String sha256) {
+        return sha256.substring(0, Math.min(8, sha256.length()));
     }
 
     private void reject(String sha256, DocumentStatus status, String code, Map<String, String> params) {

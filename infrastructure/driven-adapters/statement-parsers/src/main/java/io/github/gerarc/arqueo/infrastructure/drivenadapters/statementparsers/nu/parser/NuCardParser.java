@@ -75,6 +75,8 @@ import java.util.OptionalInt;
  */
 public final class NuCardParser implements StatementParser {
 
+    private final System.Logger log = System.getLogger(NuCardParser.class.getName());
+
     @Override
     public String id() {
         return ID;
@@ -102,7 +104,10 @@ public final class NuCardParser implements StatementParser {
 
     @Override
     public List<Statement> parse(ExtractedDocument document) {
-        return List.of(parseStatement(document));
+        log.log(System.Logger.Level.DEBUG, "Parser {0} started, {1} pages", "NuCardParser", document.pages().size());
+        List<Statement> result = List.of(parseStatement(document));
+        log.log(System.Logger.Level.DEBUG, "Parser {0} finished, {1} statements", "NuCardParser", result.size());
+        return result;
     }
 
     private Statement parseStatement(ExtractedDocument document) {

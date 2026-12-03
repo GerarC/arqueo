@@ -15,6 +15,8 @@ import java.util.UUID;
 /** Creates a rule at the end of the order and applies the rules again. */
 public final class CreateClassificationRuleUseCase implements CreateClassificationRuleServicePort {
 
+    private final System.Logger log = System.getLogger(CreateClassificationRuleUseCase.class.getName());
+
     private final ClassificationRuleCommandPort commands;
     private final ClassificationRuleQueryPort queries;
     private final CategoryQueryPort categories;
@@ -38,6 +40,7 @@ public final class CreateClassificationRuleUseCase implements CreateClassificati
                 valid.matchMode(), valid.pattern(), valid.accountKind(), valid.institution(), valid.sign(),
                 valid.type(), valid.categoryId());
         commands.insert(rule, clock.now());
+        log.log(System.Logger.Level.DEBUG, "Classification rule {0} created", rule.id());
         apply.applyClassificationRules();
         return rule;
     }

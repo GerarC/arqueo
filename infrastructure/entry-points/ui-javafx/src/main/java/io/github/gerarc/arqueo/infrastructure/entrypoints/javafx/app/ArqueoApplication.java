@@ -44,6 +44,7 @@ import javafx.stage.StageStyle;
  */
 public final class ArqueoApplication extends Application {
 
+    private final System.Logger log = System.getLogger(ArqueoApplication.class.getName());
     private final FxExecutors executors = new FxExecutors("arqueo-background");
     private final CompletableFuture<Void> firstLayout = new CompletableFuture<>();
     private final SelectionState selection = new SelectionState();
@@ -58,7 +59,15 @@ public final class ArqueoApplication extends Application {
 
     @Override
     public void start(Stage primaryStage) {
+        Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
+            log.log(System.Logger.Level.ERROR, "Uncaught exception in thread " + thread.getName(), error);
+            if (previous != null) {
+                previous.uncaughtException(thread, error);
+            }
+        });
         try {
+            log.log(System.Logger.Level.INFO, "Log directory: {0}", AppDataDirectory.logDirectoryForCurrentSystem());
             options = LaunchOptions.parse(getParameters().getRaw());
             language = options.language().orElseGet(SupportedLanguage::fromSystem);
             Path database = options.demo()
@@ -85,6 +94,7 @@ public final class ArqueoApplication extends Application {
             stage.setScene(scene);
             stage.setTitle(window.windowTitle(options.demo()));
             stage.show();
+            log.log(System.Logger.Level.INFO, "Window shown");
             window.loadNavigation();
             if (options.checkStartup()) {
                 runStartupCheck();
@@ -96,6 +106,7 @@ public final class ArqueoApplication extends Application {
 
     @Override
     public void stop() {
+        log.log(System.Logger.Level.INFO, "Arqueo shutting down");
         executors.close();
     }
 
@@ -185,6 +196,7 @@ public final class ArqueoApplication extends Application {
     }
 
     private void fail(Throwable error) {
+        log.log(System.Logger.Level.ERROR, "Arqueo could not start", error);
         System.err.println("Arqueo could not start: " + error);
         Platform.exit();
         System.exit(1);

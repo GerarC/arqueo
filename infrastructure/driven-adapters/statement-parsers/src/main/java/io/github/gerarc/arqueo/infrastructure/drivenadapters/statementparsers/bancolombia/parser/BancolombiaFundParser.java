@@ -66,6 +66,8 @@ import java.util.stream.Stream;
  * eighth decimal per row) and units times unit value must match or the whole document fails.
  */
 public final class BancolombiaFundParser implements StatementParser {
+
+    private final System.Logger log = System.getLogger(BancolombiaFundParser.class.getName());
     private static final List<String> ACCOUNT_LABEL = keys("Cuenta", "de", "Inversión:");
     private static final List<String> UNIT_VALUE_LABEL = keys("Valor", "Unidad", "al", "Final:");
     private static final List<String> RETURN_LABEL = keys("Rentabilidad", "Periodo:");
@@ -89,6 +91,13 @@ public final class BancolombiaFundParser implements StatementParser {
 
     @Override
     public List<Statement> parse(ExtractedDocument document) {
+        log.log(System.Logger.Level.DEBUG, "Parser {0} started, {1} pages", "BancolombiaFundParser", document.pages().size());
+        List<Statement> result = parseDocument(document);
+        log.log(System.Logger.Level.DEBUG, "Parser {0} finished, {1} statements", "BancolombiaFundParser", result.size());
+        return result;
+    }
+
+    private List<Statement> parseDocument(ExtractedDocument document) {
         if (document.pages().size() > 1) {
             throw new StatementParseException("multiplePages", 0, 0);
         }

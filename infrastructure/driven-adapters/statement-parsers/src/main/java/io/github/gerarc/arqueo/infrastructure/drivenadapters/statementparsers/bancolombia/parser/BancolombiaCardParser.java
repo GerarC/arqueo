@@ -53,6 +53,8 @@ import java.util.Optional;
  */
 public final class BancolombiaCardParser implements StatementParser {
 
+    private final System.Logger log = System.getLogger(BancolombiaCardParser.class.getName());
+
     @Override
     public String id() {
         return PARSER_ID;
@@ -76,6 +78,13 @@ public final class BancolombiaCardParser implements StatementParser {
 
     @Override
     public List<Statement> parse(ExtractedDocument document) {
+        log.log(System.Logger.Level.DEBUG, "Parser {0} started, {1} pages", "BancolombiaCardParser", document.pages().size());
+        List<Statement> result = parseDocument(document);
+        log.log(System.Logger.Level.DEBUG, "Parser {0} finished, {1} statements", "BancolombiaCardParser", result.size());
+        return result;
+    }
+
+    private List<Statement> parseDocument(ExtractedDocument document) {
         String sha = document.sha256();
         Layout layout = BancolombiaCardSections.split(DocumentLines.of(document));
         Account account = Account.identifyByLast4(INSTITUTION, AccountKind.CREDIT_CARD, layout.last4());

@@ -16,6 +16,7 @@ import org.sqlite.SQLiteConfig;
 /** A SQLite database file. Every call to {@link #connect()} opens a new connection with the standard pragmas. */
 public final class SqliteDatabase {
 
+    private final System.Logger log = System.getLogger(SqliteDatabase.class.getName());
     private final String url;
     private final SQLiteConfig config;
 
@@ -42,6 +43,7 @@ public final class SqliteDatabase {
         }
         SqliteDatabase database = new SqliteDatabase(file);
         new Migrator(database, Migrations.all()).migrate();
+        database.log.log(System.Logger.Level.INFO, "Database opened");
         return database;
     }
 

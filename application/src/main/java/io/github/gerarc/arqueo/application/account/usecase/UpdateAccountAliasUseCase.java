@@ -18,6 +18,8 @@ import java.util.UUID;
 /** Sets or removes the alias of an account after normalising and validating it. */
 public final class UpdateAccountAliasUseCase implements UpdateAccountAliasServicePort {
 
+    private final System.Logger log = System.getLogger(UpdateAccountAliasUseCase.class.getName());
+
     private final AccountCommandPort commands;
     private final AccountQueryPort queries;
     private final ClockPort clock;
@@ -35,6 +37,7 @@ public final class UpdateAccountAliasUseCase implements UpdateAccountAliasServic
         if (!commands.accountExists(accountId)) {
             throw new AccountNotFoundException(accountId);
         }
+        log.log(System.Logger.Level.DEBUG, "Updating alias of account {0}", accountId);
         Instant at = clock.now();
         if (alias.isPresent()) {
             commands.saveAlias(accountId, alias.get(), at);

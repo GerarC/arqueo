@@ -104,4 +104,26 @@ class AppDataDirectoryTest {
         assertThat(AppDataDirectory.defaultDatabaseFile(Map.of(), null, HOME))
                 .isEqualTo(HOME.resolve(".local").resolve("share").resolve("arqueo").resolve("arqueo.db"));
     }
+
+    @Test
+    void windowsKeepsLogsInALogsFolderOfTheApplicationFolder() {
+        assertThat(AppDataDirectory.defaultLogDirectory(Map.of("LOCALAPPDATA", LOCAL_APP_DATA), "Windows 11", HOME))
+                .isEqualTo(Path.of(LOCAL_APP_DATA, "Arqueo", "logs"));
+        assertThat(AppDataDirectory.defaultLogDirectory(Map.of(), "Windows 10", HOME))
+                .isEqualTo(HOME.resolve("AppData").resolve("Local").resolve("Arqueo").resolve("logs"));
+    }
+
+    @Test
+    void macOsKeepsLogsInLibraryLogs() {
+        assertThat(AppDataDirectory.defaultLogDirectory(Map.of("LOCALAPPDATA", LOCAL_APP_DATA), "Darwin", HOME))
+                .isEqualTo(HOME.resolve("Library").resolve("Logs").resolve("Arqueo"));
+    }
+
+    @Test
+    void linuxKeepsLogsInTheXdgStateHomeOrItsDefault() {
+        assertThat(AppDataDirectory.defaultLogDirectory(Map.of("XDG_STATE_HOME", XDG), "Linux", HOME))
+                .isEqualTo(Path.of(XDG, "arqueo"));
+        assertThat(AppDataDirectory.defaultLogDirectory(Map.of(), "Linux", HOME))
+                .isEqualTo(HOME.resolve(".local").resolve("state").resolve("arqueo"));
+    }
 }

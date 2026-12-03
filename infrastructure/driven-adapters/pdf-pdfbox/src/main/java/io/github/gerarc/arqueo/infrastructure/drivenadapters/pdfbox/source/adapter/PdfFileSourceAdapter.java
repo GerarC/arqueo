@@ -29,6 +29,8 @@ import java.util.Optional;
  */
 public final class PdfFileSourceAdapter implements DocumentFileSource {
 
+    private final System.Logger log = System.getLogger(PdfFileSourceAdapter.class.getName());
+
     @Override
     public List<SourceFile> list(List<Path> roots) {
         Map<Path, SourceFile> found = new LinkedHashMap<>();
@@ -45,6 +47,7 @@ public final class PdfFileSourceAdapter implements DocumentFileSource {
                 found.computeIfAbsent(key, _ -> describe(root, true).orElseThrow());
             }
         }
+        log.log(System.Logger.Level.INFO, "Listed {0} files from {1} roots", found.size(), roots.size());
         return List.copyOf(found.values());
     }
 
