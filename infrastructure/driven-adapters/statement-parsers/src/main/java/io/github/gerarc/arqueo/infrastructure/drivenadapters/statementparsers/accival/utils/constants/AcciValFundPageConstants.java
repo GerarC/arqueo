@@ -126,9 +126,9 @@ public final class AcciValFundPageConstants {
 
     public static final Pattern PERIOD_DATE = Pattern.compile("(\\p{L}+)-(\\d{1,2})-(\\d{4})");
 
-    public static final Pattern ROW_DATE = Pattern.compile("\\d{2}/\\d{2}/\\d{4}");
+    public static final Pattern ROW_DATE = Pattern.compile("\\d{1,2}/\\d{2}/\\d{4}");
 
-    public static final DateTimeFormatter ROW_FORMAT = DateTimeFormatter.ofPattern("dd/MM/uuuu");
+    public static final DateTimeFormatter ROW_FORMAT = DateTimeFormatter.ofPattern("d/MM/uuuu");
 
     // Spanish month names printed in the period dates of the fund extract.
     public static final Map<String, Integer> MONTHS = Map.ofEntries(
