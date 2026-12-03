@@ -197,8 +197,8 @@ public final class BancolombiaCardParser implements StatementParser {
                 case FEE -> fees = fees.plus(row.printed());
                 case INTEREST -> interest = interest.plus(row.printed());
                 case PAYMENT, CREDIT_BALANCE_MOVED_IN -> credits = credits.plus(row.printed().negate());
-                case PURCHASE, CREDIT_BALANCE_MOVED_OUT -> debits = debits.plus(row.printed());
-                case CREDIT_BALANCE_REFUND -> {
+                case CREDIT_BALANCE_MOVED_OUT -> debits = debits.plus(row.printed());
+                case PURCHASE, CREDIT_BALANCE_REFUND -> {
                     if (row.printed().signum() < 0) {
                         credits = credits.plus(row.printed().negate());
                     } else {

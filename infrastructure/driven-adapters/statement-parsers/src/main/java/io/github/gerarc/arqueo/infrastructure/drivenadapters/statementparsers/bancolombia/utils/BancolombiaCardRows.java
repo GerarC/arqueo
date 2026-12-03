@@ -174,13 +174,14 @@ public final class BancolombiaCardRows {
     }
 
     /**
-     * The sign must be the one the kind implies; a refund of a credit balance is taken as printed.
+     * The sign must be the one the kind implies; a refund of a credit balance and a purchase row (which may be a reversal or a manual
+     * adjustment in the customer's favor, printed negative) are taken as printed.
      */
     private static void checkSign(BancolombiaCardRowsKind kind, Money printed, NumberedLine line) {
         boolean ok = switch (kind) {
-            case PURCHASE, FEE, INTEREST, CREDIT_BALANCE_MOVED_OUT -> printed.signum() > 0;
+            case FEE, INTEREST, CREDIT_BALANCE_MOVED_OUT -> printed.signum() > 0;
             case PAYMENT, CREDIT_BALANCE_MOVED_IN -> printed.signum() < 0;
-            case CREDIT_BALANCE_REFUND -> printed.signum() != 0;
+            case PURCHASE, CREDIT_BALANCE_REFUND -> printed.signum() != 0;
         };
         if (!ok) {
             throw new StatementParseException("unexpectedSign", line.page(), line.number());
