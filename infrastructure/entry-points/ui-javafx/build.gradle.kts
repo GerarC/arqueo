@@ -123,7 +123,9 @@ fun registerJpackage(taskName: String, packageType: String, summary: String, ext
                 "--main-jar", mainJar.get(),
                 "--main-class", entryClass.get(),
                 "--java-options", "--enable-native-access=ALL-UNNAMED",
-                "--add-modules", "$modules,jdk.unsupported,java.prefs,java.logging",
+                // jdk.localedata: the parsers read amounts and dates with es-CO symbols; without this module the
+                // trimmed JRE falls back to the root locale (inverted separators) and every amount is rejected.
+                "--add-modules", "$modules,jdk.unsupported,java.prefs,java.logging,jdk.localedata",
                 "--icon", icon.asFile.absolutePath,
                 "--dest", destination.get().asFile.absolutePath) + extraArgs)
         }
