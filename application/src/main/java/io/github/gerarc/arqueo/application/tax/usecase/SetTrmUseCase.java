@@ -16,6 +16,8 @@ import java.util.Objects;
 /** Sets the TRM of 31 December of a foreign currency (it must be positive) or removes it. Pesos need none. */
 public final class SetTrmUseCase implements SetTrmServicePort {
 
+    private final System.Logger log = System.getLogger(SetTrmUseCase.class.getName());
+
     private final TaxParametersPort parameters;
 
     public SetTrmUseCase(TaxParametersPort parameters) {
@@ -33,6 +35,7 @@ public final class SetTrmUseCase implements SetTrmServicePort {
         command.rate().ifPresentOrElse(rate -> trm.put(command.currency(), rate), () -> trm.remove(command.currency()));
         TaxParameters updated = new TaxParameters(current.year(), current.values(), current.brackets(), trm);
         parameters.save(updated);
+        log.log(System.Logger.Level.INFO, "TRM changed for year {0}", command.year());
         return updated;
     }
 }

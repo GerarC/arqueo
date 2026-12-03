@@ -38,6 +38,8 @@ import java.util.UUID;
  */
 public final class ImportIncomeCertificateUseCase implements ImportIncomeCertificateServicePort {
 
+    private final System.Logger log = System.getLogger(ImportIncomeCertificateUseCase.class.getName());
+
     private final PdfTextExtractor extractor;
     private final IncomeCertificateParser parser;
     private final TaxEntryQueryPort queries;
@@ -60,6 +62,7 @@ public final class ImportIncomeCertificateUseCase implements ImportIncomeCertifi
     public CertificateImport importIncomeCertificate(Path file) {
         ExtractedDocument document = extractor.extract(file, PdfPasswordProvider.none());
         if (!parser.supports(document)) {
+            log.log(System.Logger.Level.WARNING, "Income certificate not supported by the parser");
             throw IncomeCertificateException.unsupported();
         }
         IncomeCertificate certificate = parser.parse(document);
@@ -77,6 +80,8 @@ public final class ImportIncomeCertificateUseCase implements ImportIncomeCertifi
                     new Money(figure.getValue(), COP), reference), at);
             created++;
         }
+        log.log(System.Logger.Level.INFO, "Income certificate imported: year {0}, {1} entries", certificate.year(),
+                created);
         return new CertificateImport(certificate.year(), created);
     }
 

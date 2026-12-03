@@ -166,6 +166,7 @@ public final class ArqueoComposition {
     private final RemoveTaxEntryServicePort removeTaxEntry;
     private final Path taxDirectory;
     private final ApplyClassificationRulesServicePort applyClassificationRules;
+    private final System.Logger log = System.getLogger(ArqueoComposition.class.getName());
     private final ClassifyMovementServicePort classifyMovement;
     private final CreateCategoryServicePort createCategory;
     private final CreateClassificationRuleServicePort createClassificationRule;
@@ -288,6 +289,7 @@ public final class ArqueoComposition {
                 new GetPayrollCrossChecksUseCase(certificateQueries, analyticsQueries));
         this.auditReport = new GetAuditReportUseCase(new AuditQueryAdapter(database), statementQueries,
                 movementQueries);
+        log.log(System.Logger.Level.INFO, "Wiring done");
     }
 
     /** The statement strategies are listed here and nowhere else (ADR 0012). */

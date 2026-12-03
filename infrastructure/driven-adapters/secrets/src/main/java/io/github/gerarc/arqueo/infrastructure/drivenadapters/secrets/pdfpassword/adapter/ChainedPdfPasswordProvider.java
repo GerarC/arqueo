@@ -20,6 +20,7 @@ import java.util.function.Supplier;
  */
 public final class ChainedPdfPasswordProvider implements PdfPasswordProvider {
 
+    private final System.Logger log = System.getLogger(ChainedPdfPasswordProvider.class.getName());
     private final Supplier<Optional<char[]>> environmentSource;
     private final PasswordPrompter prompter;
     private final List<char[]> sessionCache = new ArrayList<>();
@@ -52,6 +53,7 @@ public final class ChainedPdfPasswordProvider implements PdfPasswordProvider {
                 Arrays.fill(value, '\0');
             }
         }
+        log.log(System.Logger.Level.DEBUG, "Password candidates consulted: {0}", result.size());
         return result;
     }
 
@@ -64,5 +66,7 @@ public final class ChainedPdfPasswordProvider implements PdfPasswordProvider {
     public synchronized void accepted(char[] password) {
         sessionCache.removeIf(existing -> Arrays.equals(existing, password));
         sessionCache.addFirst(password.clone());
+        log.log(System.Logger.Level.DEBUG, "Password remembered for this session ({0} in memory)",
+                sessionCache.size());
     }
 }

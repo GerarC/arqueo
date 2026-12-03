@@ -15,6 +15,8 @@ import java.util.Objects;
 /** Sets or empties one parameter of a year. A value must not be negative; no value means EMPTY. */
 public final class SetTaxParameterUseCase implements SetTaxParameterServicePort {
 
+    private final System.Logger log = System.getLogger(SetTaxParameterUseCase.class.getName());
+
     private final TaxParametersPort parameters;
 
     public SetTaxParameterUseCase(TaxParametersPort parameters) {
@@ -30,6 +32,8 @@ public final class SetTaxParameterUseCase implements SetTaxParameterServicePort 
         values.put(command.key(), parameter);
         TaxParameters updated = new TaxParameters(current.year(), values, current.brackets(), current.trm());
         parameters.save(updated);
+        log.log(System.Logger.Level.INFO, "Tax parameter {0} set for year {1} ({2})", command.key(), command.year(),
+                command.status());
         return updated;
     }
 

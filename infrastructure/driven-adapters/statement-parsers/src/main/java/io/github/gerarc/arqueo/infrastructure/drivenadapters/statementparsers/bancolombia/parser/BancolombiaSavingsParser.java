@@ -77,6 +77,8 @@ import java.util.stream.Stream;
  */
 public final class BancolombiaSavingsParser implements StatementParser {
 
+    private final System.Logger log = System.getLogger(BancolombiaSavingsParser.class.getName());
+
     @Override
     public String id() {
         return PARSER_ID;
@@ -101,7 +103,10 @@ public final class BancolombiaSavingsParser implements StatementParser {
 
     @Override
     public List<Statement> parse(ExtractedDocument document) {
-        return List.of(parseStatement(document));
+        log.log(System.Logger.Level.DEBUG, "Parser {0} started, {1} pages", "BancolombiaSavingsParser", document.pages().size());
+        List<Statement> result = List.of(parseStatement(document));
+        log.log(System.Logger.Level.DEBUG, "Parser {0} finished, {1} statements", "BancolombiaSavingsParser", result.size());
+        return result;
     }
 
     private Statement parseStatement(ExtractedDocument document) {

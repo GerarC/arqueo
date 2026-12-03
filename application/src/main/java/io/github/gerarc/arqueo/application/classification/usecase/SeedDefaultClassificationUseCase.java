@@ -15,6 +15,8 @@ import java.util.Objects;
  */
 public final class SeedDefaultClassificationUseCase implements SeedDefaultClassificationServicePort {
 
+    private final System.Logger log = System.getLogger(SeedDefaultClassificationUseCase.class.getName());
+
     private final CategoryQueryPort categories;
     private final DefaultClassificationCommandPort defaults;
     private final ApplyClassificationRulesServicePort apply;
@@ -31,10 +33,12 @@ public final class SeedDefaultClassificationUseCase implements SeedDefaultClassi
     @Override
     public boolean seedDefaultClassification() {
         if (categories.anyBuiltinEverStored()) {
+            log.log(System.Logger.Level.INFO, "Default classification seeded: no");
             return false;
         }
         defaults.saveDefaults(DefaultClassification.categories(), DefaultClassification.rules(), clock.now());
         apply.applyClassificationRules();
+        log.log(System.Logger.Level.INFO, "Default classification seeded: yes");
         return true;
     }
 }

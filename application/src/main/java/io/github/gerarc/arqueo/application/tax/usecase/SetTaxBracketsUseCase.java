@@ -18,6 +18,8 @@ import java.util.Objects;
  */
 public final class SetTaxBracketsUseCase implements SetTaxBracketsServicePort {
 
+    private final System.Logger log = System.getLogger(SetTaxBracketsUseCase.class.getName());
+
     private final TaxParametersPort parameters;
 
     public SetTaxBracketsUseCase(TaxParametersPort parameters) {
@@ -44,6 +46,7 @@ public final class SetTaxBracketsUseCase implements SetTaxBracketsServicePort {
                 .orElseGet(() -> TaxParameters.blank(command.year()));
         TaxParameters updated = new TaxParameters(current.year(), current.values(), sorted, current.trm());
         parameters.save(updated);
+        log.log(System.Logger.Level.INFO, "Tax brackets set for year {0}: {1} rows", command.year(), sorted.size());
         return updated;
     }
 }

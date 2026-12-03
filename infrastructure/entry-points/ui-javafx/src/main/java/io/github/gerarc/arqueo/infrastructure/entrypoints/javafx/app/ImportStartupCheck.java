@@ -61,7 +61,8 @@ final class ImportStartupCheck {
             Files.deleteIfExists(emptyFolder);
             Files.deleteIfExists(root);
         } catch (IOException e) {
-            System.err.println("Startup check note: could not delete the temporary check files.");
+            System.getLogger(ImportStartupCheck.class.getName()).log(System.Logger.Level.WARNING,
+                    "Could not delete the temporary check files ({0})", e.getClass().getSimpleName());
         }
     }
 }

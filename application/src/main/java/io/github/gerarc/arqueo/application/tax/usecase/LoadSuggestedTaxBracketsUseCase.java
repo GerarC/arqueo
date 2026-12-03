@@ -11,6 +11,8 @@ import java.util.Objects;
 /** Replaces the year's income-tax table with the one that comes with the application, when it has one. */
 public final class LoadSuggestedTaxBracketsUseCase implements LoadSuggestedTaxBracketsServicePort {
 
+    private final System.Logger log = System.getLogger(LoadSuggestedTaxBracketsUseCase.class.getName());
+
     private final TaxParametersPort parameters;
     private final SetTaxBracketsServicePort setBrackets;
 
@@ -21,6 +23,7 @@ public final class LoadSuggestedTaxBracketsUseCase implements LoadSuggestedTaxBr
 
     @Override
     public TaxParameters loadSuggestedTaxBrackets(int year) {
+        log.log(System.Logger.Level.INFO, "Loading suggested tax brackets for year {0}", year);
         var suggested = parameters.bundledBrackets(year).orElseThrow(InvalidTaxTableException::noSuggestion);
         return setBrackets.setTaxBrackets(new SetTaxBracketsCommand(year, suggested));
     }

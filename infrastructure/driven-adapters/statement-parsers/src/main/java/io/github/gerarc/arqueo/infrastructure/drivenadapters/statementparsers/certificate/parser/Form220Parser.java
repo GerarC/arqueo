@@ -34,6 +34,8 @@ import java.util.TreeMap;
  */
 public final class Form220Parser implements IncomeCertificateParser {
 
+    private final System.Logger log = System.getLogger(Form220Parser.class.getName());
+
     @Override
     public boolean supports(ExtractedDocument document) {
         for (PageContent page : document.pages()) {
@@ -49,6 +51,13 @@ public final class Form220Parser implements IncomeCertificateParser {
 
     @Override
     public IncomeCertificate parse(ExtractedDocument document) {
+        log.log(System.Logger.Level.DEBUG, "Parser {0} started, {1} pages", "Form220Parser", document.pages().size());
+        IncomeCertificate result = parseDocument(document);
+        log.log(System.Logger.Level.DEBUG, "Parser {0} finished", "Form220Parser");
+        return result;
+    }
+
+    private IncomeCertificate parseDocument(ExtractedDocument document) {
         Map<Integer, BigDecimal> boxes = new TreeMap<>();
         Integer year = null;
         LocalDate from = null;

@@ -24,6 +24,8 @@ import java.util.List;
  */
 public final class CsvTableExportAdapter implements TableExportPort {
 
+    private final System.Logger log = System.getLogger(CsvTableExportAdapter.class.getName());
+
     @Override
     public void write(Path target, TabularExport table) {
         try (BufferedWriter out = Files.newBufferedWriter(target, StandardCharsets.UTF_8, StandardOpenOption.CREATE,
@@ -33,7 +35,9 @@ public final class CsvTableExportAdapter implements TableExportPort {
             for (List<String> row : table.rows()) {
                 line(out, row);
             }
+            log.log(System.Logger.Level.INFO, "CSV export finished: {0} rows", table.rows().size());
         } catch (IOException e) {
+            log.log(System.Logger.Level.ERROR, "CSV export failed: {0}", e.getClass().getSimpleName());
             throw new ExportException(ExportExceptionConstants.WRITE_FAILED, e);
         }
     }

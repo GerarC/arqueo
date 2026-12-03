@@ -12,6 +12,8 @@ import java.util.UUID;
 /** Adds a manual entry after validating it: a concept, an amount that is not negative, short texts. */
 public final class AddTaxEntryUseCase implements AddTaxEntryServicePort {
 
+    private final System.Logger log = System.getLogger(AddTaxEntryUseCase.class.getName());
+
     private final TaxEntryCommandPort commands;
     private final ClockPort clock;
 
@@ -26,6 +28,8 @@ public final class AddTaxEntryUseCase implements AddTaxEntryServicePort {
         TaxEntry entry = new TaxEntry(UUID.randomUUID(), command.year(), command.block(), command.concept().strip(),
                 command.amount(), command.reference().strip());
         commands.save(entry, clock.now());
+        log.log(System.Logger.Level.INFO, "Tax entry {0} added to block {1}, year {2}", entry.id(), entry.block(),
+                entry.year());
         return entry;
     }
 }

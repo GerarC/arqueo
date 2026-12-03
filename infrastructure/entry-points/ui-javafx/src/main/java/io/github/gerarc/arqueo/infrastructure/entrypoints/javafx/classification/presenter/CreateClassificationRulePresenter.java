@@ -13,6 +13,7 @@ import java.util.function.Consumer;
 /** Creates one classification rule off the UI thread and reports the outcome to the caller. */
 public final class CreateClassificationRulePresenter {
 
+    private final System.Logger log = System.getLogger(CreateClassificationRulePresenter.class.getName());
     private final CreateClassificationRuleServicePort service;
     private final Executor background;
     private final Executor ui;
@@ -24,6 +25,7 @@ public final class CreateClassificationRulePresenter {
     }
 
     public void create(ClassificationRuleDraft draft, Consumer<ClassificationRule> onSuccess, Consumer<ErrorVm> onError) {
+        log.log(System.Logger.Level.DEBUG, "Create classification rule requested");
         BackgroundCalls.run(background, ui,
                 () -> service.createClassificationRule(draft),
                 onSuccess,

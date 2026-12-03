@@ -25,6 +25,7 @@ import java.util.Objects;
  */
 public final class Migrator {
 
+    private final System.Logger log = System.getLogger(Migrator.class.getName());
     private final SqliteDatabase database;
     private final List<Migration> migrations;
 
@@ -42,18 +43,22 @@ public final class Migrator {
             Map<Integer, String> applied = new HashMap<>();
             Jdbc.query(connection, "SELECT version, checksum_sha256 FROM schema_version",
                     rs -> applied.put(rs.getInt(1), rs.getString(2)));
+            log.log(System.Logger.Level.INFO, "Schema versions found: {0}", applied.size());
             for (Migration migration : migrations) {
                 String script = read(migration);
                 String checksum = sha256(script);
                 String previous = applied.get(migration.version());
                 if (previous == null) {
                     apply(connection, migration, script, checksum);
+                    log.log(System.Logger.Level.INFO, "Migration applied: version {0}", migration.version());
                 } else if (!previous.equals(checksum)) {
+                    log.log(System.Logger.Level.ERROR, "Migration {0} checksum mismatch", migration.version());
                     throw new IllegalStateException("Migration " + migration.version()
                             + " was applied with a different script (checksum mismatch)");
                 }
             }
         } catch (SQLException e) {
+            log.log(System.Logger.Level.ERROR, "Migration failed: SQLState {0}", e.getSQLState());
             throw Jdbc.failure(e);
         }
     }

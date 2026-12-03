@@ -15,6 +15,8 @@ import java.util.Set;
  */
 public final class StatementParserRegistry {
 
+    private final System.Logger log = System.getLogger(StatementParserRegistry.class.getName());
+
     private final List<StatementParser> parsers;
 
     public StatementParserRegistry(List<StatementParser> parsers) {
@@ -34,11 +36,14 @@ public final class StatementParserRegistry {
     public StatementParser select(ExtractedDocument document) {
         List<StatementParser> matches = parsers.stream().filter(parser -> parser.supports(document)).toList();
         if (matches.isEmpty()) {
+            log.log(System.Logger.Level.WARNING, "No parser recognizes the document");
             throw new UnsupportedStatementException();
         }
         if (matches.size() > 1) {
+            log.log(System.Logger.Level.WARNING, "{0} parsers recognize the document", matches.size());
             throw new AmbiguousStatementException(matches.stream().map(StatementParser::id).toList());
         }
+        log.log(System.Logger.Level.DEBUG, "Parser chosen: {0}", matches.getFirst().id());
         return matches.getFirst();
     }
 
