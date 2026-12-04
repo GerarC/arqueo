@@ -51,6 +51,7 @@ public final class EnumLabels {
             case MANAGEMENT_FEE -> messages.get("movement.type.managementFee");
             case COMMISSION -> messages.get("movement.type.commission");
             case CARD_INTEREST -> messages.get("movement.type.cardInterest");
+            case CARD_REFUND -> messages.get("movement.type.cardRefund");
             case FUND_DEPOSIT -> messages.get("movement.type.fundDeposit");
             case FUND_WITHDRAWAL -> messages.get("movement.type.fundWithdrawal");
             case UNCLASSIFIED -> messages.get("movement.type.unclassified");

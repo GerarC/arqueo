@@ -4,6 +4,7 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementpar
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.SyntheticPages.line;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.SyntheticPages.page;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.SyntheticPages.replace;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.SyntheticPages.replaceAt;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -107,6 +108,22 @@ class BancolombiaCardParserTest {
                 .singleElement().satisfies(t -> assertThat(t.amount().amount()).isEqualByComparingTo("-21700.00"));
         // A purchase may be dated before the billed period (posted late).
         assertThat(rows).anySatisfy(t -> assertThat(t.date()).isEqualTo(LocalDate.of(2026, 9, 29)));
+    }
+
+    @Test
+    void aNegativePurchaseRowIsAReversalCountedAsACredit() {
+        // The 40.000 purchase becomes a -5.000 reversal; the other purchase and the printed totals move so that the
+        // balance equation still holds (purchases +5.000, payments and credits +5.000).
+        ExtractedDocument reversal = replace(base(), "40.000,00", "-5.000,00");
+        reversal = replace(reversal, "85.000,00", "130.000,00");
+        reversal = replaceAt(reversal, 447.2, "125.000,00", "130.000,00");
+        reversal = replaceAt(reversal, 532.2, "120.000,00", "125.000,00");
+
+        CardStatement card = (CardStatement) parser.parse(reversal).get(0);
+
+        assertThat(card.reconciliation()).isEqualTo(ReconciliationStatus.RECONCILED);
+        assertThat(card.transactions()).filteredOn(t -> t.type() == TransactionType.CARD_REFUND).singleElement()
+                .satisfies(t -> assertThat(t.amount().amount()).isEqualByComparingTo("5000.00"));
     }
 
     @Test

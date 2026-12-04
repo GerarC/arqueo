@@ -20,6 +20,8 @@ public enum TransactionType {
     MANAGEMENT_FEE,
     COMMISSION,
     CARD_INTEREST,
+    /** Money a merchant or the bank gives back on a card: a reversal or a manual adjustment in the customer's favor. */
+    CARD_REFUND,
     FUND_DEPOSIT,
     FUND_WITHDRAWAL,
     UNCLASSIFIED

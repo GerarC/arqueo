@@ -174,7 +174,8 @@ public final class BancolombiaCardParser implements StatementParser {
             case FEE -> TransactionType.COMMISSION;
             case INTEREST -> TransactionType.CARD_INTEREST;
             case CREDIT_BALANCE_MOVED_OUT, CREDIT_BALANCE_MOVED_IN -> TransactionType.INTERNAL_TRANSFER;
-            case PURCHASE, CREDIT_BALANCE_REFUND -> TransactionType.UNCLASSIFIED;
+            case PURCHASE -> row.printed().signum() < 0 ? TransactionType.CARD_REFUND : TransactionType.UNCLASSIFIED;
+            case CREDIT_BALANCE_REFUND -> TransactionType.UNCLASSIFIED;
         };
     }
 

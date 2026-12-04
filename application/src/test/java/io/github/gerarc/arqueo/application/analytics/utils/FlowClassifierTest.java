@@ -39,6 +39,11 @@ class FlowClassifierTest {
     }
 
     @Test
+    void aCardRefundIsNeverIncomeEvenThoughItsAmountIsPositive() {
+        assertThat(FlowClassifier.classify(row("5", TransactionType.CARD_REFUND, false))).isEqualTo(FlowKind.EXPENSE);
+    }
+
+    @Test
     void otherMovementsFollowTheirSignWhileFeesAreExpenses() {
         assertThat(FlowClassifier.classify(row("250", TransactionType.UNCLASSIFIED, false))).isEqualTo(FlowKind.INCOME);
         assertThat(FlowClassifier.classify(row("-250", TransactionType.UNCLASSIFIED, false)))
