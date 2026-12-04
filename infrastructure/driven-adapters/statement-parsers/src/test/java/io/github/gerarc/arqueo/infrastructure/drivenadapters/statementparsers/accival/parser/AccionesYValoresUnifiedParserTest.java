@@ -150,6 +150,17 @@ class AccionesYValoresUnifiedParserTest {
     }
 
     @Test
+    void aFundMovementDatedWithAOneDigitDayIsKept() {
+        // The statement prints 4/10/2026 without a leading zero; the row must not be skipped (totals would not match).
+        ExtractedDocument oneDigitDay = replaceAt(base(), 429.7, "14/10/2026", "4/10/2026");
+
+        FundStatement fund = (FundStatement) parser.parse(oneDigitDay).get(1);
+
+        assertThat(fund.transactions()).hasSize(4);
+        assertThat(fund.transactions().get(0).date()).isEqualTo(LocalDate.of(2026, 10, 4));
+    }
+
+    @Test
     void aFundBalanceThatDiffersFromTheSummaryFails() {
         // The fund row of the detail page is the 280.6 line.
         ExtractedDocument broken = replaceAt(base(), 280.6, "251.400,00", "251.500,00");
