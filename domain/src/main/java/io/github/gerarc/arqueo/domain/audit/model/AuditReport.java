@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.domain.audit.model;
 
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
 import io.github.gerarc.arqueo.domain.importing.model.Severity;
+
 import java.util.List;
 import java.util.Objects;
 

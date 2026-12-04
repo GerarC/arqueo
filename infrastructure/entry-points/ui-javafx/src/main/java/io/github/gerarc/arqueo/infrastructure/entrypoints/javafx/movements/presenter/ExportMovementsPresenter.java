@@ -9,6 +9,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.model
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter.QueryMovementsPresenter.ExportRequest;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
+
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;

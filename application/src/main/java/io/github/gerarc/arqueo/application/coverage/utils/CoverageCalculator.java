@@ -1,23 +1,16 @@
 package io.github.gerarc.arqueo.application.coverage.utils;
 
-import static io.github.gerarc.arqueo.application.coverage.utils.constants.CoverageCalculatorConstants.BY_ACCOUNT;
-import static io.github.gerarc.arqueo.application.coverage.utils.constants.CoverageCalculatorConstants.BY_PERIOD_THEN_HASH;
-
 import io.github.gerarc.arqueo.application.coverage.model.LedgerKey;
-import io.github.gerarc.arqueo.domain.coverage.model.AccountCoverage;
-import io.github.gerarc.arqueo.domain.coverage.model.BalanceBreak;
-import io.github.gerarc.arqueo.domain.coverage.model.CoverageReport;
-import io.github.gerarc.arqueo.domain.coverage.model.CoveredDocument;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.coverage.model.*;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentOverview;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
+
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+
+import static io.github.gerarc.arqueo.application.coverage.utils.constants.CoverageCalculatorConstants.BY_ACCOUNT;
+import static io.github.gerarc.arqueo.application.coverage.utils.constants.CoverageCalculatorConstants.BY_PERIOD_THEN_HASH;
 
 /**
  * Works out, per ledger (account and currency), which days are covered by stored statements (ADR 0019). Pure.

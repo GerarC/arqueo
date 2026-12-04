@@ -4,12 +4,8 @@ import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
-import java.util.Collections;
-import java.util.Currency;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+
+import java.util.*;
 
 /**
  * Statement of a credit card, seen from the user's side (ADR 0024): purchases, fees and interest are negative,

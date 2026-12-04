@@ -1,11 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.coverage.mapper;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class ToneMapperTest {
 

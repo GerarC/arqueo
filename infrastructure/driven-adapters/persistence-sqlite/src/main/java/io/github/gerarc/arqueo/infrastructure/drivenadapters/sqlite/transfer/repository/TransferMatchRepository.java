@@ -1,17 +1,18 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.repository;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.utils.constants.TransferMatchRepositoryConstants.LIVE_SOURCE_SELECT;
-
 import io.github.gerarc.arqueo.domain.transfer.model.TransferMatch;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.model.RowMapper;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.row.ActiveMatchRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.row.MovementSourceLineRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.row.TransferCandidateRow;
+
 import java.sql.Connection;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.utils.constants.TransferMatchRepositoryConstants.LIVE_SOURCE_SELECT;
 
 /** SQL of the {@code transfer_match} table and of the movement reads it needs. */
 public final class TransferMatchRepository {

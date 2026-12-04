@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.application.movement.utils;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
@@ -16,12 +14,15 @@ import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
+import org.junit.jupiter.api.Test;
+
 import java.time.LocalDate;
 import java.util.Currency;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class BalanceHistoryCalculatorTest {
 
@@ -108,6 +109,18 @@ class BalanceHistoryCalculatorTest {
 
         assertThat(summary(history(WHOLE_JANUARY, List.of(statement), lines))).containsExactly(
                 "2025-01-01 100.00", "2025-01-05 80.00", "2025-01-10 130.00", "2025-01-31 130.00");
+    }
+
+    @Test
+    void withoutRowBalancesRowsListedOutOfDateOrderStillGiveTheBalanceOfEachDay() {
+        // A card lists the later purchase first: the balance of the 10th must not include the one of the 20th.
+        StatementOverview statement = statement(SAVINGS, d(1), d(31), "3".repeat(64), "100.00", "50.00");
+        List<StatementLine> lines = List.of(
+                withoutBalance(statement, 1, d(20), "-20.00"),
+                withoutBalance(statement, 2, d(10), "-30.00"));
+
+        assertThat(summary(history(WHOLE_JANUARY, List.of(statement), lines))).containsExactly(
+                "2025-01-01 100.00", "2025-01-10 70.00", "2025-01-20 50.00", "2025-01-31 50.00");
     }
 
     @Test

@@ -1,15 +1,9 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.presenter;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.domain.account.api.UpdateAccountAliasServicePort;
 import io.github.gerarc.arqueo.domain.account.exception.AccountNotFoundException;
 import io.github.gerarc.arqueo.domain.account.exception.InvalidAliasException;
-import io.github.gerarc.arqueo.domain.account.model.Account;
-import io.github.gerarc.arqueo.domain.account.model.AccountKind;
-import io.github.gerarc.arqueo.domain.account.model.AccountSummary;
-import io.github.gerarc.arqueo.domain.account.model.Institution;
-import io.github.gerarc.arqueo.domain.account.model.UpdateAccountAliasCommand;
+import io.github.gerarc.arqueo.domain.account.model.*;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.mapper.AccountLabelMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.model.UpdateAccountAliasPresenterView;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmodel.AliasUpdatedVm;
@@ -17,11 +11,14 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
+import org.junit.jupiter.api.Test;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class UpdateAccountAliasPresenterTest {
 

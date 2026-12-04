@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.classification.model;
 
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
+
 import java.math.BigDecimal;
 import java.util.Objects;
 import java.util.UUID;

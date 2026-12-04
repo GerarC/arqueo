@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.domain.analytics.spi;
 
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+
 import java.util.Currency;
 import java.util.List;
 

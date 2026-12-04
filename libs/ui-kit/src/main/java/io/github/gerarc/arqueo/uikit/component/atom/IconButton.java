@@ -1,14 +1,14 @@
 package io.github.gerarc.arqueo.uikit.component.atom;
 
-import static io.github.gerarc.arqueo.uikit.component.atom.utils.constants.IconButtonConstants.ACTIVE_CLASS;
-import static io.github.gerarc.arqueo.uikit.component.atom.utils.constants.IconButtonConstants.ICON_SIZE;
-
 import io.github.gerarc.arqueo.uikit.util.icon.Icon;
 import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.scene.control.Button;
 import javafx.scene.control.ContentDisplay;
+
+import static io.github.gerarc.arqueo.uikit.component.atom.utils.constants.IconButtonConstants.ACTIVE_CLASS;
+import static io.github.gerarc.arqueo.uikit.component.atom.utils.constants.IconButtonConstants.ICON_SIZE;
 
 /**
  * A flat square button that shows only an icon. It can be marked {@code active} (the view or panel it stands for is the

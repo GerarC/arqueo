@@ -1,23 +1,14 @@
 package io.github.gerarc.arqueo.application.analytics.utils;
 
-import static io.github.gerarc.arqueo.application.analytics.utils.constants.BehaviourCalculatorConstants.FIRST_FORTNIGHT_LAST_DAY;
-
-import io.github.gerarc.arqueo.domain.analytics.model.BehaviourReport;
-import io.github.gerarc.arqueo.domain.analytics.model.DailySpend;
-import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
-import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
-import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
-import io.github.gerarc.arqueo.domain.analytics.model.WeekdaySpend;
+import io.github.gerarc.arqueo.domain.analytics.model.*;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
+
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Currency;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
+import java.util.*;
+
+import static io.github.gerarc.arqueo.application.analytics.utils.constants.BehaviourCalculatorConstants.FIRST_FORTNIGHT_LAST_DAY;
 
 /** Builds the behaviour report from the flow rows of a currency and range. Pure. */
 public final class BehaviourCalculator {
@@ -36,9 +27,12 @@ public final class BehaviourCalculator {
             if (FlowClassifier.classify(row) != FlowKind.EXPENSE || row.amount().signum() == 0) {
                 continue;
             }
-            BigDecimal spent = row.amount().amount().abs();
+            // Signed, like the summary and the profile: a refund (positive expense row) lowers what was spent.
+            BigDecimal spent = row.amount().amount().negate();
             weekdayTotal.merge(row.date().getDayOfWeek(), spent, BigDecimal::add);
-            weekdayCount.merge(row.date().getDayOfWeek(), 1, Integer::sum);
+            if (spent.signum() > 0) {
+                weekdayCount.merge(row.date().getDayOfWeek(), 1, Integer::sum);
+            }
             perDay.merge(row.date(), spent, BigDecimal::add);
             if (row.date().getDayOfMonth() <= FIRST_FORTNIGHT_LAST_DAY) {
                 first = first.add(spent);

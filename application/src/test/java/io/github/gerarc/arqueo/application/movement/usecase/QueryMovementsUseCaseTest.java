@@ -1,22 +1,19 @@
 package io.github.gerarc.arqueo.application.movement.usecase;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
-import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
-import io.github.gerarc.arqueo.domain.movement.model.MovementFilter;
-import io.github.gerarc.arqueo.domain.movement.model.MovementList;
-import io.github.gerarc.arqueo.domain.movement.model.MovementQuery;
-import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
+import io.github.gerarc.arqueo.domain.movement.model.*;
 import io.github.gerarc.arqueo.domain.movement.spi.MovementQueryPort;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
+import org.junit.jupiter.api.Test;
+
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class QueryMovementsUseCaseTest {
 

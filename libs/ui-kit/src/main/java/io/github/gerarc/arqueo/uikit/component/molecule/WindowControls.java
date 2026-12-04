@@ -1,10 +1,5 @@
 package io.github.gerarc.arqueo.uikit.component.molecule;
 
-import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.WindowControlsConstants.CLOSE_ICON;
-import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.WindowControlsConstants.MAXIMIZE_ICON;
-import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.WindowControlsConstants.MINIMIZE_ICON;
-import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.WindowControlsConstants.RESTORE_ICON;
-
 import io.github.gerarc.arqueo.uikit.util.window.WindowChrome;
 import javafx.beans.value.ChangeListener;
 import javafx.geometry.Pos;
@@ -14,6 +9,8 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.shape.SVGPath;
 import javafx.stage.Stage;
+
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.WindowControlsConstants.*;
 
 /**
  * The minimize, maximize/restore and close buttons of an undecorated window. The icons are vector paths; the

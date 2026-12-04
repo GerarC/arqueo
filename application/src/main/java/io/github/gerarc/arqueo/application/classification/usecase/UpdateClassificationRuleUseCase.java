@@ -11,6 +11,7 @@ import io.github.gerarc.arqueo.domain.classification.spi.CategoryQueryPort;
 import io.github.gerarc.arqueo.domain.classification.spi.ClassificationRuleCommandPort;
 import io.github.gerarc.arqueo.domain.classification.spi.ClassificationRuleQueryPort;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
+
 import java.util.Objects;
 
 /** Changes a rule (its priority and built-in flag are kept) and applies the rules again. */

@@ -1,15 +1,14 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.repository;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.utils.constants.MovementReaderConstants.ACCOUNT_FILTER;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.utils.constants.MovementReaderConstants.LINE_ORDER;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.utils.constants.MovementReaderConstants.LINE_SELECT;
-
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.row.StatementLineRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
+
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.utils.constants.MovementReaderConstants.*;
 
 /**
  * Reads the lines of live statements. A line is live when the movement, the movement source, the statement

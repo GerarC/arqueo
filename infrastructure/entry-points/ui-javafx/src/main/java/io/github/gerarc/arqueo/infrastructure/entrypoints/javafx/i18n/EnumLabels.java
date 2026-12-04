@@ -2,12 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n;
 
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
-import io.github.gerarc.arqueo.domain.importing.model.AlreadyImported;
-import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
-import io.github.gerarc.arqueo.domain.importing.model.Failed;
-import io.github.gerarc.arqueo.domain.importing.model.FileImportResult;
-import io.github.gerarc.arqueo.domain.importing.model.Imported;
-import io.github.gerarc.arqueo.domain.importing.model.Unsupported;
+import io.github.gerarc.arqueo.domain.importing.model.*;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
@@ -51,6 +46,7 @@ public final class EnumLabels {
             case MANAGEMENT_FEE -> messages.get("movement.type.managementFee");
             case COMMISSION -> messages.get("movement.type.commission");
             case CARD_INTEREST -> messages.get("movement.type.cardInterest");
+            case CARD_REFUND -> messages.get("movement.type.cardRefund");
             case FUND_DEPOSIT -> messages.get("movement.type.fundDeposit");
             case FUND_WITHDRAWAL -> messages.get("movement.type.fundWithdrawal");
             case UNCLASSIFIED -> messages.get("movement.type.unclassified");

@@ -1,13 +1,14 @@
 package io.github.gerarc.arqueo.application.certificate.utils;
 
-import static io.github.gerarc.arqueo.application.certificate.utils.constants.PayrollCrossCheckCalculatorConstants.DEDUCTION_BOXES;
-
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.certificate.model.IncomeCertificate;
 import io.github.gerarc.arqueo.domain.certificate.model.PayrollCrossCheck;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+
 import java.math.BigDecimal;
 import java.util.List;
+
+import static io.github.gerarc.arqueo.application.certificate.utils.constants.PayrollCrossCheckCalculatorConstants.DEDUCTION_BOXES;
 
 /** Pure maths of the certificate against payroll cross-check. */
 public final class PayrollCrossCheckCalculator {

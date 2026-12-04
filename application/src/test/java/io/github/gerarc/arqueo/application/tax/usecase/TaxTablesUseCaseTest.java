@@ -1,19 +1,20 @@
 package io.github.gerarc.arqueo.application.tax.usecase;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 import io.github.gerarc.arqueo.domain.tax.exception.InvalidTaxTableException;
 import io.github.gerarc.arqueo.domain.tax.model.SetTaxBracketsCommand;
 import io.github.gerarc.arqueo.domain.tax.model.SetTrmCommand;
 import io.github.gerarc.arqueo.domain.tax.model.TaxBracket;
 import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
 import io.github.gerarc.arqueo.domain.tax.spi.TaxParametersPort;
+import org.junit.jupiter.api.Test;
+
 import java.math.BigDecimal;
 import java.util.Currency;
 import java.util.List;
 import java.util.Optional;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** The income-tax table and the exchange rates a year keeps: ordering, validation and removal. */
 class TaxTablesUseCaseTest {

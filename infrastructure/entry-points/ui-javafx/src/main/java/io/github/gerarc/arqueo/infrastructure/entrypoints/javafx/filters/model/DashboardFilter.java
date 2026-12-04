@@ -1,26 +1,15 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.utils.constants.DashboardFilterConstants.COP;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.utils.constants.DashboardFilterConstants.EARLIEST;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.utils.constants.DashboardFilterConstants.LATEST;
-
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+import javafx.beans.property.*;
+
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Currency;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
-import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.SimpleBooleanProperty;
-import javafx.beans.property.SimpleObjectProperty;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.property.StringProperty;
+import java.util.*;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.utils.constants.DashboardFilterConstants.*;
 
 /**
  * The filters of the top bar that the views obey: currency, date range and search text. It is plain state: the views

@@ -1,30 +1,22 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.presenter;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.domain.coverage.api.GetYearOverviewServicePort;
 import io.github.gerarc.arqueo.domain.coverage.model.YearOverview;
 import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.mapper.AccountLabelMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.*;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.mapper.YearOverviewMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.viewmodel.YearOverviewVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
+import org.junit.jupiter.api.Test;
+
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import org.junit.jupiter.api.Test;
+import java.util.*;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class GetYearOverviewPresenterTest {
 

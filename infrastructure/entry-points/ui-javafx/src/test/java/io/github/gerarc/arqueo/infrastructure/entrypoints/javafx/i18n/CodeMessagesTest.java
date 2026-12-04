@@ -1,9 +1,10 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Test;
 
 import java.util.Map;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class CodeMessagesTest {
 

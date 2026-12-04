@@ -1,14 +1,15 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.model.Parsed;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.model.Sign;
-import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+
+import java.math.BigDecimal;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** Amounts as the Nu statement prints them: optional sign in front of the dollar symbol, Colombian number. */
 class NuAmountsTest {

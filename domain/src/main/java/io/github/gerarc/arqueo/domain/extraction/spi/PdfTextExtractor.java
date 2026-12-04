@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.domain.extraction.spi;
 
 import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionException;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
+
 import java.nio.file.Path;
 
 /** Extracts the words of a PDF together with their coordinates. */

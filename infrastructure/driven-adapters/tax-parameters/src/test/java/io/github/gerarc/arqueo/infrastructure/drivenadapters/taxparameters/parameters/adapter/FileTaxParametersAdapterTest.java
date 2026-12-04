@@ -1,20 +1,17 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.taxparameters.parameters.adapter;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import io.github.gerarc.arqueo.domain.tax.model.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
-import io.github.gerarc.arqueo.domain.tax.model.ParameterStatus;
-import io.github.gerarc.arqueo.domain.tax.model.TaxBracket;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameter;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameterKey;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Currency;
 import java.util.List;
 import java.util.Map;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class FileTaxParametersAdapterTest {
 

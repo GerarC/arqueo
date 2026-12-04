@@ -9,6 +9,7 @@ import io.github.gerarc.arqueo.domain.classification.model.ClassificationRuleDra
 import io.github.gerarc.arqueo.domain.classification.model.MatchMode;
 import io.github.gerarc.arqueo.domain.classification.spi.CategoryQueryPort;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
+
 import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.PatternSyntaxException;

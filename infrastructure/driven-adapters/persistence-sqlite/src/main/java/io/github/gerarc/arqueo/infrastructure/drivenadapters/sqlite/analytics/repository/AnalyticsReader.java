@@ -1,13 +1,14 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.analytics.repository;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.analytics.utils.constants.AnalyticsReaderConstants.SELECT;
-
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.analytics.row.FlowRowRecord;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
+
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.analytics.utils.constants.AnalyticsReaderConstants.SELECT;
 
 /**
  * Reads the live movements for the analytics. A movement is live when it is not soft-deleted and has a

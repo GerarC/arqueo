@@ -1,8 +1,5 @@
 package io.github.gerarc.arqueo.application.tax.utils;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
@@ -15,25 +12,15 @@ import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import io.github.gerarc.arqueo.domain.tax.exception.MissingTaxParametersException;
-import io.github.gerarc.arqueo.domain.tax.model.EquityReport;
-import io.github.gerarc.arqueo.domain.tax.model.FilingConditionKind;
-import io.github.gerarc.arqueo.domain.tax.model.FilingConditionResult;
-import io.github.gerarc.arqueo.domain.tax.model.FilingObligationReport;
-import io.github.gerarc.arqueo.domain.tax.model.ParameterStatus;
-import io.github.gerarc.arqueo.domain.tax.model.TaxEntry;
-import io.github.gerarc.arqueo.domain.tax.model.TaxEntryBlock;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameter;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameterKey;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
+import io.github.gerarc.arqueo.domain.tax.model.*;
+import org.junit.jupiter.api.Test;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.Currency;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
-import org.junit.jupiter.api.Test;
+import java.util.*;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** Equity and filing-obligation calculations with synthetic accounts and fake parameters (UVT = 100). */
 class TaxCalculationsTest {

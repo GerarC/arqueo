@@ -6,6 +6,7 @@ import io.github.gerarc.arqueo.domain.tax.exception.InvalidTaxTableException;
 import io.github.gerarc.arqueo.domain.tax.model.SetTaxBracketsCommand;
 import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
 import io.github.gerarc.arqueo.domain.tax.spi.TaxParametersPort;
+
 import java.util.Objects;
 
 /** Replaces the year's income-tax table with the one that comes with the application, when it has one. */

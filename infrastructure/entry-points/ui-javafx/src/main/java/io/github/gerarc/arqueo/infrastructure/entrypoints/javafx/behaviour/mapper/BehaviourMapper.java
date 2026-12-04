@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.mapper;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.utils.constants.BehaviourMapperConstants.SPENDING_STEPS;
-
 import io.github.gerarc.arqueo.domain.analytics.model.BehaviourReport;
 import io.github.gerarc.arqueo.domain.analytics.model.DailySpend;
 import io.github.gerarc.arqueo.domain.analytics.model.WeekdaySpend;
@@ -11,13 +9,12 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.model
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.viewmodel.BehaviourVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+
 import java.math.BigDecimal;
 import java.time.format.TextStyle;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
+import java.util.*;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.utils.constants.BehaviourMapperConstants.SPENDING_STEPS;
 
 /** Turns a behaviour report into the view model of the Behaviour view. */
 public final class BehaviourMapper {

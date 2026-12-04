@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.presenter;
 
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.ArqueoComposition;
+
 import java.util.concurrent.Executor;
 
 /** The presenters of the classification window and of the category names, created together. */

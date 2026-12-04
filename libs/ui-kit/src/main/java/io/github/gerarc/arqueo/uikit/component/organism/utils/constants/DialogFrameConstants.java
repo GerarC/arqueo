@@ -9,4 +9,7 @@ public final class DialogFrameConstants {
     }
 
     public static final double BAR_HEIGHT = 40;
+    public static final double CONTENT_SIDE = 16;
+    public static final double CONTENT_TOP = 12;
+    public static final double CONTENT_BOTTOM = 4;
 }

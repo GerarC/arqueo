@@ -1,13 +1,14 @@
 package io.github.gerarc.arqueo.domain.statement.model;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import io.github.gerarc.arqueo.domain.statement.utils.constants.PortfolioPositionConstants;
-import java.util.Optional;
 import org.junit.jupiter.api.Test;
+
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** Invented data: a made-up ticker, a made-up fund name and amounts. */
 class PortfolioPositionTest {

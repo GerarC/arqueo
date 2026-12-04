@@ -4,19 +4,11 @@ import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
-import io.github.gerarc.arqueo.domain.tax.model.EquityLine;
-import io.github.gerarc.arqueo.domain.tax.model.EquityReport;
-import io.github.gerarc.arqueo.domain.tax.model.TaxEntry;
-import io.github.gerarc.arqueo.domain.tax.model.TaxEntryBlock;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
-import io.github.gerarc.arqueo.domain.tax.model.TaxWarning;
+import io.github.gerarc.arqueo.domain.tax.model.*;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Builds the gross equity and the debts at 31 December from the balances of the statements plus the manual

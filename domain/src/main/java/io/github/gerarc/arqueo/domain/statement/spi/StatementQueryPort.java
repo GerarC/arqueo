@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.domain.statement.spi;
 
 import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
+
 import java.util.List;
 
 /** Reads of stored statements. */

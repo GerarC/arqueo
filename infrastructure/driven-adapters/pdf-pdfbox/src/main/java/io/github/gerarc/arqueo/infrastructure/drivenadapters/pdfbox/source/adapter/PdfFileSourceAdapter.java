@@ -1,21 +1,18 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.source.adapter;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.source.utils.constants.PdfFileSourceAdapterConstants.PDF_MAGIC;
-
 import io.github.gerarc.arqueo.domain.importing.model.SourceFile;
 import io.github.gerarc.arqueo.domain.importing.model.SourceFileKind;
 import io.github.gerarc.arqueo.domain.importing.spi.DocumentFileSource;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.utils.Sha256;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.source.utils.RegularFileCollector;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.source.utils.constants.PdfFileSourceAdapterConstants.PDF_MAGIC;
 
 /**
  * Lists the files to import from the local file system. It only reads: it never modifies, moves, renames

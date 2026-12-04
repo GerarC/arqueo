@@ -1,17 +1,18 @@
 package io.github.gerarc.arqueo.application.tax.utils;
 
-import static io.github.gerarc.arqueo.application.tax.utils.constants.ParameterReaderConstants.HUNDRED;
-
 import io.github.gerarc.arqueo.domain.tax.model.ParameterStatus;
 import io.github.gerarc.arqueo.domain.tax.model.TaxParameterKey;
 import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
 import io.github.gerarc.arqueo.domain.tax.model.TaxWarning;
+
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+
+import static io.github.gerarc.arqueo.application.tax.utils.constants.ParameterReaderConstants.HUNDRED;
 
 /**
  * Reads the parameters a calculation really uses and remembers the ones that are not CONFIRMED, so the result can

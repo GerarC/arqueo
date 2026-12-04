@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.view
 
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model.PaymentVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model.ProjectionVm;
+
 import java.math.BigDecimal;
 import java.util.Currency;
 import java.util.List;

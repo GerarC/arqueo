@@ -1,14 +1,12 @@
 package io.github.gerarc.arqueo.domain.account.model;
 
-import static io.github.gerarc.arqueo.domain.account.utils.constants.AccountConstants.CARD_LAST4;
-import static io.github.gerarc.arqueo.domain.account.utils.constants.AccountConstants.LAST4;
-import static io.github.gerarc.arqueo.domain.account.utils.constants.AccountConstants.SHA256_HEX;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.Objects;
+
+import static io.github.gerarc.arqueo.domain.account.utils.constants.AccountConstants.*;
 
 /**
  * Identifies one of the user's accounts without keeping its full number, which is personal data.

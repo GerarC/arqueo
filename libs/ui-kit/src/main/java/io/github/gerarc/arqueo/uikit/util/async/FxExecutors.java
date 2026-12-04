@@ -1,9 +1,10 @@
 package io.github.gerarc.arqueo.uikit.util.async;
 
+import javafx.application.Platform;
+
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import javafx.application.Platform;
 
 /**
  * Where work runs: slow work goes to one background daemon thread and its results are applied on the JavaFX

@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.n
 
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
+
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;

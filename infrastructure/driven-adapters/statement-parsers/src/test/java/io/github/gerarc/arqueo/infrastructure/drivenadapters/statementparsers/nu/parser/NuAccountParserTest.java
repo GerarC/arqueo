@@ -1,13 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.parser;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
-import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
-import io.github.gerarc.arqueo.domain.extraction.model.NumberedLine;
-import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
-import io.github.gerarc.arqueo.domain.extraction.model.TextLine;
-import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
+import io.github.gerarc.arqueo.domain.extraction.model.*;
 import io.github.gerarc.arqueo.domain.extraction.utils.DocumentLines;
 import io.github.gerarc.arqueo.domain.extraction.utils.LineGrouper;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
@@ -15,28 +8,23 @@ import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementParseException;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementReconciliationException;
-import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
-import io.github.gerarc.arqueo.domain.statement.model.Check;
-import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
-import io.github.gerarc.arqueo.domain.statement.model.Statement;
-import io.github.gerarc.arqueo.domain.statement.model.Transaction;
-import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+import io.github.gerarc.arqueo.domain.statement.model.*;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAccountParserConstants;
 import io.github.gerarc.arqueo.tools.fixtures.FixtureJson;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.json.JsonMapper;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
-import tools.jackson.databind.json.JsonMapper;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Runs the Nu parser on a SYNTHETIC statement (invented person, account number, plate and amounts, same layout
@@ -429,11 +417,14 @@ class NuAccountParserTest {
     }
 
     @Test
-    void reportsPageFourTextAsAnUnrecognizedMovementWhenTheEndOfMovementsIsMissing() {
+    void failsToReconcileWhenTheYieldLineAndItsNoteAreMissing() {
+        // The customer-service heading now closes the movements, so the missing yield shows up as a mismatch.
         ExpectedTransaction yieldRow = expected.transactions().get(expected.transactions().size() - 1);
         ExtractedDocument broken = removeLine(removeLine(fixture, 3, yieldRow.line()), 3, yieldRow.line());
 
-        assertLayoutFailure(broken, "statement.parse.unrecognizedLine", 4, 2);
+        assertThatThrownBy(() -> parser.parse(broken))
+                .isInstanceOfSatisfying(StatementReconciliationException.class,
+                        e -> assertThat(e.check()).isEqualTo(Check.INTEREST));
     }
 
     @Test

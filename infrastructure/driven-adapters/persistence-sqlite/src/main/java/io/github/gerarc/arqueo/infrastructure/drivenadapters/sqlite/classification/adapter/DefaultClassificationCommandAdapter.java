@@ -7,6 +7,7 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classificati
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.repository.ClassificationRuleRepository;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
+
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Instant;

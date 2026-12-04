@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.a
 
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.statement.model.PortfolioPosition;
+
 import java.util.List;
 import java.util.Map;
 

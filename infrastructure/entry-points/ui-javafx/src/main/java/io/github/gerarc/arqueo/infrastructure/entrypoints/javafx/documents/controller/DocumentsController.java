@@ -14,15 +14,16 @@ import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.component.molecule.Card;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
-import java.util.Comparator;
-import java.util.List;
-import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * The statements of one account in one year, with the gaps and balance breaks below the table. The logic lives in

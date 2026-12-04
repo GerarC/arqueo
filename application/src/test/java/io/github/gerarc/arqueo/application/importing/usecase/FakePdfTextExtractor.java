@@ -4,6 +4,7 @@ import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionExceptio
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
+
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;

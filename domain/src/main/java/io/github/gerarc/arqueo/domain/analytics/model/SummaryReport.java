@@ -1,14 +1,15 @@
 package io.github.gerarc.arqueo.domain.analytics.model;
 
-import static io.github.gerarc.arqueo.domain.analytics.utils.constants.SummaryReportConstants.FRACTION_SCALE;
-
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Currency;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+
+import static io.github.gerarc.arqueo.domain.analytics.utils.constants.SummaryReportConstants.FRACTION_SCALE;
 
 /** Everything the summary view shows for one currency and range. Amounts are in the report currency. */
 public record SummaryReport(Currency currency, DateRange range, FlowTotals totals, List<MonthlyFlow> monthly,

@@ -1,41 +1,30 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.mapper;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
-import io.github.gerarc.arqueo.domain.coverage.model.AccountYear;
-import io.github.gerarc.arqueo.domain.coverage.model.BalanceBreak;
-import io.github.gerarc.arqueo.domain.coverage.model.CoveredDocument;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
-import io.github.gerarc.arqueo.domain.coverage.model.YearOverview;
+import io.github.gerarc.arqueo.domain.coverage.model.*;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentOverview;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.mapper.AccountLabelMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.*;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.viewmodel.AccountCardVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.viewmodel.BadgeVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.viewmodel.RejectedGroupVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.viewmodel.YearOverviewVm;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
+import org.junit.jupiter.api.Test;
+
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.util.Currency;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
-import org.junit.jupiter.api.Test;
+import java.util.*;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /** Invented data: made-up institutions, numbers, dates and amounts. The clock is fixed in late 2026. */
 class YearOverviewMapperTest {

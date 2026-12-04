@@ -1,26 +1,18 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.parser;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.SyntheticPages.document;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.SyntheticPages.line;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.SyntheticPages.page;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.SyntheticPages.replaceAt;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementParseException;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementReconciliationException;
-import io.github.gerarc.arqueo.domain.statement.model.Check;
-import io.github.gerarc.arqueo.domain.statement.model.FundStatement;
-import io.github.gerarc.arqueo.domain.statement.model.PortfolioFigure;
-import io.github.gerarc.arqueo.domain.statement.model.PortfolioSnapshot;
-import io.github.gerarc.arqueo.domain.statement.model.PositionKind;
-import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
-import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+import io.github.gerarc.arqueo.domain.statement.model.*;
+import org.junit.jupiter.api.Test;
+
 import java.time.LocalDate;
 import java.util.List;
-import org.junit.jupiter.api.Test;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.SyntheticPages.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Small synthetic unified statement with invented values: the summary page, the landscape detail page and one fund
@@ -147,6 +139,17 @@ class AccionesYValoresUnifiedParserTest {
         assertThat(fund.closingBalance().money().amount()).isEqualByComparingTo("251400.00");
         assertThat(fund.transactions()).extracting(t -> t.type()).containsExactly(TransactionType.FUND_DEPOSIT,
                 TransactionType.FUND_WITHDRAWAL, TransactionType.WITHHOLDING_TAX, TransactionType.INTEREST);
+    }
+
+    @Test
+    void aFundMovementDatedWithAOneDigitDayIsKept() {
+        // The statement prints 4/10/2026 without a leading zero; the row must not be skipped (totals would not match).
+        ExtractedDocument oneDigitDay = replaceAt(base(), 429.7, "14/10/2026", "4/10/2026");
+
+        FundStatement fund = (FundStatement) parser.parse(oneDigitDay).get(1);
+
+        assertThat(fund.transactions()).hasSize(4);
+        assertThat(fund.transactions().get(0).date()).isEqualTo(LocalDate.of(2026, 10, 4));
     }
 
     @Test

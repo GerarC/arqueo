@@ -7,4 +7,5 @@ public final class ImportBarControllerConstants {
     }
 
     public static final double TABLE_HEIGHT = 190;
+    public static final double TABLE_MIN_HEIGHT = 90;
 }

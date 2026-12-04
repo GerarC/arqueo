@@ -1,11 +1,8 @@
 package io.github.gerarc.arqueo.application.classification.utils.constants;
 
-import io.github.gerarc.arqueo.domain.classification.model.Category;
-import io.github.gerarc.arqueo.domain.classification.model.CategoryKind;
-import io.github.gerarc.arqueo.domain.classification.model.ClassificationRule;
-import io.github.gerarc.arqueo.domain.classification.model.MatchMode;
-import io.github.gerarc.arqueo.domain.classification.model.RuleSign;
+import io.github.gerarc.arqueo.domain.classification.model.*;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;

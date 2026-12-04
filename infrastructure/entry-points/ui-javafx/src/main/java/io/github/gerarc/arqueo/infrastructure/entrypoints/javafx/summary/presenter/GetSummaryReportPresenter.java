@@ -8,6 +8,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.E
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.mapper.SummaryMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.View;
+
 import java.util.Currency;
 import java.util.Objects;
 import java.util.Set;

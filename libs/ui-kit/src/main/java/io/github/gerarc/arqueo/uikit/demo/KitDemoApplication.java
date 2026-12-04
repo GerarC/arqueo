@@ -1,42 +1,20 @@
 package io.github.gerarc.arqueo.uikit.demo;
 
-import static io.github.gerarc.arqueo.uikit.demo.utils.constants.KitDemoApplicationConstants.CHECK_TIMEOUT_SECONDS;
-import static io.github.gerarc.arqueo.uikit.demo.utils.constants.KitDemoApplicationConstants.DATE;
-import static io.github.gerarc.arqueo.uikit.demo.utils.constants.KitDemoApplicationConstants.MONEY;
-
 import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
 import io.github.gerarc.arqueo.uikit.component.atom.Badge;
 import io.github.gerarc.arqueo.uikit.component.atom.CopyableText;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
-import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
-import io.github.gerarc.arqueo.uikit.component.molecule.Card;
-import io.github.gerarc.arqueo.uikit.component.molecule.CollapsiblePanel;
-import io.github.gerarc.arqueo.uikit.component.molecule.DateRangePicker;
-import io.github.gerarc.arqueo.uikit.component.molecule.DropOverlay;
-import io.github.gerarc.arqueo.uikit.component.molecule.SearchField;
-import io.github.gerarc.arqueo.uikit.component.molecule.SegmentedToggle;
-import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
-import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
-import io.github.gerarc.arqueo.uikit.component.organism.GenericTree;
-import io.github.gerarc.arqueo.uikit.component.organism.LineChartView;
-import io.github.gerarc.arqueo.uikit.component.organism.SecretPromptDialog;
-import io.github.gerarc.arqueo.uikit.component.organism.TextPromptDialog;
-import io.github.gerarc.arqueo.uikit.component.organism.model.LineChartViewSeries;
-import io.github.gerarc.arqueo.uikit.component.organism.model.Point;
-import io.github.gerarc.arqueo.uikit.component.organism.model.RowContent;
-import io.github.gerarc.arqueo.uikit.component.organism.model.SecretPromptDialogTexts;
-import io.github.gerarc.arqueo.uikit.component.organism.model.TextPromptDialogTexts;
+import io.github.gerarc.arqueo.uikit.component.molecule.*;
+import io.github.gerarc.arqueo.uikit.component.organism.*;
+import io.github.gerarc.arqueo.uikit.component.organism.model.*;
 import io.github.gerarc.arqueo.uikit.component.template.AppShell;
 import io.github.gerarc.arqueo.uikit.theme.Theme;
+import io.github.gerarc.arqueo.uikit.theme.ThemeManager;
+import io.github.gerarc.arqueo.uikit.theme.ThemeVariant;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import io.github.gerarc.arqueo.uikit.util.dnd.FileDrop;
 import io.github.gerarc.arqueo.uikit.util.file.FilePickers;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
-import java.util.function.Function;
+import io.github.gerarc.arqueo.uikit.util.snapshot.SceneSnapshots;
 import javafx.animation.AnimationTimer;
 import javafx.application.Application;
 import javafx.scene.Node;
@@ -50,6 +28,18 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
+
+import static io.github.gerarc.arqueo.uikit.demo.utils.constants.KitDemoApplicationConstants.*;
+
 /** A window that shows every component of the kit and every variant, with invented sample data. */
 public final class KitDemoApplication extends Application {
 
@@ -61,7 +51,10 @@ public final class KitDemoApplication extends Application {
         Label status = new Label("Dialog results appear here. Drag any file onto this window to see the overlay.");
         status.getStyleClass().add("uk-muted");
 
+        Map<String, String> options = getParameters().getNamed();
+        ThemeManager.instance().select(ThemeVariant.fromId(options.get("theme")));
         VBox sections = new VBox(20,
+                section("Foundations (phase 13)", FoundationsGallery.build()),
                 section("Badges (every tone)", badges()),
                 section("Amount labels (positive, negative, zero)", amounts()),
                 section("Copyable text, empty state, banners", textsAndBanners()),
@@ -75,6 +68,9 @@ public final class KitDemoApplication extends Application {
                 section("Line chart (two series)", chart()),
                 section("Dialogs and pickers", dialogs(status)),
                 status);
+        if ("foundations".equals(options.get("only"))) {
+            sections.getChildren().subList(1, sections.getChildren().size()).clear();
+        }
         sections.setStyle("-fx-padding: 16;");
         ScrollPane scroll = new ScrollPane(sections);
         scroll.setFitToWidth(true);
@@ -98,7 +94,9 @@ public final class KitDemoApplication extends Application {
         stage.setScene(scene);
         stage.setTitle("Arqueo UI kit");
         stage.show();
-        if (getParameters().getRaw().contains("--check-startup")) {
+        if (options.containsKey("screenshot")) {
+            saveScreenshotAndExit(scene, Path.of(options.get("screenshot")));
+        } else if (getParameters().getRaw().contains("--check-startup")) {
             runStartupCheck();
         }
     }
@@ -269,6 +267,32 @@ public final class KitDemoApplication extends Application {
         folder.setOnAction(_ -> status.setText(FilePickers.chooseDirectory(stage, "Choose a folder")
                 .map(_ -> "Folder chosen.").orElse("Folder choice cancelled.")));
         return new HBox(8, secret, text, files, folder);
+    }
+
+    // --------------------------------------------------------------------------- --screenshot=<file>
+
+    /** Waits a few layout pulses so styles and fonts are applied, saves the scene as a PNG and exits. */
+    private void saveScreenshotAndExit(Scene scene, Path target) {
+        AnimationTimer pulse = new AnimationTimer() {
+            private int pulses;
+
+            @Override
+            public void handle(long now) {
+                if (++pulses < SCREENSHOT_PULSES) {
+                    return;
+                }
+                stop();
+                try {
+                    SceneSnapshots.save(scene, target);
+                    System.out.println("Screenshot saved.");
+                    System.exit(0);
+                } catch (IOException | RuntimeException e) {
+                    System.err.println("Screenshot failed: " + e);
+                    System.exit(1);
+                }
+            }
+        };
+        pulse.start();
     }
 
     // ------------------------------------------------------------------- --check-startup

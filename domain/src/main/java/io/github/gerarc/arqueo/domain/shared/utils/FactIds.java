@@ -1,11 +1,12 @@
 package io.github.gerarc.arqueo.domain.shared.utils;
 
-import static io.github.gerarc.arqueo.domain.shared.utils.constants.FactIdsConstants.SEPARATOR;
-
 import io.github.gerarc.arqueo.domain.account.model.Account;
+
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import java.util.UUID;
+
+import static io.github.gerarc.arqueo.domain.shared.utils.constants.FactIdsConstants.SEPARATOR;
 
 /**
  * Deterministic identifiers of extracted facts: the same fact gets the same UUID on any device, because

@@ -1,12 +1,13 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
-import java.util.UUID;
-import java.util.prefs.Preferences;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.util.UUID;
+import java.util.prefs.Preferences;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class LayoutPreferenceTest {
 

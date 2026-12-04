@@ -1,31 +1,23 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.adapter;
 
-import io.github.gerarc.arqueo.domain.importing.model.DocumentImport;
-import io.github.gerarc.arqueo.domain.importing.model.DocumentRejection;
-import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
-import io.github.gerarc.arqueo.domain.importing.model.ImportCounts;
-import io.github.gerarc.arqueo.domain.importing.model.KnownDocument;
-import io.github.gerarc.arqueo.domain.importing.model.OverlappingStatement;
+import io.github.gerarc.arqueo.domain.importing.model.*;
 import io.github.gerarc.arqueo.domain.importing.spi.DocumentCommandPort;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.mapper.DocumentMapper;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.repository.DocumentRepository;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.exception.SqliteAdapterException;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.exception.SqliteAdapterException;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.mapper.StatementMapper;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.repository.StatementReader;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.repository.StatementWriter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.StatementHeadRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.StatementRows;
+
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.Currency;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * SQLite implementation of {@link DocumentCommandPort}. One connection per call; saving a document (all its statements) is one

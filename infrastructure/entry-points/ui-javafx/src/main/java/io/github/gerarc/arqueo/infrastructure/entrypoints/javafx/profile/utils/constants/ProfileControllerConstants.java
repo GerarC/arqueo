@@ -10,6 +10,8 @@ public final class ProfileControllerConstants {
 
     public static final double CHART_HEIGHT = 300;
 
+    public static final double TILE_MIN_WIDTH = 250;
+
     /** Categories drawn in the spending chart; the rest are not charted (they stay in the table-less total). */
     public static final int TOP_CATEGORIES = 10;
 }

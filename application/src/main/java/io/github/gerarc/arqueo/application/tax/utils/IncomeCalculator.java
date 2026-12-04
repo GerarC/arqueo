@@ -2,19 +2,10 @@ package io.github.gerarc.arqueo.application.tax.utils;
 
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
-import io.github.gerarc.arqueo.domain.tax.model.TaxEntry;
-import io.github.gerarc.arqueo.domain.tax.model.TaxEntryBlock;
-import io.github.gerarc.arqueo.domain.tax.model.TaxIncomeReport;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
-import io.github.gerarc.arqueo.domain.tax.model.TaxWarning;
+import io.github.gerarc.arqueo.domain.tax.model.*;
+
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Currency;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Predicate;
 
 /**

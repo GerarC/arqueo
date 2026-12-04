@@ -1,27 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.parser;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants.COLUMN_MARGIN;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants.COP;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants.DAY;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants.FIELD_KEY;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants.ID;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants.INSTITUTION;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants.KEY_ACCOUNT_SUMMARY_TITLE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants.KEY_AVAILABLE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants.KEY_COMPANY;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants.KEY_CREDIT_LIMIT;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants.KEY_CUT_DATE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants.KEY_DUE_DATE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants.KEY_MANAGEMENT_FEE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants.KEY_PERIOD;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants.KEY_PHYSICAL_CARD;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants.KEY_TOTAL_DEBT;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants.KEY_USED;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants.KEY_VIRTUAL_CARD;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants.LAST4;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants.SUMMARY_RIGHT_BLOCK_X;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants.YEAR;
-
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
@@ -34,32 +12,20 @@ import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementParseException;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementReconciliationException;
-import io.github.gerarc.arqueo.domain.statement.model.CardFigure;
-import io.github.gerarc.arqueo.domain.statement.model.CardStatement;
-import io.github.gerarc.arqueo.domain.statement.model.Check;
-import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
-import io.github.gerarc.arqueo.domain.statement.model.Statement;
-import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
-import io.github.gerarc.arqueo.domain.statement.model.Transaction;
-import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+import io.github.gerarc.arqueo.domain.statement.model.*;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.model.Header;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.model.NuCardRowsRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.model.Parsed;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.model.Sign;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.model.Table;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.model.*;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.NuAmounts;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.NuCardRows;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.NuCardSummaryReader;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.NuMonths;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants;
+
 import java.time.DateTimeException;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalInt;
+import java.util.*;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants.*;
 
 /**
  * Strategy for the monthly statement of a Nu Colombia credit card (ADR 0012, ADR 0024).

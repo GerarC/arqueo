@@ -1,18 +1,19 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.mapper;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.utils.constants.MovementExportMapperConstants.FLAG_SEPARATOR;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.utils.constants.MovementExportMapperConstants.HASH_PREFIX;
-
 import io.github.gerarc.arqueo.domain.export.model.TabularExport;
 import io.github.gerarc.arqueo.domain.movement.model.MovementList;
 import io.github.gerarc.arqueo.domain.movement.model.MovementView;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Function;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.utils.constants.MovementExportMapperConstants.FLAG_SEPARATOR;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.utils.constants.MovementExportMapperConstants.HASH_PREFIX;
 
 /**
  * Turns the movements into the table of a file. The headers, the account names, the types and the flags are in the

@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model;
 
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+
 import java.math.BigDecimal;
 import java.util.Objects;
 import java.util.Optional;

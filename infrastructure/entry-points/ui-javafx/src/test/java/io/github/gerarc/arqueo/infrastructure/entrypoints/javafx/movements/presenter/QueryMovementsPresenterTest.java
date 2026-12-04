@@ -1,14 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.api.QueryMovementsServicePort;
-import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
-import io.github.gerarc.arqueo.domain.movement.model.MovementFilter;
-import io.github.gerarc.arqueo.domain.movement.model.MovementList;
-import io.github.gerarc.arqueo.domain.movement.model.MovementQuery;
-import io.github.gerarc.arqueo.domain.movement.model.MovementView;
+import io.github.gerarc.arqueo.domain.movement.model.*;
 import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
@@ -21,15 +15,12 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.model
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.viewmodel.FilterState;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.viewmodel.MovementsVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
-import java.time.LocalDate;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
-import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
-import java.util.UUID;
 import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+import java.util.*;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class QueryMovementsPresenterTest {
 

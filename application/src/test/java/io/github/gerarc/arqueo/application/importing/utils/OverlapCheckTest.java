@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.application.importing.utils;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.application.importing.utils.constants.OverlapCheckConstants;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue;
 import io.github.gerarc.arqueo.domain.importing.model.OverlappingStatement;
@@ -14,11 +12,14 @@ import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
+import org.junit.jupiter.api.Test;
+
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class OverlapCheckTest {
 

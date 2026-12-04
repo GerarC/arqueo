@@ -1,23 +1,9 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.adapter;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.within;
-
 import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionException;
-import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
-import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
-import io.github.gerarc.arqueo.domain.extraction.model.Reason;
-import io.github.gerarc.arqueo.domain.extraction.model.TextLine;
-import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
+import io.github.gerarc.arqueo.domain.extraction.model.*;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.extraction.utils.LineGrouper;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -28,6 +14,15 @@ import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.*;
 
 /** Uses synthetic PDFs generated on the fly with made-up content and a made-up password. */
 class PdfBoxTextExtractorTest {

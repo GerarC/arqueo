@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.domain.movement.api;
 
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.model.BalanceHistory;
+
 import java.util.List;
 import java.util.UUID;
 

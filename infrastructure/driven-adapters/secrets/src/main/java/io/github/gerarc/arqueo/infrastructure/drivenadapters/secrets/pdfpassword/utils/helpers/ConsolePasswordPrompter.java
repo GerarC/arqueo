@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.utils.helpers;
 
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.utils.constants.ChainedPdfPasswordProviderConstants;
+
 import java.io.Console;
 import java.nio.file.Path;
 import java.util.Optional;

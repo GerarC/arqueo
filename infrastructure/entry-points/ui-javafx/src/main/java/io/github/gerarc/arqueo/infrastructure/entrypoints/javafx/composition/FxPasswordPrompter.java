@@ -4,10 +4,11 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.uikit.component.organism.SecretPromptDialog;
 import io.github.gerarc.arqueo.uikit.component.organism.model.SecretPromptDialogTexts;
+import javafx.stage.Window;
+
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.function.Supplier;
-import javafx.stage.Window;
 
 /**
  * Asks for a PDF password in a dialog. It is called on the importer's worker thread and shows the dialog on the

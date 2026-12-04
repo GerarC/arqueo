@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.tax.model;
 
 import io.github.gerarc.arqueo.domain.shared.model.Money;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Objects;

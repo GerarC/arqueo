@@ -1,20 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAccountParserConstants.AMOUNT_RIGHT_MIN;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAccountParserConstants.COP;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAccountParserConstants.DAY;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAccountParserConstants.DAY_X_MAX;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAccountParserConstants.DESCRIPTION_X_MIN;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAccountParserConstants.KEY_COMPANY;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAccountParserConstants.KEY_FOOTER_START;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAccountParserConstants.KEY_INTEREST;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAccountParserConstants.KEY_INTEREST_NOTE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAccountParserConstants.KEY_MOVEMENTS_TITLE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAccountParserConstants.KEY_NO_MOVEMENTS;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAccountParserConstants.KEY_TAX;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAccountParserConstants.MONTH_X_MAX;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAccountParserConstants.PAGE_COUNTER;
-
 import io.github.gerarc.arqueo.domain.extraction.model.NumberedLine;
 import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
 import io.github.gerarc.arqueo.domain.extraction.utils.DocumentLines;
@@ -28,17 +13,16 @@ import io.github.gerarc.arqueo.domain.statement.exception.StatementParseExceptio
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.model.Movements;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.model.NuAccountParserRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.model.Parsed;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.model.Sign;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.model.State;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.model.*;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAccountParserConstants.*;
 
 /**
  * Reads the movements of a Nu savings statement line by line, in document order: the rows between the
@@ -59,10 +43,13 @@ public final class NuAccountMovementsReader {
     private int currentPage;
     private boolean inFooter;
     private int lastMovementPage;
+    private final String endKey;
 
-    public NuAccountMovementsReader(StatementPeriod period, String sha) {
+    /** @param movementsEnd a heading that closes the movements (layouts without a yield note); empty for none */
+    public NuAccountMovementsReader(StatementPeriod period, String sha, String movementsEnd) {
         this.period = period;
         this.sha = sha;
+        this.endKey = movementsEnd.isEmpty() ? null : TextNormalizer.key(movementsEnd);
     }
 
     /** Reads the next line of the document. */
@@ -73,7 +60,10 @@ public final class NuAccountMovementsReader {
         }
         List<TextWord> words = line.text().words();
         String key = DocumentLines.key(line.text());
-        if (inFooter || key.startsWith(KEY_FOOTER_START)) {
+        if (endKey != null && state == State.IN_MOVEMENTS && key.startsWith(endKey)) {
+            state = State.ENDED;
+            inFooter = true;
+        } else if (inFooter || key.startsWith(KEY_FOOTER_START)) {
             inFooter = true;
         } else if (!key.contains(KEY_COMPANY) && !isPageCounter(words)) {
             switch (state) {

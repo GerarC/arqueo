@@ -56,6 +56,21 @@ public final class NuAccountParserConstants {
 
     public static final String FOOTER_START = "Nu Financiera";
 
+    /** Id of the parser for the layout Nu used before the summary box was renamed (statements of 2024). */
+    public static final String LEGACY_ID = "nu-account-legacy";
+
+    /** Credits label of the older layout. Source: the 2024 Nu account statement summary box. */
+    public static final String LEGACY_CREDITS_LABEL = "Depósitos que hiciste";
+
+    /** Debits label of the older layout. Source: the 2024 Nu account statement summary box. */
+    public static final String LEGACY_DEBITS_LABEL = "Pagos y retiros en el mes";
+
+    /**
+     * Customer-service heading that closes the movements of a month with no yield note (the older layout and months
+     * without movements). Source: the Nu account statement.
+     */
+    public static final String MOVEMENTS_END_HEADING = "¿Tienes preguntas sobre tu extracto?";
+
     public static final String KEY_COMPANY = TextNormalizer.key(COMPANY);
 
     public static final String KEY_SUMMARY_TITLE = TextNormalizer.key(SUMMARY_TITLE);

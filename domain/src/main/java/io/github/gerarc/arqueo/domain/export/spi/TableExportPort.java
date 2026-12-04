@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.export.spi;
 
 import io.github.gerarc.arqueo.domain.export.model.TabularExport;
+
 import java.nio.file.Path;
 
 /** Writes a table to a file the user chose. */

@@ -1,17 +1,18 @@
 package io.github.gerarc.arqueo.application.tax.usecase;
 
-import static io.github.gerarc.arqueo.application.tax.utils.constants.SetTrmUseCaseConstants.COP;
-
 import io.github.gerarc.arqueo.domain.tax.api.SetTrmServicePort;
 import io.github.gerarc.arqueo.domain.tax.exception.InvalidTaxTableException;
 import io.github.gerarc.arqueo.domain.tax.model.SetTrmCommand;
 import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
 import io.github.gerarc.arqueo.domain.tax.spi.TaxParametersPort;
+
 import java.math.BigDecimal;
 import java.util.Currency;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+
+import static io.github.gerarc.arqueo.application.tax.utils.constants.SetTrmUseCaseConstants.COP;
 
 /** Sets the TRM of 31 December of a foreign currency (it must be positive) or removes it. Pesos need none. */
 public final class SetTrmUseCase implements SetTrmServicePort {

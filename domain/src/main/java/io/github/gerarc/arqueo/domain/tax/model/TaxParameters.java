@@ -1,12 +1,9 @@
 package io.github.gerarc.arqueo.domain.tax.model;
 
 import io.github.gerarc.arqueo.domain.tax.exception.MissingTaxParametersException;
+
 import java.math.BigDecimal;
-import java.util.Currency;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
 /**
  * Everything the tax calculations take from the configuration of one taxable year: the numeric parameters, the

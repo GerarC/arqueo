@@ -1,17 +1,10 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.mapper;
 
-import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue;
-import io.github.gerarc.arqueo.domain.importing.model.DocumentOverview;
-import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
-import io.github.gerarc.arqueo.domain.importing.model.KnownDocument;
-import io.github.gerarc.arqueo.domain.importing.model.Severity;
+import io.github.gerarc.arqueo.domain.importing.model.*;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.row.DocumentRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.row.IssueRow;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+
+import java.util.*;
 
 /** Maps documents and their issues between the domain and the document tables. */
 public final class DocumentMapper {

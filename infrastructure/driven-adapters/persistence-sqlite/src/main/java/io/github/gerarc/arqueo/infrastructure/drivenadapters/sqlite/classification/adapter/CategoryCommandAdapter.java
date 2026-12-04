@@ -5,6 +5,7 @@ import io.github.gerarc.arqueo.domain.classification.spi.CategoryCommandPort;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.repository.CategoryRepository;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
+
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Instant;

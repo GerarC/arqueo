@@ -1,11 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmodel;
 
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.DayVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.InsightsVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.KindVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.MonthVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.PositionVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.RankedVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.*;
+
 import java.math.BigDecimal;
 import java.util.Currency;
 import java.util.List;

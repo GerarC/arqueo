@@ -11,12 +11,9 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.model.C
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.model.CostVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.model.WorthVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.viewmodel.ProfileVm;
+
 import java.math.BigDecimal;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 /** Turns a financial profile into the view model of the Profile view, resolving the category labels. */
 public final class ProfileMapper {

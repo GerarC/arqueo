@@ -10,6 +10,7 @@ import io.github.gerarc.arqueo.domain.importing.spi.DocumentQueryPort;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;

@@ -1,31 +1,18 @@
 package io.github.gerarc.arqueo.application.tax.utils;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import io.github.gerarc.arqueo.domain.tax.exception.MissingTaxParametersException;
-import io.github.gerarc.arqueo.domain.tax.model.Depuration;
-import io.github.gerarc.arqueo.domain.tax.model.ParameterStatus;
-import io.github.gerarc.arqueo.domain.tax.model.SimulationLine;
-import io.github.gerarc.arqueo.domain.tax.model.TaxBracket;
-import io.github.gerarc.arqueo.domain.tax.model.TaxEntry;
-import io.github.gerarc.arqueo.domain.tax.model.TaxEntryBlock;
-import io.github.gerarc.arqueo.domain.tax.model.TaxIncomeReport;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameter;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameterKey;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
-import io.github.gerarc.arqueo.domain.tax.model.TaxSimulation;
+import io.github.gerarc.arqueo.domain.tax.model.*;
+import org.junit.jupiter.api.Test;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.Currency;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import org.junit.jupiter.api.Test;
+import java.util.*;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** Income, depuration and tax with fake parameters (UVT = 100) and figures that are easy to check by hand. */
 class TaxSimulationTest {

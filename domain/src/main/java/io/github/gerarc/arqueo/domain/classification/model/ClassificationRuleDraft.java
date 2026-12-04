@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.domain.classification.model;
 
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;

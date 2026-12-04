@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.shared.utils;
 
 import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
+
 import java.math.BigDecimal;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;

@@ -1,17 +1,18 @@
 package io.github.gerarc.arqueo.application.importing.utils;
 
-import static io.github.gerarc.arqueo.application.importing.utils.constants.OverlapCheckConstants.OVERLAP_MISMATCH;
-
 import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue;
 import io.github.gerarc.arqueo.domain.importing.model.OverlappingStatement;
 import io.github.gerarc.arqueo.domain.importing.model.Severity;
 import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import static io.github.gerarc.arqueo.application.importing.utils.constants.OverlapCheckConstants.OVERLAP_MISMATCH;
 
 /**
  * Compares a statement being imported with the stored statements of the same account that cover some of

@@ -9,15 +9,12 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.analytics.re
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.analytics.row.FlowRowRecord;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
+
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.Currency;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 /** SQLite implementation of {@link AnalyticsQueryPort}. One connection per call. */
 public final class AnalyticsQueryAdapter implements AnalyticsQueryPort {

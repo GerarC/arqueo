@@ -1,23 +1,24 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.export.table.adapter;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.export.table.utils.constants.XlsxTableExportAdapterConstants.COLUMN_WIDTH;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.export.table.utils.constants.XlsxTableExportAdapterConstants.SHEET;
-
 import io.github.gerarc.arqueo.domain.export.exception.ExportException;
 import io.github.gerarc.arqueo.domain.export.model.TabularExport;
 import io.github.gerarc.arqueo.domain.export.spi.TableExportPort;
 import io.github.gerarc.arqueo.domain.export.utils.constants.ExportExceptionConstants;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.Font;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.List;
-import org.apache.poi.ss.usermodel.CellStyle;
-import org.apache.poi.ss.usermodel.Font;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.export.table.utils.constants.XlsxTableExportAdapterConstants.COLUMN_WIDTH;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.export.table.utils.constants.XlsxTableExportAdapterConstants.SHEET;
 
 /**
  * Writes a table as an XLSX workbook with one sheet. Every cell is written as text, never as a formula, so an

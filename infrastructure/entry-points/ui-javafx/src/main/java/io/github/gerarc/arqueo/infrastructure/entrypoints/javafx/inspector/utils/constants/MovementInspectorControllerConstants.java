@@ -8,5 +8,5 @@ public final class MovementInspectorControllerConstants {
 
     public static final double WIDTH = 440;
 
-    public static final double SOURCES_HEIGHT = 220;
+    public static final int LOADING_LINES = 4;
 }

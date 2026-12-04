@@ -1,13 +1,10 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.export.table.adapter;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.export.table.utils.constants.CsvTableExportAdapterConstants.BOM;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.export.table.utils.constants.CsvTableExportAdapterConstants.LINE_END;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.export.table.utils.constants.CsvTableExportAdapterConstants.PLAIN_NUMBER;
-
 import io.github.gerarc.arqueo.domain.export.exception.ExportException;
 import io.github.gerarc.arqueo.domain.export.model.TabularExport;
 import io.github.gerarc.arqueo.domain.export.spi.TableExportPort;
 import io.github.gerarc.arqueo.domain.export.utils.constants.ExportExceptionConstants;
+
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -15,6 +12,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.List;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.export.table.utils.constants.CsvTableExportAdapterConstants.*;
 
 /**
  * Writes a table as a CSV file: UTF-8 with a byte order mark (so Excel reads the accents), commas, CRLF line ends and

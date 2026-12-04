@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.viewmodel;
 
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.model.PointVm;
+
 import java.util.List;
 
 /**

@@ -5,6 +5,7 @@ import io.github.gerarc.arqueo.domain.analytics.api.GetSummaryReportServicePort;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryReport;
 import io.github.gerarc.arqueo.domain.analytics.spi.AnalyticsQueryPort;
+
 import java.util.Objects;
 
 /** Builds the summary of one currency in a range of days from the live movements. */

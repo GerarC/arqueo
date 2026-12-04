@@ -1,13 +1,14 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.utils.constants.DisplayFormatsConstants.COLOMBIA;
-
 import io.github.gerarc.arqueo.domain.shared.model.Money;
+
 import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.Locale;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.utils.constants.DisplayFormatsConstants.COLOMBIA;
 
 /**
  * How dates and money are shown, independent of the language of the texts.

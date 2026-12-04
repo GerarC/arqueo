@@ -1,12 +1,13 @@
 package io.github.gerarc.arqueo.domain.shared.utils;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
+import org.junit.jupiter.api.Test;
+
 import java.math.BigDecimal;
 import java.util.Locale;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class AmountParserTest {
 

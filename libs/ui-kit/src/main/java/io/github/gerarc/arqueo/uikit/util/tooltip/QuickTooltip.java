@@ -1,10 +1,10 @@
 package io.github.gerarc.arqueo.uikit.util.tooltip;
 
-import static io.github.gerarc.arqueo.uikit.util.tooltip.utils.constants.QuickTooltipConstants.SHOW_DELAY;
-
 import javafx.scene.Node;
 import javafx.scene.control.Tooltip;
 import javafx.util.Duration;
+
+import static io.github.gerarc.arqueo.uikit.util.tooltip.utils.constants.QuickTooltipConstants.SHOW_DELAY;
 
 /**
  * Tooltips that appear almost at once and stay while the mouse is over the node (the default waits one second).

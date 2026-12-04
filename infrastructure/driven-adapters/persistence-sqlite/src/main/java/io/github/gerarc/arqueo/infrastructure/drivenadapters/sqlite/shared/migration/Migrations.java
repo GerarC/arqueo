@@ -1,8 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.migration;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.utils.constants.MigrationsConstants.ALL;
-
 import java.util.List;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.utils.constants.MigrationsConstants.ALL;
 
 /**
  * The known migrations, in order. The list is hard-coded because classpath resources cannot be listed inside a

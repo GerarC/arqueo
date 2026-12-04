@@ -5,12 +5,13 @@ import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.CategoryNames;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+import javafx.scene.control.ComboBox;
+import javafx.util.StringConverter;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import javafx.scene.control.ComboBox;
-import javafx.util.StringConverter;
 
 /** The combo boxes the rule and classify dialogs share; an empty choice means "none". */
 final class ChoiceBoxes {

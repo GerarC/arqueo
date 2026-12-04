@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.viewmodel;
 
 import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
+
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;

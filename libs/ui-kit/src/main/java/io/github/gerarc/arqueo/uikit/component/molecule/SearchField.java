@@ -1,12 +1,12 @@
 package io.github.gerarc.arqueo.uikit.component.molecule;
 
-import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.SearchFieldConstants.DEFAULT_DELAY;
-
 import javafx.animation.PauseTransition;
 import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.scene.control.TextField;
 import javafx.util.Duration;
+
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.SearchFieldConstants.DEFAULT_DELAY;
 
 /**
  * A text field whose {@link #debouncedTextProperty()} changes only after the user stopped typing for the

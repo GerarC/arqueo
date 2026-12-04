@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.classification.spi;
 
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationRule;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;

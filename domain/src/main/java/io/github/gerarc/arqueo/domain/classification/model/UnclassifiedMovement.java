@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.classification.model;
 
 import io.github.gerarc.arqueo.domain.shared.model.Money;
+
 import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;

@@ -11,6 +11,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.viewm
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.viewmodel.ImportSummaryVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
+
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -68,7 +69,7 @@ public final class ImportStatementsPresenter {
         if (total != null) {
             view.importStarted(total);
             entries.forEach(entry -> view.fileFinished(
-                    mapper.row(entry.position(), entry.fileName(), entry.result())));
+                    mapper.row(entry.position(), entry.fileName(), entry.source(), entry.result())));
             if (last != null) {
                 view.importFinished(mapper.summary(last));
             }
@@ -112,8 +113,8 @@ public final class ImportStatementsPresenter {
                 Path name = file.getFileName();
                 String shown = (name == null ? file : name).toString();
                 ui.execute(() -> {
-                    entries.add(new Entry(position, shown, result));
-                    view.fileFinished(mapper.row(position, shown, result));
+                    entries.add(new Entry(position, shown, file, result));
+                    view.fileFinished(mapper.row(position, shown, file, result));
                 });
             }
         };

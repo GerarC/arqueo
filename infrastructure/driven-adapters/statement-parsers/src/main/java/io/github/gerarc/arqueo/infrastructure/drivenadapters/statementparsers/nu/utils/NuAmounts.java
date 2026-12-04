@@ -1,14 +1,15 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAmountsConstants.FORMAT;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAmountsConstants.LOCALE;
-
 import io.github.gerarc.arqueo.domain.extraction.model.NumberedLine;
 import io.github.gerarc.arqueo.domain.shared.utils.AmountParser;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementParseException;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.model.Parsed;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.model.Sign;
+
 import java.util.regex.Matcher;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAmountsConstants.FORMAT;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAmountsConstants.LOCALE;
 
 /**
  * Amounts as the Nu Colombia statement prints them: an optional {@code +} or {@code -}, the {@code $} symbol and

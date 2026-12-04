@@ -6,6 +6,7 @@ import io.github.gerarc.arqueo.domain.tax.api.UpdateTaxEntryServicePort;
 import io.github.gerarc.arqueo.domain.tax.model.TaxEntry;
 import io.github.gerarc.arqueo.domain.tax.model.UpdateTaxEntryCommand;
 import io.github.gerarc.arqueo.domain.tax.spi.TaxEntryCommandPort;
+
 import java.util.Objects;
 
 /** Changes a manual entry after the same validation as a new one. */

@@ -5,6 +5,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.E
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.model.DetectInternalTransfersPresenterView;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.viewmodel.DetectionVm;
+
 import java.util.Objects;
 import java.util.concurrent.Executor;
 

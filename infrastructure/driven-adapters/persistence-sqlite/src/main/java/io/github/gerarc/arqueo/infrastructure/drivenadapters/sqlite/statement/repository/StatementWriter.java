@@ -2,13 +2,8 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.r
 
 import io.github.gerarc.arqueo.domain.importing.model.ImportCounts;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.AccountRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.FigureRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.MovementRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.MovementSourceRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.PositionRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.StatementRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.StatementRows;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.*;
+
 import java.sql.Connection;
 import java.time.Instant;
 

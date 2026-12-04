@@ -1,42 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.CASH_AMOUNTS;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.CASH_ROW_START;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.CASH_ROW_START_MAX_X;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.COP;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.DAY;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.EQUITY_AMOUNTS;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.EQUITY_ROW_START_MAX_X;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.FIGURE_LABELS;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.FUND_NAME_MIN_X;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.INSTITUTION;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.KEY_AVAILABLE_CASH;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.KEY_DE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.KEY_FIELD;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.KEY_TITLE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.KEY_TOTAL;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.KEY_TRUST;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.LAST4;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.LAST4_MASK;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.MONEY;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.MONTHS;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.PESOS;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.QUANTITY;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.ROW_DATE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.ROW_FORMAT;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.SECTION_AMOUNT_MIN_X;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.SECTION_LABEL_MAX_X;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.SECTION_LABEL_REGION_X;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.SUMMARY_AMOUNT_MIN_X;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.SUMMARY_FIELD_MISSING;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.SUMMARY_NOT_FOUND;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.TRUST_NUMBER;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.UNRECOGNIZED_SUMMARY_LINE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.UNSUPPORTED_FIGURE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.UNSUPPORTED_WHEN_NOT_ZERO;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.VALUE_LINE_REACH;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.YEAR;
-
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.extraction.model.NumberedLine;
@@ -49,31 +12,17 @@ import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementParseException;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementReconciliationException;
-import io.github.gerarc.arqueo.domain.statement.model.Check;
-import io.github.gerarc.arqueo.domain.statement.model.FundStatement;
-import io.github.gerarc.arqueo.domain.statement.model.PortfolioFigure;
-import io.github.gerarc.arqueo.domain.statement.model.PortfolioPosition;
-import io.github.gerarc.arqueo.domain.statement.model.PortfolioSnapshot;
-import io.github.gerarc.arqueo.domain.statement.model.PositionKind;
-import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
-import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.model.CashAccount;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.model.DatedLine;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.model.Detail;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.model.FundRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.model.Section;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.model.Token;
+import io.github.gerarc.arqueo.domain.statement.model.*;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.model.*;
+
 import java.math.BigDecimal;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Predicate;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValPortfolioPagesConstants.*;
 
 /**
  * Reads the portfolio summary page (portrait) and the detail page (landscape) of the Acciones y Valores unified

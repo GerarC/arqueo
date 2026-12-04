@@ -1,29 +1,13 @@
 package io.github.gerarc.arqueo.application.analytics.utils;
 
-import static io.github.gerarc.arqueo.application.analytics.utils.constants.SummaryCalculatorConstants.TOP_SIZE;
-
-import io.github.gerarc.arqueo.domain.analytics.model.AccountPosition;
-import io.github.gerarc.arqueo.domain.analytics.model.DailyFlow;
-import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
-import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
-import io.github.gerarc.arqueo.domain.analytics.model.FlowTotals;
-import io.github.gerarc.arqueo.domain.analytics.model.KindVolume;
-import io.github.gerarc.arqueo.domain.analytics.model.MonthlyFlow;
-import io.github.gerarc.arqueo.domain.analytics.model.PositionPoint;
-import io.github.gerarc.arqueo.domain.analytics.model.RankedMovement;
-import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
-import io.github.gerarc.arqueo.domain.analytics.model.SummaryReport;
+import io.github.gerarc.arqueo.domain.analytics.model.*;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
+
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.Currency;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
-import java.util.UUID;
+import java.util.*;
+
+import static io.github.gerarc.arqueo.application.analytics.utils.constants.SummaryCalculatorConstants.TOP_SIZE;
 
 /** Builds the summary report from the flow rows of a currency and range. Pure. */
 public final class SummaryCalculator {

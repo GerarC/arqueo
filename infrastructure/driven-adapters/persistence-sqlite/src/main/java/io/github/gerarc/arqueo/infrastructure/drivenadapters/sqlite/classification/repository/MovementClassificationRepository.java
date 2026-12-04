@@ -1,19 +1,20 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.repository;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.utils.constants.MovementClassificationRepositoryConstants.LIVE_SOURCE;
-
 import io.github.gerarc.arqueo.domain.classification.model.MovementClassification;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.model.CandidateRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.model.RuleClassificationRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.model.UnclassifiedRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.utils.constants.EffectiveClassificationConstants;
+
 import java.sql.Connection;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.utils.constants.MovementClassificationRepositoryConstants.LIVE_SOURCE;
 
 /** SQL of the {@code movement_classification} table and of the movement reads the rules need. */
 public final class MovementClassificationRepository {

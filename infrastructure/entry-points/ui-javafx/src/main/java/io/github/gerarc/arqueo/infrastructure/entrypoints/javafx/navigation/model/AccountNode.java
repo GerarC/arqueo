@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model;
 
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
+
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -10,7 +11,20 @@ import java.util.UUID;
  * (after a rename or a language change) without the selection being lost.
  */
 public record AccountNode(int year, UUID accountId, String label, String tooltip, Optional<String> alias,
-        Optional<UUID> previousAccountId, AccountKind kind) implements NavNode {
+        Optional<UUID> previousAccountId, AccountKind kind, String suggestedAlias, String institution)
+        implements NavNode {
+
+    /** A node without an institution name. */
+    public AccountNode(int year, UUID accountId, String label, String tooltip, Optional<String> alias,
+            Optional<UUID> previousAccountId, AccountKind kind, String suggestedAlias) {
+        this(year, accountId, label, tooltip, alias, previousAccountId, kind, suggestedAlias, "");
+    }
+
+    /** A node without a suggested alias. */
+    public AccountNode(int year, UUID accountId, String label, String tooltip, Optional<String> alias,
+            Optional<UUID> previousAccountId, AccountKind kind) {
+        this(year, accountId, label, tooltip, alias, previousAccountId, kind, "", "");
+    }
 
     public AccountNode {
         Objects.requireNonNull(accountId, "accountId");

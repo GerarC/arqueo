@@ -1,2 +1,9 @@
+# Let Git detect text files and keep line endings as committed (no mass renormalization).
+# New text files are stored with LF; existing files keep their endings.
+* text=auto
 *.sh text eol=lf
 *.yml text eol=lf
+*.png binary
+*.ico binary
+*.jar binary
+*.pdf binary

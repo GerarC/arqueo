@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.profile.model;
 
 import io.github.gerarc.arqueo.domain.shared.model.Money;
+
 import java.time.YearMonth;
 import java.util.Objects;
 

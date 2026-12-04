@@ -6,6 +6,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.mapp
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
+
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.Executor;

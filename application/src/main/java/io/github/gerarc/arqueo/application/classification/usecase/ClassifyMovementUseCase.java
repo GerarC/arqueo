@@ -11,6 +11,7 @@ import io.github.gerarc.arqueo.domain.classification.spi.CategoryQueryPort;
 import io.github.gerarc.arqueo.domain.classification.spi.MovementClassificationCommandPort;
 import io.github.gerarc.arqueo.domain.classification.spi.MovementClassificationQueryPort;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
+
 import java.util.Objects;
 import java.util.Optional;
 

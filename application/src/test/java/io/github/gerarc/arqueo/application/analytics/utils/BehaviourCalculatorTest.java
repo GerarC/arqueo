@@ -1,19 +1,20 @@
 package io.github.gerarc.arqueo.application.analytics.utils;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.domain.analytics.model.BehaviourReport;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+import org.junit.jupiter.api.Test;
+
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.Currency;
 import java.util.List;
 import java.util.UUID;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class BehaviourCalculatorTest {
 
@@ -45,6 +46,17 @@ class BehaviourCalculatorTest {
         assertThat(report.weekdays().getFirst().spent().amount()).isEqualByComparingTo("150");
         assertThat(report.weekdays().getFirst().count()).isEqualTo(2);
         assertThat(report.days()).hasSize(3);
+    }
+
+    @Test
+    void aCardRefundLowersTheSpendingInsteadOfAddingToIt() {
+        BehaviourReport report = BehaviourCalculator.calculate(QUERY, List.of(
+                row("2025-01-06", "-100", TransactionType.PURCHASE, false),
+                row("2025-01-06", "30", TransactionType.CARD_REFUND, false)));
+
+        assertThat(report.firstFortnight().amount()).isEqualByComparingTo("70");
+        assertThat(report.weekdays().getFirst().spent().amount()).isEqualByComparingTo("70");
+        assertThat(report.weekdays().getFirst().count()).isEqualTo(1);
     }
 
     @Test

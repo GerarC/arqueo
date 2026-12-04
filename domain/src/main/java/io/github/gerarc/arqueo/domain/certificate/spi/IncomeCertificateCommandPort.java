@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.certificate.spi;
 
 import io.github.gerarc.arqueo.domain.certificate.model.IncomeCertificate;
+
 import java.time.Instant;
 
 /** Writes of the stored income certificates. */

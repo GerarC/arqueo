@@ -1,17 +1,23 @@
 package io.github.gerarc.arqueo.uikit.component.template;
 
-import static io.github.gerarc.arqueo.uikit.component.template.utils.constants.AppShellConstants.DEFAULT_LEFT_WIDTH;
-import static io.github.gerarc.arqueo.uikit.component.template.utils.constants.AppShellConstants.DEFAULT_RIGHT_WIDTH;
-
-import java.util.ArrayList;
-import java.util.List;
 import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.DoubleProperty;
+import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.scene.Node;
 import javafx.scene.control.SplitPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Region;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static io.github.gerarc.arqueo.uikit.component.template.utils.constants.AppShellConstants.DEFAULT_LEFT_WIDTH;
+import static io.github.gerarc.arqueo.uikit.component.template.utils.constants.AppShellConstants.DEFAULT_RIGHT_WIDTH;
+import static io.github.gerarc.arqueo.uikit.component.template.utils.constants.AppShellConstants.MIN_CENTER_WIDTH;
+import static io.github.gerarc.arqueo.uikit.component.template.utils.constants.AppShellConstants.MIN_LEFT_WIDTH;
+import static io.github.gerarc.arqueo.uikit.component.template.utils.constants.AppShellConstants.MIN_RIGHT_WIDTH;
 
 /**
  * The frame of a window: a top bar, a left panel, the main content in the centre, a right panel and a bottom panel.
@@ -29,8 +35,8 @@ public final class AppShell extends BorderPane {
     private final Node right;
     private final Node rightRail;
     private final SplitPane split = new SplitPane();
-    private double leftWidth;
-    private double rightWidth;
+    private final DoubleProperty leftWidth = new SimpleDoubleProperty(this, "leftWidth");
+    private final DoubleProperty rightWidth = new SimpleDoubleProperty(this, "rightWidth");
     /** True while the dividers are being placed by code, so that the move is not taken for a drag. */
     private boolean placing;
 
@@ -56,9 +62,22 @@ public final class AppShell extends BorderPane {
         this.rightRail = rightRail;
         setTop(top);
         setBottom(bottom);
+        // The centre may shrink to nothing: a tall bottom panel must never push the top bar out of the window.
+        split.setMinHeight(0);
+        setMinHeight(0);
         setCenter(split);
-        leftWidth = widthOf(left, DEFAULT_LEFT_WIDTH);
-        rightWidth = widthOf(right, DEFAULT_RIGHT_WIDTH);
+        leftWidth.set(widthOf(left, DEFAULT_LEFT_WIDTH));
+        rightWidth.set(widthOf(right, DEFAULT_RIGHT_WIDTH));
+        // Minimum widths: a divider can never crush a panel.
+        if (left instanceof Region region) {
+            region.setMinWidth(MIN_LEFT_WIDTH);
+        }
+        if (right instanceof Region region) {
+            region.setMinWidth(MIN_RIGHT_WIDTH);
+        }
+        if (center instanceof Region region) {
+            region.setMinWidth(MIN_CENTER_WIDTH);
+        }
         if (left != null) {
             SplitPane.setResizableWithParent(left, false);
         }
@@ -81,6 +100,16 @@ public final class AppShell extends BorderPane {
 
     public BooleanProperty rightExpandedProperty() {
         return rightExpanded;
+    }
+
+    /** Width of the left panel; changes when the user drags its divider, and may be set to restore a saved width. */
+    public DoubleProperty leftWidthProperty() {
+        return leftWidth;
+    }
+
+    /** Width of the right panel; changes when the user drags its divider, and may be set to restore a saved width. */
+    public DoubleProperty rightWidthProperty() {
+        return rightWidth;
     }
 
     private static double widthOf(Node panel, double fallback) {
@@ -122,9 +151,9 @@ public final class AppShell extends BorderPane {
         boolean showLeft = left != null && leftExpanded.get();
         boolean showRight = right != null && rightExpanded.get();
         if (showLeft && dividerIndex == 0) {
-            leftWidth = position * total;
+            leftWidth.set(Math.max(MIN_LEFT_WIDTH, position * total));
         } else if (showRight && dividerIndex == split.getDividers().size() - 1) {
-            rightWidth = (1 - position) * total;
+            rightWidth.set(Math.max(MIN_RIGHT_WIDTH, (1 - position) * total));
         }
     }
 
@@ -139,10 +168,10 @@ public final class AppShell extends BorderPane {
         try {
             int index = 0;
             if (showLeft) {
-                split.setDividerPosition(index++, leftWidth / total);
+                split.setDividerPosition(index++, leftWidth.get() / total);
             }
             if (showRight) {
-                split.setDividerPosition(index, 1 - rightWidth / total);
+                split.setDividerPosition(index, 1 - rightWidth.get() / total);
             }
         } finally {
             placing = false;

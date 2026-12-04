@@ -11,4 +11,10 @@ public final class AppShellConstants {
     public static final double DEFAULT_LEFT_WIDTH = 272;
 
     public static final double DEFAULT_RIGHT_WIDTH = 320;
+
+    public static final double MIN_LEFT_WIDTH = 200;
+
+    public static final double MIN_RIGHT_WIDTH = 240;
+
+    public static final double MIN_CENTER_WIDTH = 480;
 }

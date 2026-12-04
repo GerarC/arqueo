@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.utils.constants;
 
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.mapper.StatementMapper;
+
 import java.util.Set;
 
 /** Constants of {@link StatementMapper}. */

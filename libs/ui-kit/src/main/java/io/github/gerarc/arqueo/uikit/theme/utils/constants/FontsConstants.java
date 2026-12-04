@@ -8,11 +8,17 @@ public final class FontsConstants {
     private FontsConstants() {
     }
 
+    /**
+     * Inter (SIL OFL 1.1) for text and Caskaydia Cove Nerd Font "Mono" (SIL OFL 1.1) for amounts and codes. JavaFX reads
+     * only static TTF files; "Inter SemiBold" is its own family there (name id 1).
+     */
     public static final String[] FILES = {
-        "PlusJakartaSans-Regular.ttf", "PlusJakartaSans-Medium.ttf",
-        "PlusJakartaSans-SemiBold.ttf", "PlusJakartaSans-Bold.ttf",
-        "JetBrainsMono-Regular.ttf", "JetBrainsMono-Medium.ttf", "JetBrainsMono-Bold.ttf"
+        "Inter-Regular.ttf", "Inter-SemiBold.ttf", "Inter-Bold.ttf",
+        "CaskaydiaCoveNerdFontMono-Regular.ttf", "CaskaydiaCoveNerdFontMono-Bold.ttf"
     };
+
+    /** The family name JavaFX gives the bundled monospaced font (used for amounts and codes). */
+    public static final String MONOSPACE_FAMILY = "CaskaydiaCove NFM";
 
     public static final double DEFAULT_SIZE = 12;
 }

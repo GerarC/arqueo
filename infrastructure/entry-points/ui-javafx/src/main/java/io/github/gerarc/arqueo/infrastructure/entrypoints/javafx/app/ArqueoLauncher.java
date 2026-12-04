@@ -1,11 +1,12 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.utils.constants.AppDataDirectoryConstants.LOG_DIRECTORY_PROPERTY;
-
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.InvalidOptionsException;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.AppDataDirectory;
-import java.util.Arrays;
 import javafx.application.Application;
+
+import java.util.Arrays;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.utils.constants.AppDataDirectoryConstants.LOG_DIRECTORY_PROPERTY;
 
 /**
  * Entry point of the desktop application. It is not an {@link Application} subclass on purpose: starting the

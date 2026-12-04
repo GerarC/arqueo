@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.classification.exception;
 
 import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
+
 import java.util.Map;
 
 /** The rule cannot be accepted: the field says which part of it is wrong and the reason is a stable code. */

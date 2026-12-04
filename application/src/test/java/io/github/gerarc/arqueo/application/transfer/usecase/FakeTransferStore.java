@@ -3,23 +3,12 @@ package io.github.gerarc.arqueo.application.transfer.usecase;
 import io.github.gerarc.arqueo.domain.movement.model.MovementView;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
-import io.github.gerarc.arqueo.domain.transfer.model.InternalTransferView;
-import io.github.gerarc.arqueo.domain.transfer.model.TransferCandidate;
-import io.github.gerarc.arqueo.domain.transfer.model.TransferMatch;
-import io.github.gerarc.arqueo.domain.transfer.model.TransferMatchStatus;
-import io.github.gerarc.arqueo.domain.transfer.model.TransferPair;
+import io.github.gerarc.arqueo.domain.transfer.model.*;
 import io.github.gerarc.arqueo.domain.transfer.spi.TransferMatchCommandPort;
 import io.github.gerarc.arqueo.domain.transfer.spi.TransferMatchQueryPort;
+
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalInt;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * In-memory store acting as both transfer ports. Live movements are given by the test; matches are kept with their

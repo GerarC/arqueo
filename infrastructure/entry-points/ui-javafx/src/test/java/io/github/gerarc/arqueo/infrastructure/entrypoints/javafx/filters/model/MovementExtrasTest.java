@@ -1,12 +1,13 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+import org.junit.jupiter.api.Test;
+
 import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.Set;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class MovementExtrasTest {
 

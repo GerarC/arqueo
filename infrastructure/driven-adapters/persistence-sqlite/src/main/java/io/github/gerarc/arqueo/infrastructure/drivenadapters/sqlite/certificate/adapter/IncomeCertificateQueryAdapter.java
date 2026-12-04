@@ -5,6 +5,7 @@ import io.github.gerarc.arqueo.domain.certificate.spi.IncomeCertificateQueryPort
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.certificate.repository.IncomeCertificateRepository;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
+
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;

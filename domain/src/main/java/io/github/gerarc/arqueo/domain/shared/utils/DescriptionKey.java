@@ -1,9 +1,9 @@
 package io.github.gerarc.arqueo.domain.shared.utils;
 
+import java.util.Locale;
+
 import static io.github.gerarc.arqueo.domain.shared.utils.constants.DescriptionKeyConstants.DIGITS;
 import static io.github.gerarc.arqueo.domain.shared.utils.constants.DescriptionKeyConstants.SPACES;
-
-import java.util.Locale;
 
 /**
  * Turns the description of a movement into a key that stays the same when only the variable parts change (dates,

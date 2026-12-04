@@ -1,9 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.controller;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.utils.constants.PrivacyControllerConstants.BLUR_RADIUS;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.utils.constants.PrivacyControllerConstants.SENSITIVE;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.utils.constants.PrivacyControllerConstants.SWEEP;
-
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
 import javafx.animation.KeyFrame;
@@ -18,6 +14,8 @@ import javafx.scene.effect.GaussianBlur;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.utils.constants.PrivacyControllerConstants.*;
 
 /**
  * Privacy mode: while it is on, the amounts, the tables, the charts and the account tree are blurred and the value

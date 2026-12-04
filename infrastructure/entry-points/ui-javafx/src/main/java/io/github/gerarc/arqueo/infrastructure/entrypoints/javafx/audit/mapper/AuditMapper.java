@@ -1,22 +1,9 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.mapper;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.utils.constants.AuditMapperConstants.HASH_PREFIX;
-
-import io.github.gerarc.arqueo.domain.audit.model.AuditDocument;
-import io.github.gerarc.arqueo.domain.audit.model.AuditIssue;
-import io.github.gerarc.arqueo.domain.audit.model.AuditReport;
-import io.github.gerarc.arqueo.domain.audit.model.BalanceJump;
-import io.github.gerarc.arqueo.domain.audit.model.DuplicateGroup;
-import io.github.gerarc.arqueo.domain.audit.model.FlaggedMovement;
-import io.github.gerarc.arqueo.domain.audit.model.StatementCheck;
+import io.github.gerarc.arqueo.domain.audit.model.*;
 import io.github.gerarc.arqueo.domain.importing.model.Severity;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.DocumentVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.DuplicateVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.FlaggedVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.IssueVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.JumpVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.StatementVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.*;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.coverage.mapper.ToneMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
@@ -24,10 +11,13 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFor
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
+
 import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.utils.constants.AuditMapperConstants.HASH_PREFIX;
 
 /** Turns an audit report into the view model of the Documents, Reconciliation and Audit views. */
 public final class AuditMapper {

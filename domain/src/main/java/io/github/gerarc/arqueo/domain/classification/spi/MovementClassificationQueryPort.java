@@ -5,6 +5,7 @@ import io.github.gerarc.arqueo.domain.classification.model.ClassificationSummary
 import io.github.gerarc.arqueo.domain.classification.model.MovementClassification;
 import io.github.gerarc.arqueo.domain.classification.model.UnclassifiedMovement;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;

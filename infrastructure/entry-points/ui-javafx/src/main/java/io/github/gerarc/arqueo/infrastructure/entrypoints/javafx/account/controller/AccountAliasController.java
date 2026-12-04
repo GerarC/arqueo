@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.utils.constants.AccountAliasControllerConstants.MAX_ALIAS_LENGTH;
-
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.mapper.AccountLabelMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.model.UpdateAccountAliasPresenterView;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.presenter.UpdateAccountAliasPresenter;
@@ -13,10 +11,14 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmode
 import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
 import io.github.gerarc.arqueo.uikit.component.organism.TextPromptDialog;
 import io.github.gerarc.arqueo.uikit.component.organism.model.TextPromptDialogTexts;
-import java.util.function.Supplier;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.stage.Window;
+
+import java.util.List;
+import java.util.function.Supplier;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.utils.constants.AccountAliasControllerConstants.MAX_ALIAS_LENGTH;
 
 /** The "Rename account" dialog: asks for the alias, hands it to the presenter and reports a failure in words. */
 public final class AccountAliasController implements UpdateAccountAliasPresenterView {
@@ -52,6 +54,16 @@ public final class AccountAliasController implements UpdateAccountAliasPresenter
                 messages.get("alias.dialog.cancel"));
         TextPromptDialog.show(owner.get(), texts, account.alias().orElse(""), MAX_ALIAS_LENGTH)
                 .ifPresent(text -> presenter.rename(account.accountId(), text));
+    }
+
+    /** Gives every account without an alias its suggested one; the ones that have an alias are left alone. */
+    public int suggestMissing(List<AccountNode> accounts) {
+        List<AccountNode> unnamed = accounts.stream()
+                .filter(account -> account.alias().filter(text -> !text.isBlank()).isEmpty())
+                .filter(account -> !account.suggestedAlias().isBlank())
+                .toList();
+        unnamed.forEach(account -> presenter.rename(account.accountId(), account.suggestedAlias()));
+        return unnamed.size();
     }
 
     @Override

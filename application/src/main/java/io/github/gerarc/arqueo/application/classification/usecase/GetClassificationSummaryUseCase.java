@@ -3,6 +3,7 @@ package io.github.gerarc.arqueo.application.classification.usecase;
 import io.github.gerarc.arqueo.domain.classification.api.GetClassificationSummaryServicePort;
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationSummary;
 import io.github.gerarc.arqueo.domain.classification.spi.MovementClassificationQueryPort;
+
 import java.util.Objects;
 
 /** Counts the live movements per effective type and category. */
