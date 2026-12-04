@@ -36,9 +36,12 @@ public final class BehaviourCalculator {
             if (FlowClassifier.classify(row) != FlowKind.EXPENSE || row.amount().signum() == 0) {
                 continue;
             }
-            BigDecimal spent = row.amount().amount().abs();
+            // Signed, like the summary and the profile: a refund (positive expense row) lowers what was spent.
+            BigDecimal spent = row.amount().amount().negate();
             weekdayTotal.merge(row.date().getDayOfWeek(), spent, BigDecimal::add);
-            weekdayCount.merge(row.date().getDayOfWeek(), 1, Integer::sum);
+            if (spent.signum() > 0) {
+                weekdayCount.merge(row.date().getDayOfWeek(), 1, Integer::sum);
+            }
             perDay.merge(row.date(), spent, BigDecimal::add);
             if (row.date().getDayOfMonth() <= FIRST_FORTNIGHT_LAST_DAY) {
                 first = first.add(spent);

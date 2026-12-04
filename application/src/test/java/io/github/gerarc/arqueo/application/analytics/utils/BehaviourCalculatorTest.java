@@ -48,6 +48,17 @@ class BehaviourCalculatorTest {
     }
 
     @Test
+    void aCardRefundLowersTheSpendingInsteadOfAddingToIt() {
+        BehaviourReport report = BehaviourCalculator.calculate(QUERY, List.of(
+                row("2025-01-06", "-100", TransactionType.PURCHASE, false),
+                row("2025-01-06", "30", TransactionType.CARD_REFUND, false)));
+
+        assertThat(report.firstFortnight().amount()).isEqualByComparingTo("70");
+        assertThat(report.weekdays().getFirst().spent().amount()).isEqualByComparingTo("70");
+        assertThat(report.weekdays().getFirst().count()).isEqualTo(1);
+    }
+
+    @Test
     void reportsEmptyWhenThereAreNoExpenses() {
         BehaviourReport report = BehaviourCalculator.calculate(QUERY,
                 List.of(row("2025-01-09", "500", TransactionType.PAYROLL_INCOME, false)));
