@@ -14,6 +14,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.control
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.mapper.AccountLabelMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmodel.AccountRef;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.ViewMode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.ViewPrinter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.controller.AuditViewsController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.mapper.AuditMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm;
@@ -103,8 +104,6 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.print.PageLayout;
-import javafx.print.PrinterJob;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
@@ -119,7 +118,6 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.transform.Scale;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.stage.Window;
@@ -901,37 +899,16 @@ final class MainWindow {
         });
     }
 
-    /**
-     * Prints what the centre shows, scaled to fit one page. The system print dialog is used, so a PDF printer
-     * ("Microsoft Print to PDF" on Windows) gives a PDF. A scrolled view prints the part that is on screen.
-     */
+    /** Prints what the centre shows (see {@link ViewPrinter}) and tells the user how it ended. */
     private void printView() {
         Node content = mode == ViewMode.ACCOUNTS ? centerHost : viewRoot(mode);
-        PrinterJob job = PrinterJob.createPrinterJob();
-        if (job == null) {
-            toasts.show(messages.get("print.noPrinter"), Tone.WARNING);
-            return;
-        }
-        if (!job.showPrintDialog(ownerWindow())) {
-            return;
-        }
-        PageLayout page = job.getJobSettings().getPageLayout();
-        double width = content.getLayoutBounds().getWidth();
-        double height = content.getLayoutBounds().getHeight();
-        double factor = width <= 0 || height <= 0 ? 1
-                : Math.min(1, Math.min(page.getPrintableWidth() / width, page.getPrintableHeight() / height));
-        Scale scale = new Scale(factor, factor);
-        content.getTransforms().add(scale);
-        try {
-            if (job.printPage(content)) {
-                job.endJob();
-                toasts.show(messages.get("print.done"), Tone.SUCCESS);
-            } else {
-                job.cancelJob();
-                toasts.show(messages.get("print.failed"), Tone.DANGER);
+        switch (ViewPrinter.print(content, ownerWindow())) {
+            case NO_PRINTER -> toasts.show(messages.get("print.noPrinter"), Tone.WARNING);
+            case DONE -> toasts.show(messages.get("print.done"), Tone.SUCCESS);
+            case FAILED -> toasts.show(messages.get("print.failed"), Tone.DANGER);
+            case CANCELLED -> {
+                // The user closed the dialog: nothing to say.
             }
-        } finally {
-            content.getTransforms().remove(scale);
         }
     }
 
