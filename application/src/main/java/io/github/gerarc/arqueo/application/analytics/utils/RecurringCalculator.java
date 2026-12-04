@@ -35,11 +35,12 @@ public final class RecurringCalculator {
             }
         }
         List<RecurringPayment> payments = new ArrayList<>();
+        LocalDate asOfDate = asOf;
         for (List<FlowRow> group : groups.values()) {
-            List<FlowRow> sorted = group.stream().sorted(Comparator.comparing(FlowRow::date)).toList();
-            OptionalInt cadence = cadence(sorted);
-            if (cadence.isPresent()) {
-                payments.add(payment(sorted, currency, cadence.getAsInt()));
+            List<RecurringVisit> visits = visits(group.stream().sorted(Comparator.comparing(FlowRow::date)).toList());
+            OptionalInt cadence = cadence(visits);
+            if (cadence.isPresent() && !stopped(visits.getLast(), cadence.getAsInt(), asOfDate)) {
+                payments.add(payment(group, visits, currency, cadence.getAsInt()));
             }
         }
         payments.sort(Comparator.comparingInt(RecurringPayment::occurrences).reversed()
@@ -56,19 +57,36 @@ public final class RecurringCalculator {
     }
 
     /**
-     * The usual gap in days when the dates repeat regularly, else empty. The usual gap is the median of the gaps, so
+     * The movements of one description grouped into visits: those within SAME_VISIT_DAYS of the first one of a visit
+     * are one visit (several purchases at the same shop on a Friday and a Saturday are one weekly habit, not noise).
+     * Each visit is its first date and the sum of its amounts.
+     */
+    static List<RecurringVisit> visits(List<FlowRow> sorted) {
+        List<RecurringVisit> visits = new ArrayList<>();
+        for (FlowRow row : sorted) {
+            RecurringVisit last = visits.isEmpty() ? null : visits.getLast();
+            if (last != null && ChronoUnit.DAYS.between(last.date(), row.date()) <= SAME_VISIT_DAYS) {
+                visits.set(visits.size() - 1, new RecurringVisit(last.date(), last.total().add(row.amount().amount())));
+            } else {
+                visits.add(new RecurringVisit(row.date(), row.amount().amount()));
+            }
+        }
+        return visits;
+    }
+
+    /**
+     * The usual gap in days when the visits repeat regularly, else empty. The usual gap is the median of the gaps, so
      * one missing statement does not bend it. At least MIN_CONFORMING_PERCENT of the gaps must be a whole multiple
      * (1 to MAX_GAP_MULTIPLE, a skipped occurrence) of it within the tolerance, so an extra payment between two
-     * regular ones does not hide a payroll. Three occurrences prove a rhythm; two only count when their single gap
-     * is a standard cadence (weekly, fortnightly, monthly, yearly). Several on the same day never repeat.
+     * regular ones does not hide a payroll. At least MIN_OCCURRENCES visits are needed: two never prove a rhythm.
      */
-    static OptionalInt cadence(List<FlowRow> sorted) {
-        int[] gaps = new int[sorted.size() - 1];
-        for (int i = 0; i < gaps.length; i++) {
-            gaps[i] = (int) ChronoUnit.DAYS.between(sorted.get(i).date(), sorted.get(i + 1).date());
-        }
-        if (gaps.length == 0) {
+    static OptionalInt cadence(List<RecurringVisit> visits) {
+        if (visits.size() < MIN_OCCURRENCES) {
             return OptionalInt.empty();
+        }
+        int[] gaps = new int[visits.size() - 1];
+        for (int i = 0; i < gaps.length; i++) {
+            gaps[i] = (int) ChronoUnit.DAYS.between(visits.get(i).date(), visits.get(i + 1).date());
         }
         int[] ordered = gaps.clone();
         Arrays.sort(ordered);
@@ -76,9 +94,6 @@ public final class RecurringCalculator {
         int median = ordered.length % 2 == 1 ? ordered[half] : (ordered[half - 1] + ordered[half] + 1) / 2;
         if (median <= 0) {
             return OptionalInt.empty();
-        }
-        if (sorted.size() < MIN_OCCURRENCES) {
-            return isStandard(median) ? OptionalInt.of(median) : OptionalInt.empty();
         }
         int conforming = 0;
         for (int gap : gaps) {
@@ -90,6 +105,15 @@ public final class RecurringCalculator {
                 : OptionalInt.empty();
     }
 
+    /**
+     * A movement that has not come back for more than STOPPED_AFTER_CADENCES times its usual gap, and for more than
+     * MIN_STOPPED_SILENCE_DAYS, has stopped: a month or two without a payroll may be statements not imported yet.
+     */
+    private static boolean stopped(RecurringVisit last, int cadence, LocalDate asOf) {
+        long silence = ChronoUnit.DAYS.between(last.date(), asOf);
+        return silence > (long) STOPPED_AFTER_CADENCES * cadence && silence > MIN_STOPPED_SILENCE_DAYS;
+    }
+
     private static boolean isMultipleOf(int gap, int usual) {
         for (int k = 1; k <= MAX_GAP_MULTIPLE; k++) {
             if (Math.abs(gap - (long) k * usual) * 100 <= (long) REGULARITY_TOLERANCE_PERCENT * usual) {
@@ -99,24 +123,13 @@ public final class RecurringCalculator {
         return false;
     }
 
-    private static boolean isStandard(int gap) {
-        for (int standard : STANDARD_CADENCES) {
-            int slack = Math.max(MIN_STANDARD_SLACK_DAYS, standard * STANDARD_TOLERANCE_PERCENT / 100);
-            if (Math.abs(gap - standard) <= slack) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static RecurringPayment payment(List<FlowRow> sorted, Currency currency, int cadence) {
-        FlowRow first = sorted.getFirst();
-        FlowRow last = sorted.getLast();
-        BigDecimal total = sorted.stream().map(row -> row.amount().amount()).reduce(BigDecimal.ZERO, BigDecimal::add);
+    private static RecurringPayment payment(List<FlowRow> group, List<RecurringVisit> visits, Currency currency, int cadence) {
+        FlowRow latest = group.stream().max(Comparator.comparing(FlowRow::date)).orElseThrow();
+        BigDecimal total = visits.stream().map(RecurringVisit::total).reduce(BigDecimal.ZERO, BigDecimal::add);
         int digits = Math.max(currency.getDefaultFractionDigits(), 0);
-        BigDecimal average = total.divide(BigDecimal.valueOf(sorted.size()), digits, RoundingMode.HALF_UP);
-        return new RecurringPayment(last.description(), sorted.size(), first.date(), last.date(),
-                new Money(average, currency), cadence);
+        BigDecimal average = total.divide(BigDecimal.valueOf(visits.size()), digits, RoundingMode.HALF_UP);
+        return new RecurringPayment(latest.description(), visits.size(), visits.getFirst().date(),
+                visits.getLast().date(), new Money(average, currency), cadence);
     }
 
     private static List<ProjectionPoint> projection(List<RecurringPayment> payments, LocalDate asOf,
