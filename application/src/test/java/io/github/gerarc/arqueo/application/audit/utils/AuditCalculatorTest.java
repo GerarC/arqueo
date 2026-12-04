@@ -44,6 +44,14 @@ class AuditCalculatorTest {
                 ReconciliationStatus.RECONCILED);
     }
 
+    private static StatementLine describedLine(StatementOverview statement, int row, String movementKey,
+            String description) {
+        return new StatementLine(statement.statementId(), statement.documentId(), statement.sha256(),
+                statement.period().from(), row, FactIds.movement(SAVINGS_ID, movementKey), statement.accountId(),
+                d(10), Money.of("-40.00", "COP"), description, Optional.empty(),
+                new SourceRef(statement.sha256(), 1, row));
+    }
+
     /** A line of a statement; the movement key identifies the movement, a null balance means none is printed. */
     private static StatementLine line(StatementOverview statement, int row, String movementKey, LocalDate date,
             String amount, String balanceAfter) {
@@ -110,6 +118,15 @@ class AuditCalculatorTest {
         assertThat(groups.getFirst().count()).isEqualTo(2);
         assertThat(groups.getFirst().date()).isEqualTo(d(10));
         assertThat(groups.getFirst().amount().amount()).isEqualByComparingTo("-40.00");
+    }
+
+    @Test
+    void duplicatesDoNotGroupDifferentMerchantsThatChargeTheSameAmountTheSameDay() {
+        StatementOverview statement = statement("sha-merchants", d(1), d(31));
+        List<StatementLine> lines = List.of(describedLine(statement, 1, "a", "BAKERY NORTH"),
+                describedLine(statement, 2, "b", "PHARMACY SOUTH"));
+
+        assertThat(AuditCalculator.duplicates(lines, JANUARY)).isEmpty();
     }
 
     @Test

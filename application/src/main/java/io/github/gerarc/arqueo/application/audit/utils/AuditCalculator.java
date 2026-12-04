@@ -8,6 +8,7 @@ import io.github.gerarc.arqueo.domain.audit.model.StatementCheck;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
+import io.github.gerarc.arqueo.domain.shared.utils.DescriptionKey;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 
 import java.math.BigDecimal;
@@ -94,16 +95,18 @@ public final class AuditCalculator {
     }
 
     /**
-     * Distinct movements booked in the range that share account, date and amount, newest first.
+     * Distinct movements booked in the range that share account, date, amount and description (digits ignored), newest
+     * first. Two different merchants that charge the same amount on the same day are not duplicates.
      */
     public static List<DuplicateGroup> duplicates(List<StatementLine> lines, DateRange range) {
-        record Key(UUID accountId, java.time.LocalDate date, Money amount) {
+        record Key(UUID accountId, java.time.LocalDate date, Money amount, String descriptionKey) {
         }
         Set<UUID> seen = new HashSet<>();
         Map<Key, List<StatementLine>> groups = new LinkedHashMap<>();
         for (StatementLine line : lines) {
             if (range.contains(line.date()) && seen.add(line.movementId())) {
-                groups.computeIfAbsent(new Key(line.accountId(), line.date(), line.amount()),
+                groups.computeIfAbsent(new Key(line.accountId(), line.date(), line.amount(),
+                                DescriptionKey.of(line.description())),
                         _ -> new ArrayList<>()).add(line);
             }
         }
