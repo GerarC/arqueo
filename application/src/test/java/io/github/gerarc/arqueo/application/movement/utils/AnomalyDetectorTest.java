@@ -41,6 +41,16 @@ class AnomalyDetectorTest {
     }
 
     @Test
+    void aHugeAmountAmongEqualOnesStillStandsOut() {
+        for (int i = 0; i < 4; i++) {
+            add("Cuota Fija", "-100.00", TransactionType.UNCLASSIFIED);
+        }
+        UUID huge = add("Cuota Fija", "-5000.00", TransactionType.UNCLASSIFIED);
+
+        assertThat(AnomalyDetector.anomalies(views)).containsExactly(huge);
+    }
+
+    @Test
     void flagsNothingWhenAllAmountsOfTheGroupAreEqual() {
         for (int i = 0; i < 4; i++) {
             add("Cuota Fija", "-50.00", TransactionType.UNCLASSIFIED);
