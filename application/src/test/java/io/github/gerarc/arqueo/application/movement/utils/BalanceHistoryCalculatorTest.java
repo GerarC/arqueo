@@ -111,6 +111,18 @@ class BalanceHistoryCalculatorTest {
     }
 
     @Test
+    void withoutRowBalancesRowsListedOutOfDateOrderStillGiveTheBalanceOfEachDay() {
+        // A card lists the later purchase first: the balance of the 10th must not include the one of the 20th.
+        StatementOverview statement = statement(SAVINGS, d(1), d(31), "3".repeat(64), "100.00", "50.00");
+        List<StatementLine> lines = List.of(
+                withoutBalance(statement, 1, d(20), "-20.00"),
+                withoutBalance(statement, 2, d(10), "-30.00"));
+
+        assertThat(summary(history(WHOLE_JANUARY, List.of(statement), lines))).containsExactly(
+                "2025-01-01 100.00", "2025-01-10 70.00", "2025-01-20 50.00", "2025-01-31 50.00");
+    }
+
+    @Test
     void withoutRowBalancesTheBalanceIsOpeningPlusTheCumulativeSignedAmounts() {
         StatementOverview statement = statement(SAVINGS, d(1), d(31), "2".repeat(64), "100.00", "130.00");
         List<StatementLine> lines = List.of(
