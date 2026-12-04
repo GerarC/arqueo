@@ -49,6 +49,65 @@ class RecurringCalculatorTest {
     }
 
     @Test
+    void twoVisitsOfAShopAreNotRecurringButTwoMonthlyChargesAre() {
+        RecurringReport report = RecurringCalculator.calculate(QUERY, List.of(
+                row("2025-01-05", "-40", "CORNER SHOP"), row("2025-05-20", "-45", "CORNER SHOP"),
+                row("2025-01-05", "-100", "GYM"), row("2025-02-04", "-100", "GYM")), cop("0"));
+
+        assertThat(report.payments()).singleElement().satisfies(payment -> {
+            assertThat(payment.description()).isEqualTo("GYM");
+            assertThat(payment.cadenceDays()).isEqualTo(30);
+        });
+    }
+
+    @Test
+    void threeIrregularVisitsAreNotRecurring() {
+        RecurringReport report = RecurringCalculator.calculate(QUERY, List.of(
+                row("2025-01-05", "-40", "CORNER SHOP"), row("2025-01-12", "-45", "CORNER SHOP"),
+                row("2025-04-20", "-30", "CORNER SHOP")), cop("0"));
+
+        assertThat(report.payments()).isEmpty();
+    }
+
+    @Test
+    void anExtraPaymentBetweenRegularOnesDoesNotHideAFortnightlyPayroll() {
+        // Fortnightly payments with two off-rhythm gaps (an extra payment and its correction).
+        String[] dates = {"2025-01-15", "2025-01-30", "2025-02-14", "2025-03-01", "2025-03-15", "2025-03-30",
+                "2025-04-14", "2025-04-25", "2025-04-30", "2025-05-15", "2025-05-30", "2025-06-14"};
+        List<FlowRow> rows = new java.util.ArrayList<>();
+        for (String date : dates) {
+            rows.add(row(date, "500", "PAYROLL EXAMPLE"));
+        }
+
+        assertThat(RecurringCalculator.calculate(QUERY, rows, cop("0")).payments()).singleElement()
+                .satisfies(payment -> assertThat(payment.cadenceDays()).isEqualTo(15));
+    }
+
+    @Test
+    void aMissingStatementDoesNotBendTheCadence() {
+        // The April charge is missing (statement not imported): the gap of two months keeps the monthly rhythm.
+        RecurringReport report = RecurringCalculator.calculate(QUERY, List.of(
+                row("2025-01-05", "-100", "GYM"), row("2025-02-04", "-100", "GYM"),
+                row("2025-03-06", "-100", "GYM"), row("2025-05-05", "-100", "GYM")), cop("0"));
+
+        assertThat(report.payments()).singleElement()
+                .satisfies(payment -> assertThat(payment.cadenceDays()).isEqualTo(30));
+    }
+
+    @Test
+    void cardRefundsAreNeverRecurringIncome() {
+        FlowRow refund1 = new FlowRow(UUID.randomUUID(), ACCOUNT, LocalDate.parse("2025-01-05"), cop("2"),
+                TransactionType.CARD_REFUND, false, "STREAMING");
+        FlowRow refund2 = new FlowRow(UUID.randomUUID(), ACCOUNT, LocalDate.parse("2025-02-04"), cop("2"),
+                TransactionType.CARD_REFUND, false, "STREAMING");
+        FlowRow refund3 = new FlowRow(UUID.randomUUID(), ACCOUNT, LocalDate.parse("2025-03-06"), cop("2"),
+                TransactionType.CARD_REFUND, false, "STREAMING");
+
+        assertThat(RecurringCalculator.calculate(QUERY, List.of(refund1, refund2, refund3), cop("0")).payments())
+                .isEmpty();
+    }
+
+    @Test
     void keepsIncomeAndExpenseWithTheSameTextApart() {
         RecurringReport report = RecurringCalculator.calculate(QUERY, List.of(
                 row("2025-01-05", "-100", "TRANSFER"), row("2025-02-05", "100", "TRANSFER")), cop("0"));
