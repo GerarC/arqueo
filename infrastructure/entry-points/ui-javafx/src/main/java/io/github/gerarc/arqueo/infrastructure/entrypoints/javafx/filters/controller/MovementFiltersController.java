@@ -5,18 +5,15 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.D
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.MovementExtras;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
-import java.math.BigDecimal;
-import java.util.Set;
-import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
+
+import java.math.BigDecimal;
+import java.util.Set;
 
 /**
  * The part of the filters panel that only the movements tables obey: the type, a range of absolute amounts, dropping

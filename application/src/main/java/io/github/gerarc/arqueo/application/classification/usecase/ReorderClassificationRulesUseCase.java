@@ -7,11 +7,8 @@ import io.github.gerarc.arqueo.domain.classification.model.ClassificationRule;
 import io.github.gerarc.arqueo.domain.classification.spi.ClassificationRuleCommandPort;
 import io.github.gerarc.arqueo.domain.classification.spi.ClassificationRuleQueryPort;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
-import java.util.UUID;
+
+import java.util.*;
 
 /** Puts the rules in the given order (rules not named follow in their current order) and applies the rules again. */
 public final class ReorderClassificationRulesUseCase implements ReorderClassificationRulesServicePort {

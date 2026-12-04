@@ -1,18 +1,19 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.certificate.parser;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 import io.github.gerarc.arqueo.domain.certificate.exception.IncomeCertificateException;
 import io.github.gerarc.arqueo.domain.certificate.model.IncomeCertificate;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
 import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
+import org.junit.jupiter.api.Test;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** The certificate is built word by word with invented figures: nothing of a real certificate is kept. */
 class Form220ParserTest {

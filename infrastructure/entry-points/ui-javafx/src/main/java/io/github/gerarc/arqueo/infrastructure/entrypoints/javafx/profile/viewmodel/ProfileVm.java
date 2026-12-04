@@ -3,6 +3,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.viewmo
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.model.CategoryVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.model.CostVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.model.WorthVm;
+
 import java.util.Currency;
 import java.util.List;
 

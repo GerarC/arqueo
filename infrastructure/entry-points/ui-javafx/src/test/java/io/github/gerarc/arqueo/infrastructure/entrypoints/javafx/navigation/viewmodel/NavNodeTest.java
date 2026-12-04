@@ -1,15 +1,16 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.AccountNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.InstitutionNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.YearNode;
+import org.junit.jupiter.api.Test;
+
 import java.util.Optional;
 import java.util.UUID;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class NavNodeTest {
 

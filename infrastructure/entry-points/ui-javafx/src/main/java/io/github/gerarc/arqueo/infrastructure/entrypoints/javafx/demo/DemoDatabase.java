@@ -1,17 +1,18 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.utils.constants.DemoDatabaseConstants.FILE_NAME;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.utils.constants.DemoDatabaseConstants.FOLDER_PREFIX;
-
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.adapter.DocumentCommandAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
+
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.stream.Stream;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.utils.constants.DemoDatabaseConstants.FILE_NAME;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.utils.constants.DemoDatabaseConstants.FOLDER_PREFIX;
 
 /** Creates a throwaway database filled with synthetic data, so the user's real database is never touched. */
 public final class DemoDatabase {

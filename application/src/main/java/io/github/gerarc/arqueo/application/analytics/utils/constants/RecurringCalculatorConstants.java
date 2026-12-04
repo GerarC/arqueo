@@ -16,4 +16,25 @@ public final class RecurringCalculatorConstants {
 
     /** Movements that come back less often than this many days are not projected (too rare to trust). */
     public static final int MAX_CADENCE_DAYS = 65;
+
+    /** Fewest visits that make a movement recurring: two never prove a rhythm. */
+    public static final int MIN_OCCURRENCES = 3;
+
+    /** A gap between two occurrences may differ this many percent from a whole multiple of the usual gap. */
+    public static final int REGULARITY_TOLERANCE_PERCENT = 20;
+
+    /** At least this percent of the gaps must keep the rhythm; an extra or an adjusted payment may break the others. */
+    public static final int MIN_CONFORMING_PERCENT = 75;
+
+    /** The most occurrences that may be missing in a row (a statement that is not imported) in the same cadence. */
+    public static final int MAX_GAP_MULTIPLE = 3;
+
+    /** Movements of one description this many days apart or less (a Friday and a Saturday) are one visit. */
+    public static final int SAME_VISIT_DAYS = 1;
+
+    /** A movement not seen for more than this many times its usual gap before the last movement of the range has stopped. */
+    public static final int STOPPED_AFTER_CADENCES = 3;
+
+    /** Whatever the rhythm, a movement is not taken as stopped before this many days without it. */
+    public static final int MIN_STOPPED_SILENCE_DAYS = 120;
 }

@@ -1,21 +1,18 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardAmountsConstants.DOLLAR;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardAmountsConstants.INSTALLMENT_PATTERN;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardAmountsConstants.LOCALE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardAmountsConstants.MINUS;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardAmountsConstants.MONTHS;
-
 import io.github.gerarc.arqueo.domain.extraction.model.NumberedLine;
 import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
 import io.github.gerarc.arqueo.domain.shared.utils.AmountParser;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementParseException;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.model.Cell;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardAmountsConstants.*;
 
 /**
  * Amounts and month names as the Bancolombia credit card statement prints them. An amount is a {@code $} symbol,

@@ -1,7 +1,8 @@
 package io.github.gerarc.arqueo.domain.tax.spi;
 
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
 import io.github.gerarc.arqueo.domain.tax.model.TaxBracket;
+import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
+
 import java.util.List;
 import java.util.Optional;
 

@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.application.movement.utils;
 
-import static io.github.gerarc.arqueo.application.movement.utils.constants.BalanceHistoryCalculatorConstants.STATEMENT_ORDER;
-
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.model.BalanceHistory;
 import io.github.gerarc.arqueo.domain.movement.model.BalancePoint;
@@ -9,15 +7,12 @@ import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
+
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.Currency;
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
+
+import static io.github.gerarc.arqueo.application.movement.utils.constants.BalanceHistoryCalculatorConstants.STATEMENT_ORDER;
 
 /**
  * Rebuilds the balance of one ledger (an account in one currency) day by day from its statements. Pure, and it does not care what
@@ -57,9 +52,8 @@ public final class BalanceHistoryCalculator {
         TreeMap<LocalDate, BalancePoint> merged = new TreeMap<>();
         List<StatementPeriod> earlier = new ArrayList<>();
         for (StatementOverview statement : statements) {
-            List<StatementLine> own = linesByStatement.getOrDefault(statement.statementId(), List.of()).stream()
-                    .sorted(Comparator.comparingInt(StatementLine::rowOrdinal))
-                    .toList();
+            List<StatementLine> own = inBalanceOrder(
+                    linesByStatement.getOrDefault(statement.statementId(), List.of()));
             for (BalancePoint point : pointsOf(statement, own).values()) {
                 if (earlier.stream().noneMatch(period -> period.contains(point.date()))) {
                     merged.put(point.date(), point);
@@ -77,6 +71,19 @@ public final class BalanceHistoryCalculator {
                 .filter(point -> range.contains(point.date()))
                 .toList();
         return new BalanceHistory(accountId, currency, points);
+    }
+
+    /**
+     * The lines in the order the balance moves. A statement that prints the balance of each row is read in print
+     * order. One that does not (a card) lists rows out of date order, so its running balance is built day by day:
+     * by date, then by position.
+     */
+    private static List<StatementLine> inBalanceOrder(List<StatementLine> lines) {
+        boolean printed = !lines.isEmpty() && lines.stream().allMatch(line -> line.balanceAfter().isPresent());
+        Comparator<StatementLine> byPosition = Comparator.comparingInt(StatementLine::rowOrdinal);
+        return lines.stream()
+                .sorted(printed ? byPosition : Comparator.comparing(StatementLine::date).thenComparing(byPosition))
+                .toList();
     }
 
     private static Map<LocalDate, BalancePoint> pointsOf(StatementOverview statement, List<StatementLine> lines) {

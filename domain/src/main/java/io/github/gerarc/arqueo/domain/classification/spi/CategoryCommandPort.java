@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.classification.spi;
 
 import io.github.gerarc.arqueo.domain.classification.model.Category;
+
 import java.time.Instant;
 
 /** Writes of categories. */

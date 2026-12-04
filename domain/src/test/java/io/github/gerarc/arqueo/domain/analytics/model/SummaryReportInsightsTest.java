@@ -1,14 +1,15 @@
 package io.github.gerarc.arqueo.domain.analytics.model;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
+import org.junit.jupiter.api.Test;
+
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.Currency;
 import java.util.List;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class SummaryReportInsightsTest {
 

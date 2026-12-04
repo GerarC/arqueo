@@ -1,12 +1,13 @@
 package io.github.gerarc.arqueo.uikit.component.molecule;
 
-import java.util.List;
-import java.util.function.Function;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.HBox;
+
+import java.util.List;
+import java.util.function.Function;
 
 /** A row of mutually exclusive buttons (one always selected); items are shown with a caller-supplied label. */
 public final class SegmentedToggle<T> extends HBox {

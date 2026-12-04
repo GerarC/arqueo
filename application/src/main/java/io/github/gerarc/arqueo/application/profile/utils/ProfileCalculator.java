@@ -1,8 +1,5 @@
 package io.github.gerarc.arqueo.application.profile.utils;
 
-import static io.github.gerarc.arqueo.application.profile.utils.constants.ProfileCalculatorConstants.COST_TYPES;
-import static io.github.gerarc.arqueo.application.profile.utils.constants.ProfileCalculatorConstants.FRACTION_SCALE;
-
 import io.github.gerarc.arqueo.application.analytics.utils.FlowClassifier;
 import io.github.gerarc.arqueo.application.analytics.utils.SummaryCalculator;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
@@ -15,16 +12,13 @@ import io.github.gerarc.arqueo.domain.profile.model.FinancialProfile;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.EnumMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
+
+import static io.github.gerarc.arqueo.application.profile.utils.constants.ProfileCalculatorConstants.COST_TYPES;
+import static io.github.gerarc.arqueo.application.profile.utils.constants.ProfileCalculatorConstants.FRACTION_SCALE;
 
 /** Builds the financial profile from the flow rows and the statements of a currency and range. Pure. */
 public final class ProfileCalculator {

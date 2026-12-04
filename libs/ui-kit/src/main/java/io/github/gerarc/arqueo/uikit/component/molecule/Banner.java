@@ -33,6 +33,16 @@ public final class Banner extends HBox {
         this(tone, text, null, null);
     }
 
+    /** Adds a close button at the end of the strip; the handler runs when the user presses it. */
+    public Banner dismissible(Runnable onClose) {
+        Button close = new Button("×");
+        close.getStyleClass().add("uk-chip-remove");
+        close.setFocusTraversable(false);
+        close.setOnAction(event -> onClose.run());
+        getChildren().add(close);
+        return this;
+    }
+
     public StringProperty messageProperty() {
         return message.textProperty();
     }

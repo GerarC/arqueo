@@ -1,8 +1,5 @@
 package io.github.gerarc.arqueo.domain.importing.model;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
@@ -10,13 +7,9 @@ import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
-import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
-import io.github.gerarc.arqueo.domain.statement.model.AccountStatementSummary;
-import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
-import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
-import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
-import io.github.gerarc.arqueo.domain.statement.model.Transaction;
-import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+import io.github.gerarc.arqueo.domain.statement.model.*;
+import org.junit.jupiter.api.Test;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -24,7 +17,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class DocumentImportTest {
 

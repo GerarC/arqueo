@@ -1,11 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel;
 
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.DocumentVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.DuplicateVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.FlaggedVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.IssueVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.JumpVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.StatementVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.*;
+
 import java.util.List;
 
 /**

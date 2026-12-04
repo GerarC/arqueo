@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils;
 
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.model.Page;
+
 import java.util.ArrayList;
 import java.util.Currency;
 import java.util.List;

@@ -1,8 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.parser;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
 import io.github.gerarc.arqueo.domain.extraction.model.TextLine;
@@ -12,29 +9,23 @@ import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementParseException;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementReconciliationException;
-import io.github.gerarc.arqueo.domain.statement.model.CardFigure;
-import io.github.gerarc.arqueo.domain.statement.model.CardStatement;
-import io.github.gerarc.arqueo.domain.statement.model.Check;
-import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
-import io.github.gerarc.arqueo.domain.statement.model.Statement;
-import io.github.gerarc.arqueo.domain.statement.model.Transaction;
-import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+import io.github.gerarc.arqueo.domain.statement.model.*;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants;
 import io.github.gerarc.arqueo.tools.fixtures.FixtureJson;
-import java.io.IOException;
-import java.io.InputStream;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.function.UnaryOperator;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.json.JsonMapper;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.time.LocalDate;
+import java.util.*;
+import java.util.function.UnaryOperator;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Runs the Nu credit card parser on a SYNTHETIC statement (invented holder, card digits, amounts and dates, same

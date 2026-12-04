@@ -1,8 +1,5 @@
 package io.github.gerarc.arqueo.application.importing.usecase;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 import io.github.gerarc.arqueo.application.importing.utils.constants.OverlapCheckConstants;
 import io.github.gerarc.arqueo.application.statement.utils.StatementParserRegistry;
 import io.github.gerarc.arqueo.domain.account.model.Account;
@@ -13,24 +10,7 @@ import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.model.Reason;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
-import io.github.gerarc.arqueo.domain.importing.model.AlreadyImported;
-import io.github.gerarc.arqueo.domain.importing.model.DocumentImport;
-import io.github.gerarc.arqueo.domain.importing.model.DocumentRejection;
-import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
-import io.github.gerarc.arqueo.domain.importing.model.Failed;
-import io.github.gerarc.arqueo.domain.importing.model.FileImportResult;
-import io.github.gerarc.arqueo.domain.importing.model.ImportCounts;
-import io.github.gerarc.arqueo.domain.importing.model.ImportReport;
-import io.github.gerarc.arqueo.domain.importing.model.ImportRequest;
-import io.github.gerarc.arqueo.domain.importing.model.Imported;
-import io.github.gerarc.arqueo.domain.importing.model.ImportedStatement;
-import io.github.gerarc.arqueo.domain.importing.model.KnownDocument;
-import io.github.gerarc.arqueo.domain.importing.model.OverlappingStatement;
-import io.github.gerarc.arqueo.domain.importing.model.Severity;
-import io.github.gerarc.arqueo.domain.importing.model.SourceFile;
-import io.github.gerarc.arqueo.domain.importing.model.SourceFileKind;
-import io.github.gerarc.arqueo.domain.importing.model.Unsupported;
-import io.github.gerarc.arqueo.domain.importing.model.UnsupportedReason;
+import io.github.gerarc.arqueo.domain.importing.model.*;
 import io.github.gerarc.arqueo.domain.importing.spi.DocumentCommandPort;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
@@ -38,32 +18,22 @@ import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementParseException;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementReconciliationException;
-import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
-import io.github.gerarc.arqueo.domain.statement.model.AccountStatementSummary;
-import io.github.gerarc.arqueo.domain.statement.model.CardFigure;
-import io.github.gerarc.arqueo.domain.statement.model.CardStatement;
-import io.github.gerarc.arqueo.domain.statement.model.Check;
-import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
-import io.github.gerarc.arqueo.domain.statement.model.Statement;
-import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
-import io.github.gerarc.arqueo.domain.statement.model.Transaction;
-import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+import io.github.gerarc.arqueo.domain.statement.model.*;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
 import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
 import io.github.gerarc.arqueo.domain.transfer.api.DetectInternalTransfersServicePort;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferDetectionResult;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.Currency;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ImportStatementsUseCaseTest {
 

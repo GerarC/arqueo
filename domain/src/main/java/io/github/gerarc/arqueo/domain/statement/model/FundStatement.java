@@ -4,12 +4,8 @@ import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedDecimal;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
-import java.util.Collections;
-import java.util.Currency;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+
+import java.util.*;
 
 /**
  * Statement of an investment fund: the investor holds units and the balance in pesos is the units times the unit

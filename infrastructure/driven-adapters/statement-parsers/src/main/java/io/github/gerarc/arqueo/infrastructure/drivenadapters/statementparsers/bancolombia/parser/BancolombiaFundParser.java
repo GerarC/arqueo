@@ -1,19 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaFundParserConstants.BAND_NUMBERS;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaFundParserConstants.DETECTION_KEYS;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaFundParserConstants.DIGITS;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaFundParserConstants.FEE_LINE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaFundParserConstants.FIELD_KEY;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaFundParserConstants.FROM_LABEL;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaFundParserConstants.HEADER_MIN_X;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaFundParserConstants.INSTITUTION;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaFundParserConstants.NET_YIELD_DESCRIPTION;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaFundParserConstants.PARSER_ID;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaFundParserConstants.PESOS_SCALE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaFundParserConstants.TO_LABEL;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaFundParserConstants.UNIT_TOLERANCE;
-
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
@@ -27,14 +13,7 @@ import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementParseException;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementReconciliationException;
-import io.github.gerarc.arqueo.domain.statement.model.Check;
-import io.github.gerarc.arqueo.domain.statement.model.FundFigure;
-import io.github.gerarc.arqueo.domain.statement.model.FundStatement;
-import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
-import io.github.gerarc.arqueo.domain.statement.model.Statement;
-import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
-import io.github.gerarc.arqueo.domain.statement.model.Transaction;
-import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+import io.github.gerarc.arqueo.domain.statement.model.*;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.model.BancolombiaFundParserSummary;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.model.BancolombiaFundRowsKind;
@@ -42,15 +21,14 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.ba
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.model.Header;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.BancolombiaFundRows;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaFundRowsConstants;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.DateTimeException;
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Stream;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaFundParserConstants.*;
 
 /**
  * Strategy for the monthly statement of a Bancolombia (Fiduciaria) investment fund: one page, one fund, in pesos. The

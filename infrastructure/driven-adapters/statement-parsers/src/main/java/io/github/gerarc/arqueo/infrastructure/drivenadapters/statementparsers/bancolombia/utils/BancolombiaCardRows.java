@@ -1,17 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardRowsConstants.DATE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardRowsConstants.DATE_MAX_X;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardRowsConstants.DATE_MIN_X;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardRowsConstants.KEY_FEE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardRowsConstants.KEY_INTEREST;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardRowsConstants.KEY_MOVED_IN;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardRowsConstants.KEY_MOVED_OUT;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardRowsConstants.KEY_PAYMENT;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardRowsConstants.KEY_REFUND;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardRowsConstants.MAX_WORDS_BEFORE_DATE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardRowsConstants.RATE;
-
 import io.github.gerarc.arqueo.domain.extraction.model.NumberedLine;
 import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
 import io.github.gerarc.arqueo.domain.extraction.utils.DocumentLines;
@@ -24,6 +12,7 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.ba
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.model.BancolombiaCardRowsRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.model.Cell;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.model.Page;
+
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -31,6 +20,8 @@ import java.util.Currency;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardRowsConstants.*;
 
 /**
  * Reads the movements pages of one currency section of a Bancolombia credit card statement. A row is one physical
@@ -109,7 +100,7 @@ public final class BancolombiaCardRows {
                 new SourceRef(sha, line.page(), line.number())));
     }
 
-    private static LocalDate date(String text, NumberedLine line) {
+    public static LocalDate date(String text, NumberedLine line) {
         Matcher matcher = DATE.matcher(text);
         if (!matcher.matches()) {
             throw new StatementParseException("invalidDate", line.page(), line.number());
@@ -122,7 +113,7 @@ public final class BancolombiaCardRows {
         }
     }
 
-    private static BancolombiaCardRowsKind kind(String descriptionKey) {
+    public static BancolombiaCardRowsKind kind(String descriptionKey) {
         if (descriptionKey.startsWith(KEY_PAYMENT)) return BancolombiaCardRowsKind.PAYMENT;
         if (descriptionKey.startsWith(KEY_FEE)) return BancolombiaCardRowsKind.FEE;
         if (descriptionKey.startsWith(KEY_INTEREST)) return BancolombiaCardRowsKind.INTEREST;
@@ -177,9 +168,9 @@ public final class BancolombiaCardRows {
      * The sign must be the one the kind implies; a refund of a credit balance and a purchase row (which may be a reversal or a manual
      * adjustment in the customer's favor, printed negative) are taken as printed.
      */
-    private static void checkSign(BancolombiaCardRowsKind kind, Money printed, NumberedLine line) {
+    public static void checkSign(BancolombiaCardRowsKind kind, Money printed, NumberedLine line) {
         boolean ok = switch (kind) {
-            case FEE, INTEREST, CREDIT_BALANCE_MOVED_OUT -> printed.signum() > 0;
+            case FEE, INTEREST, CREDIT_BALANCE_MOVED_OUT, ADVANCE -> printed.signum() > 0;
             case PAYMENT, CREDIT_BALANCE_MOVED_IN -> printed.signum() < 0;
             case PURCHASE, CREDIT_BALANCE_REFUND -> printed.signum() != 0;
         };

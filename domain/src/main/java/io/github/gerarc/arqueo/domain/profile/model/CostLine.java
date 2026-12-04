@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.domain.profile.model;
 
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+
 import java.util.Objects;
 
 /** What a kind of financial cost (a fee, a tax, card interest) added up to. The amount is positive. */

@@ -4,6 +4,7 @@ import io.github.gerarc.arqueo.domain.audit.model.AuditDocument;
 import io.github.gerarc.arqueo.domain.audit.model.AuditIssue;
 import io.github.gerarc.arqueo.domain.audit.model.FlaggedMovement;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+
 import java.util.List;
 
 /** Pure reads for the audit. */

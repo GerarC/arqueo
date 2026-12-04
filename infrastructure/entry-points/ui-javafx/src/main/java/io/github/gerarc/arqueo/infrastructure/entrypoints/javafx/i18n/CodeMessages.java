@@ -1,9 +1,9 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.utils.constants.CodeMessagesConstants.UNKNOWN_KEY;
-
 import java.util.Locale;
 import java.util.Map;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.utils.constants.CodeMessagesConstants.UNKNOWN_KEY;
 
 /**
  * Turns the codes the domain and the use cases report (with their parameters) into texts.

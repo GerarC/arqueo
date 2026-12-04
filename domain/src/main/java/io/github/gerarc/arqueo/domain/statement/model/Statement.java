@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.domain.statement.model;
 
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
+
 import java.util.Currency;
 import java.util.List;
 

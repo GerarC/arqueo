@@ -1,10 +1,15 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
-import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.GenericTreeConstants.AVATAR_SIZE;
-
 import io.github.gerarc.arqueo.uikit.component.organism.model.Node;
 import io.github.gerarc.arqueo.uikit.component.organism.model.RowContent;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
+import javafx.beans.property.ReadOnlyObjectProperty;
+import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.geometry.Pos;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.scene.shape.Circle;
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -12,20 +17,8 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import javafx.beans.property.ReadOnlyObjectProperty;
-import javafx.beans.property.ReadOnlyObjectWrapper;
-import javafx.geometry.Pos;
-import javafx.scene.control.ContentDisplay;
-import javafx.scene.control.Label;
-import javafx.scene.control.TreeCell;
-import javafx.scene.control.TreeItem;
-import javafx.scene.control.TreeView;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
-import javafx.scene.shape.Circle;
+
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.GenericTreeConstants.AVATAR_SIZE;
 
 /**
  * A tree of values of any type: the caller says how to label a value and, optionally, which {@link Tone} a small

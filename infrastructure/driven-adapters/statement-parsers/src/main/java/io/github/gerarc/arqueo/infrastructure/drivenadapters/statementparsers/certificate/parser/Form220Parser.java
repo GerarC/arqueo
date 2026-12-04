@@ -1,15 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.certificate.parser;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.certificate.utils.constants.Form220ParserConstants.BOX;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.certificate.utils.constants.Form220ParserConstants.BOX_COLUMN_TOLERANCE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.certificate.utils.constants.Form220ParserConstants.BOX_COLUMN_X;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.certificate.utils.constants.Form220ParserConstants.FIRST_BOX;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.certificate.utils.constants.Form220ParserConstants.GRAVABLE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.certificate.utils.constants.Form220ParserConstants.LAST_BOX;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.certificate.utils.constants.Form220ParserConstants.LINE_TOLERANCE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.certificate.utils.constants.Form220ParserConstants.TITLE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.certificate.utils.constants.Form220ParserConstants.YEAR;
-
 import io.github.gerarc.arqueo.domain.certificate.exception.IncomeCertificateException;
 import io.github.gerarc.arqueo.domain.certificate.model.IncomeCertificate;
 import io.github.gerarc.arqueo.domain.certificate.spi.IncomeCertificateParser;
@@ -17,14 +7,13 @@ import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
 import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
+
 import java.math.BigDecimal;
 import java.time.DateTimeException;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
+import java.util.*;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.certificate.utils.constants.Form220ParserConstants.*;
 
 /**
  * Reads the certificate of income and withholdings by labor income and pensions (DIAN form 220). It is recognised by

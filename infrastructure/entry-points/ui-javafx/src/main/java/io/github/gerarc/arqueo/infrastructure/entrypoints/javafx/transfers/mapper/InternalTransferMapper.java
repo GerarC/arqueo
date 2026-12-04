@@ -5,6 +5,7 @@ import io.github.gerarc.arqueo.domain.transfer.model.InternalTransferView;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.viewmodel.InternalTransferVm;
+
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;

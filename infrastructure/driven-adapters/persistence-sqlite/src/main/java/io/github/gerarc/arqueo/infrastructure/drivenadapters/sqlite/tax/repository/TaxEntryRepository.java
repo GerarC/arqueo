@@ -1,7 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.tax.repository;
 
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.tax.row.TaxEntryRecord;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.tax.row.TaxEntryRecord;
+
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;

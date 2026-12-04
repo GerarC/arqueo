@@ -7,6 +7,7 @@ import io.github.gerarc.arqueo.domain.transfer.model.TransferCandidate;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferPair;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.row.MovementSourceLineRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.row.TransferCandidateRow;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Currency;

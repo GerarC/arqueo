@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.application.tax.utils.constants;
 
 import io.github.gerarc.arqueo.application.tax.utils.FilingCalculator;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+
 import java.util.EnumSet;
 import java.util.Set;
 

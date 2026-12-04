@@ -7,6 +7,7 @@ import io.github.gerarc.arqueo.domain.classification.model.ClassificationCandida
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationRule;
 import io.github.gerarc.arqueo.domain.classification.model.MatchMode;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;

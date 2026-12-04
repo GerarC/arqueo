@@ -1,6 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.controller;
 
-import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
 import io.github.gerarc.arqueo.domain.classification.model.Category;
 import io.github.gerarc.arqueo.domain.classification.model.ClassifyMovementCommand;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
@@ -8,16 +7,14 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.viewmodel.UnclassifiedVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
-import java.util.Optional;
+import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
 import javafx.geometry.Insets;
-import javafx.scene.control.ButtonBar;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Dialog;
-import javafx.scene.control.Label;
+import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
+
+import java.util.Optional;
 
 /** The "Classify..." dialog of one movement: pick a type and/or a category, or clear the manual classification. */
 final class ClassifyDialog {

@@ -1,10 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
 import java.util.Optional;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /** All passwords here are made-up test values. */
 class ChainedPdfPasswordProviderTest {

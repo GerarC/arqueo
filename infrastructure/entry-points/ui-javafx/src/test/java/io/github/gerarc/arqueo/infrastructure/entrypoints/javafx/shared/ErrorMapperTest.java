@@ -1,14 +1,15 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.domain.account.exception.InvalidAliasException;
 import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.constants.ErrorMapperConstants;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
-import java.util.Map;
 import org.junit.jupiter.api.Test;
+
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class ErrorMapperTest {
 

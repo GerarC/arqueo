@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.domain.coverage.model;
 
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
+
 import java.util.Objects;
 import java.util.UUID;
 

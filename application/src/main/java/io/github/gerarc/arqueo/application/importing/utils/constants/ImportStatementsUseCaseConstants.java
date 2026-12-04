@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.application.importing.utils.constants;
 
 import io.github.gerarc.arqueo.application.importing.usecase.ImportStatementsUseCase;
+
 import java.util.Set;
 
 /** Constants of {@link ImportStatementsUseCase}. */

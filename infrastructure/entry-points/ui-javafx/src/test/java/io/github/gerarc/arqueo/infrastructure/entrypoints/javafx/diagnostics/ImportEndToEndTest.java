@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.application.coverage.usecase.GetCoverageReportUseCase;
 import io.github.gerarc.arqueo.application.importing.usecase.ImportStatementsUseCase;
 import io.github.gerarc.arqueo.domain.coverage.model.AccountCoverage;
@@ -11,13 +9,7 @@ import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
 import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
-import io.github.gerarc.arqueo.domain.importing.model.DocumentOverview;
-import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
-import io.github.gerarc.arqueo.domain.importing.model.ImportReport;
-import io.github.gerarc.arqueo.domain.importing.model.ImportRequest;
-import io.github.gerarc.arqueo.domain.importing.model.Imported;
-import io.github.gerarc.arqueo.domain.importing.model.Unsupported;
-import io.github.gerarc.arqueo.domain.importing.model.UnsupportedReason;
+import io.github.gerarc.arqueo.domain.importing.model.*;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferDetectionResult;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.utils.Sha256;
@@ -29,22 +21,21 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.ad
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.ArqueoComposition;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.support.TestWorkDirs;
 import io.github.gerarc.arqueo.tools.fixtures.FixtureJson;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Real pipeline on a temporary folder and a temporary database: real file source, real SQLite adapters, real use

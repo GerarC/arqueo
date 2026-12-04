@@ -7,6 +7,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.mapper.
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
+
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;

@@ -5,7 +5,7 @@
  */
 
 .root {
-    -fx-font-family: "Plus Jakarta Sans";
+    -fx-font-family: "Inter";
     -uk-color-success: #1a7f37;
     -uk-color-success-bg: #dafbe1;
     -uk-color-warning: #9a6700;
@@ -38,7 +38,7 @@
 .uk-icon-shape { -fx-stroke: -uk-color-text-muted; -fx-fill: transparent; }
 .uk-icon-rail-button {
     -fx-background-color: transparent;
-    -fx-background-radius: 8;
+    -fx-background-radius: 4;
     -fx-padding: 6;
     -fx-cursor: hand;
 }
@@ -51,7 +51,7 @@
     -fx-background-color: -uk-color-danger;
     -fx-background-radius: 8;
     -fx-text-fill: white;
-    -fx-font-size: 9px;
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
     -fx-padding: 0 4 0 4;
 }
@@ -62,8 +62,8 @@
 /* Chips: small removable tags (the active filters). */
 .uk-chip {
     -fx-background-color: -uk-color-neutral-bg;
-    -fx-background-radius: 12;
-    -fx-padding: 2 4 2 10;
+    -fx-background-radius: 4;
+    -fx-padding: 2 4 2 8;
 }
 .uk-chip-remove {
     -fx-background-color: transparent;
@@ -73,9 +73,9 @@
 }
 .uk-chip-remove:hover { -fx-text-fill: -uk-color-danger; }
 
-.uk-heat-weekday { -fx-font-size: 10px; }
-.uk-heat-cell { -fx-background-radius: 3; }
-.uk-heat-cell:hover { -fx-border-color: -uk-color-text-muted; -fx-border-radius: 3; -fx-border-width: 1; }
+.uk-heat-weekday { -fx-font-size: 12px; }
+.uk-heat-cell { -fx-background-radius: 4; }
+.uk-heat-cell:hover { -fx-border-color: -uk-color-text-muted; -fx-border-radius: 4; -fx-border-width: 1; }
 .uk-heat-0 { -fx-background-color: -uk-color-neutral-bg; }
 .uk-heat-1 { -fx-background-color: -uk-color-danger; -fx-opacity: 0.25; }
 .uk-heat-2 { -fx-background-color: -uk-color-danger; -fx-opacity: 0.5; }
@@ -84,48 +84,48 @@
 .uk-text-success { -fx-text-fill: -uk-color-success; }
 .uk-text-warning { -fx-text-fill: -uk-color-warning; }
 .uk-text-danger { -fx-text-fill: -uk-color-danger; }
-.uk-app-title { -fx-font-size: 18px; -fx-font-weight: bold; }
-.uk-section-title { -fx-font-size: 15px; -fx-font-weight: bold; }
+.uk-app-title { -fx-font-size: 16px; -fx-font-family: "Inter SemiBold"; }
+.uk-section-title { -fx-font-size: 16px; -fx-font-family: "Inter SemiBold"; }
 .uk-subtitle { -fx-font-weight: bold; -fx-padding: 6 0 0 0; }
 
 /* Badge */
 .uk-badge {
     -fx-background-color: -uk-tone-bg;
     -fx-text-fill: -uk-tone;
-    -fx-padding: 2 8 2 8;
-    -fx-background-radius: 10;
-    -fx-font-size: 11px;
+    -fx-padding: 1 6 1 6;
+    -fx-background-radius: 4;
+    -fx-font-size: 12px;
 }
 
 /* AmountLabel */
-.uk-amount { -fx-font-family: "JetBrains Mono"; }
-.uk-amount.uk-positive { -fx-text-fill: -uk-color-success; }
-.uk-amount.uk-negative { -fx-text-fill: -uk-color-danger; }
+.uk-amount { -fx-font-family: "CaskaydiaCove NFM"; }
+/* The sign is already in the text; colour is kept for changes (DeltaChip), not for every amount. */
+.uk-amount.uk-positive, .uk-amount.uk-negative { -fx-text-fill: -color-fg-default; }
 .uk-amount.uk-zero { -fx-text-fill: -uk-color-text-muted; }
 
 /* Icons and the copy button */
 .uk-icon-button { -fx-background-color: transparent; -fx-padding: 2 4 2 4; -fx-cursor: hand; }
-.uk-icon-button:hover { -fx-background-color: -uk-color-neutral-bg; -fx-background-radius: 6; }
+.uk-icon-button:hover { -fx-background-color: -uk-color-neutral-bg; -fx-background-radius: 4; }
 .uk-icon { -fx-fill: -uk-color-text-muted; }
 
-/* Card */
+/* Card: a flat panel (hairline border, no stripe, no shadow). A tone only colours the title. */
 .uk-card {
     -fx-background-color: -uk-color-surface;
     -fx-border-color: -uk-color-border;
-    -fx-border-radius: 12;
-    -fx-background-radius: 12;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
     -fx-padding: 16;
     -fx-spacing: 8;
 }
-.uk-card.uk-accented { -fx-border-color: -uk-color-border -uk-color-border -uk-color-border -uk-tone; -fx-border-width: 1 1 1 4; }
-.uk-card-title { -fx-font-size: 14px; -fx-font-weight: bold; }
+.uk-card.uk-accented .uk-card-title { -fx-text-fill: -uk-tone; }
+.uk-card-title { -fx-font-size: 13px; -fx-text-fill: -uk-color-text-muted; }
 
 /* Banner */
 .uk-banner {
     -fx-background-color: -uk-tone-bg;
-    -fx-border-color: -uk-tone;
-    -fx-border-radius: 6;
-    -fx-background-radius: 6;
+    -fx-border-color: transparent;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
     -fx-padding: 8 12 8 12;
     -fx-spacing: 12;
     -fx-alignment: center-left;
@@ -133,41 +133,36 @@
 .uk-banner-message { -fx-text-fill: -uk-tone; }
 
 /* EmptyState */
-.uk-empty-state { -fx-alignment: center; -fx-padding: 16; -fx-spacing: 4; }
+.uk-empty-state { -fx-alignment: top-left; -fx-padding: 16 0 16 0; -fx-spacing: 4; }
 .uk-empty-title { -fx-font-weight: bold; -fx-text-fill: -uk-color-text-muted; }
-.uk-empty-hint { -fx-text-fill: -uk-color-text-muted; -fx-font-size: 11px; }
+.uk-empty-hint { -fx-text-fill: -uk-color-text-muted; -fx-font-size: 12px; }
 
 /* SegmentedToggle */
 .uk-segmented { -fx-spacing: 0; }
 .uk-segmented > .toggle-button { -fx-background-radius: 0; }
-.uk-segmented > .toggle-button:selected { -fx-background-color: -uk-color-info; -fx-text-fill: -color-fg-emphasis; }
+.uk-segmented > .toggle-button:selected { -fx-background-color: -uk-color-selection; -fx-text-fill: -color-fg-default; }
 
 /* NavMenu */
 .uk-nav-menu { -fx-spacing: 2; }
 .uk-nav-item {
     -fx-background-color: transparent;
-    -fx-background-radius: 8;
+    -fx-background-radius: 4;
     -fx-padding: 8 12;
     -fx-alignment: center-left;
     -fx-text-fill: -color-fg-default;
     -fx-border-color: transparent;
-    -fx-border-width: 0 0 0 3;
-    -fx-border-radius: 8;
 }
 .uk-nav-item:hover { -fx-background-color: -uk-color-hover; }
 .uk-nav-item:selected,
-.uk-nav-item:selected:hover {
-    -fx-background-color: -uk-color-selection;
-    -fx-border-color: transparent transparent transparent -uk-color-info;
-}
+.uk-nav-item:selected:hover { -fx-background-color: -uk-color-selection; }
 .uk-nav-item .uk-nav-label { -fx-text-fill: -color-fg-default; }
-.uk-nav-item:selected .uk-nav-label { -fx-text-fill: -uk-color-info; }
+.uk-nav-item:selected .uk-nav-label { -fx-text-fill: -uk-color-accent; }
 .uk-nav-badge {
-    -fx-background-color: -uk-color-info-bg;
-    -fx-text-fill: -uk-color-info;
-    -fx-background-radius: 9;
-    -fx-padding: 0 7;
-    -fx-font-size: 11px;
+    -fx-background-color: -uk-color-neutral-bg;
+    -fx-text-fill: -uk-color-text-muted;
+    -fx-background-radius: 4;
+    -fx-padding: 0 6;
+    -fx-font-size: 12px;
 }
 
 /* DateRangePicker and toolbars */
@@ -183,15 +178,6 @@
 .tab-pane > .tab-header-area { -fx-padding: 0 8 0 8; }
 .tab-pane > .tab-header-area > .headers-region > .tab { -fx-padding: 8 16 8 16; }
 .uk-bottom-panel { -fx-border-color: -uk-color-border transparent transparent transparent; }
-.uk-hint-box {
-    -fx-padding: 10;
-    -fx-border-color: -uk-color-border;
-    -fx-border-style: dashed;
-    -fx-border-radius: 6;
-    -fx-border-width: 1;
-    -fx-background-radius: 6;
-    -fx-text-fill: -uk-color-text-muted;
-}
 
 /* DropOverlay: shown over the content while files are dragged over the window. */
 .uk-drop-overlay {
@@ -200,7 +186,7 @@
     -fx-border-style: dashed;
     -fx-border-width: 3;
 }
-.uk-drop-overlay-message { -fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: -uk-color-info; }
+.uk-drop-overlay-message { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -uk-color-info; }
 
 /* Tree dots and tables */
 .uk-tone-dot { -fx-fill: -uk-tone; }
@@ -223,7 +209,7 @@
     -fx-padding: 0 8 0 4;
     -fx-background-color: transparent;
     -fx-background-insets: 1 2 1 2;
-    -fx-background-radius: 6;
+    -fx-background-radius: 4;
     -fx-text-fill: -color-fg-default;
 }
 .uk-tree .tree-cell:odd,
@@ -233,12 +219,9 @@
 .uk-tree .tree-cell:filled:selected:hover,
 .uk-tree:focused .tree-cell:filled:selected {
     -fx-background-color: -uk-color-selection;
-    -fx-text-fill: -uk-color-info;
-    -fx-border-color: transparent transparent transparent -uk-color-info;
-    -fx-border-width: 0 0 0 3;
-    -fx-border-radius: 6 0 0 6;
+    -fx-text-fill: -uk-color-accent;
 }
-.uk-tree .tree-cell:filled:selected .uk-tree-primary { -fx-text-fill: -uk-color-info; }
+.uk-tree .tree-cell:filled:selected .uk-tree-primary { -fx-text-fill: -uk-color-accent; }
 .uk-tree .tree-cell .tree-disclosure-node { -fx-padding: 0 4 0 6; }
 .uk-tree .tree-cell .tree-disclosure-node > .arrow {
     -fx-background-color: -uk-color-text-muted;
@@ -247,20 +230,20 @@
 }
 .uk-tree-row { -fx-alignment: center-left; }
 .uk-tree-primary { -fx-font-weight: bold; -fx-text-fill: -color-fg-default; }
-.uk-tree-secondary { -fx-font-size: 11px; }
+.uk-tree-secondary { -fx-font-size: 12px; }
 .uk-tree-count {
     -fx-background-color: -uk-color-neutral-bg;
     -fx-text-fill: -uk-color-text-muted;
-    -fx-background-radius: 10;
-    -fx-padding: 1 7 1 7;
-    -fx-font-size: 11px;
+    -fx-background-radius: 4;
+    -fx-padding: 1 6 1 6;
+    -fx-font-size: 12px;
 }
 .uk-tree .tree-cell:filled:selected .uk-tree-count { -fx-background-color: -uk-color-surface; }
 .uk-tree-action { -fx-opacity: 0.85; }
 
 /* Avatar: a round badge with an initial or a short text, coloured by tone. */
 .uk-avatar { -fx-background-color: -uk-tone-bg; -fx-background-radius: 13; }
-.uk-avatar-text { -fx-text-fill: -uk-tone; -fx-font-size: 11px; -fx-font-weight: bold; }
+.uk-avatar-text { -fx-text-fill: -uk-tone; -fx-font-size: 12px; -fx-font-weight: bold; }
 
 /* Window controls (undecorated windows) */
 .uk-window-controls { -fx-alignment: center; }
@@ -283,3 +266,347 @@
 .uk-window-icon-stroke { -fx-fill: transparent; -fx-stroke: -color-fg-default; -fx-stroke-width: 1; }
 .uk-window-close:hover, .uk-window-close:pressed { -fx-background-color: -uk-color-danger; }
 .uk-window-close:hover .uk-window-icon-stroke, .uk-window-close:pressed .uk-window-icon-stroke { -fx-stroke: -color-fg-emphasis; }
+
+/*
+ * ---- Design scales (phase 13) -------------------------------------------------------------------------------
+ * Spacing: 4 / 8 / 12 / 16 / 24 (SpacingConstants).  Radius: 4 for controls and chips, 8 for panels.
+ * Type: caption 12, label 12, body 13, section 16, figure-small 20, title 22, figure 28 (nothing below 12 px, for comfort).
+ */
+.root { -uk-color-accent: -uk-color-info; }
+
+.uk-text-caption { -fx-font-size: 12px; }
+.uk-text-label { -fx-font-size: 12px; }
+.uk-text-body { -fx-font-size: 13px; }
+.uk-text-section { -fx-font-size: 16px; -fx-font-family: "Inter SemiBold"; }
+.uk-text-title { -fx-font-size: 22px; -fx-font-family: "Inter SemiBold"; }
+.uk-text-figure { -fx-font-size: 28px; -fx-font-family: "Inter SemiBold"; }
+
+/* Figure: small muted label over a large value; the fraction (cents) is smaller and lighter. */
+.uk-figure-value { -fx-font-size: 28px; -fx-font-family: "Inter SemiBold"; }
+.uk-figure-fraction { -fx-font-size: 20px; -fx-text-fill: -uk-color-text-muted; }
+
+.uk-figure-compact .uk-figure-value { -fx-font-size: 22px; }
+.uk-figure-compact .uk-figure-fraction { -fx-font-size: 16px; }
+
+/* DeltaChip: the only coloured chip next to a figure. */
+.uk-delta {
+    -fx-background-color: -uk-tone-bg;
+    -fx-text-fill: -uk-tone;
+    -fx-background-radius: 4;
+    -fx-padding: 1 6 1 6;
+    -fx-font-size: 12px;
+}
+
+/* PageHeader and Section: no boxes, a hairline above a section that follows another. */
+.uk-page-header { -fx-padding: 0 0 16 0; }
+.uk-section { -fx-padding: 16 0 0 0; -fx-border-color: -uk-color-border transparent transparent transparent; -fx-border-width: 1 0 0 0; }
+
+/* KeyValueRows: plain rows split by hairlines. */
+.uk-kv-row { -fx-padding: 8 0 8 0; }
+.uk-kv-divided { -fx-border-color: -uk-color-border transparent transparent transparent; -fx-border-width: 1 0 0 0; }
+
+/* FormRow: the border and message turn to the danger colour when the row is :invalid. */
+.uk-form-row:invalid > .text-field,
+.uk-form-row:invalid > .combo-box-base,
+.uk-form-row:invalid > .text-area { -fx-border-color: -uk-color-danger; }
+.uk-form-row:invalid > .uk-text-caption { -fx-text-fill: -uk-color-danger; }
+
+/* ButtonGroup: joined buttons, rounded only at the two ends. */
+.uk-button-group { -fx-spacing: -1; }
+.uk-button-group > .uk-group-only { -fx-background-radius: 4; -fx-border-radius: 4; }
+.uk-button-group > .uk-group-first { -fx-background-radius: 4 0 0 4; -fx-border-radius: 4 0 0 4; }
+.uk-button-group > .uk-group-middle { -fx-background-radius: 0; -fx-border-radius: 0; }
+.uk-button-group > .uk-group-last { -fx-background-radius: 0 4 4 0; -fx-border-radius: 0 4 4 0; }
+
+/* LoadingRow: static placeholder lines. */
+.uk-skeleton { -fx-background-color: -uk-color-neutral-bg; -fx-background-radius: 4; }
+
+/* ---- Look (phase 13, block B) ---------------------------------------------------------------------------- */
+.root { -fx-font-size: 13px; }
+
+/* Inputs: the text uses the normal text colour (it was black on the dark themes). */
+.text-input, .combo-box-base .text-input { -fx-text-fill: -color-fg-default; -fx-prompt-text-fill: -uk-color-text-muted; }
+.text-input:focused { -fx-border-color: -uk-color-accent; }
+
+/* Tables: dense rows split by hairlines, no zebra; hover and selection are quiet raised backgrounds. */
+.table-row-cell,
+.table-row-cell:odd,
+.table-row-cell:even {
+    -fx-cell-size: 32px;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -uk-color-border transparent;
+    -fx-border-width: 0 0 1 0;
+}
+.table-row-cell:filled:hover { -fx-background-color: -uk-color-hover; }
+.table-row-cell:filled:selected,
+.table-row-cell:filled:selected:hover { -fx-background-color: -uk-color-selection; }
+.table-view .table-cell { -fx-padding: 0 8 0 8; -fx-alignment: center-left; }
+.table-view .column-header .label { -fx-font-size: 12px; -fx-text-fill: -uk-color-text-muted; -fx-font-weight: normal; }
+
+/* SearchLauncher: a field-looking button that opens the command palette; the keycap shows its shortcut. */
+.uk-search-launcher {
+    -fx-background-color: -uk-color-surface;
+    -fx-border-color: -uk-color-border;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 6 8 6 12;
+    -fx-cursor: hand;
+}
+.uk-search-launcher:hover, .uk-search-launcher:focused { -fx-border-color: -uk-color-accent; }
+.uk-keycap {
+    -fx-border-color: -uk-color-border;
+    -fx-border-radius: 4;
+    -fx-padding: 0 6 0 6;
+    -fx-text-fill: -uk-color-text-muted;
+}
+
+/*
+ * ---- Ledger identity (phase 13) ------------------------------------------------------------------------------
+ * Arqueo looks like a ledger, not like a dashboard of boxes: square corners, sections divided by rules instead of
+ * cards, labels and figures set in the monospaced face, the main action drawn in "ink" (the text colour) and the
+ * accent kept for small marks. Radius scale is now 0 (everything) and 2 (inputs).
+ */
+.button, .toggle-button, .menu-button, .split-menu-button, .choice-box, .combo-box-base, .date-picker .text-field {
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+}
+.text-field, .text-area, .password-field { -fx-background-radius: 2; -fx-border-radius: 2; }
+
+/* The main action is ink: text colour as background, window colour as text. */
+.button.accent, .menu-button.accent, .split-menu-button.accent {
+    -fx-background-color: -color-fg-default;
+    -fx-border-color: -color-fg-default;
+    -fx-text-fill: -color-bg-default;
+}
+.button.accent:hover, .menu-button.accent:hover { -fx-background-color: -color-fg-muted; -fx-border-color: -color-fg-muted; }
+.menu-button.accent > .label, .menu-button.accent > .arrow-button > .arrow { -fx-text-fill: -color-bg-default; }
+.menu-button.accent > .arrow-button > .arrow { -fx-background-color: -color-bg-default; }
+
+/* Card is a square plate: a hairline frame, and a small iris square marks the start of its title. */
+.uk-card {
+    -fx-background-color: -uk-color-surface;
+    -fx-background-radius: 0;
+    -fx-border-color: -uk-color-border;
+    -fx-border-width: 1;
+    -fx-border-radius: 0;
+    -fx-padding: 16;
+    -fx-spacing: 12;
+}
+.arqueo-inspector { -fx-background-color: -uk-color-surface; }
+
+/* Labels, titles and figures in the monospaced face. */
+.uk-text-label,
+.uk-figure .uk-muted,
+.arqueo-sidebar-title,
+.table-view .column-header .label,
+.tab-pane > .tab-header-area > .headers-region > .tab .tab-label {
+    -fx-font-family: "CaskaydiaCove NFM";
+    -fx-font-size: 12px;
+}
+.uk-figure-value, .uk-figure-fraction { -fx-font-family: "CaskaydiaCove NFM"; }
+.uk-figure-value { -fx-font-weight: bold; }
+.uk-section-title, .uk-text-section { -fx-font-family: "CaskaydiaCove NFM"; -fx-font-weight: bold; -fx-font-size: 13px; }
+
+/* Delta chips and badges are square tags. */
+.uk-delta, .uk-badge, .uk-nav-badge, .uk-tree-count, .uk-keycap, .uk-chip { -fx-background-radius: 0; -fx-border-radius: 0; }
+.uk-skeleton { -fx-background-radius: 0; }
+
+/* Navigation and tree selection: square, ink text, no tinted pill. */
+.uk-nav-item, .uk-tree .tree-cell, .uk-icon-rail-button, .uk-icon-button:hover { -fx-background-radius: 0; }
+.uk-nav-item:selected .uk-nav-label { -fx-text-fill: -color-fg-default; -fx-font-weight: bold; }
+.uk-nav-item:selected, .uk-nav-item:selected:hover { -fx-border-color: transparent transparent transparent -color-fg-default; -fx-border-width: 0 0 0 2; }
+
+/* Tables: a firm rule under the header, nothing between columns. */
+.table-view .column-header-background { -fx-border-color: transparent transparent -color-fg-muted transparent; -fx-border-width: 0 0 1 0; }
+.table-view .column-header, .table-view .filler { -fx-border-color: transparent; -fx-background-color: transparent; }
+.table-view { -fx-background-radius: 0; -fx-border-color: transparent; }
+
+/* Search launcher, banners, hint box and window frame lose their corners. */
+.uk-search-launcher, .uk-banner, .uk-drop-overlay { -fx-background-radius: 0; -fx-border-radius: 0; }
+.uk-segmented > .toggle-button:selected { -fx-background-color: -color-fg-default; -fx-text-fill: -color-bg-default; }
+
+/* Comfort: section titles are readable (13 px bold, full text colour), muted labels keep 12 px. */
+.uk-card-title { -fx-font-family: "CaskaydiaCove NFM"; -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: -color-fg-default; }
+.uk-muted { -fx-text-fill: -color-fg-muted; }
+.arqueo-sidebar-title { -fx-padding: 0 0 4 8; }
+
+/* ---- Surfaces: working areas are told apart from the page (comfort) --------------------------------------------- */
+/* Three levels: the chrome (bars, side panels, rails) is darker than the page; content plates are a step lighter than
+   the page; what is drawn inside a plate (chart area, tables) is sunk back to the page colour. */
+.uk-toolbar, .uk-side-panel, .uk-rail { -fx-background-color: -uk-color-chrome; }
+.table-view { -fx-background-color: -uk-color-surface; }
+.table-view .column-header-background { -fx-background-color: -color-bg-overlay; }
+/* The import panel, the filters and the import results sit on the same colour as the content. */
+.titled-pane.uk-bottom-panel, .titled-pane.uk-bottom-panel > .title, .titled-pane.uk-bottom-panel > .content,
+.titled-pane.uk-bottom-panel > .content > *, .arqueo-active-filters, .arqueo-movement-filters,
+.arqueo-movement-filters .uk-toolbar, .arqueo-active-filters .uk-toolbar { -fx-background-color: -uk-color-surface; }
+.titled-pane.uk-bottom-panel > .title { -fx-background-insets: 0; -fx-border-color: transparent; }
+.uk-bottom-panel, .uk-side-panel, .arqueo-filter-panel { -fx-background-color: -uk-color-surface; }
+.uk-bottom-panel .table-view, .uk-bottom-panel .table-view .column-header-background,
+.uk-bottom-panel .table-view .viewport, .uk-bottom-panel .table-view .placeholder,
+.uk-side-panel .table-view, .uk-side-panel .table-view .column-header-background { -fx-background-color: -uk-color-surface; }
+.text-field, .text-area, .password-field, .combo-box-base {
+    -fx-background-color: -uk-color-surface;
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1;
+}
+.text-field:focused, .text-area:focused, .password-field:focused { -fx-border-color: -uk-color-accent; }
+
+/* ---- Charts ------------------------------------------------------------------------------------------------ */
+.uk-chart { -fx-padding: 0; }
+.uk-chart .chart-plot-background { -fx-background-color: -color-bg-default; }
+.uk-card .table-view { -fx-background-color: transparent; }
+.uk-card .table-view .column-header-background { -fx-background-color: transparent; }
+.uk-card .table-view .viewport, .uk-card .table-view .placeholder { -fx-background-color: transparent; }
+.uk-chart .chart-horizontal-grid-lines { -fx-stroke: -uk-color-border; -fx-stroke-dash-array: 2 4; }
+.uk-chart .chart-horizontal-zero-line { -fx-stroke: -color-fg-muted; -fx-stroke-width: 1; }
+.uk-chart .chart-vertical-zero-line { -fx-stroke: transparent; }
+.uk-chart .axis { -fx-tick-label-fill: -color-fg-muted; -fx-tick-label-font-size: 12px; -fx-tick-label-font-family: "CaskaydiaCove NFM"; }
+.uk-chart .axis-tick-mark, .uk-chart .axis-minor-tick-mark { -fx-stroke: transparent; }
+.uk-chart .axis:left, .uk-chart .axis:bottom { -fx-border-color: transparent; }
+.uk-chart .chart-bar { -fx-background-radius: 0; -fx-background-insets: 0; -fx-border-color: transparent; }
+.uk-chart .chart-series-line { -fx-stroke-width: 2; }
+
+/* Series colours: the palette by position, tones for meaning. Swatches of the legend use the same classes. */
+.uk-series-0 { -fx-bar-fill: -color-chart-1; -fx-stroke: -color-chart-1; -fx-background-color: -color-chart-1; }
+.uk-series-1 { -fx-bar-fill: -color-chart-2; -fx-stroke: -color-chart-2; -fx-background-color: -color-chart-2; }
+.uk-series-2 { -fx-bar-fill: -color-chart-3; -fx-stroke: -color-chart-3; -fx-background-color: -color-chart-3; }
+.uk-series-3 { -fx-bar-fill: -color-chart-4; -fx-stroke: -color-chart-4; -fx-background-color: -color-chart-4; }
+.uk-series-4 { -fx-bar-fill: -color-chart-5; -fx-stroke: -color-chart-5; -fx-background-color: -color-chart-5; }
+.uk-series-5 { -fx-bar-fill: -color-chart-6; -fx-stroke: -color-chart-6; -fx-background-color: -color-chart-6; }
+.uk-series-6 { -fx-bar-fill: -color-chart-7; -fx-stroke: -color-chart-7; -fx-background-color: -color-chart-7; }
+.uk-series-7 { -fx-bar-fill: -color-chart-8; -fx-stroke: -color-chart-8; -fx-background-color: -color-chart-8; }
+.uk-series-success { -fx-bar-fill: -uk-color-success; -fx-stroke: -uk-color-success; -fx-background-color: -uk-color-success; }
+.uk-series-danger { -fx-bar-fill: -uk-color-danger; -fx-stroke: -uk-color-danger; -fx-background-color: -uk-color-danger; }
+.uk-series-warning { -fx-bar-fill: -uk-color-warning; -fx-stroke: -uk-color-warning; -fx-background-color: -uk-color-warning; }
+.uk-series-info { -fx-bar-fill: -uk-color-info; -fx-stroke: -uk-color-info; -fx-background-color: -uk-color-info; }
+.uk-series-neutral { -fx-bar-fill: -color-fg-muted; -fx-stroke: -color-fg-muted; -fx-background-color: -color-fg-muted; }
+/* After the palette the colours repeat with a dash pattern. A swatch is a filled square, so it ignores the dash. */
+.uk-dash-1.chart-series-line { -fx-stroke-dash-array: 8 4; }
+.uk-dash-2.chart-series-line { -fx-stroke-dash-array: 2 4; }
+.uk-dash-3.chart-series-line { -fx-stroke-dash-array: 8 3 2 3; }
+/* Focus: the pointed line is thick, the others fade. */
+.uk-line-active { -fx-stroke-width: 3; }
+.uk-line-dim { -fx-opacity: 0.2; }
+
+/* Legend as a control: entries react to the pointer and a hidden entry is crossed out and faded. */
+.uk-chart-legend { -fx-padding: 0 0 4 0; }
+.uk-legend-entry { -fx-alignment: center-left; -fx-padding: 2 4 2 4; }
+.uk-legend-entry:hover { -fx-background-color: -uk-color-hover; }
+.uk-legend-entry:off { -fx-opacity: 0.4; }
+.uk-legend-entry:off .label { -fx-strikethrough: true; }
+
+/* A series class must beat the chart's own default-colorN rule (same specificity, later in the file). */
+.chart-bar.uk-series-0 { -fx-bar-fill: -color-chart-1; }
+.chart-series-line.uk-series-0 { -fx-stroke: -color-chart-1; }
+.chart-bar.uk-series-1 { -fx-bar-fill: -color-chart-2; }
+.chart-series-line.uk-series-1 { -fx-stroke: -color-chart-2; }
+.chart-bar.uk-series-2 { -fx-bar-fill: -color-chart-3; }
+.chart-series-line.uk-series-2 { -fx-stroke: -color-chart-3; }
+.chart-bar.uk-series-3 { -fx-bar-fill: -color-chart-4; }
+.chart-series-line.uk-series-3 { -fx-stroke: -color-chart-4; }
+.chart-bar.uk-series-4 { -fx-bar-fill: -color-chart-5; }
+.chart-series-line.uk-series-4 { -fx-stroke: -color-chart-5; }
+.chart-bar.uk-series-5 { -fx-bar-fill: -color-chart-6; }
+.chart-series-line.uk-series-5 { -fx-stroke: -color-chart-6; }
+.chart-bar.uk-series-6 { -fx-bar-fill: -color-chart-7; }
+.chart-series-line.uk-series-6 { -fx-stroke: -color-chart-7; }
+.chart-bar.uk-series-7 { -fx-bar-fill: -color-chart-8; }
+.chart-series-line.uk-series-7 { -fx-stroke: -color-chart-8; }
+.chart-bar.uk-series-success { -fx-bar-fill: -uk-color-success; }
+.chart-series-line.uk-series-success { -fx-stroke: -uk-color-success; }
+.chart-bar.uk-series-danger { -fx-bar-fill: -uk-color-danger; }
+.chart-series-line.uk-series-danger { -fx-stroke: -uk-color-danger; }
+.chart-bar.uk-series-warning { -fx-bar-fill: -uk-color-warning; }
+.chart-series-line.uk-series-warning { -fx-stroke: -uk-color-warning; }
+.chart-bar.uk-series-info { -fx-bar-fill: -uk-color-info; }
+.chart-series-line.uk-series-info { -fx-stroke: -uk-color-info; }
+.chart-bar.uk-series-neutral { -fx-bar-fill: -color-fg-muted; }
+.chart-series-line.uk-series-neutral { -fx-stroke: -color-fg-muted; }
+
+/* Legend beside the chart (many series): a scrolling list, one entry per line. */
+.uk-chart-legend-side { -fx-background-color: transparent; -fx-background: transparent; -fx-padding: 0; }
+.uk-chart-legend-side > .viewport { -fx-background-color: transparent; }
+.uk-chart-legend-side .uk-legend-entry { -fx-padding: 4 8 4 4; }
+
+/* Card is a ruled panel, not a box: no fill, no frame. Its title sits on a hairline and whitespace groups the rest
+   (the page itself is the lighter sheet). A card without a title (a key figure) is a plate, see below. */
+.uk-card {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+    -fx-spacing: 0;
+}
+.uk-card-body { -fx-padding: 12 0 0 0; -fx-spacing: 12; }
+.uk-panel-title {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 14px;
+    -fx-font-weight: normal;
+    -fx-padding: 0;
+}
+.uk-panel-header {
+    -fx-padding: 0 0 8 0;
+    -fx-border-color: transparent transparent -color-fg-muted transparent;
+    -fx-border-width: 0 0 1 0;
+}
+.uk-card.uk-accented .uk-panel-title { -fx-text-fill: -uk-tone; }
+/* A card without a title (a key figure) keeps its look (a rule at its left) and only gets a small shadow. The fill has
+   the colour of the sheet, so it does not show; it is there so the shadow is cast by the tile and not by its text. */
+.uk-card-plain { -fx-background-color: -uk-color-surface; -fx-padding: 12 16 12 16; -fx-effect: dropshadow(gaussian, -uk-shadow, 8, 0, 0, 3); }
+.uk-card-plain:hover { -fx-effect: dropshadow(gaussian, -uk-shadow, 15, 0, 0, 5); }
+.uk-card-plain .uk-card-body { -fx-padding: 0 0 0 12; -fx-border-color: transparent transparent transparent -uk-color-border; -fx-border-width: 0 0 0 1; }
+
+/* Table cells: right-aligned figure columns (the generic cell rule is more specific, so it is repeated here),
+   figure columns in the monospaced face, headers aligned with their column, no ruled filler rows below the data. */
+.table-view .table-cell.uk-table-right { -fx-alignment: center-right; }
+.table-view .table-cell.uk-table-center { -fx-alignment: center; }
+.table-view .table-cell.uk-table-mono { -fx-font-family: "CaskaydiaCove NFM"; }
+.table-view .table-column.uk-column-right .label { -fx-alignment: center-right; }
+.table-view .column-header.uk-column-right .label { -fx-alignment: center-right; -fx-text-alignment: right; }
+.table-row-cell:empty { -fx-background-color: transparent; -fx-border-color: transparent; }
+
+/* A chart with dates on the x axis leaves room for half of its last label. */
+.uk-chart.uk-chart-dated { -fx-padding: 0 44 0 0; }
+
+/* The popup of a menu button takes the CSS of its button, so the items state their own colours. */
+.context-menu .menu-item .label { -fx-text-fill: -color-fg-default; }
+.context-menu .menu-item:focused .label { -fx-text-fill: -color-fg-default; }
+.context-menu .menu-item:disabled .label { -fx-text-fill: -color-fg-muted; }
+
+/* The working sheet: the area where views are shown is the lighter surface between the darker chrome. */
+.uk-sheet { -fx-background-color: -uk-color-surface; }
+
+/* Pie slices are flat colours (the base theme paints them with a gradient). */
+.uk-chart .chart-pie, .chart-pie { -fx-background-color: -fx-pie-color; -fx-border-color: -uk-color-surface; -fx-border-width: 2; }
+
+/* Dialog frame (the native title bar is replaced by our own). A disabled button explains itself in a tooltip. */
+.uk-dialog { -fx-border-color: -uk-color-border; -fx-border-width: 1; }
+
+/* A small button at the end of a panel title: text only, it shows its frame when pointed at. */
+.button.uk-link-button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -uk-color-accent;
+    -fx-font-family: "Inter SemiBold";
+    -fx-padding: 4 8 4 8;
+    -fx-cursor: hand;
+}
+.button.uk-link-button:hover { -fx-background-color: -uk-color-hover; -fx-effect: null; }
+.button.uk-link-button:focused { -fx-border-color: -uk-color-accent; }
+.button.uk-link-button:pressed { -fx-background-color: -uk-color-selection; }
+
+/* ---- Depth: a soft shadow tells surfaces from the background (colour of the shadow comes from the theme) ------ */
+.uk-sheet { -fx-effect: dropshadow(gaussian, -uk-shadow, 20, 0, 0, 4); }
+.uk-chart .chart-plot-background { -fx-effect: innershadow(gaussian, -uk-shadow, 8, 0, 0, 2); }
+.text-field, .text-area, .password-field, .combo-box-base, .spinner { -fx-effect: dropshadow(gaussian, -uk-shadow, 5, 0, 0, 2); }
+.button:not(.uk-link-button), .menu-button, .toggle-button { -fx-effect: dropshadow(gaussian, -uk-shadow, 5, 0, 0, 2); }
+.button:pressed, .menu-button:pressed, .toggle-button:selected { -fx-effect: null; }
+.uk-banner, .uk-toast, .uk-palette-panel { -fx-effect: dropshadow(gaussian, -uk-shadow, 12, 0, 0, 3); }
+.context-menu, .uk-dialog { -fx-effect: dropshadow(gaussian, -uk-shadow, 22, 0, 0, 5); }
+.uk-toolbar { -fx-effect: dropshadow(gaussian, -uk-shadow, 10, 0, 0, 3); }
+
+/* A titled card that lifts: the same small shadow as the key figures, larger when pointed at. The fill has the colour of
+   the sheet and the padding keeps the text off the edge of the shadow. */
+.uk-card-lifted { -fx-background-color: -uk-color-surface; -fx-padding: 12 16 16 16; -fx-effect: dropshadow(gaussian, -uk-shadow, 8, 0, 0, 3); }
+.uk-card-lifted:hover { -fx-effect: dropshadow(gaussian, -uk-shadow, 15, 0, 0, 5); }

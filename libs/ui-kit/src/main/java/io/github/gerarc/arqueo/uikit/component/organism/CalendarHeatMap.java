@@ -1,22 +1,19 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
-import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.CalendarHeatMapConstants.CELL;
-import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.CalendarHeatMapConstants.DAYS_IN_WEEK;
-import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.CalendarHeatMapConstants.FIRST_WEEK_COLUMN;
-import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.CalendarHeatMapConstants.LEVELS;
-import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.CalendarHeatMapConstants.MONTH_LABEL_SPAN;
-
 import io.github.gerarc.arqueo.uikit.component.organism.model.Cell;
 import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
+import javafx.geometry.Insets;
+import javafx.scene.control.Label;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Region;
+
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.Month;
 import java.util.Map;
 import java.util.function.Function;
-import javafx.geometry.Insets;
-import javafx.scene.control.Label;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.Region;
+
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.CalendarHeatMapConstants.*;
 
 /**
  * The days of one calendar year as a grid of small squares: one column per week, one row per day of the week

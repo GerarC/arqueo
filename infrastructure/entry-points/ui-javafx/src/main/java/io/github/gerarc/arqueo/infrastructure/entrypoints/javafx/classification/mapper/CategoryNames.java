@@ -2,11 +2,8 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification
 
 import io.github.gerarc.arqueo.domain.classification.model.Category;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+
+import java.util.*;
 
 /**
  * The categories known to the window and their display names. Predefined categories carry a translation key that is

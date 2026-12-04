@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.application.certificate.usecase;
 
-import static io.github.gerarc.arqueo.application.certificate.utils.constants.GetPayrollCrossChecksUseCaseConstants.COP;
-
 import io.github.gerarc.arqueo.application.certificate.utils.PayrollCrossCheckCalculator;
 import io.github.gerarc.arqueo.domain.analytics.spi.AnalyticsQueryPort;
 import io.github.gerarc.arqueo.domain.certificate.api.GetPayrollCrossChecksServicePort;
@@ -9,9 +7,12 @@ import io.github.gerarc.arqueo.domain.certificate.model.IncomeCertificate;
 import io.github.gerarc.arqueo.domain.certificate.model.PayrollCrossCheck;
 import io.github.gerarc.arqueo.domain.certificate.spi.IncomeCertificateQueryPort;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+
+import static io.github.gerarc.arqueo.application.certificate.utils.constants.GetPayrollCrossChecksUseCaseConstants.COP;
 
 /** Compares each stored certificate of the year with the payroll deposits (in COP) inside its certified period. */
 public final class GetPayrollCrossChecksUseCase implements GetPayrollCrossChecksServicePort {

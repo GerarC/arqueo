@@ -1,11 +1,12 @@
 package io.github.gerarc.arqueo.domain.shared.utils;
 
+import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
-import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
-import java.time.LocalDate;
-import org.junit.jupiter.api.Test;
 
 class PartialDateResolverTest {
 

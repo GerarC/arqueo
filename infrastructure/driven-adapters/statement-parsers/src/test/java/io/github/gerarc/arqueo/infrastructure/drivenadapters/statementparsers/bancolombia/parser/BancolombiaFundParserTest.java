@@ -1,12 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.SyntheticPages.document;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.SyntheticPages.line;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.SyntheticPages.page;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.SyntheticPages.replace;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementParseException;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementReconciliationException;
@@ -14,8 +7,13 @@ import io.github.gerarc.arqueo.domain.statement.model.Check;
 import io.github.gerarc.arqueo.domain.statement.model.FundStatement;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
-import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.SyntheticPages.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** Small synthetic fund statement (one page, invented values) that follows the layout of the real ones. */
 class BancolombiaFundParserTest {

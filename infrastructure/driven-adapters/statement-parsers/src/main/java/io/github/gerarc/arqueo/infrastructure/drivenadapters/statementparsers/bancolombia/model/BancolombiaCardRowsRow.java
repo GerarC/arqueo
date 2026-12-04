@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.b
 
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
+
 import java.time.LocalDate;
 
 /**

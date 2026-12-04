@@ -4,6 +4,7 @@ import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
 import io.github.gerarc.arqueo.domain.movement.model.MovementFilter;
 import io.github.gerarc.arqueo.domain.movement.model.MovementView;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
+
 import java.math.BigDecimal;
 
 /**

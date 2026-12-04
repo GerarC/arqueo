@@ -1,15 +1,16 @@
 package io.github.gerarc.arqueo.domain.profile.model;
 
-import static io.github.gerarc.arqueo.domain.profile.utils.constants.FinancialProfileConstants.FRACTION_SCALE;
-
 import io.github.gerarc.arqueo.domain.analytics.model.FlowTotals;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Currency;
 import java.util.List;
 import java.util.Optional;
+
+import static io.github.gerarc.arqueo.domain.profile.utils.constants.FinancialProfileConstants.FRACTION_SCALE;
 
 /**
  * The financial profile of one currency and range. Amounts are in the report currency; the spending is positive.

@@ -1,12 +1,13 @@
 package io.github.gerarc.arqueo.uikit.util.file;
 
+import javafx.stage.DirectoryChooser;
+import javafx.stage.FileChooser;
+import javafx.stage.Window;
+
 import java.io.File;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
-import javafx.stage.DirectoryChooser;
-import javafx.stage.FileChooser;
-import javafx.stage.Window;
 
 /** Native file and folder pickers; titles and filter names are supplied (translated) by the caller. */
 public final class FilePickers {

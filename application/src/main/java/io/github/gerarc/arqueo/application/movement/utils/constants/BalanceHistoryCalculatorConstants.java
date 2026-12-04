@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.application.movement.utils.constants;
 
 import io.github.gerarc.arqueo.application.movement.utils.BalanceHistoryCalculator;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
+
 import java.util.Comparator;
 
 /** Constants of {@link BalanceHistoryCalculator}. */

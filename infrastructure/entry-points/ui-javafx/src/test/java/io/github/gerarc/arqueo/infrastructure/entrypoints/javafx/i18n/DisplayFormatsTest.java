@@ -1,11 +1,12 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.domain.shared.model.Money;
+import org.junit.jupiter.api.Test;
+
 import java.time.LocalDate;
 import java.util.Locale;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /** Money and dates are shown in the format locale; the tests use invented amounts and dates. */
 class DisplayFormatsTest {

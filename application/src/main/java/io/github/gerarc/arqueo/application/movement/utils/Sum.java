@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.application.movement.utils;
 
 import io.github.gerarc.arqueo.domain.movement.model.MovementTotals;
+
 import java.math.BigDecimal;
 import java.util.Currency;
 

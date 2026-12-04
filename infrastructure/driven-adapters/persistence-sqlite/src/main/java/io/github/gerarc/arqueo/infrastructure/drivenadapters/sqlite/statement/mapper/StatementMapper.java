@@ -1,8 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.mapper;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.utils.constants.StatementMapperConstants.FUND_DECIMALS;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.utils.constants.StatementMapperConstants.NO_CURRENCY;
-
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
@@ -14,45 +11,17 @@ import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedDecimal;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
-import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
-import io.github.gerarc.arqueo.domain.statement.model.AccountStatementSummary;
-import io.github.gerarc.arqueo.domain.statement.model.CardFigure;
-import io.github.gerarc.arqueo.domain.statement.model.CardStatement;
-import io.github.gerarc.arqueo.domain.statement.model.FundFigure;
-import io.github.gerarc.arqueo.domain.statement.model.FundStatement;
-import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
-import io.github.gerarc.arqueo.domain.statement.model.PortfolioFigure;
-import io.github.gerarc.arqueo.domain.statement.model.PortfolioPosition;
-import io.github.gerarc.arqueo.domain.statement.model.PortfolioSnapshot;
-import io.github.gerarc.arqueo.domain.statement.model.PositionKind;
-import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
-import io.github.gerarc.arqueo.domain.statement.model.Statement;
-import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
-import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
-import io.github.gerarc.arqueo.domain.statement.model.Transaction;
-import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.AccountRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.FigureRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.KeyRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.MovementRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.MovementSourceRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.PositionRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.StatementHeadRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.StatementRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.StatementRows;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.TransactionRow;
+import io.github.gerarc.arqueo.domain.statement.model.*;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.*;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.utils.constants.FigureNames;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.utils.constants.StatementKinds;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Currency;
-import java.util.EnumMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.utils.constants.StatementMapperConstants.FUND_DECIMALS;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.utils.constants.StatementMapperConstants.NO_CURRENCY;
 
 /** Maps statements between the domain and the statement tables. Account, card, fund and portfolio statements. */
 public final class StatementMapper {

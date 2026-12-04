@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.application.coverage.usecase;
 
-import static io.github.gerarc.arqueo.application.coverage.utils.constants.ListYearsUseCaseConstants.BY_ACCOUNT;
-
 import io.github.gerarc.arqueo.application.coverage.utils.YearMembership;
 import io.github.gerarc.arqueo.domain.account.model.AccountSummary;
 import io.github.gerarc.arqueo.domain.account.spi.AccountQueryPort;
@@ -9,13 +7,10 @@ import io.github.gerarc.arqueo.domain.coverage.api.ListYearsServicePort;
 import io.github.gerarc.arqueo.domain.coverage.model.YearEntry;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.TreeMap;
-import java.util.UUID;
+
+import java.util.*;
+
+import static io.github.gerarc.arqueo.application.coverage.utils.constants.ListYearsUseCaseConstants.BY_ACCOUNT;
 
 /** Lists the years that have stored statements, newest first, with the accounts of each year. */
 public final class ListYearsUseCase implements ListYearsServicePort {

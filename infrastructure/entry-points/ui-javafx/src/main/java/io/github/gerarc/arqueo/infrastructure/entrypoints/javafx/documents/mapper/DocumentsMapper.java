@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.mapper;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.utils.constants.DocumentsMapperConstants.SHA_PREFIX_LENGTH;
-
 import io.github.gerarc.arqueo.domain.coverage.model.AccountYear;
 import io.github.gerarc.arqueo.domain.coverage.model.BalanceBreak;
 import io.github.gerarc.arqueo.domain.coverage.model.CoveredDocument;
@@ -12,8 +10,11 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.viewm
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+
 import java.util.ArrayList;
 import java.util.List;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.utils.constants.DocumentsMapperConstants.SHA_PREFIX_LENGTH;
 
 /** Turns the year of one account into the rows and notes of the documents tab. */
 public final class DocumentsMapper {
@@ -74,10 +75,10 @@ public final class DocumentsMapper {
     private String parser(String parserId) {
         return switch (parserId) {
             case "bancolombia-savings" -> messages.get("parser.bancolombiaSavings");
-            case "bancolombia-card" -> messages.get("parser.bancolombiaCard");
+            case "bancolombia-card", "bancolombia-card-legacy" -> messages.get("parser.bancolombiaCard");
             case "bancolombia-fund" -> messages.get("parser.bancolombiaFund");
             case "acciones-y-valores-unified" -> messages.get("parser.accionesYValoresUnified");
-            case "nu-account" -> messages.get("parser.nuAccount");
+            case "nu-account", "nu-account-legacy" -> messages.get("parser.nuAccount");
             case "nu-card" -> messages.get("parser.nuCard");
             default -> messages.get("parser.unknown", parserId);
         };

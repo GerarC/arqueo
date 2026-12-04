@@ -1,6 +1,5 @@
 package io.github.gerarc.arqueo.uikit.component.molecule;
 
-import java.time.LocalDate;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.scene.control.Button;
@@ -9,6 +8,8 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.util.Callback;
+
+import java.time.LocalDate;
 
 /** Two date pickers (from, to) with optional bounds and a clear button; all texts are supplied by the caller. */
 public final class DateRangePicker extends HBox {

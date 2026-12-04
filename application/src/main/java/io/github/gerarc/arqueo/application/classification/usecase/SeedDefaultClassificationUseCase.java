@@ -6,6 +6,7 @@ import io.github.gerarc.arqueo.domain.classification.api.SeedDefaultClassificati
 import io.github.gerarc.arqueo.domain.classification.spi.CategoryQueryPort;
 import io.github.gerarc.arqueo.domain.classification.spi.DefaultClassificationCommandPort;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
+
 import java.util.Objects;
 
 /**

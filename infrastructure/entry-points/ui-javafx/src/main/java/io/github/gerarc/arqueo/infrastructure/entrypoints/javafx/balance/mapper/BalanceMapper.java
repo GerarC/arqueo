@@ -7,6 +7,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.model.P
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.viewmodel.BalanceVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+
 import java.util.Comparator;
 import java.util.List;
 

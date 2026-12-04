@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.utils.constants;
 
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.RangeKind;
+
 import java.util.List;
 
 /** Constants of {@link FilterPanelController}. */

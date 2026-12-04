@@ -1,8 +1,5 @@
 package io.github.gerarc.arqueo.application.certificate.usecase;
 
-import static io.github.gerarc.arqueo.application.certificate.utils.constants.ImportIncomeCertificateUseCaseConstants.COP;
-import static io.github.gerarc.arqueo.application.certificate.utils.constants.ImportIncomeCertificateUseCaseConstants.TAG_LENGTH;
-
 import io.github.gerarc.arqueo.domain.certificate.api.ImportIncomeCertificateServicePort;
 import io.github.gerarc.arqueo.domain.certificate.exception.IncomeCertificateException;
 import io.github.gerarc.arqueo.domain.certificate.model.CertificateImport;
@@ -18,15 +15,14 @@ import io.github.gerarc.arqueo.domain.tax.model.TaxEntry;
 import io.github.gerarc.arqueo.domain.tax.model.TaxEntryBlock;
 import io.github.gerarc.arqueo.domain.tax.spi.TaxEntryCommandPort;
 import io.github.gerarc.arqueo.domain.tax.spi.TaxEntryQueryPort;
+
 import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
+
+import static io.github.gerarc.arqueo.application.certificate.utils.constants.ImportIncomeCertificateUseCaseConstants.COP;
+import static io.github.gerarc.arqueo.application.certificate.utils.constants.ImportIncomeCertificateUseCaseConstants.TAG_LENGTH;
 
 /**
  * Reads a form 220 and stores its figures as tax entries of its year: gross income (box 52), mandatory health (53) and

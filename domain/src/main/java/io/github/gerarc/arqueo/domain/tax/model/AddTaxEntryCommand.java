@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.tax.model;
 
 import io.github.gerarc.arqueo.domain.shared.model.Money;
+
 import java.util.Objects;
 
 /** Request to add a manual entry to a taxable year. */

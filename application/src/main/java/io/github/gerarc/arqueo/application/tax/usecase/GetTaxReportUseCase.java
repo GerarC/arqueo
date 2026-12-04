@@ -1,33 +1,17 @@
 package io.github.gerarc.arqueo.application.tax.usecase;
 
-import static io.github.gerarc.arqueo.application.tax.utils.constants.GetTaxReportUseCaseConstants.CHECKLIST;
-import static io.github.gerarc.arqueo.application.tax.utils.constants.GetTaxReportUseCaseConstants.NO_PAYROLL;
-import static io.github.gerarc.arqueo.application.tax.utils.constants.GetTaxReportUseCaseConstants.PAYROLL_DIFFERENCE;
-import static io.github.gerarc.arqueo.application.tax.utils.constants.GetTaxReportUseCaseConstants.PAYROLL_TOLERANCE_PERCENT;
-
 import io.github.gerarc.arqueo.domain.certificate.api.GetPayrollCrossChecksServicePort;
 import io.github.gerarc.arqueo.domain.certificate.model.PayrollCrossCheck;
-import io.github.gerarc.arqueo.domain.tax.api.EvaluateFilingObligationServicePort;
-import io.github.gerarc.arqueo.domain.tax.api.GetEquityReportServicePort;
-import io.github.gerarc.arqueo.domain.tax.api.GetTaxIncomeReportServicePort;
-import io.github.gerarc.arqueo.domain.tax.api.GetTaxParametersServicePort;
-import io.github.gerarc.arqueo.domain.tax.api.GetTaxReportServicePort;
-import io.github.gerarc.arqueo.domain.tax.api.GetTaxSimulationServicePort;
-import io.github.gerarc.arqueo.domain.tax.api.ListTaxEntriesServicePort;
+import io.github.gerarc.arqueo.domain.tax.api.*;
 import io.github.gerarc.arqueo.domain.tax.exception.MissingTaxParametersException;
-import io.github.gerarc.arqueo.domain.tax.model.EquityReport;
-import io.github.gerarc.arqueo.domain.tax.model.FilingObligationQuery;
-import io.github.gerarc.arqueo.domain.tax.model.FilingObligationReport;
-import io.github.gerarc.arqueo.domain.tax.model.TaxIncomeReport;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
-import io.github.gerarc.arqueo.domain.tax.model.TaxReport;
-import io.github.gerarc.arqueo.domain.tax.model.TaxReportQuery;
-import io.github.gerarc.arqueo.domain.tax.model.TaxSimulation;
-import io.github.gerarc.arqueo.domain.tax.model.TaxWarning;
+import io.github.gerarc.arqueo.domain.tax.model.*;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+
+import static io.github.gerarc.arqueo.application.tax.utils.constants.GetTaxReportUseCaseConstants.*;
 
 /**
  * Builds the whole tax report. A section that needs an empty parameter is left out and a warning names the parameter

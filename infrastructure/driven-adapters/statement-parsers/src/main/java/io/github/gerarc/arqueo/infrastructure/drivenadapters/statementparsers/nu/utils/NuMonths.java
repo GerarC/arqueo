@@ -1,10 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils;
 
+import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
+
+import java.util.OptionalInt;
+
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuMonthsConstants.FULL_NAMES;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuMonthsConstants.MONTHS;
-
-import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
-import java.util.OptionalInt;
 
 /**
  * Spanish month abbreviations as Nu prints them in the movements list ({@code oct}, {@code dic}...).

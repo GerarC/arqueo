@@ -6,7 +6,7 @@ public final class SettingsControllerConstants {
     private SettingsControllerConstants() {
     }
 
-    public static final double GAP = 16;
+    public static final double GAP = 24;
 
     public static final double CONTROL_WIDTH = 240;
 }

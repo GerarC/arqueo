@@ -4,6 +4,7 @@ import io.github.gerarc.arqueo.domain.account.spi.AccountCommandPort;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.account.repository.AccountRepository;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
+
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Instant;

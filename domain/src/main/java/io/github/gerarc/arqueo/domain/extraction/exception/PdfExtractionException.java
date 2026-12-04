@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.domain.extraction.exception;
 
 import io.github.gerarc.arqueo.domain.extraction.model.Reason;
 import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
+
 import java.util.Map;
 
 /** A PDF could not be read. */

@@ -8,6 +8,7 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.rep
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.row.StatementLineRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
+
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;

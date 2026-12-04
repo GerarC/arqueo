@@ -3,6 +3,7 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.b
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.statement.model.CardFigure;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
+
 import java.util.Map;
 
 /**

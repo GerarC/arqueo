@@ -8,6 +8,7 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.datab
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.mapper.StatementMapper;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.repository.StatementReader;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.utils.constants.StatementKinds;
+
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;

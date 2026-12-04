@@ -1,21 +1,15 @@
 package io.github.gerarc.arqueo.application.tax.utils;
 
-import static io.github.gerarc.arqueo.application.tax.utils.constants.TaxCalculatorConstants.HUNDRED;
-
 import io.github.gerarc.arqueo.domain.tax.exception.MissingTaxParametersException;
-import io.github.gerarc.arqueo.domain.tax.model.Depuration;
-import io.github.gerarc.arqueo.domain.tax.model.SimulationLine;
-import io.github.gerarc.arqueo.domain.tax.model.TaxBracket;
-import io.github.gerarc.arqueo.domain.tax.model.TaxIncomeReport;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameterKey;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
-import io.github.gerarc.arqueo.domain.tax.model.TaxSimulation;
-import io.github.gerarc.arqueo.domain.tax.model.TaxWarning;
+import io.github.gerarc.arqueo.domain.tax.model.*;
+
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
+
+import static io.github.gerarc.arqueo.application.tax.utils.constants.TaxCalculatorConstants.HUNDRED;
 
 /**
  * From the depuration to the balance: the taxable income plus the dividends (they join the base of the table, art.

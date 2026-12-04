@@ -1,17 +1,13 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper;
 
-import io.github.gerarc.arqueo.domain.classification.model.Category;
-import io.github.gerarc.arqueo.domain.classification.model.CategoryKind;
-import io.github.gerarc.arqueo.domain.classification.model.ClassificationRule;
-import io.github.gerarc.arqueo.domain.classification.model.MatchMode;
-import io.github.gerarc.arqueo.domain.classification.model.RuleSign;
-import io.github.gerarc.arqueo.domain.classification.model.UnclassifiedMovement;
+import io.github.gerarc.arqueo.domain.classification.model.*;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.viewmodel.CategoryVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.viewmodel.RuleVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.viewmodel.UnclassifiedVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;

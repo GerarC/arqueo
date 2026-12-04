@@ -1,0 +1,66 @@
+package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame;
+
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.AccountViewController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.ViewMode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.DashboardFilter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.controller.MovementInspectorController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.controller.MovementsController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.controller.NavigationController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.AccountNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.YearNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.controller.YearOverviewController;
+import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
+import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
+import java.time.LocalDate;
+
+/** Cross-filtering: takes the user from a chart or a table of one view to the movements it stands for. */
+public final class CrossFilter {
+
+    private final MovementInspectorController inspector;
+    private final DashboardFilter filter;
+    private final ViewScope scope;
+    private final NavigationController navigation;
+    private final ViewSwitcher switcher;
+    private final AccountViewController accountView;
+    private final YearOverviewController yearView;
+    private final MovementsController combinedMovements;
+    private final MovementsController accountMovements;
+
+    public CrossFilter(MovementInspectorController inspector, DashboardFilter filter, ViewScope scope,
+            NavigationController navigation, ViewSwitcher switcher, AccountViewController accountView,
+            YearOverviewController yearView, MovementsController combinedMovements,
+            MovementsController accountMovements) {
+        this.inspector = inspector;
+        this.filter = filter;
+        this.scope = scope;
+        this.navigation = navigation;
+        this.switcher = switcher;
+        this.accountView = accountView;
+        this.yearView = yearView;
+        this.combinedMovements = combinedMovements;
+        this.accountMovements = accountMovements;
+    }
+
+    /**
+     * Shows the movements of a range, limited to the inflows or the outflows when the kind says so. The range becomes
+     * the one of the top bar, and the year of the range is selected in the tree unless what is selected already is
+     * of that year.
+     */
+    public void toMovements(LocalDate from, LocalDate to, FlowKind kind) {
+        inspector.hide();
+        filter.setCustom(from, to);
+        if (scope.shown() == null || scope.shown().year() != from.getYear()) {
+            navigation.select(new YearNode(from.getYear()));
+        }
+        switcher.select(ViewMode.ACCOUNTS);
+        if (scope.shown() instanceof AccountNode) {
+            accountView.showMovementsTab();
+        } else {
+            yearView.showMovementsTab();
+        }
+        MovementDirection direction = kind == FlowKind.INCOME ? MovementDirection.INFLOWS
+                : kind == FlowKind.EXPENSE ? MovementDirection.OUTFLOWS : MovementDirection.ALL;
+        combinedMovements.applyDirection(direction);
+        accountMovements.applyDirection(direction);
+    }
+}

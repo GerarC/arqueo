@@ -1,14 +1,15 @@
 package io.github.gerarc.arqueo.tools.fixtures;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
 import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
 import io.github.gerarc.arqueo.tools.fixtures.model.Replacement;
 import io.github.gerarc.arqueo.tools.fixtures.model.Result;
-import java.util.List;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /** Every name, number and e-mail below is made up. */
 class FixtureAnonymizerTest {

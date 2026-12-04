@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.shared.utils;
 
 import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
+
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.Map;

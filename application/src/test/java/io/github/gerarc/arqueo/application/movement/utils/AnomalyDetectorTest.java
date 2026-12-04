@@ -1,18 +1,19 @@
 package io.github.gerarc.arqueo.application.movement.utils;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.domain.movement.model.MovementView;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+import org.junit.jupiter.api.Test;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class AnomalyDetectorTest {
 
@@ -38,6 +39,16 @@ class AnomalyDetectorTest {
         add("Compra Uno", "-100.00", TransactionType.UNCLASSIFIED);
 
         assertThat(AnomalyDetector.anomalies(views)).containsExactly(big);
+    }
+
+    @Test
+    void aHugeAmountAmongEqualOnesStillStandsOut() {
+        for (int i = 0; i < 4; i++) {
+            add("Cuota Fija", "-100.00", TransactionType.UNCLASSIFIED);
+        }
+        UUID huge = add("Cuota Fija", "-5000.00", TransactionType.UNCLASSIFIED);
+
+        assertThat(AnomalyDetector.anomalies(views)).containsExactly(huge);
     }
 
     @Test

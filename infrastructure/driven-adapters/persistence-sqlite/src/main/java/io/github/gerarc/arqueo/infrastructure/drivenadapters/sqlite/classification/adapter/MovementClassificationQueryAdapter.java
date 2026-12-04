@@ -11,13 +11,10 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classificati
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.repository.MovementClassificationRepository;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
+
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 
 /** SQLite implementation of {@link MovementClassificationQueryPort}. One connection per call. */
 public final class MovementClassificationQueryAdapter implements MovementClassificationQueryPort {

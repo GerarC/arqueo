@@ -1,8 +1,9 @@
 package io.github.gerarc.arqueo.uikit.util.async;
 
+import javafx.application.Platform;
+
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import javafx.application.Platform;
 
 /** Runs work off the FX thread and delivers its outcome on it. */
 public final class FxTasks {

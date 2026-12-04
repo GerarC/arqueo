@@ -1,20 +1,10 @@
 package io.github.gerarc.arqueo.application.tax.utils;
 
-import io.github.gerarc.arqueo.domain.tax.model.SimulationLine;
-import io.github.gerarc.arqueo.domain.tax.model.Depuration;
-import io.github.gerarc.arqueo.domain.tax.model.TaxEntry;
-import io.github.gerarc.arqueo.domain.tax.model.TaxEntryBlock;
-import io.github.gerarc.arqueo.domain.tax.model.TaxIncomeReport;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameterKey;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
-import io.github.gerarc.arqueo.domain.tax.model.TaxWarning;
+import io.github.gerarc.arqueo.domain.tax.model.*;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Depuration of the general cédula for an employee: labor income net of the mandatory contributions, plus capital

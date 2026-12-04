@@ -1,15 +1,11 @@
 package io.github.gerarc.arqueo.tools.fixtures;
 
-import static io.github.gerarc.arqueo.tools.fixtures.utils.constants.FixtureAnonymizerConstants.COMPACT_DATE;
-import static io.github.gerarc.arqueo.tools.fixtures.utils.constants.FixtureAnonymizerConstants.EMAIL;
-import static io.github.gerarc.arqueo.tools.fixtures.utils.constants.FixtureAnonymizerConstants.FAKE_EMAIL;
-import static io.github.gerarc.arqueo.tools.fixtures.utils.constants.FixtureAnonymizerConstants.LONG_DIGITS;
-
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
 import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
 import io.github.gerarc.arqueo.tools.fixtures.model.Replacement;
 import io.github.gerarc.arqueo.tools.fixtures.model.Result;
+
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -19,6 +15,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import static io.github.gerarc.arqueo.tools.fixtures.utils.constants.FixtureAnonymizerConstants.*;
 
 /**
  * Replaces personal data in an extraction so it can be inspected or shared locally. Rules, in order:

@@ -9,4 +9,12 @@ public final class LineChartViewConstants {
     }
 
     public static final double TOOLTIP_OFFSET = 14;
+
+    /** With more lines than this the tooltip names only the line nearest to the pointer. */
+    public static final int MAX_ROWS_IN_TOOLTIP = 3;
+
+    /** With more lines than this the legend moves from above the chart to a scrolling column beside it. */
+    public static final int MANY_SERIES = 4;
+
+    public static final double LEGEND_SIDE_WIDTH = 240;
 }

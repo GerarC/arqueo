@@ -1,11 +1,11 @@
 package io.github.gerarc.arqueo.domain.importing.utils;
 
-import static io.github.gerarc.arqueo.domain.importing.utils.constants.FailureParamsConstants.DRIVE_PATH;
-import static io.github.gerarc.arqueo.domain.importing.utils.constants.FailureParamsConstants.FILE_KEYS;
-
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
+
+import static io.github.gerarc.arqueo.domain.importing.utils.constants.FailureParamsConstants.DRIVE_PATH;
+import static io.github.gerarc.arqueo.domain.importing.utils.constants.FailureParamsConstants.FILE_KEYS;
 
 /**
  * Removes from failure parameters anything that identifies a file on the user's disk, so it is never

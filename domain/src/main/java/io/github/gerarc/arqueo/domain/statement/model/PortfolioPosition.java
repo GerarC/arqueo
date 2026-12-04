@@ -1,13 +1,14 @@
 package io.github.gerarc.arqueo.domain.statement.model;
 
-import static io.github.gerarc.arqueo.domain.statement.utils.constants.PortfolioPositionConstants.MAX_LABEL_LENGTH;
-
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Objects;
 import java.util.Optional;
+
+import static io.github.gerarc.arqueo.domain.statement.utils.constants.PortfolioPositionConstants.MAX_LABEL_LENGTH;
 
 /**
  * One position held at the date of a portfolio snapshot: a cash account, a share or a fund holding.

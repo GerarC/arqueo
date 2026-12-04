@@ -3,6 +3,7 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.account.map
 import io.github.gerarc.arqueo.domain.account.model.AccountSummary;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.mapper.StatementMapper;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.AccountRow;
+
 import java.util.Optional;
 import java.util.UUID;
 

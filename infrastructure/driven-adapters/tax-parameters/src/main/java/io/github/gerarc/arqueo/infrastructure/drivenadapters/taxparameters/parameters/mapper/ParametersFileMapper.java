@@ -1,25 +1,15 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.taxparameters.parameters.mapper;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.taxparameters.parameters.utils.constants.ParametersFileMapperConstants.BRACKET;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.taxparameters.parameters.utils.constants.ParametersFileMapperConstants.TRM;
+import io.github.gerarc.arqueo.domain.tax.model.*;
 
-import io.github.gerarc.arqueo.domain.tax.model.ParameterStatus;
-import io.github.gerarc.arqueo.domain.tax.model.TaxBracket;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameter;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameterKey;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.StringReader;
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.Currency;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Properties;
-import java.util.TreeMap;
+import java.util.*;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.taxparameters.parameters.utils.constants.ParametersFileMapperConstants.BRACKET;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.taxparameters.parameters.utils.constants.ParametersFileMapperConstants.TRM;
 
 /**
  * Reads and writes the text of a year's parameters file: {@code key=value} lines, each numeric key followed by

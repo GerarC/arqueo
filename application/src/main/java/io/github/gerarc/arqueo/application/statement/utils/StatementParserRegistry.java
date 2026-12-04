@@ -5,6 +5,7 @@ import io.github.gerarc.arqueo.domain.statement.exception.AmbiguousStatementExce
 import io.github.gerarc.arqueo.domain.statement.exception.UnsupportedStatementException;
 import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;

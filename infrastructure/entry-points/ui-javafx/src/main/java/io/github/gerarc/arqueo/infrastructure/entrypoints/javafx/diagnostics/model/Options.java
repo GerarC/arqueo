@@ -1,9 +1,9 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.model;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.utils.constants.PdfExtractionDiagnosticConstants.DEFAULT_Y_TOLERANCE;
-
 import java.nio.file.Path;
 import java.util.Locale;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.utils.constants.PdfExtractionDiagnosticConstants.DEFAULT_Y_TOLERANCE;
 
 public record Options(Path file, Integer page, boolean summary, boolean mask, double yTolerance, Path out) {
 

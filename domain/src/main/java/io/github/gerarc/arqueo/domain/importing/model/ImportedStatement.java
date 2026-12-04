@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.domain.importing.model;
 
 import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
 import io.github.gerarc.arqueo.domain.statement.model.Statement;
+
 import java.util.List;
 import java.util.Objects;
 

@@ -1,8 +1,9 @@
 package io.github.gerarc.arqueo.uikit.theme;
 
-import java.util.Objects;
 import javafx.application.Application;
 import javafx.scene.Scene;
+
+import java.util.Objects;
 
 /** Entry point of the look: delegates to the {@link ThemeManager} with its current variant. */
 public final class Theme {

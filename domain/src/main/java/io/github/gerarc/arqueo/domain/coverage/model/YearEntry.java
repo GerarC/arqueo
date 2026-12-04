@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.coverage.model;
 
 import io.github.gerarc.arqueo.domain.account.model.AccountSummary;
+
 import java.util.List;
 
 /**

@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.utils.constants.ChainedPdfPasswordProviderConstants.ENVIRONMENT_VARIABLE;
-
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.utils.helpers.PasswordPrompter;
 
@@ -11,6 +9,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.utils.constants.ChainedPdfPasswordProviderConstants.ENVIRONMENT_VARIABLE;
 
 /**
  * Resolves PDF passwords in this order (ADR 0011): passwords that already worked in this session,

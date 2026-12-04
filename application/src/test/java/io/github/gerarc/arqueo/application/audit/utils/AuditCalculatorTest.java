@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.application.audit.utils;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
@@ -17,11 +15,14 @@ import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
+import org.junit.jupiter.api.Test;
+
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class AuditCalculatorTest {
 
@@ -42,6 +43,14 @@ class AuditCalculatorTest {
                 Optional.of(new SourcedMoney(Money.of("1000.00", "COP"), new SourceRef(sha, 1, 1))),
                 new SourcedMoney(Money.of("1070.00", "COP"), new SourceRef(sha, 1, 2)),
                 ReconciliationStatus.RECONCILED);
+    }
+
+    private static StatementLine describedLine(StatementOverview statement, int row, String movementKey,
+            String description) {
+        return new StatementLine(statement.statementId(), statement.documentId(), statement.sha256(),
+                statement.period().from(), row, FactIds.movement(SAVINGS_ID, movementKey), statement.accountId(),
+                d(10), Money.of("-40.00", "COP"), description, Optional.empty(),
+                new SourceRef(statement.sha256(), 1, row));
     }
 
     /** A line of a statement; the movement key identifies the movement, a null balance means none is printed. */
@@ -110,6 +119,15 @@ class AuditCalculatorTest {
         assertThat(groups.getFirst().count()).isEqualTo(2);
         assertThat(groups.getFirst().date()).isEqualTo(d(10));
         assertThat(groups.getFirst().amount().amount()).isEqualByComparingTo("-40.00");
+    }
+
+    @Test
+    void duplicatesDoNotGroupDifferentMerchantsThatChargeTheSameAmountTheSameDay() {
+        StatementOverview statement = statement("sha-merchants", d(1), d(31));
+        List<StatementLine> lines = List.of(describedLine(statement, 1, "a", "BAKERY NORTH"),
+                describedLine(statement, 2, "b", "PHARMACY SOUTH"));
+
+        assertThat(AuditCalculator.duplicates(lines, JANUARY)).isEmpty();
     }
 
     @Test

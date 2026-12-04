@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.movement.model;
 
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;

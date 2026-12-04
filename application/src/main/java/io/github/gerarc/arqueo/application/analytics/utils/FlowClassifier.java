@@ -17,7 +17,8 @@ public final class FlowClassifier {
             case INTERNAL_TRANSFER, CARD_PAYMENT -> FlowKind.INTERNAL;
             case FUND_DEPOSIT, FUND_WITHDRAWAL -> FlowKind.INVESTMENT;
             case PAYROLL_INCOME -> FlowKind.INCOME;
-            case WITHHOLDING_TAX, FINANCIAL_TRANSACTION_TAX, MANAGEMENT_FEE, COMMISSION, CARD_INTEREST ->
+            // A card refund comes back as a positive amount but it is a smaller expense, never income.
+            case WITHHOLDING_TAX, FINANCIAL_TRANSACTION_TAX, MANAGEMENT_FEE, COMMISSION, CARD_INTEREST, CARD_REFUND ->
                     FlowKind.EXPENSE;
             // INTEREST and everything else follow the sign; a zero amount counts as an expense (adds nothing).
             default -> row.amount().signum() > 0 ? FlowKind.INCOME : FlowKind.EXPENSE;

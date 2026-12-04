@@ -1,14 +1,15 @@
 package io.github.gerarc.arqueo.application.analytics.utils;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+import org.junit.jupiter.api.Test;
+
 import java.time.LocalDate;
 import java.util.UUID;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class FlowClassifierTest {
 
@@ -36,6 +37,11 @@ class FlowClassifierTest {
                 .isEqualTo(FlowKind.INVESTMENT);
         assertThat(FlowClassifier.classify(row("400", TransactionType.FUND_WITHDRAWAL, false)))
                 .isEqualTo(FlowKind.INVESTMENT);
+    }
+
+    @Test
+    void aCardRefundIsNeverIncomeEvenThoughItsAmountIsPositive() {
+        assertThat(FlowClassifier.classify(row("5", TransactionType.CARD_REFUND, false))).isEqualTo(FlowKind.EXPENSE);
     }
 
     @Test

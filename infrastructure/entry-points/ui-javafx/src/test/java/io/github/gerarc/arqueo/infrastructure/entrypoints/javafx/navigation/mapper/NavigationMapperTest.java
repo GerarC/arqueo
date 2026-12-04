@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.mapper;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.AccountSummary;
@@ -17,10 +15,13 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.mode
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavigationVm;
 import io.github.gerarc.arqueo.uikit.component.organism.model.RowContent;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
+import org.junit.jupiter.api.Test;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /** Invented accounts only: the institutions are made up and the numbers are placeholders. */
 class NavigationMapperTest {

@@ -1,19 +1,20 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.audit.repository;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.audit.utils.constants.AuditReaderConstants.FLAGGED_COLUMNS;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.audit.utils.constants.AuditReaderConstants.LIVE_SOURCE;
-
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.audit.row.AuditDocumentRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.audit.row.AuditIssueRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.audit.row.FlaggedRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.utils.constants.EffectiveClassificationConstants;
+
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.audit.utils.constants.AuditReaderConstants.FLAGGED_COLUMNS;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.audit.utils.constants.AuditReaderConstants.LIVE_SOURCE;
 
 /** SQL of the audit reads. */
 public final class AuditReader {

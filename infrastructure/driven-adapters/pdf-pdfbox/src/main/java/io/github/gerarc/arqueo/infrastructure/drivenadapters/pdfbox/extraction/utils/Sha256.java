@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.utils;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.utils.constants.Sha256Constants.BUFFER_SIZE;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -9,6 +7,8 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.utils.constants.Sha256Constants.BUFFER_SIZE;
 
 /** Computes the SHA-256 of a file's bytes as lowercase hexadecimal. */
 public final class Sha256 {

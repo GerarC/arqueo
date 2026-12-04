@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
-import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.FramedWindowConstants.BAR_HEIGHT;
-
 import io.github.gerarc.arqueo.uikit.component.molecule.WindowControls;
 import io.github.gerarc.arqueo.uikit.component.organism.model.FramedWindowTexts;
 import io.github.gerarc.arqueo.uikit.util.window.WindowChrome;
@@ -14,6 +12,8 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
+
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.FramedWindowConstants.BAR_HEIGHT;
 
 /**
  * Gives a secondary window the same frame as the main one: no native title bar, a bar of its own with the title and

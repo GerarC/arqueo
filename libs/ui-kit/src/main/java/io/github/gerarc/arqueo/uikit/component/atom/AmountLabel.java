@@ -1,11 +1,12 @@
 package io.github.gerarc.arqueo.uikit.component.atom;
 
-import java.math.BigDecimal;
-import java.util.Objects;
-import java.util.function.Function;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.scene.control.Label;
+
+import java.math.BigDecimal;
+import java.util.Objects;
+import java.util.function.Function;
 
 /**
  * Shows an amount with a caller-supplied formatter and marks it with the style class {@code uk-positive},

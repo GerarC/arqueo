@@ -6,13 +6,10 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.account.mapp
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.account.repository.AccountRepository;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
+
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 /** SQLite implementation of {@link AccountQueryPort}. One connection per call. */
 public final class AccountQueryAdapter implements AccountQueryPort {

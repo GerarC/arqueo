@@ -6,6 +6,7 @@ import io.github.gerarc.arqueo.domain.analytics.spi.AnalyticsQueryPort;
 import io.github.gerarc.arqueo.domain.profile.api.GetFinancialProfileServicePort;
 import io.github.gerarc.arqueo.domain.profile.model.FinancialProfile;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
+
 import java.util.Objects;
 
 /** Builds the financial profile of one currency and range from the live movements and the statement balances. */

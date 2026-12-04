@@ -1,17 +1,14 @@
 package io.github.gerarc.arqueo.application.tax.usecase;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.application.tax.utils.constants.GetTaxReportUseCaseConstants;
 import io.github.gerarc.arqueo.domain.tax.exception.MissingTaxParametersException;
-import io.github.gerarc.arqueo.domain.tax.model.EquityReport;
-import io.github.gerarc.arqueo.domain.tax.model.TaxIncomeReport;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
-import io.github.gerarc.arqueo.domain.tax.model.TaxReport;
-import io.github.gerarc.arqueo.domain.tax.model.TaxReportQuery;
+import io.github.gerarc.arqueo.domain.tax.model.*;
+import org.junit.jupiter.api.Test;
+
 import java.math.BigDecimal;
 import java.util.List;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class GetTaxReportUseCaseTest {
 

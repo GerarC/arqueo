@@ -1,8 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
 import io.github.gerarc.arqueo.domain.extraction.model.TextLine;
@@ -12,13 +9,12 @@ import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementParseException;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementReconciliationException;
-import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
-import io.github.gerarc.arqueo.domain.statement.model.Check;
-import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
-import io.github.gerarc.arqueo.domain.statement.model.Statement;
-import io.github.gerarc.arqueo.domain.statement.model.Transaction;
-import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+import io.github.gerarc.arqueo.domain.statement.model.*;
 import io.github.gerarc.arqueo.tools.fixtures.FixtureJson;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.json.JsonMapper;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
@@ -27,9 +23,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
-import tools.jackson.databind.json.JsonMapper;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Runs the parser on a SYNTHETIC fixture (invented names, account and amounts, same layout as the real
@@ -280,6 +276,21 @@ class BancolombiaSavingsParserTest {
         ExtractedDocument broken = addWord(fixture, row.page(), new TextWord("123", 280.0, y, 14.4, 8.0));
 
         assertParseFailure(broken, "statement.parse.unexpectedWordInBranchZone");
+    }
+
+    @Test
+    void acceptsADescriptionThatRunsOnIntoTheBranchColumn() {
+        ExpectedTransaction row = expected.transactions().get(3);
+        double y = yOfLine(fixture, row.page(), row.line());
+        ExtractedDocument longer = fixture;
+        for (double x : new double[] {200.0, 222.0, 244.0, 266.0}) {
+            longer = addWord(longer, row.page(), new TextWord("RUNON", x, y, 18.0, 8.0));
+        }
+
+        AccountStatement statement = (AccountStatement) single(parser.parse(longer));
+
+        assertThat(statement.transactions()).anySatisfy(transaction ->
+                assertThat(transaction.description()).endsWith("RUNON RUNON RUNON RUNON"));
     }
 
     @Test

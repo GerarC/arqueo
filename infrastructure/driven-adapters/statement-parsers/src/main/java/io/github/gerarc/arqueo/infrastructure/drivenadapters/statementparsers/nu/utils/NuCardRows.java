@@ -1,34 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.COLUMNS;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.COLUMN_MARGIN;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.COL_DESCRIPTION;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.COL_INSTALLMENTS;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.COL_INTEREST;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.COL_MONTH_VALUE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.COL_REMAINING;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.COL_TOTAL;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.COL_VALUE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.COP;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.DAY;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.DAY_X_MAX;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.EMPTY_CELL;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.FOOTER_Y;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.HEADER;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.INSTALLMENT;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.KEY_CAPITAL;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.KEY_COMPANY;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.KEY_FEE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.KEY_FEES;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.KEY_INTEREST;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.KEY_MINIMUM_PAYMENT;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.KEY_PAYMENT;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.KEY_SECOND_HEADER;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.PAGE_COUNTER;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.RATE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.SUB_LINE_MARK;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.YEAR;
-
 import io.github.gerarc.arqueo.domain.extraction.model.NumberedLine;
 import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
 import io.github.gerarc.arqueo.domain.extraction.utils.DocumentLines;
@@ -38,16 +9,15 @@ import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementParseException;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.model.Kind;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.model.NuCardRowsRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.model.Parsed;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.model.Sign;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.model.Table;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.model.*;
+
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardRowsConstants.*;
 
 /**
  * Reads the movements table of a Nu Colombia credit card statement (second page). The columns are left-aligned

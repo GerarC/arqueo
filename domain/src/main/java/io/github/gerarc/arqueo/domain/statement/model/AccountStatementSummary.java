@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.statement.model;
 
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
+
 import java.util.Objects;
 import java.util.Optional;
 

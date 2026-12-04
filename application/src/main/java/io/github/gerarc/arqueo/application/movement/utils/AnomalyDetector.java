@@ -1,30 +1,26 @@
 package io.github.gerarc.arqueo.application.movement.utils;
 
-import static io.github.gerarc.arqueo.application.movement.utils.constants.AnomalyDetectorConstants.MIN_SAMPLES;
-import static io.github.gerarc.arqueo.application.movement.utils.constants.AnomalyDetectorConstants.SIGMAS;
-
 import io.github.gerarc.arqueo.application.movement.model.Threshold;
 import io.github.gerarc.arqueo.domain.movement.model.MovementView;
 import io.github.gerarc.arqueo.domain.shared.utils.DescriptionKey;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+
+import java.util.*;
+
+import static io.github.gerarc.arqueo.application.movement.utils.constants.AnomalyDetectorConstants.*;
 
 /**
  * Finds the movements whose amount is unusually large for their kind (ADR 0027). Pure.
  *
- * <p>An amount is an anomaly when its absolute value is above the mean plus SIGMAS standard deviations of
+ * <p>An amount is an anomaly when its absolute value is above the median plus ROBUST_LIMIT robust deviations of
  * the absolute amounts of its group: the movements with the same description key (digits ignored), direction and
- * currency. A group needs at least MIN_SAMPLES movements and some spread. A movement whose description
+ * currency. The robust deviation is the median absolute deviation (so one huge amount cannot hide itself by
+ * inflating the spread, as it does with the mean and the standard deviation); when more than half of the amounts are
+ * equal and that deviation is zero, the mean absolute deviation is used instead. A group needs at least MIN_SAMPLES
+ * movements and some spread. A movement whose description
  * group is too small or has no spread is compared with its type group instead (same type, direction and currency),
  * unless its type is still {@code UNCLASSIFIED}. The detector only knows the movements it is given, so a short range
- * has less to compare with. Note that with the population standard deviation no value of a group of five or fewer can
- * be more than two deviations above the mean, so in practice a group needs six movements before it flags anything.
+ * has less to compare with.
  */
 public final class AnomalyDetector {
 
@@ -74,16 +70,19 @@ public final class AnomalyDetector {
             return null;
         }
         double[] amounts = group.stream().mapToDouble(view -> view.amount().amount().abs().doubleValue()).toArray();
-        double mean = 0;
-        for (double amount : amounts) {
-            mean += amount;
+        double median = median(amounts);
+        double[] distances = Arrays.stream(amounts).map(amount -> Math.abs(amount - median)).toArray();
+        double deviation = median(distances) * MAD_SCALE;
+        if (deviation == 0) {
+            deviation = Arrays.stream(distances).average().orElse(0) * MEAN_DEVIATION_SCALE;
         }
-        mean /= amounts.length;
-        double variance = 0;
-        for (double amount : amounts) {
-            variance += (amount - mean) * (amount - mean);
-        }
-        double deviation = Math.sqrt(variance / amounts.length);
-        return deviation == 0 ? null : new Threshold(mean + SIGMAS * deviation);
+        return deviation == 0 ? null : new Threshold(median + ROBUST_LIMIT * deviation);
+    }
+
+    private static double median(double[] values) {
+        double[] sorted = values.clone();
+        Arrays.sort(sorted);
+        int middle = sorted.length / 2;
+        return sorted.length % 2 == 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
     }
 }

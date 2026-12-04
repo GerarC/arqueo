@@ -1,16 +1,13 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
 import io.github.gerarc.arqueo.uikit.component.organism.model.SecretPromptDialogTexts;
-import java.util.Optional;
-import java.util.function.Supplier;
 import javafx.geometry.Insets;
-import javafx.scene.control.ButtonBar;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.Dialog;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
+import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
+
+import java.util.Optional;
+import java.util.function.Supplier;
 
 /**
  * A dialog that asks for a secret (a password). The field is cleared once its content was read, and nothing is

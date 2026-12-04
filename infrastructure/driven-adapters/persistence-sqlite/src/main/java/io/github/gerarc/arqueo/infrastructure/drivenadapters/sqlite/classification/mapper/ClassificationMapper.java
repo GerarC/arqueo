@@ -1,22 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.mapper;
 
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
-import io.github.gerarc.arqueo.domain.classification.model.Category;
-import io.github.gerarc.arqueo.domain.classification.model.CategoryKind;
-import io.github.gerarc.arqueo.domain.classification.model.ClassificationCandidate;
-import io.github.gerarc.arqueo.domain.classification.model.ClassificationOrigin;
-import io.github.gerarc.arqueo.domain.classification.model.ClassificationRule;
-import io.github.gerarc.arqueo.domain.classification.model.MatchMode;
-import io.github.gerarc.arqueo.domain.classification.model.MovementClassification;
-import io.github.gerarc.arqueo.domain.classification.model.RuleSign;
-import io.github.gerarc.arqueo.domain.classification.model.UnclassifiedMovement;
+import io.github.gerarc.arqueo.domain.classification.model.*;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.model.CandidateRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.model.CategoryRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.model.RuleClassificationRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.model.RuleRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.model.UnclassifiedRow;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.model.*;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Currency;

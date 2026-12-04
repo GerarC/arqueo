@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.application.account.usecase;
 
-import static io.github.gerarc.arqueo.application.account.utils.constants.UpdateAccountAliasUseCaseConstants.MAX_ALIAS_LENGTH;
-
 import io.github.gerarc.arqueo.domain.account.api.UpdateAccountAliasServicePort;
 import io.github.gerarc.arqueo.domain.account.exception.AccountNotFoundException;
 import io.github.gerarc.arqueo.domain.account.exception.InvalidAliasException;
@@ -10,10 +8,13 @@ import io.github.gerarc.arqueo.domain.account.model.UpdateAccountAliasCommand;
 import io.github.gerarc.arqueo.domain.account.spi.AccountCommandPort;
 import io.github.gerarc.arqueo.domain.account.spi.AccountQueryPort;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
+
 import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+
+import static io.github.gerarc.arqueo.application.account.utils.constants.UpdateAccountAliasUseCaseConstants.MAX_ALIAS_LENGTH;
 
 /** Sets or removes the alias of an account after normalising and validating it. */
 public final class UpdateAccountAliasUseCase implements UpdateAccountAliasServicePort {

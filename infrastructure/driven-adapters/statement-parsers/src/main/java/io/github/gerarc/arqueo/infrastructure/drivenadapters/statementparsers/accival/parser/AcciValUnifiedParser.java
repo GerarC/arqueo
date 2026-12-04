@@ -1,14 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.parser;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValUnifiedParserConstants.DETECTION_KEYS;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValUnifiedParserConstants.KEY_FUND_TITLE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValUnifiedParserConstants.KEY_NEW_BALANCE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValUnifiedParserConstants.NET_YIELD_DESCRIPTION;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValUnifiedParserConstants.PARSER_ID;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValUnifiedParserConstants.UNIT_TOLERANCE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValUnifiedParserConstants.VALUE_MIN_TOLERANCE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValUnifiedParserConstants.VALUE_RELATIVE_TOLERANCE;
-
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.model.NumberedLine;
 import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
@@ -19,13 +10,7 @@ import io.github.gerarc.arqueo.domain.shared.model.SourcedDecimal;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementParseException;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementReconciliationException;
-import io.github.gerarc.arqueo.domain.statement.model.Check;
-import io.github.gerarc.arqueo.domain.statement.model.FundFigure;
-import io.github.gerarc.arqueo.domain.statement.model.FundStatement;
-import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
-import io.github.gerarc.arqueo.domain.statement.model.Statement;
-import io.github.gerarc.arqueo.domain.statement.model.Transaction;
-import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+import io.github.gerarc.arqueo.domain.statement.model.*;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.model.Concept;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.model.Fund;
@@ -34,12 +19,11 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.ac
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.AcciYValFundPage;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.AcciYValPortfolioPages;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants;
+
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValUnifiedParserConstants.*;
 
 /**
  * Strategy for the unified investment statement of Acciones y Valores (Trii platform). In this batch it reads only

@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.account.spi;
 
 import io.github.gerarc.arqueo.domain.account.model.AccountSummary;
+
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;

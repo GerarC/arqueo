@@ -2,11 +2,12 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification
 
 import io.github.gerarc.arqueo.domain.classification.api.ClassifyMovementServicePort;
 import io.github.gerarc.arqueo.domain.classification.model.ClassifyMovementCommand;
-import java.util.UUID;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
+
 import java.util.Objects;
+import java.util.UUID;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 

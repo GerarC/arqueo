@@ -7,6 +7,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.model.U
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmodel.AliasUpdatedVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
+
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;

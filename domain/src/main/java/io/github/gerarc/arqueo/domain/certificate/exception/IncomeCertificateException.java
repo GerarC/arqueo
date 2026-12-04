@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.certificate.exception;
 
 import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
+
 import java.util.Map;
 
 /** A certificate cannot be read or its figures do not add up. The code says why; the UI translates it. */

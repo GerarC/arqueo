@@ -1,10 +1,10 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.utils.constants.MessagesConstants.BUNDLE_BASE_NAME;
-
 import java.text.MessageFormat;
 import java.util.Optional;
 import java.util.ResourceBundle;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.utils.constants.MessagesConstants.BUNDLE_BASE_NAME;
 
 /**
  * Looks up user-visible texts in the {@code messages_<lang>.properties} bundles (UTF-8).

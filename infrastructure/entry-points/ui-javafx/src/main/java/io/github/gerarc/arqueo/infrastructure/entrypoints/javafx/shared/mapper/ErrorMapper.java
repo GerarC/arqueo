@@ -1,10 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.constants.ErrorMapperConstants.UNEXPECTED_CODE;
-
 import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
+
 import java.util.Map;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.constants.ErrorMapperConstants.UNEXPECTED_CODE;
 
 /** Turns whatever a use case threw into an {@link ErrorVm}; domain errors keep their own code and parameters. */
 public final class ErrorMapper {

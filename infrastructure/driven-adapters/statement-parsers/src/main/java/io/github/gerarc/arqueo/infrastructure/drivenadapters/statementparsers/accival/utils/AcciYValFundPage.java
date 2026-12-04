@@ -1,46 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.ACCOUNT_NUMBER;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.AMOUNTS_MIN_X;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.AMOUNTS_PER_ROW;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.CODE_ADDITION;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.CODE_MIN_X;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.CODE_OPENING;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.CODE_WITHDRAWAL;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.CODE_WITHHOLDING;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.CONCEPT_LABELS;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.CONCEPT_MAX_X;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.CONCEPT_WORDS;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.COP;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.DATE_MAX_X;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.FIELD_KEY;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.INSTITUTION;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.KEY_ACCOUNT;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.KEY_CONCEPT_HEADER;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.KEY_FEE_A;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.KEY_FEE_B;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.KEY_FROM;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.KEY_MOVEMENTS_HEADER;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.KEY_PESOS_HEADER;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.KEY_RETURN;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.KEY_TO;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.KEY_UNITS_HEADER;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.KEY_UNIT_VALUE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.LEFT_MAX_X;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.MONTHS;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.NEGATIVE_PESOS;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.NUMBER;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.PERCENT;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.PERIOD_DATE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.PESOS;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.RETURN_MAX_X;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.ROW_DATE;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.ROW_FORMAT;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.SIGNED_NUMBER;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.UNIT_VALUE_MIN_X;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.VALUE_LINE_REACH;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.WHOLE;
-
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.extraction.model.NumberedLine;
@@ -56,17 +15,16 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.ac
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.model.Fund;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.model.Kind;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.model.Row;
+
 import java.math.BigDecimal;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.stream.Stream;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants.AcciValFundPageConstants.*;
 
 /**
  * Reads the lines of one "Extracto Fondos" page of the Acciones y Valores unified statement: the header values, the

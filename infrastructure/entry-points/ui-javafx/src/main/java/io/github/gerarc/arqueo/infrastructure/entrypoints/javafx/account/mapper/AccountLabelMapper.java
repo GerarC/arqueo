@@ -5,6 +5,7 @@ import io.github.gerarc.arqueo.domain.account.model.AccountSummary;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmodel.AccountRef;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+
 import java.util.Optional;
 
 /**
@@ -23,6 +24,22 @@ public final class AccountLabelMapper {
 
     public String label(Optional<String> alias, Account account) {
         return alias.filter(text -> !text.isBlank()).orElseGet(() -> labels.account(account));
+    }
+
+    /**
+     * The alias proposed for an account that has none: {@code [Bancol] Savings}, or with the last digits for the
+     * products that come in several ({@code [Bancol] Credit card *1234}). The statements do not print the card brand.
+     */
+    public String suggestedAlias(Account account) {
+        String code = account.institution().code();
+        String institution = messages.find("institution.short." + code).orElseGet(() -> labels.institution(code));
+        String key = switch (account.kind()) {
+            case SAVINGS -> "alias.suggested.savings";
+            case CREDIT_CARD -> "alias.suggested.creditCard";
+            case INVESTMENT_FUND -> "alias.suggested.fund";
+            case BROKERAGE -> "alias.suggested.brokerage";
+        };
+        return messages.get(key, institution, account.last4());
     }
 
     public String tooltip(Optional<String> alias, Account account) {

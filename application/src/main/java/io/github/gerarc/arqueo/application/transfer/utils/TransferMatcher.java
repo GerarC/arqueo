@@ -1,17 +1,12 @@
 package io.github.gerarc.arqueo.application.transfer.utils;
 
-import static io.github.gerarc.arqueo.application.transfer.utils.constants.TransferMatcherConstants.ORDER;
-
 import io.github.gerarc.arqueo.application.transfer.model.Group;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferCandidate;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferPair;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+
+import java.util.*;
+
+import static io.github.gerarc.arqueo.application.transfer.utils.constants.TransferMatcherConstants.ORDER;
 
 /**
  * Pairs movements that are the two sides of an internal transfer: same currency, same booking date, same

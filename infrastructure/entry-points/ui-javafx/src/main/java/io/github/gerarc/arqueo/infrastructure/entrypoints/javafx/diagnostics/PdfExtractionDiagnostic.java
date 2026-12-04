@@ -9,6 +9,7 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.a
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter.ChainedPdfPasswordProvider;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.utils.helpers.ConsolePasswordPrompter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.model.Options;
+
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;

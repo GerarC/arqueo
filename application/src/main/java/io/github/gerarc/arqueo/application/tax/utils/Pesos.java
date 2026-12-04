@@ -1,11 +1,12 @@
 package io.github.gerarc.arqueo.application.tax.utils;
 
-import static io.github.gerarc.arqueo.application.tax.utils.constants.PesosConstants.COP;
-
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
+
 import java.math.BigDecimal;
 import java.util.Optional;
+
+import static io.github.gerarc.arqueo.application.tax.utils.constants.PesosConstants.COP;
 
 /** Converts an amount to pesos: pesos as they are, a foreign currency at the TRM of 31 December. */
 public final class Pesos {

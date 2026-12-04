@@ -3,6 +3,7 @@ package io.github.gerarc.arqueo.domain.statement.utils;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
 import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
