@@ -10,11 +10,7 @@ import io.github.gerarc.arqueo.domain.account.spi.AccountQueryPort;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
 
 import java.time.Instant;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * Links an account to the account it continues, or removes the link, after validating it.

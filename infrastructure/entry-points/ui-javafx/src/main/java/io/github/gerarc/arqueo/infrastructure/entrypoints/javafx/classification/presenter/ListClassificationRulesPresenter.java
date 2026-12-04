@@ -2,10 +2,11 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification
 
 import io.github.gerarc.arqueo.domain.classification.api.ListClassificationRulesServicePort;
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationRule;
-import java.util.List;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
+
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;

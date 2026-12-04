@@ -1,8 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.controller;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.utils.constants.SettingsControllerConstants.CONTROL_WIDTH;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.utils.constants.SettingsControllerConstants.GAP;
-
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.ThemePreference;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
@@ -10,15 +7,15 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedL
 import io.github.gerarc.arqueo.uikit.component.molecule.Card;
 import io.github.gerarc.arqueo.uikit.theme.ThemeManager;
 import io.github.gerarc.arqueo.uikit.theme.ThemeVariant;
-import java.util.function.Consumer;
 import javafx.beans.property.BooleanProperty;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.ToggleButton;
+import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
+
+import java.util.function.Consumer;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.utils.constants.SettingsControllerConstants.CONTROL_WIDTH;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.utils.constants.SettingsControllerConstants.GAP;
 
 /**
  * The Settings view: the colour theme, the language of the window, the privacy mode and the list of keyboard shortcuts.

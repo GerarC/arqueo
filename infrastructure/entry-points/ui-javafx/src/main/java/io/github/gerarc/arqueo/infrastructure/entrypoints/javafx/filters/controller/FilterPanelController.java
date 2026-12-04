@@ -1,10 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.utils.constants.FilterPanelControllerConstants.MIN_WIDTH;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.utils.constants.FilterPanelControllerConstants.PICKER_WIDTH;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.utils.constants.FilterPanelControllerConstants.SHORTCUTS;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.utils.constants.FilterPanelControllerConstants.WIDTH;
-
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.DashboardFilter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.RangeKind;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
@@ -13,7 +8,6 @@ import io.github.gerarc.arqueo.uikit.component.molecule.DateRangePicker;
 import io.github.gerarc.arqueo.uikit.component.molecule.SearchField;
 import io.github.gerarc.arqueo.uikit.component.molecule.SegmentedToggle;
 import io.github.gerarc.arqueo.uikit.util.icon.Icon;
-import java.util.Currency;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -24,6 +18,10 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
+
+import java.util.Currency;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.utils.constants.FilterPanelControllerConstants.*;
 
 /**
  * The right panel of the window: the global filters (currency, range, dates and search text) one under another, with a

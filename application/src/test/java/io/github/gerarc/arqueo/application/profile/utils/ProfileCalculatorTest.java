@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.application.profile.utils;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
@@ -17,13 +15,16 @@ import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+import org.junit.jupiter.api.Test;
+
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.Currency;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class ProfileCalculatorTest {
 

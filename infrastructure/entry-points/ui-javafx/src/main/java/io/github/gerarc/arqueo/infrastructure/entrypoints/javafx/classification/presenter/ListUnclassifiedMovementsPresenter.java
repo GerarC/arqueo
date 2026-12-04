@@ -1,16 +1,17 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.presenter;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.constants.ListUnclassifiedMovementsPresenterConstants.EVERYTHING;
-
 import io.github.gerarc.arqueo.domain.classification.api.ListUnclassifiedMovementsServicePort;
 import io.github.gerarc.arqueo.domain.classification.model.UnclassifiedMovement;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
+
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.constants.ListUnclassifiedMovementsPresenterConstants.EVERYTHING;
 
 /** Lists the movements without an effective type or category off the UI thread and reports the outcome to the caller. */
 public final class ListUnclassifiedMovementsPresenter {

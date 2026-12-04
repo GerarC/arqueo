@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.view
 
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.model.WeekdayVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.model.YearVm;
+
 import java.util.Currency;
 import java.util.List;
 

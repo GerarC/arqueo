@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.account.exception;
 
 import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
+
 import java.util.Map;
 
 /** The alias cannot be accepted: it is too long or contains control characters. */

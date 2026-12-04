@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.controller;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.utils.constants.MovementsControllerConstants.ALL_ACCOUNTS;
-
 import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmodel.AccountRef;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
@@ -20,27 +18,21 @@ import io.github.gerarc.arqueo.uikit.component.atom.Badge;
 import io.github.gerarc.arqueo.uikit.component.atom.CopyableText;
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.component.molecule.SegmentedToggle;
-import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
+import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
-import javafx.scene.layout.FlowPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.util.StringConverter;
+
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.utils.constants.MovementsControllerConstants.ALL_ACCOUNTS;
 
 /**
  * The movements table with its direction (and account) filter; the date range and the text come from the global

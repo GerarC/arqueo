@@ -1,22 +1,13 @@
 package io.github.gerarc.arqueo.application.movement.utils;
 
-import static io.github.gerarc.arqueo.application.movement.utils.constants.AnomalyDetectorConstants.MAD_SCALE;
-import static io.github.gerarc.arqueo.application.movement.utils.constants.AnomalyDetectorConstants.MEAN_DEVIATION_SCALE;
-import static io.github.gerarc.arqueo.application.movement.utils.constants.AnomalyDetectorConstants.MIN_SAMPLES;
-import static io.github.gerarc.arqueo.application.movement.utils.constants.AnomalyDetectorConstants.ROBUST_LIMIT;
-
 import io.github.gerarc.arqueo.application.movement.model.Threshold;
 import io.github.gerarc.arqueo.domain.movement.model.MovementView;
 import io.github.gerarc.arqueo.domain.shared.utils.DescriptionKey;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+
+import java.util.*;
+
+import static io.github.gerarc.arqueo.application.movement.utils.constants.AnomalyDetectorConstants.*;
 
 /**
  * Finds the movements whose amount is unusually large for their kind (ADR 0027). Pure.

@@ -2,14 +2,15 @@ package io.github.gerarc.arqueo.application.tax.usecase;
 
 import io.github.gerarc.arqueo.application.tax.utils.IncomeCalculator;
 import io.github.gerarc.arqueo.application.tax.utils.YearFlows;
+import io.github.gerarc.arqueo.domain.analytics.spi.AnalyticsQueryPort;
+import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
 import io.github.gerarc.arqueo.domain.tax.api.GetTaxIncomeReportServicePort;
-import io.github.gerarc.arqueo.domain.tax.model.TaxIncomeReport;
 import io.github.gerarc.arqueo.domain.tax.model.TaxEntry;
+import io.github.gerarc.arqueo.domain.tax.model.TaxIncomeReport;
 import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
 import io.github.gerarc.arqueo.domain.tax.spi.TaxEntryQueryPort;
 import io.github.gerarc.arqueo.domain.tax.spi.TaxParametersPort;
-import io.github.gerarc.arqueo.domain.analytics.spi.AnalyticsQueryPort;
-import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
+
 import java.util.List;
 import java.util.Objects;
 

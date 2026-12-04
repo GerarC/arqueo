@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.mapper;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.domain.movement.model.MovementList;
 import io.github.gerarc.arqueo.domain.movement.model.MovementView;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
@@ -12,13 +10,12 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.viewmodel.MovementRowVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.viewmodel.MovementsVm;
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
 import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+import java.util.*;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /** Invented movements: made-up descriptions, amounts and document hashes. */
 class MovementRowMapperTest {

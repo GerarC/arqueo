@@ -2,12 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n;
 
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
-import io.github.gerarc.arqueo.domain.importing.model.AlreadyImported;
-import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
-import io.github.gerarc.arqueo.domain.importing.model.Failed;
-import io.github.gerarc.arqueo.domain.importing.model.FileImportResult;
-import io.github.gerarc.arqueo.domain.importing.model.Imported;
-import io.github.gerarc.arqueo.domain.importing.model.Unsupported;
+import io.github.gerarc.arqueo.domain.importing.model.*;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;

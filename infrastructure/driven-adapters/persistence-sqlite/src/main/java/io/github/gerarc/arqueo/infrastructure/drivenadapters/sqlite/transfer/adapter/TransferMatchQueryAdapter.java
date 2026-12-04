@@ -10,17 +10,11 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.datab
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.mapper.TransferMapper;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.repository.TransferMatchRepository;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.row.ActiveMatchRow;
+
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.OptionalInt;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 /** SQLite implementation of {@link TransferMatchQueryPort}. One connection per call. */
 public final class TransferMatchQueryAdapter implements TransferMatchQueryPort {

@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.application.movement.utils;
 
 import io.github.gerarc.arqueo.domain.movement.model.MovementTotals;
 import io.github.gerarc.arqueo.domain.movement.model.MovementView;
+
 import java.util.Currency;
 import java.util.List;
 import java.util.Map;

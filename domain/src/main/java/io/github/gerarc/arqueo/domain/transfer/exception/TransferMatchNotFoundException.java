@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.transfer.exception;
 
 import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
+
 import java.util.Map;
 import java.util.UUID;
 

@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.application.audit.utils;
 
-import static io.github.gerarc.arqueo.application.audit.utils.constants.AuditCalculatorConstants.TOLERANCE;
-
 import io.github.gerarc.arqueo.domain.audit.model.BalanceJump;
 import io.github.gerarc.arqueo.domain.audit.model.DuplicateGroup;
 import io.github.gerarc.arqueo.domain.audit.model.StatementCheck;
@@ -12,16 +10,9 @@ import io.github.gerarc.arqueo.domain.shared.utils.DescriptionKey;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
+
+import static io.github.gerarc.arqueo.application.audit.utils.constants.AuditCalculatorConstants.TOLERANCE;
 
 /**
  * Pure checks over the stored statements and their lines.

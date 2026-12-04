@@ -1,17 +1,18 @@
 package io.github.gerarc.arqueo.application.transfer.usecase;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferCandidate;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferDetectionResult;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferMatchStatus;
 import io.github.gerarc.arqueo.domain.transfer.utils.constants.TransferMatchConstants;
+import org.junit.jupiter.api.Test;
+
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /** Invented data: made-up accounts, descriptions and amounts. */
 class DetectInternalTransfersUseCaseTest {

@@ -1,16 +1,17 @@
 package io.github.gerarc.arqueo.application.movement.utils;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.domain.movement.model.MovementTotals;
 import io.github.gerarc.arqueo.domain.movement.model.MovementView;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
+import org.junit.jupiter.api.Test;
+
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class MovementTotalsCalculatorTest {
 

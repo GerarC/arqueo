@@ -5,6 +5,7 @@ import io.github.gerarc.arqueo.domain.coverage.api.ListYearsServicePort;
 import io.github.gerarc.arqueo.domain.coverage.model.AccountYear;
 import io.github.gerarc.arqueo.domain.coverage.model.YearEntry;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
+
 import java.util.Comparator;
 import java.util.Currency;
 import java.util.List;

@@ -1,11 +1,8 @@
 package io.github.gerarc.arqueo.domain.coverage.model;
 
 import io.github.gerarc.arqueo.domain.account.model.Account;
-import java.util.Currency;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.UUID;
+
+import java.util.*;
 
 /**
  * What one ledger of an account (one currency) has for one calendar year. An account with statements in several

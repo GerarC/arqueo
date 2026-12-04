@@ -1,12 +1,13 @@
 package io.github.gerarc.arqueo.uikit.component.atom;
 
-import static io.github.gerarc.arqueo.uikit.component.atom.utils.constants.CopyIconButtonConstants.COPY_ICON;
-
 import io.github.gerarc.arqueo.uikit.util.clipboard.Clipboards;
-import java.util.function.Supplier;
 import javafx.scene.control.Button;
 import javafx.scene.control.Tooltip;
 import javafx.scene.shape.SVGPath;
+
+import java.util.function.Supplier;
+
+import static io.github.gerarc.arqueo.uikit.component.atom.utils.constants.CopyIconButtonConstants.COPY_ICON;
 
 /** A small icon-only button that copies a text to the clipboard. */
 public final class CopyIconButton extends Button {

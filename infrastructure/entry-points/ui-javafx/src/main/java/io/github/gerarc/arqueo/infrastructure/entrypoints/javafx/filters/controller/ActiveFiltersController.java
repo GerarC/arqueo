@@ -7,10 +7,11 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFor
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.uikit.component.molecule.Chip;
-import java.time.LocalDate;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.FlowPane;
+
+import java.time.LocalDate;
 
 /**
  * The strip under the top bar that lists what is narrowing the views (a range other than the default, a search text and

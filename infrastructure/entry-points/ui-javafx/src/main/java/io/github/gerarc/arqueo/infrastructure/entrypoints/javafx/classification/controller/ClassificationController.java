@@ -1,16 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.controller;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.constants.ClassificationControllerConstants.HEIGHT;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.constants.ClassificationControllerConstants.MAX_CATEGORY_NAME;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.constants.ClassificationControllerConstants.WIDTH;
-
-import io.github.gerarc.arqueo.domain.classification.model.CategoryKind;
-import io.github.gerarc.arqueo.domain.classification.model.ClassificationRule;
-import io.github.gerarc.arqueo.domain.classification.model.ClassificationRuleDraft;
-import io.github.gerarc.arqueo.domain.classification.model.CreateCategoryCommand;
-import io.github.gerarc.arqueo.domain.classification.model.MatchMode;
-import io.github.gerarc.arqueo.domain.classification.model.RuleSign;
-import io.github.gerarc.arqueo.domain.classification.model.UpdateClassificationRuleCommand;
+import io.github.gerarc.arqueo.domain.classification.model.*;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.CategoryNames;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.ClassificationErrors;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.ClassificationMapper;
@@ -25,33 +15,18 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmode
 import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.component.molecule.ToastHost;
-import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
 import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
 import io.github.gerarc.arqueo.uikit.component.organism.FramedWindow;
+import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.model.FramedWindowTexts;
 import io.github.gerarc.arqueo.uikit.theme.Theme;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.function.Supplier;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.Tab;
-import javafx.scene.control.TabPane;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
@@ -59,6 +34,11 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 import javafx.util.StringConverter;
+
+import java.util.*;
+import java.util.function.Supplier;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.constants.ClassificationControllerConstants.*;
 
 /**
  * The "Classification" window: the rules (add, edit, delete, move, enable), the categories and the movements that

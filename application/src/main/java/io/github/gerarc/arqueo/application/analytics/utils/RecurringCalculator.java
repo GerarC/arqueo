@@ -1,38 +1,17 @@
 package io.github.gerarc.arqueo.application.analytics.utils;
 
-import static io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants.MAX_CADENCE_DAYS;
-import static io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants.MAX_GAP_MULTIPLE;
-import static io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants.MIN_CADENCE_DAYS;
-import static io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants.MIN_CONFORMING_PERCENT;
-import static io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants.MIN_OCCURRENCES;
-import static io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants.MIN_STANDARD_SLACK_DAYS;
-import static io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants.PROJECTION_DAYS;
-import static io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants.REGULARITY_TOLERANCE_PERCENT;
-import static io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants.STANDARD_CADENCES;
-import static io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants.STANDARD_TOLERANCE_PERCENT;
-
-import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
-import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
-import io.github.gerarc.arqueo.domain.analytics.model.ProjectionPoint;
-import io.github.gerarc.arqueo.domain.analytics.model.RecurringPayment;
-import io.github.gerarc.arqueo.domain.analytics.model.RecurringReport;
-import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
+import io.github.gerarc.arqueo.domain.analytics.model.*;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.utils.DescriptionKey;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.Currency;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.OptionalInt;
+import java.util.*;
+
+import static io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants.*;
 
 /** Finds the recurring movements and projects the balance from them. Pure. */
 public final class RecurringCalculator {

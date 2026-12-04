@@ -1,9 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.controller;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.utils.constants.RecurringControllerConstants.CHART_HEIGHT;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.utils.constants.RecurringControllerConstants.GAP;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.utils.constants.RecurringControllerConstants.TABLE_HEIGHT;
-
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
@@ -16,27 +12,31 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.presenter.GetRecurringReportPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.utils.constants.RecurringMapperConstants;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.viewmodel.RecurringVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.component.KpiValue;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.component.ReportPage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
-import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.component.molecule.Card;
 import io.github.gerarc.arqueo.uikit.component.molecule.ResponsiveGrid;
 import io.github.gerarc.arqueo.uikit.component.molecule.SegmentedToggle;
-import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
 import io.github.gerarc.arqueo.uikit.component.organism.LineChartView;
+import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.model.LineChartViewSeries;
 import io.github.gerarc.arqueo.uikit.component.organism.model.Point;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.Currency;
-import java.util.List;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.VBox;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Currency;
+import java.util.List;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.utils.constants.RecurringControllerConstants.*;
 
 /**
  * The Recurring view: the movements that come back (same description, direction and currency at least twice) and
@@ -49,10 +49,7 @@ public final class RecurringController implements View {
     private final DisplayFormats formats;
     private final RecurringMapper mapper;
     private final GetRecurringReportPresenter presenter;
-    private final VBox notice = new VBox(6);
-    private final Label loading = new Label();
-    private final VBox content = new VBox(GAP);
-    private final ScrollPane root;
+    private final ReportPage page = new ReportPage();
     private RecurringVm shown;
     private int horizon = RecurringMapperConstants.HORIZONS.getFirst();
 
@@ -63,17 +60,11 @@ public final class RecurringController implements View {
         this.formats = formats;
         this.mapper = mapper;
         this.presenter = presenter;
-        loading.getStyleClass().add("uk-muted");
-        VBox column = new VBox(GAP, notice, loading, content);
-        column.getStyleClass().add("arqueo-summary-content");
-        root = new ScrollPane(column);
-        root.setFitToWidth(true);
-        root.getStyleClass().add("arqueo-summary");
-        content.getChildren().setAll(new EmptyState(messages.get("summary.noCurrency")));
+        page.showPlaceholder(new EmptyState(messages.get("summary.noCurrency")));
     }
 
     public ScrollPane root() {
-        return root;
+        return page.root();
     }
 
     /** Connects to the presenter and shows its last answer again. */
@@ -88,28 +79,23 @@ public final class RecurringController implements View {
 
     @Override
     public void showLoading() {
-        loading.setText(messages.get("app.loading"));
+        page.showLoading(messages.get("app.loading"));
     }
 
     @Override
     public void showNoCurrency() {
-        loading.setText("");
-        notice.getChildren().clear();
-        content.getChildren().setAll(new EmptyState(messages.get("summary.noCurrency")));
+        page.showPlaceholder(new EmptyState(messages.get("summary.noCurrency")));
     }
 
     @Override
     public void showError(ErrorVm error) {
-        loading.setText("");
-        content.getChildren().clear();
         String text = codes.describe(error.code(), error.params());
-        notice.getChildren().setAll(new Banner(Tone.DANGER, messages.get("recurring.loadError", text)));
+        page.showError(messages.get("recurring.loadError", text));
     }
 
     @Override
     public void showRecurring(RecurringVm recurring) {
-        loading.setText("");
-        notice.getChildren().clear();
+        page.ready();
         shown = recurring;
         render();
     }
@@ -117,7 +103,7 @@ public final class RecurringController implements View {
     private void render() {
         RecurringVm recurring = shown;
         if (recurring.empty()) {
-            content.getChildren().setAll(new EmptyState(messages.get("recurring.empty")));
+            page.content().getChildren().setAll(new EmptyState(messages.get("recurring.empty")));
             return;
         }
         Currency currency = recurring.currency();
@@ -143,7 +129,7 @@ public final class RecurringController implements View {
         Label note = new Label(messages.get("recurring.note"));
         note.getStyleClass().add("uk-muted");
         note.setWrapText(true);
-        content.getChildren().setAll(kpis,
+        page.content().getChildren().setAll(kpis,
                 new Card(messages.get("recurring.card.projection"), projectionBox),
                 new Card(messages.get("recurring.card.payments"), paymentsTable(recurring, currency)),
                 note);
@@ -152,14 +138,12 @@ public final class RecurringController implements View {
     // -------------------------------------------------------------------------------------------- pieces
 
     private Node plain(String text) {
-        Label label = new Label(text);
-        label.getStyleClass().add("arqueo-kpi-value");
+        Label label = KpiValue.text(text);
         return label;
     }
 
     private AmountLabel amount(BigDecimal value, Currency currency) {
-        AmountLabel label = new AmountLabel(value, number -> money(number, currency));
-        label.getStyleClass().add("arqueo-kpi-value");
+        AmountLabel label = KpiValue.amount(value, number -> money(number, currency));
         return label;
     }
 

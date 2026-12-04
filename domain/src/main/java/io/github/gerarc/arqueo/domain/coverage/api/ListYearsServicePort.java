@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.coverage.api;
 
 import io.github.gerarc.arqueo.domain.coverage.model.YearEntry;
+
 import java.util.List;
 
 /** Lists the calendar years that have stored statements. */

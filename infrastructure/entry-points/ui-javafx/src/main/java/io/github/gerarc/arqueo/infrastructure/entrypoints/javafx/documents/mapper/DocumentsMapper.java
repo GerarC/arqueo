@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.mapper;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.utils.constants.DocumentsMapperConstants.SHA_PREFIX_LENGTH;
-
 import io.github.gerarc.arqueo.domain.coverage.model.AccountYear;
 import io.github.gerarc.arqueo.domain.coverage.model.BalanceBreak;
 import io.github.gerarc.arqueo.domain.coverage.model.CoveredDocument;
@@ -12,8 +10,11 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.viewm
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+
 import java.util.ArrayList;
 import java.util.List;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.utils.constants.DocumentsMapperConstants.SHA_PREFIX_LENGTH;
 
 /** Turns the year of one account into the rows and notes of the documents tab. */
 public final class DocumentsMapper {

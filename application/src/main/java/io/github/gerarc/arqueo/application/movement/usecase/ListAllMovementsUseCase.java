@@ -5,6 +5,7 @@ import io.github.gerarc.arqueo.domain.movement.api.ListAllMovementsServicePort;
 import io.github.gerarc.arqueo.domain.movement.model.MovementList;
 import io.github.gerarc.arqueo.domain.movement.model.MovementQuery;
 import io.github.gerarc.arqueo.domain.movement.spi.MovementQueryPort;
+
 import java.util.Objects;
 
 /** Finds every movement of one account, or of all accounts, in a range of days, without the cap of the table. */

@@ -3,6 +3,7 @@ package io.github.gerarc.arqueo.domain.transfer.spi;
 import io.github.gerarc.arqueo.domain.transfer.model.InternalTransferView;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferCandidate;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferPair;
+
 import java.util.List;
 import java.util.OptionalInt;
 import java.util.Set;

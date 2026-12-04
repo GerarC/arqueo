@@ -1,17 +1,16 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.utils.constants.DiagnosticFormatterConstants.COMPACT_DATE;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.utils.constants.DiagnosticFormatterConstants.EMAIL;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.utils.constants.DiagnosticFormatterConstants.LONG_DIGITS;
-
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
 import io.github.gerarc.arqueo.domain.extraction.model.TextLine;
 import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
 import io.github.gerarc.arqueo.domain.extraction.utils.LineGrouper;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.utils.constants.DiagnosticFormatterConstants.*;
 
 /**
  * Formats extraction results for the developer diagnostic. This is a development tool, not user

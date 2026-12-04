@@ -1,12 +1,13 @@
 package io.github.gerarc.arqueo.domain.extraction.utils;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 import io.github.gerarc.arqueo.domain.extraction.model.TextLine;
 import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
-import java.util.List;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class LineGrouperTest {
 

@@ -12,6 +12,7 @@ import io.github.gerarc.arqueo.domain.movement.model.MovementSourceDetail;
 import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
 import io.github.gerarc.arqueo.domain.movement.spi.MovementQueryPort;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;

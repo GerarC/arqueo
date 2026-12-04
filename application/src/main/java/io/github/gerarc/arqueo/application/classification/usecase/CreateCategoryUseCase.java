@@ -6,6 +6,7 @@ import io.github.gerarc.arqueo.domain.classification.model.Category;
 import io.github.gerarc.arqueo.domain.classification.model.CreateCategoryCommand;
 import io.github.gerarc.arqueo.domain.classification.spi.CategoryCommandPort;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
+
 import java.util.Objects;
 import java.util.UUID;
 

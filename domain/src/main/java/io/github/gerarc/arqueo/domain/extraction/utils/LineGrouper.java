@@ -1,12 +1,13 @@
 package io.github.gerarc.arqueo.domain.extraction.utils;
 
-import static io.github.gerarc.arqueo.domain.extraction.utils.constants.LineGrouperConstants.DEFAULT_Y_TOLERANCE;
-
 import io.github.gerarc.arqueo.domain.extraction.model.TextLine;
 import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+
+import static io.github.gerarc.arqueo.domain.extraction.utils.constants.LineGrouperConstants.DEFAULT_Y_TOLERANCE;
 
 /**
  * Groups words into lines by vertical position. Columns are then assigned by the {@code x} of each word,

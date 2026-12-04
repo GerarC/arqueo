@@ -1,9 +1,10 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
+import javafx.application.Platform;
+
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Supplier;
-import javafx.application.Platform;
 
 /** Lets a worker thread block until something that must run on the FX thread (a dialog) has an answer. */
 final class FxCall {

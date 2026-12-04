@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.InvalidOptionsException;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
+
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.List;

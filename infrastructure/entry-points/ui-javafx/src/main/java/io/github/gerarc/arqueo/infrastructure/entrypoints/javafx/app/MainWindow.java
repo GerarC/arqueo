@@ -1,8 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.constants.MainWindowConstants.NARROW_WIDTH;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.constants.MainWindowConstants.RAIL_WIDTH;
-
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDetailQuery;
@@ -13,7 +10,15 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.control
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.AccountViewController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.mapper.AccountLabelMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmodel.AccountRef;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.CrossFilter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.PaletteCommands;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.PanelLayout;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.SidePanels;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.TopBar;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.ViewScope;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.ViewSwitcher;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.ViewMode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.ViewModeLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.ViewPrinter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.controller.AuditViewsController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.mapper.AuditMapper;
@@ -35,11 +40,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.control
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.MovementFiltersController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.DashboardFilter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.MovementExtras;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.*;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.controller.ImportBarController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.mapper.ImportResultMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.model.Observed;
@@ -55,9 +56,9 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.cont
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.mapper.NavigationMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.AccountNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.InstitutionNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.NavNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.YearNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.SelectionState;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.NavNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavigationVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.controller.YearOverviewController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.mapper.YearOverviewMapper;
@@ -90,18 +91,6 @@ import io.github.gerarc.arqueo.uikit.theme.Tone;
 import io.github.gerarc.arqueo.uikit.util.dnd.FileDrop;
 import io.github.gerarc.arqueo.uikit.util.icon.Icon;
 import io.github.gerarc.arqueo.uikit.util.window.WindowChrome;
-import java.nio.file.Path;
-import java.time.Clock;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Currency;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.Consumer;
-import java.util.stream.Collectors;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -113,14 +102,21 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.stage.Window;
+
+import java.nio.file.Path;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.constants.MainWindowConstants.NARROW_WIDTH;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.constants.MainWindowConstants.RAIL_WIDTH;
 
 /**
  * The one window of the application, built in code so every text goes through the message bundles: toolbar,
@@ -139,10 +135,10 @@ final class MainWindow {
     private final FilterPanelController filterPanel;
     private final MovementFiltersController movementFilters;
     private final SettingsController settingsView;
-    private final LayoutPreference layout = new LayoutPreference();
-    private AppShell shell;
-    /** True when the filters panel is folded because the window is narrow, not because the user chose it. */
-    private boolean autoCollapsedRight;
+    private final PanelLayout panels = new PanelLayout();
+    private final ViewSwitcher switcher;
+    private final ViewScope scope;
+    private final CrossFilter crossFilter;
     private final StackPane centerHost = new StackPane();
     private final NavigationController navigation;
     private final YearOverviewController yearView;
@@ -163,16 +159,11 @@ final class MainWindow {
     private final ProfileController profileView;
     /** Holds the health pill; a tone change builds a new badge instead of restyling the old one. */
     private final StackPane healthPill = new StackPane();
-    private NavMenu<ViewMode> viewMenu;
     private final PrivacyController privacy;
     private final ToastHost toasts = new ToastHost();
     private final CommandPalette palette;
     private final MovementInspectorController inspector;
     private final ActiveFiltersController activeFilters;
-    private Set<UUID> appliedScope = Set.of();
-    private ViewMode mode = ViewMode.ACCOUNTS;
-    private List<javafx.scene.Node> accountsCenter = List.of();
-    private NavNode shown;
     private CompletableFuture<Void> navigationRefresh;
     private NavNode restoreTarget;
 
@@ -240,7 +231,7 @@ final class MainWindow {
         settingsView = new SettingsController(messages, labels, current, onLanguageChosen, privacy.enabledProperty(),
                 classificationWindow::open);
         movementFilters = new MovementFiltersController(messages, labels, filter);
-        filterPanel = new FilterPanelController(messages, filter, () -> userRight(false),
+        filterPanel = new FilterPanelController(messages, filter, () -> panels.right(false),
                 this::clearAllFilters, movementFilters.root());
         inspector = new MovementInspectorController(messages,
                 new MovementDetailMapper(messages, formats, labels, this::accountLabel, categoryNames::text),
@@ -249,27 +240,36 @@ final class MainWindow {
         accountMovements.setOnRowChosen(this::inspectRow);
         combinedMovements.setOnExport(() -> exportMovements(presenters.combinedMovements()));
         accountMovements.setOnExport(() -> exportMovements(presenters.accountMovements()));
+        activeFilters = new ActiveFiltersController(messages, formats, labels, filter, this::clearScope);
+
+        centerHost.getChildren().add(new EmptyState(messages.get("center.selectHint")));
+        switcher = new ViewSwitcher(messages, centerHost, this::viewRoot, this::updateScopeLabel, this::reloadSummary);
+        scope = new ViewScope(messages, navigation, activeFilters, movementFilters, switcher::mode, accounts -> {
+            presenters.audit().load(filter.toDateRange(), accounts);
+            reloadSummary();
+        });
+        crossFilter = new CrossFilter(inspector, filter, scope, navigation, switcher, accountView, yearView,
+                combinedMovements, accountMovements);
         summaryView.setOnMovementChosen(row -> inspector.inspect(
                 new MovementDetailQuery(row.movementId(), row.accountId(), row.date())));
-        summaryView.setOnMonthChosen((month, kind) -> jumpToMovements(month.atDay(1), month.atEndOfMonth(), kind));
+        summaryView.setOnMonthChosen((month, kind) -> crossFilter.toMovements(month.atDay(1), month.atEndOfMonth(), kind));
         // Income and expense are a direction of the movements table; investments are the fund movement types.
         // Internal transfers have no filter that keeps only them, so that row stays inert.
         summaryView.setOnKindChosen(kind -> {
             if (kind == FlowKind.INCOME || kind == FlowKind.EXPENSE) {
-                jumpToMovements(filter.toDateRange().from(), filter.toDateRange().to(), kind);
+                crossFilter.toMovements(filter.toDateRange().from(), filter.toDateRange().to(), kind);
             } else if (kind == FlowKind.INVESTMENT) {
                 filter.setMovementExtras(new MovementExtras(
                         Set.of(TransactionType.FUND_DEPOSIT, TransactionType.FUND_WITHDRAWAL), Optional.empty(),
                         Optional.empty(), false, false));
-                jumpToMovements(filter.toDateRange().from(), filter.toDateRange().to(), kind);
+                crossFilter.toMovements(filter.toDateRange().from(), filter.toDateRange().to(), kind);
             }
         });
-        activeFilters = new ActiveFiltersController(messages, formats, labels, filter, this::clearScope);
-
-        centerHost.getChildren().add(new EmptyState(messages.get("center.selectHint")));
-        Region bar = topBar(demo, stage);
-        shell = new AppShell(bar, navigationPanel(), leftRail(), center(), filterPanel.root(), rightRail(),
-                importBar.root());
+        Region bar = TopBar.build(messages, windowTitle(demo), healthPill, privacy, importBar, transfersWindow::open,
+                classificationWindow::open, taxWindow::open, stage);
+        AppShell shell = new AppShell(bar, SidePanels.navigationPanel(messages, switcher, navigation, panels),
+                SidePanels.leftRail(messages, switcher, panels), center(), filterPanel.root(),
+                SidePanels.rightRail(messages, panels, activeFilters), importBar.root());
         DropOverlay overlay = new DropOverlay(messages.get("import.dropOverlay"));
         StackPane stack = overlay.over(shell);
         StackPane.setAlignment(toasts, Pos.BOTTOM_RIGHT);
@@ -281,7 +281,10 @@ final class MainWindow {
         WindowChrome.install(stage, stack, bar);
         root = stack;
         privacy.attach(stack);
-        installLayout(stack);
+        PaletteCommands paletteCommands = new PaletteCommands(messages, toasts, switcher, privacy, panels, importBar,
+                activeFilters, transfersWindow::open, classificationWindow::open, taxWindow::open, this::printView,
+                this::suggestAliases, this::movementsExport);
+        panels.install(shell, stack, () -> palette.open(paletteCommands.commands()));
 
         combinedMovements.start();
         accountMovements.start();
@@ -338,39 +341,12 @@ final class MainWindow {
         presenters.balance().setGlobalRange(range);
         Currency currency = filter.currencyProperty().get();
         balanceChart.preferCurrency(currency == null ? null : currency.getCurrencyCode());
-        presenters.audit().load(range, scope());
+        presenters.audit().load(range, scope.accounts());
         reloadSummary();
     }
 
-    /**
-     * The accounts the filter views are limited to: the selected account, the accounts of the selected institution,
-     * or none (every account) when a year or nothing is selected.
-     */
-    private Set<UUID> scope() {
-        return switch (shown) {
-            case null -> Set.of();
-            case YearNode ignored -> Set.of();
-            case InstitutionNode institution -> accountIds(institution);
-            case AccountNode account -> Set.of(account.accountId());
-        };
-    }
-
-    /**
-     * Tells the chips strip which account or institution limits the filter views. While the accounts content is on
-     * screen the tree itself shows the selection, so no chip is needed.
-     */
     private void updateScopeLabel() {
-        String text = switch (shown) {
-            case null -> null;
-            case YearNode ignored -> null;
-            case InstitutionNode institution -> messages.get("filters.chip.institution", institution.label());
-            case AccountNode account -> messages.get("filters.chip.account", account.label());
-        };
-        activeFilters.setScope(mode == ViewMode.ACCOUNTS || mode == ViewMode.SETTINGS ? null : text);
-        // The movement filters only mean something while a movements table can be on screen.
-        boolean movementsPossible = mode == ViewMode.ACCOUNTS;
-        movementFilters.root().setVisible(movementsPossible);
-        movementFilters.root().setManaged(movementsPossible);
+        scope.updateLabel();
     }
 
     /**
@@ -414,45 +390,9 @@ final class MainWindow {
         inspector.inspect(new MovementDetailQuery(row.movementId(), row.accountId(), row.date()));
     }
 
-    /**
-     * Cross-filtering: takes the user to the movements of a range, limited to the inflows or the outflows when the
-     * kind says so. The range becomes the one of the top bar, and the year of the range is selected in the tree unless
-     * what is selected already is of that year.
-     */
-    private void jumpToMovements(LocalDate from, LocalDate to, FlowKind kind) {
-        inspector.hide();
-        filter.setCustom(from, to);
-        if (shown == null || shown.year() != from.getYear()) {
-            navigation.select(new YearNode(from.getYear()));
-        }
-        viewMenu.select(ViewMode.ACCOUNTS);
-        if (shown instanceof AccountNode) {
-            accountView.showMovementsTab();
-        } else {
-            yearView.showMovementsTab();
-        }
-        MovementDirection direction = kind == FlowKind.INCOME ? MovementDirection.INFLOWS
-                : kind == FlowKind.EXPENSE ? MovementDirection.OUTFLOWS : MovementDirection.ALL;
-        combinedMovements.applyDirection(direction);
-        accountMovements.applyDirection(direction);
-    }
-
     /** Removes the account or institution limit by selecting the year of the current selection. */
     private void clearScope() {
-        if (shown != null) {
-            navigation.select(new YearNode(shown.year()));
-        }
-    }
-
-    /** Reloads the views when the selection of the tree changed the accounts they are limited to. */
-    private void scopeMayHaveChanged() {
-        updateScopeLabel();
-        Set<UUID> now = scope();
-        if (!now.equals(appliedScope)) {
-            appliedScope = now;
-            presenters.audit().load(filter.toDateRange(), now);
-            reloadSummary();
-        }
+        scope.clear();
     }
 
     /** Shows the state of the data in the health pill and the badge of the Audit view. */
@@ -460,14 +400,14 @@ final class MainWindow {
         int alerts = report.alerts();
         showHealth(alerts == 0 ? messages.get("health.ok") : messages.get("health.alerts", alerts),
                 alerts == 0 ? Tone.SUCCESS : report.severe() ? Tone.DANGER : Tone.WARNING);
-        viewMenu.setBadge(ViewMode.AUDIT, alerts == 0 ? null : String.valueOf(alerts));
-        viewMenu.setBadge(ViewMode.DOCUMENTS, String.valueOf(report.documents().size()));
+        switcher.menu().setBadge(ViewMode.AUDIT, alerts == 0 ? null : String.valueOf(alerts));
+        switcher.menu().setBadge(ViewMode.DOCUMENTS, String.valueOf(report.documents().size()));
     }
 
     private void showHealth(String text, Tone tone) {
         Badge badge = new Badge(text, tone);
         badge.setCursor(javafx.scene.Cursor.HAND);
-        badge.setOnMouseClicked(event -> viewMenu.select(ViewMode.AUDIT));
+        badge.setOnMouseClicked(event -> switcher.select(ViewMode.AUDIT));
         Tooltip.install(badge, new Tooltip(messages.get("health.tooltip")));
         healthPill.getChildren().setAll(badge);
     }
@@ -476,34 +416,14 @@ final class MainWindow {
     private void reloadSummary() {
         Currency currency = filter.currencyProperty().get();
         DateRange range = filter.toDateRange();
-        if (mode == ViewMode.SUMMARY) {
-            summaryView.load(currency, range, scope());
-        } else if (mode == ViewMode.BEHAVIOUR) {
-            behaviourView.load(currency, range, scope());
-        } else if (mode == ViewMode.RECURRING) {
-            recurringView.load(currency, range, scope());
-        } else if (mode == ViewMode.PROFILE) {
-            profileView.load(currency, range, scope());
+        Set<UUID> accounts = scope.accounts();
+        switch (switcher.mode()) {
+            case SUMMARY -> summaryView.load(currency, range, accounts);
+            case BEHAVIOUR -> behaviourView.load(currency, range, accounts);
+            case RECURRING -> recurringView.load(currency, range, accounts);
+            case PROFILE -> profileView.load(currency, range, accounts);
+            default -> { }
         }
-    }
-
-    /** Swaps the centre between the accounts content and the summary, keeping what the accounts content was. */
-    private void modeChosen(ViewMode chosen) {
-        if (chosen == null || chosen == mode) {
-            return;
-        }
-        boolean leavingAccounts = mode == ViewMode.ACCOUNTS;
-        mode = chosen;
-        updateScopeLabel();
-        if (mode == ViewMode.ACCOUNTS) {
-            centerHost.getChildren().setAll(accountsCenter);
-            return;
-        }
-        if (leavingAccounts) {
-            accountsCenter = List.copyOf(centerHost.getChildren());
-        }
-        centerHost.getChildren().setAll(viewRoot(mode));
-        reloadSummary();
     }
 
     /** The root of a view that obeys the global filter. */
@@ -519,20 +439,6 @@ final class MainWindow {
             case SETTINGS -> settingsView.root();
             case ACCOUNTS -> throw new IllegalArgumentException("the accounts content is not a filter view");
         };
-    }
-
-    private String viewLabel(ViewMode viewMode) {
-        return messages.get(switch (viewMode) {
-            case ACCOUNTS -> "view.mode.accounts";
-            case SUMMARY -> "view.mode.summary";
-            case BEHAVIOUR -> "view.mode.behaviour";
-            case RECURRING -> "view.mode.recurring";
-            case PROFILE -> "view.mode.profile";
-            case DOCUMENTS -> "view.mode.documents";
-            case RECONCILIATION -> "view.mode.reconciliation";
-            case AUDIT -> "view.mode.audit";
-            case SETTINGS -> "view.mode.settings";
-        });
     }
 
     // ------------------------------------------------------------------------ startup check
@@ -583,29 +489,29 @@ final class MainWindow {
     // ------------------------------------------------------------------------------ selection
 
     private void selected(NavNode node) {
-        boolean sameAsShown = node.equals(shown);
+        boolean sameAsShown = node.equals(scope.shown());
         boolean restored = node.equals(restoreTarget);
         restoreTarget = null;
         boolean reload = !sameAsShown && !restored;
-        shown = node;
+        scope.show(node);
         switch (node) {
             case YearNode year -> {
-                centerHost.getChildren().setAll(yearView.root());
+                switcher.showAccountsContent(yearView.root());
                 if (reload) {
                     yearView.show(year.year());
                 }
                 combinedMovements.setAccountChoices(accountChoices(year));
             }
             case InstitutionNode institution -> {
-                centerHost.getChildren().setAll(yearView.root());
+                switcher.showAccountsContent(yearView.root());
                 if (reload) {
                     yearView.show(institution.year(), institution.institutionCode(), institution.label(),
-                            accountIds(institution));
+                            scope.accountIds(institution));
                 }
                 combinedMovements.setAccountChoices(accountChoices(institution));
             }
             case AccountNode account -> {
-                centerHost.getChildren().setAll(accountView.root());
+                switcher.showAccountsContent(accountView.root());
                 if (reload) {
                     accountView.show(account);
                 } else {
@@ -613,12 +519,7 @@ final class MainWindow {
                 }
             }
         }
-        if (mode != ViewMode.ACCOUNTS) {
-            // The selection still updates the accounts content, but the centre keeps showing the chosen view.
-            accountsCenter = List.copyOf(centerHost.getChildren());
-            centerHost.getChildren().setAll(viewRoot(mode));
-        }
-        scopeMayHaveChanged();
+        scope.mayHaveChanged();
     }
 
     /** Called with every new navigation: keeps the account choices of the table of the shown year in step. */
@@ -628,8 +529,8 @@ final class MainWindow {
         if (refreshed != null) {
             refreshed.complete(null);
         }
-        if (shown != null) {
-            combinedMovements.setAccountChoices(accountChoices(shown));
+        if (scope.shown() != null) {
+            combinedMovements.setAccountChoices(accountChoices(scope.shown()));
         }
     }
 
@@ -648,6 +549,7 @@ final class MainWindow {
         refreshCurrencies();
         reloadSummary();
         presenters.audit().refresh();
+        NavNode shown = scope.shown();
         if (shown instanceof YearNode || shown instanceof InstitutionNode) {
             yearView.reload();
             presenters.combinedMovements().refresh();
@@ -696,212 +598,11 @@ final class MainWindow {
                 .toList();
     }
 
-    private Set<UUID> accountIds(InstitutionNode institution) {
-        return navigation.accountsOf(institution.year(), institution.institutionCode()).stream()
-                .map(AccountNode::accountId).collect(Collectors.toSet());
-    }
-
     // ------------------------------------------------------------------------------------ frame
-
-    private Region topBar(boolean demo, Stage stage) {
-        Label title = new Label(windowTitle(demo));
-        title.getStyleClass().add("uk-app-title");
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        Button transfers = new Button(messages.get("transfers.action.open"));
-        transfers.setOnAction(event -> transfersWindow.open());
-        Button classification = new Button(messages.get("classification.action.open"));
-        classification.setOnAction(event -> classificationWindow.open());
-        Button tax = new Button(messages.get("tax.action.open"));
-        tax.setOnAction(event -> taxWindow.open());
-        HBox bar = new HBox(12, title, spacer, healthPill, privacy.button(), importBar.toolbarMenu(), transfers, classification, tax,
-                new WindowControls(stage, messages.get("window.minimize"), messages.get("window.maximize"),
-                        messages.get("window.restore"), messages.get("window.close")));
-        bar.setAlignment(Pos.CENTER_LEFT);
-        bar.getStyleClass().addAll("uk-toolbar", "arqueo-top-bar");
-        return bar;
-    }
-
-    private Region navigationPanel() {
-        Label heading = new Label(messages.get("sidebar.title"));
-        heading.getStyleClass().addAll("uk-muted", "arqueo-sidebar-title");
-        Label viewsHeading = new Label(messages.get("sidebar.views"));
-        viewsHeading.getStyleClass().addAll("uk-muted", "arqueo-sidebar-title");
-        viewMenu = new NavMenu<>(List.of(ViewMode.values()), this::viewLabel);
-        viewMenu.selectedProperty().addListener((observable, previous, chosen) -> modeChosen(chosen));
-        Region headerSpacer = new Region();
-        HBox.setHgrow(headerSpacer, Priority.ALWAYS);
-        IconButton fold = new IconButton(Icon.PANEL_LEFT, messages.get("panel.left.collapse"));
-        fold.setOnAction(event -> userLeft(false));
-        HBox viewsHeader = new HBox(8, viewsHeading, headerSpacer, fold);
-        viewsHeader.setAlignment(Pos.CENTER_LEFT);
-        VBox nav = new VBox(8, viewsHeader, viewMenu, new Separator(), heading, navigation.root());
-        VBox.setVgrow(navigation.root(), Priority.ALWAYS);
-        nav.getStyleClass().add("uk-side-panel");
-        nav.setMinWidth(200);
-        nav.setPrefWidth(272);
-        return nav;
-    }
-
-    /** What stays at the left edge while the left panel is folded: an unfold button and one icon per view. */
-    private Region leftRail() {
-        VBox rail = new VBox(4);
-        rail.getStyleClass().addAll("uk-rail", "uk-rail-left");
-        IconButton unfold = new IconButton(Icon.PANEL_LEFT, messages.get("panel.left.expand"));
-        unfold.setOnAction(event -> userLeft(true));
-        rail.getChildren().add(unfold);
-        java.util.Map<ViewMode, IconButton> buttons = new java.util.EnumMap<>(ViewMode.class);
-        for (ViewMode viewMode : ViewMode.values()) {
-            IconButton button = new IconButton(iconOf(viewMode), viewLabel(viewMode));
-            button.setOnAction(event -> viewMenu.select(viewMode));
-            buttons.put(viewMode, button);
-            rail.getChildren().add(button);
-        }
-        viewMenu.selectedProperty().addListener((observable, previous, chosen) ->
-                buttons.forEach((viewMode, button) -> button.setActive(viewMode == chosen)));
-        buttons.forEach((viewMode, button) -> button.setActive(viewMode == viewMenu.getSelected()));
-        rail.setMinWidth(RAIL_WIDTH);
-        rail.setPrefWidth(RAIL_WIDTH);
-        rail.setMaxWidth(RAIL_WIDTH);
-        return rail;
-    }
-
-    /** What stays at the right edge while the filters panel is folded: an unfold button with the filter count. */
-    private Region rightRail() {
-        IconButton unfold = new IconButton(Icon.FILTERS, messages.get("panel.right.expand"));
-        unfold.setOnAction(event -> userRight(true));
-        Label badge = new Label();
-        badge.getStyleClass().add("uk-rail-badge");
-        badge.setMouseTransparent(true);
-        StackPane.setAlignment(badge, Pos.TOP_RIGHT);
-        activeFilters.countProperty().addListener((observable, previous, count) -> showCount(badge, count.intValue()));
-        showCount(badge, activeFilters.countProperty().get());
-        VBox rail = new VBox(4, new StackPane(unfold, badge));
-        rail.getStyleClass().addAll("uk-rail", "uk-rail-right");
-        rail.setMinWidth(RAIL_WIDTH);
-        rail.setPrefWidth(RAIL_WIDTH);
-        rail.setMaxWidth(RAIL_WIDTH);
-        return rail;
-    }
-
-    private static void showCount(Label badge, int count) {
-        badge.setText(String.valueOf(count));
-        badge.setVisible(count > 0);
-        badge.setManaged(count > 0);
-    }
-
-    private static Icon iconOf(ViewMode viewMode) {
-        return switch (viewMode) {
-            case ACCOUNTS -> Icon.ACCOUNTS;
-            case SUMMARY -> Icon.SUMMARY;
-            case BEHAVIOUR -> Icon.BEHAVIOUR;
-            case RECURRING -> Icon.RECURRING;
-            case PROFILE -> Icon.PROFILE;
-            case DOCUMENTS -> Icon.DOCUMENTS;
-            case RECONCILIATION -> Icon.RECONCILIATION;
-            case AUDIT -> Icon.AUDIT;
-            case SETTINGS -> Icon.SETTINGS;
-        };
-    }
-
-    /**
-     * Restores which side panels were open, saves every choice the user makes, adds the keyboard shortcuts (Ctrl+B for
-     * the left panel, Ctrl+Shift+B for the right one) and folds the filters panel by itself while the window is narrow.
-     */
-    private void installLayout(StackPane stack) {
-        shell.leftExpandedProperty().set(layout.leftExpanded().orElse(true));
-        shell.rightExpandedProperty().set(layout.rightExpanded().orElse(true));
-        stack.sceneProperty().addListener((observable, previous, scene) -> {
-            if (scene != null) {
-                scene.getAccelerators().put(new KeyCodeCombination(KeyCode.K, KeyCombination.CONTROL_DOWN),
-                        this::openPalette);
-                scene.getAccelerators().put(new KeyCodeCombination(KeyCode.B, KeyCombination.CONTROL_DOWN),
-                        () -> userLeft(!shell.leftExpandedProperty().get()));
-                scene.getAccelerators().put(
-                        new KeyCodeCombination(KeyCode.B, KeyCombination.CONTROL_DOWN, KeyCombination.SHIFT_DOWN),
-                        () -> userRight(!shell.rightExpandedProperty().get()));
-            }
-        });
-        stack.widthProperty().addListener((observable, previous, width) -> {
-            double now = width.doubleValue();
-            if (now <= 0) {
-                return;
-            }
-            // The window folds and unfolds the filters panel by itself; this is never saved as the user's choice.
-            if (now < NARROW_WIDTH && shell.rightExpandedProperty().get()) {
-                autoCollapsedRight = true;
-                shell.rightExpandedProperty().set(false);
-            } else if (now >= NARROW_WIDTH && autoCollapsedRight) {
-                autoCollapsedRight = false;
-                shell.rightExpandedProperty().set(true);
-            }
-        });
-    }
-
-    /** The user folds or unfolds the left panel: the choice is kept for the next start. */
-    private void userLeft(boolean open) {
-        shell.leftExpandedProperty().set(open);
-        layout.saveLeftExpanded(open);
-    }
-
-    /** The user folds or unfolds the filters panel: the choice is kept, and a narrow window stops overriding it. */
-    private void userRight(boolean open) {
-        autoCollapsedRight = false;
-        shell.rightExpandedProperty().set(open);
-        layout.saveRightExpanded(open);
-    }
-
-    /** Opens the command palette (Ctrl+K) with everything the window can do right now. */
-    private void openPalette() {
-        String views = messages.get("palette.group.view");
-        String actions = messages.get("palette.group.action");
-        String themes = messages.get("palette.group.theme");
-        List<Command> commands = new ArrayList<>();
-        for (ViewMode viewMode : ViewMode.values()) {
-            commands.add(new Command(views, viewLabel(viewMode), () -> viewMenu.select(viewMode)));
-        }
-        commands.add(new Command(actions, messages.get("palette.privacy"),
-                () -> privacy.enabledProperty().set(!privacy.enabledProperty().get())));
-        commands.add(new Command(actions, messages.get("palette.panel.left"),
-                () -> userLeft(!shell.leftExpandedProperty().get())));
-        commands.add(new Command(actions, messages.get("palette.panel.right"),
-                () -> userRight(!shell.rightExpandedProperty().get())));
-        commands.add(new Command(actions, messages.get("transfers.action.open"), transfersWindow::open));
-        commands.add(new Command(actions, messages.get("classification.action.open"),
-                classificationWindow::open));
-        commands.add(new Command(actions, messages.get("tax.action.open"), taxWindow::open));
-        commands.add(new Command(actions, messages.get("palette.import.files"), importBar::chooseFiles));
-        commands.add(new Command(actions, messages.get("palette.import.folder"),
-                importBar::chooseFolder));
-        commands.add(new Command(actions, messages.get("filters.chip.clearAll"),
-                activeFilters::clearAll));
-        if (mode == ViewMode.ACCOUNTS && shown != null) {
-            commands.add(new Command(actions, messages.get("export.csv"), () -> exportMovements(
-                    shown instanceof AccountNode ? presenters.accountMovements() : presenters.combinedMovements())));
-        }
-        commands.add(new Command(actions, messages.get("palette.print"), this::printView));
-        for (ThemeVariant variant : ThemeVariant.values()) {
-            commands.add(new Command(themes, themeName(variant), () -> {
-                ThemeManager.instance().select(variant);
-                new ThemePreference().save(variant);
-                toasts.show(messages.get("palette.theme.done", themeName(variant)), Tone.SUCCESS);
-            }));
-        }
-        palette.open(commands);
-    }
-
-    private String themeName(ThemeVariant variant) {
-        return messages.get(switch (variant) {
-            case ROSE_PINE -> "theme.rosePine";
-            case ROSE_PINE_MOON -> "theme.rosePineMoon";
-            case ROSE_PINE_DAWN -> "theme.rosePineDawn";
-        });
-    }
 
     /** Prints what the centre shows (see {@link ViewPrinter}) and tells the user how it ended. */
     private void printView() {
-        Node content = mode == ViewMode.ACCOUNTS ? centerHost : viewRoot(mode);
+        Node content = switcher.current();
         switch (ViewPrinter.print(content, ownerWindow())) {
             case NO_PRINTER -> toasts.show(messages.get("print.noPrinter"), Tone.WARNING);
             case DONE -> toasts.show(messages.get("print.done"), Tone.SUCCESS);
@@ -910,6 +611,27 @@ final class MainWindow {
                 // The user closed the dialog: nothing to say.
             }
         }
+    }
+
+    /** Names every account that has no alias after its institution, kind and last digits. */
+    private void suggestAliases() {
+        List<AccountNode> distinct = new ArrayList<>(navigation.allAccounts().stream()
+                .collect(Collectors.toMap(AccountNode::accountId, account -> account, (first, second) -> first,
+                        java.util.LinkedHashMap::new))
+                .values());
+        int named = aliasDialog.suggestMissing(distinct);
+        toasts.show(named == 0 ? messages.get("alias.suggest.none") : messages.get("alias.suggest.done", named),
+                named == 0 ? Tone.WARNING : Tone.SUCCESS);
+    }
+
+    /** The export of the movements on screen, when the accounts content is the one showing. */
+    private Optional<Runnable> movementsExport() {
+        NavNode shown = scope.shown();
+        if (switcher.mode() != ViewMode.ACCOUNTS || shown == null) {
+            return Optional.empty();
+        }
+        return Optional.of(() -> exportMovements(
+                shown instanceof AccountNode ? presenters.accountMovements() : presenters.combinedMovements()));
     }
 
     /** Removes every filter: the range, the search text and the account limit. */

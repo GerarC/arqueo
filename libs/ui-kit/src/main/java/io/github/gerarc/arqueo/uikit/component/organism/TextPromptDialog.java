@@ -1,17 +1,13 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
 import io.github.gerarc.arqueo.uikit.component.organism.model.TextPromptDialogTexts;
-import java.util.Optional;
-import java.util.function.Supplier;
 import javafx.geometry.Insets;
-import javafx.scene.control.ButtonBar;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.Dialog;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
-import javafx.scene.control.TextFormatter;
+import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
+
+import java.util.Optional;
+import java.util.function.Supplier;
 
 /** A dialog that asks for one line of text, with an initial value and a maximum length. */
 public final class TextPromptDialog {

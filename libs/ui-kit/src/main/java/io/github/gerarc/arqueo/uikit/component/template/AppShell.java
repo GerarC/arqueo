@@ -1,10 +1,5 @@
 package io.github.gerarc.arqueo.uikit.component.template;
 
-import static io.github.gerarc.arqueo.uikit.component.template.utils.constants.AppShellConstants.DEFAULT_LEFT_WIDTH;
-import static io.github.gerarc.arqueo.uikit.component.template.utils.constants.AppShellConstants.DEFAULT_RIGHT_WIDTH;
-
-import java.util.ArrayList;
-import java.util.List;
 import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -12,6 +7,12 @@ import javafx.scene.Node;
 import javafx.scene.control.SplitPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Region;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static io.github.gerarc.arqueo.uikit.component.template.utils.constants.AppShellConstants.DEFAULT_LEFT_WIDTH;
+import static io.github.gerarc.arqueo.uikit.component.template.utils.constants.AppShellConstants.DEFAULT_RIGHT_WIDTH;
 
 /**
  * The frame of a window: a top bar, a left panel, the main content in the centre, a right panel and a bottom panel.
@@ -56,6 +57,9 @@ public final class AppShell extends BorderPane {
         this.rightRail = rightRail;
         setTop(top);
         setBottom(bottom);
+        // The centre may shrink to nothing: a tall bottom panel must never push the top bar out of the window.
+        split.setMinHeight(0);
+        setMinHeight(0);
         setCenter(split);
         leftWidth = widthOf(left, DEFAULT_LEFT_WIDTH);
         rightWidth = widthOf(right, DEFAULT_RIGHT_WIDTH);

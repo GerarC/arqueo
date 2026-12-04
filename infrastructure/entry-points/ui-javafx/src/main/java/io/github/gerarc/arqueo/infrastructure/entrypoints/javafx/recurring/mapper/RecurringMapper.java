@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.mapper;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.utils.constants.RecurringMapperConstants.HORIZONS;
-
 import io.github.gerarc.arqueo.domain.analytics.model.ProjectionPoint;
 import io.github.gerarc.arqueo.domain.analytics.model.RecurringPayment;
 import io.github.gerarc.arqueo.domain.analytics.model.RecurringReport;
@@ -11,9 +9,12 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model.PointVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model.ProjectionVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.viewmodel.RecurringVm;
+
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.utils.constants.RecurringMapperConstants.HORIZONS;
 
 /** Turns a recurring report into the view model of the Recurring view. */
 public final class RecurringMapper {

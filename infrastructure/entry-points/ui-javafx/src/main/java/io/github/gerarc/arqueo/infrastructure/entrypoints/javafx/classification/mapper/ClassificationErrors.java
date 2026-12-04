@@ -1,11 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.constants.ClassificationErrorsConstants.INVALID_CATEGORY;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.constants.ClassificationErrorsConstants.INVALID_RULE;
-
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.constants.ClassificationErrorsConstants.INVALID_CATEGORY;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.constants.ClassificationErrorsConstants.INVALID_RULE;
 
 /**
  * Turns the codes of the classification use cases into texts. Rule and category validation errors carry a field and

@@ -1,11 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.utils.constants.ImportDiagnosticConstants.CLASSIFICATION_OPTION;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.utils.constants.ImportDiagnosticConstants.DB_OPTION;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.utils.constants.ImportDiagnosticConstants.PROMPT_OPTION;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.utils.constants.ImportDiagnosticConstants.SUMMARY_OPTION;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.utils.constants.ImportDiagnosticConstants.SUMMARY_TOP_SHOWN;
-
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.analytics.model.RankedMovement;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
@@ -24,19 +18,14 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.utils.helpers.PasswordPrompter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.ArqueoComposition;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.AppDataDirectory;
+
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Currency;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalInt;
-import java.util.TreeMap;
-import java.util.UUID;
+import java.util.*;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.diagnostics.utils.constants.ImportDiagnosticConstants.*;
 
 /**
  * Development diagnostic (phase 4): imports PDFs into the local database and prints what happened, then the

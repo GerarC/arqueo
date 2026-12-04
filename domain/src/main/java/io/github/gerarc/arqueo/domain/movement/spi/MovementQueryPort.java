@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.domain.movement.spi;
 
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;

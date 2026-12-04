@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.transfer.model;
 
 import io.github.gerarc.arqueo.domain.movement.model.MovementView;
+
 import java.util.Objects;
 import java.util.UUID;
 

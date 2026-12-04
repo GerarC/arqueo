@@ -1,9 +1,10 @@
 package io.github.gerarc.arqueo.uikit.component.organism.utils;
 
 import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
+import javafx.scene.control.TableCell;
+
 import java.util.Set;
 import java.util.function.Function;
-import javafx.scene.control.TableCell;
 
 /** A cell that shows a formatted text with the alignment and wrapping chosen for its column. */
 public final class TextCell<T, V> extends TableCell<T, V> {

@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.application.movement.utils;
 
-import static io.github.gerarc.arqueo.application.movement.utils.constants.BalanceHistoryCalculatorConstants.STATEMENT_ORDER;
-
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.model.BalanceHistory;
 import io.github.gerarc.arqueo.domain.movement.model.BalancePoint;
@@ -9,15 +7,12 @@ import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
+
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.Currency;
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
+
+import static io.github.gerarc.arqueo.application.movement.utils.constants.BalanceHistoryCalculatorConstants.STATEMENT_ORDER;
 
 /**
  * Rebuilds the balance of one ledger (an account in one currency) day by day from its statements. Pure, and it does not care what

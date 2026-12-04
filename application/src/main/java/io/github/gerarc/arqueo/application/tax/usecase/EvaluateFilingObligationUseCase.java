@@ -15,16 +15,9 @@ import io.github.gerarc.arqueo.domain.tax.model.FilingObligationReport;
 import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
 import io.github.gerarc.arqueo.domain.tax.spi.TaxEntryQueryPort;
 import io.github.gerarc.arqueo.domain.tax.spi.TaxParametersPort;
+
 import java.time.LocalDate;
-import java.util.Currency;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * Evaluates the conditions of art. 592 ET for a year with the stored statements, the live movements and the

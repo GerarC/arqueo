@@ -4,6 +4,7 @@ import io.github.gerarc.arqueo.domain.transfer.api.RemoveInternalTransferService
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.model.RemoveInternalTransferPresenterView;
+
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.Executor;

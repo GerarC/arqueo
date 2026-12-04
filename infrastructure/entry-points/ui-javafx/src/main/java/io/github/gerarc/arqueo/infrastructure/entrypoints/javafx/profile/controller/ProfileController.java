@@ -1,9 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.controller;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.utils.constants.ProfileControllerConstants.CHART_HEIGHT;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.utils.constants.ProfileControllerConstants.GAP;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.utils.constants.ProfileControllerConstants.TOP_CATEGORIES;
-
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
@@ -14,10 +10,11 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.model.C
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.presenter.GetFinancialProfilePresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.viewmodel.ProfileVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.component.KpiValue;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.component.ReportPage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
-import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.component.molecule.Card;
 import io.github.gerarc.arqueo.uikit.component.molecule.ResponsiveGrid;
 import io.github.gerarc.arqueo.uikit.component.organism.BarChartView;
@@ -26,18 +23,15 @@ import io.github.gerarc.arqueo.uikit.component.organism.model.Bar;
 import io.github.gerarc.arqueo.uikit.component.organism.model.BarChartViewSeries;
 import io.github.gerarc.arqueo.uikit.component.organism.model.LineChartViewSeries;
 import io.github.gerarc.arqueo.uikit.component.organism.model.Point;
-import io.github.gerarc.arqueo.uikit.theme.Tone;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.Currency;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.layout.VBox;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.*;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.utils.constants.ProfileControllerConstants.*;
 
 /**
  * The Profile view: how the person is doing. Income, spending, savings rate, financial costs, net worth over time,
@@ -50,10 +44,7 @@ public final class ProfileController implements View {
     private final DisplayFormats formats;
     private final ProfileMapper mapper;
     private final GetFinancialProfilePresenter presenter;
-    private final VBox notice = new VBox(6);
-    private final Label loading = new Label();
-    private final VBox content = new VBox(GAP);
-    private final ScrollPane root;
+    private final ReportPage page = new ReportPage();
 
     public ProfileController(Messages messages, DisplayFormats formats, ProfileMapper mapper,
             GetFinancialProfilePresenter presenter) {
@@ -62,17 +53,11 @@ public final class ProfileController implements View {
         this.formats = formats;
         this.mapper = mapper;
         this.presenter = presenter;
-        loading.getStyleClass().add("uk-muted");
-        VBox column = new VBox(GAP, notice, loading, content);
-        column.getStyleClass().add("arqueo-summary-content");
-        root = new ScrollPane(column);
-        root.setFitToWidth(true);
-        root.getStyleClass().add("arqueo-summary");
-        content.getChildren().setAll(new EmptyState(messages.get("summary.noCurrency")));
+        page.showPlaceholder(new EmptyState(messages.get("summary.noCurrency")));
     }
 
     public ScrollPane root() {
-        return root;
+        return page.root();
     }
 
     /** Connects to the presenter and shows its last answer again. */
@@ -87,30 +72,25 @@ public final class ProfileController implements View {
 
     @Override
     public void showLoading() {
-        loading.setText(messages.get("app.loading"));
+        page.showLoading(messages.get("app.loading"));
     }
 
     @Override
     public void showNoCurrency() {
-        loading.setText("");
-        notice.getChildren().clear();
-        content.getChildren().setAll(new EmptyState(messages.get("summary.noCurrency")));
+        page.showPlaceholder(new EmptyState(messages.get("summary.noCurrency")));
     }
 
     @Override
     public void showError(ErrorVm error) {
-        loading.setText("");
-        content.getChildren().clear();
         String text = codes.describe(error.code(), error.params());
-        notice.getChildren().setAll(new Banner(Tone.DANGER, messages.get("profile.loadError", text)));
+        page.showError(messages.get("profile.loadError", text));
     }
 
     @Override
     public void showProfile(ProfileVm profile) {
-        loading.setText("");
-        notice.getChildren().clear();
+        page.ready();
         if (profile.empty()) {
-            content.getChildren().setAll(new EmptyState(messages.get("profile.empty")));
+            page.content().getChildren().setAll(new EmptyState(messages.get("profile.empty")));
             return;
         }
         Currency currency = profile.currency();
@@ -157,7 +137,7 @@ public final class ProfileController implements View {
         note.getStyleClass().add("uk-muted");
         note.setWrapText(true);
         nodes.add(note);
-        content.getChildren().setAll(nodes);
+        page.content().getChildren().setAll(nodes);
     }
 
     // -------------------------------------------------------------------------------------------- pieces
@@ -167,8 +147,7 @@ public final class ProfileController implements View {
     }
 
     private Node amount(double value, Currency currency) {
-        AmountLabel label = new AmountLabel(BigDecimal.valueOf(value), amount -> money(amount, currency));
-        label.getStyleClass().add("arqueo-kpi-value");
+        AmountLabel label = KpiValue.amount(BigDecimal.valueOf(value), amount -> money(amount, currency));
         return label;
     }
 
@@ -177,8 +156,7 @@ public final class ProfileController implements View {
     }
 
     private Node text(String value) {
-        Label label = new Label(value);
-        label.getStyleClass().add("arqueo-kpi-value");
+        Label label = KpiValue.text(value);
         return label;
     }
 

@@ -1,27 +1,18 @@
 package io.github.gerarc.arqueo.application.account.usecase;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 import io.github.gerarc.arqueo.domain.account.exception.AccountNotFoundException;
 import io.github.gerarc.arqueo.domain.account.exception.InvalidAliasException;
-import io.github.gerarc.arqueo.domain.account.model.Account;
-import io.github.gerarc.arqueo.domain.account.model.AccountKind;
-import io.github.gerarc.arqueo.domain.account.model.AccountSummary;
-import io.github.gerarc.arqueo.domain.account.model.Institution;
-import io.github.gerarc.arqueo.domain.account.model.UpdateAccountAliasCommand;
+import io.github.gerarc.arqueo.domain.account.model.*;
 import io.github.gerarc.arqueo.domain.account.spi.AccountCommandPort;
 import io.github.gerarc.arqueo.domain.account.spi.AccountQueryPort;
-import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
 import org.junit.jupiter.api.Test;
+
+import java.time.Instant;
+import java.util.*;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class UpdateAccountAliasUseCaseTest {
 

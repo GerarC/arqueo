@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.coverage.model;
 
 import io.github.gerarc.arqueo.domain.account.model.Account;
+
 import java.time.LocalDate;
 import java.util.Currency;
 import java.util.List;

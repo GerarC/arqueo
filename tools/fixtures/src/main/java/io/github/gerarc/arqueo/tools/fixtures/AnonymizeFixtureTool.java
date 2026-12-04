@@ -1,8 +1,5 @@
 package io.github.gerarc.arqueo.tools.fixtures;
 
-import static io.github.gerarc.arqueo.tools.fixtures.utils.constants.AnonymizeFixtureToolConstants.DEFAULT_TERMS;
-import static io.github.gerarc.arqueo.tools.fixtures.utils.constants.AnonymizeFixtureToolConstants.LOCAL_FOLDER;
-
 import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionException;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
@@ -13,6 +10,7 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword
 import io.github.gerarc.arqueo.tools.fixtures.model.Options;
 import io.github.gerarc.arqueo.tools.fixtures.model.Replacement;
 import io.github.gerarc.arqueo.tools.fixtures.model.Result;
+
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
@@ -22,6 +20,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+
+import static io.github.gerarc.arqueo.tools.fixtures.utils.constants.AnonymizeFixtureToolConstants.DEFAULT_TERMS;
+import static io.github.gerarc.arqueo.tools.fixtures.utils.constants.AnonymizeFixtureToolConstants.LOCAL_FOLDER;
 
 /**
  * Local development tool: turns a real PDF into an anonymized extraction fixture (JSON).

@@ -1,12 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.mapper;
 
-import io.github.gerarc.arqueo.domain.importing.model.AlreadyImported;
-import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue;
-import io.github.gerarc.arqueo.domain.importing.model.Failed;
-import io.github.gerarc.arqueo.domain.importing.model.FileImportResult;
-import io.github.gerarc.arqueo.domain.importing.model.ImportReport;
-import io.github.gerarc.arqueo.domain.importing.model.Imported;
-import io.github.gerarc.arqueo.domain.importing.model.Unsupported;
+import io.github.gerarc.arqueo.domain.importing.model.*;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
@@ -14,6 +8,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.viewmodel.ImportRowVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.viewmodel.ImportSummaryVm;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
+
 import java.util.stream.Collectors;
 
 /** Turns what happened to each file, and to the whole run, into texts of the current language. */

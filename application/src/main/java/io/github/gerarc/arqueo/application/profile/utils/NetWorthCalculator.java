@@ -5,6 +5,7 @@ import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
 import io.github.gerarc.arqueo.domain.profile.model.NetWorthPoint;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;

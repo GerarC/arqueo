@@ -1,23 +1,14 @@
 package io.github.gerarc.arqueo.application.analytics.utils;
 
-import static io.github.gerarc.arqueo.application.analytics.utils.constants.BehaviourCalculatorConstants.FIRST_FORTNIGHT_LAST_DAY;
-
-import io.github.gerarc.arqueo.domain.analytics.model.BehaviourReport;
-import io.github.gerarc.arqueo.domain.analytics.model.DailySpend;
-import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
-import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
-import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
-import io.github.gerarc.arqueo.domain.analytics.model.WeekdaySpend;
+import io.github.gerarc.arqueo.domain.analytics.model.*;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
+
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Currency;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
+import java.util.*;
+
+import static io.github.gerarc.arqueo.application.analytics.utils.constants.BehaviourCalculatorConstants.FIRST_FORTNIGHT_LAST_DAY;
 
 /** Builds the behaviour report from the flow rows of a currency and range. Pure. */
 public final class BehaviourCalculator {

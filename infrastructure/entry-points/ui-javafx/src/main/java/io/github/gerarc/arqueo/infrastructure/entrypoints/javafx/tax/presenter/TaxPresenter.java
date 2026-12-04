@@ -4,24 +4,12 @@ import io.github.gerarc.arqueo.domain.certificate.api.ImportIncomeCertificateSer
 import io.github.gerarc.arqueo.domain.certificate.model.CertificateImport;
 import io.github.gerarc.arqueo.domain.export.api.ExportTableServicePort;
 import io.github.gerarc.arqueo.domain.export.model.TabularExport;
-import io.github.gerarc.arqueo.domain.tax.api.AddTaxEntryServicePort;
-import io.github.gerarc.arqueo.domain.tax.api.GetTaxReportServicePort;
-import io.github.gerarc.arqueo.domain.tax.api.LoadSuggestedTaxBracketsServicePort;
-import io.github.gerarc.arqueo.domain.tax.api.RemoveTaxEntryServicePort;
-import io.github.gerarc.arqueo.domain.tax.api.SetTaxBracketsServicePort;
-import io.github.gerarc.arqueo.domain.tax.api.SetTaxParameterServicePort;
-import io.github.gerarc.arqueo.domain.tax.api.SetTrmServicePort;
-import io.github.gerarc.arqueo.domain.tax.api.UpdateTaxEntryServicePort;
-import io.github.gerarc.arqueo.domain.tax.model.AddTaxEntryCommand;
-import io.github.gerarc.arqueo.domain.tax.model.SetTaxBracketsCommand;
-import io.github.gerarc.arqueo.domain.tax.model.SetTaxParameterCommand;
-import io.github.gerarc.arqueo.domain.tax.model.SetTrmCommand;
-import io.github.gerarc.arqueo.domain.tax.model.TaxReport;
-import io.github.gerarc.arqueo.domain.tax.model.TaxReportQuery;
-import io.github.gerarc.arqueo.domain.tax.model.UpdateTaxEntryCommand;
+import io.github.gerarc.arqueo.domain.tax.api.*;
+import io.github.gerarc.arqueo.domain.tax.model.*;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
+
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;

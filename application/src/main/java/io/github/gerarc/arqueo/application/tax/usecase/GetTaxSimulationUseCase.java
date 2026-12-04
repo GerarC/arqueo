@@ -4,16 +4,13 @@ import io.github.gerarc.arqueo.application.tax.utils.DepurationCalculator;
 import io.github.gerarc.arqueo.application.tax.utils.IncomeCalculator;
 import io.github.gerarc.arqueo.application.tax.utils.TaxCalculator;
 import io.github.gerarc.arqueo.application.tax.utils.YearFlows;
-import io.github.gerarc.arqueo.domain.tax.api.GetTaxSimulationServicePort;
-import io.github.gerarc.arqueo.domain.tax.model.TaxSimulation;
-import io.github.gerarc.arqueo.domain.tax.model.Depuration;
-import io.github.gerarc.arqueo.domain.tax.model.TaxEntry;
-import io.github.gerarc.arqueo.domain.tax.model.TaxIncomeReport;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
-import io.github.gerarc.arqueo.domain.tax.spi.TaxEntryQueryPort;
-import io.github.gerarc.arqueo.domain.tax.spi.TaxParametersPort;
 import io.github.gerarc.arqueo.domain.analytics.spi.AnalyticsQueryPort;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
+import io.github.gerarc.arqueo.domain.tax.api.GetTaxSimulationServicePort;
+import io.github.gerarc.arqueo.domain.tax.model.*;
+import io.github.gerarc.arqueo.domain.tax.spi.TaxEntryQueryPort;
+import io.github.gerarc.arqueo.domain.tax.spi.TaxParametersPort;
+
 import java.util.List;
 import java.util.Objects;
 

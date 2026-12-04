@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.export.model.TabularExport;
 import io.github.gerarc.arqueo.domain.movement.model.MovementFilter;
@@ -18,14 +16,13 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.mappe
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.model.Result;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter.QueryMovementsPresenter.ExportRequest;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
+import org.junit.jupiter.api.Test;
+
 import java.nio.file.Path;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
-import org.junit.jupiter.api.Test;
+import java.util.*;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /** Invented descriptions, amounts and document hashes only. */
 class ExportMovementsPresenterTest {

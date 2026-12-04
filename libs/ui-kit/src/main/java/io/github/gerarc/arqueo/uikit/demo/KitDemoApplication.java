@@ -1,42 +1,17 @@
 package io.github.gerarc.arqueo.uikit.demo;
 
-import static io.github.gerarc.arqueo.uikit.demo.utils.constants.KitDemoApplicationConstants.CHECK_TIMEOUT_SECONDS;
-import static io.github.gerarc.arqueo.uikit.demo.utils.constants.KitDemoApplicationConstants.DATE;
-import static io.github.gerarc.arqueo.uikit.demo.utils.constants.KitDemoApplicationConstants.MONEY;
-
 import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
 import io.github.gerarc.arqueo.uikit.component.atom.Badge;
 import io.github.gerarc.arqueo.uikit.component.atom.CopyableText;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
-import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
-import io.github.gerarc.arqueo.uikit.component.molecule.Card;
-import io.github.gerarc.arqueo.uikit.component.molecule.CollapsiblePanel;
-import io.github.gerarc.arqueo.uikit.component.molecule.DateRangePicker;
-import io.github.gerarc.arqueo.uikit.component.molecule.DropOverlay;
-import io.github.gerarc.arqueo.uikit.component.molecule.SearchField;
-import io.github.gerarc.arqueo.uikit.component.molecule.SegmentedToggle;
-import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
-import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
-import io.github.gerarc.arqueo.uikit.component.organism.GenericTree;
-import io.github.gerarc.arqueo.uikit.component.organism.LineChartView;
-import io.github.gerarc.arqueo.uikit.component.organism.SecretPromptDialog;
-import io.github.gerarc.arqueo.uikit.component.organism.TextPromptDialog;
-import io.github.gerarc.arqueo.uikit.component.organism.model.LineChartViewSeries;
-import io.github.gerarc.arqueo.uikit.component.organism.model.Point;
-import io.github.gerarc.arqueo.uikit.component.organism.model.RowContent;
-import io.github.gerarc.arqueo.uikit.component.organism.model.SecretPromptDialogTexts;
-import io.github.gerarc.arqueo.uikit.component.organism.model.TextPromptDialogTexts;
+import io.github.gerarc.arqueo.uikit.component.molecule.*;
+import io.github.gerarc.arqueo.uikit.component.organism.*;
+import io.github.gerarc.arqueo.uikit.component.organism.model.*;
 import io.github.gerarc.arqueo.uikit.component.template.AppShell;
 import io.github.gerarc.arqueo.uikit.theme.Theme;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import io.github.gerarc.arqueo.uikit.util.dnd.FileDrop;
 import io.github.gerarc.arqueo.uikit.util.file.FilePickers;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
-import java.util.function.Function;
 import javafx.animation.AnimationTimer;
 import javafx.application.Application;
 import javafx.scene.Node;
@@ -49,6 +24,15 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
+
+import static io.github.gerarc.arqueo.uikit.demo.utils.constants.KitDemoApplicationConstants.*;
 
 /** A window that shows every component of the kit and every variant, with invented sample data. */
 public final class KitDemoApplication extends Application {

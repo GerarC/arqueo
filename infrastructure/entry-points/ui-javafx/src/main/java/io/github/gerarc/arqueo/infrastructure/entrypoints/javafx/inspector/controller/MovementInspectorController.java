@@ -1,8 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.controller;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.utils.constants.MovementInspectorControllerConstants.SOURCES_HEIGHT;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.utils.constants.MovementInspectorControllerConstants.WIDTH;
-
 import io.github.gerarc.arqueo.domain.movement.model.MovementDetailQuery;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
@@ -16,20 +13,20 @@ import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
 import io.github.gerarc.arqueo.uikit.component.atom.Badge;
 import io.github.gerarc.arqueo.uikit.component.atom.CopyableText;
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
-import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
+import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
-import java.util.Objects;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
+
+import java.util.Objects;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.utils.constants.MovementInspectorControllerConstants.SOURCES_HEIGHT;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.utils.constants.MovementInspectorControllerConstants.WIDTH;
 
 /**
  * The inspector: a panel that slides over the right side of the centre and tells everything about one movement, down

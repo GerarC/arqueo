@@ -1,11 +1,8 @@
 package io.github.gerarc.arqueo.domain.extraction.utils;
 
-import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
-import io.github.gerarc.arqueo.domain.extraction.model.NumberedLine;
-import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
-import io.github.gerarc.arqueo.domain.extraction.model.TextLine;
-import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
+import io.github.gerarc.arqueo.domain.extraction.model.*;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
+
 import java.util.ArrayList;
 import java.util.List;
 

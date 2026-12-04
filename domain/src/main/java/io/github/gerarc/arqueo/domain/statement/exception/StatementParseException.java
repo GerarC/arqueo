@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.statement.exception;
 
 import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
+
 import java.util.HashMap;
 import java.util.Map;
 

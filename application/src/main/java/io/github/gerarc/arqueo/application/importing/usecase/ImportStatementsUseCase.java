@@ -1,18 +1,5 @@
 package io.github.gerarc.arqueo.application.importing.usecase;
 
-import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.LOGGABLE_PARAMS;
-import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.LOGGED_STACK_FRAMES;
-import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.NO_PARSER;
-import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.STAGE_EXTRACT;
-import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.STAGE_PARSE;
-import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.STAGE_RECONCILE;
-import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.STAGE_SELECT_PARSER;
-import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.NOT_A_PDF_CODE;
-import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.NOT_RECONCILED;
-import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.NO_PARSER_CODE;
-import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.SHA_MISMATCH;
-import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.UNEXPECTED_ERROR;
-
 import io.github.gerarc.arqueo.application.importing.utils.OverlapCheck;
 import io.github.gerarc.arqueo.application.statement.utils.StatementParserRegistry;
 import io.github.gerarc.arqueo.domain.classification.api.ApplyClassificationRulesServicePort;
@@ -22,25 +9,7 @@ import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
 import io.github.gerarc.arqueo.domain.importing.api.ImportStatementsServicePort;
-import io.github.gerarc.arqueo.domain.importing.model.AlreadyImported;
-import io.github.gerarc.arqueo.domain.importing.model.DocumentImport;
-import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue;
-import io.github.gerarc.arqueo.domain.importing.model.DocumentRejection;
-import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
-import io.github.gerarc.arqueo.domain.importing.model.Failed;
-import io.github.gerarc.arqueo.domain.importing.model.FileImportResult;
-import io.github.gerarc.arqueo.domain.importing.model.ImportCounts;
-import io.github.gerarc.arqueo.domain.importing.model.ImportProgressListener;
-import io.github.gerarc.arqueo.domain.importing.model.ImportReport;
-import io.github.gerarc.arqueo.domain.importing.model.ImportRequest;
-import io.github.gerarc.arqueo.domain.importing.model.Imported;
-import io.github.gerarc.arqueo.domain.importing.model.ImportedStatement;
-import io.github.gerarc.arqueo.domain.importing.model.KnownDocument;
-import io.github.gerarc.arqueo.domain.importing.model.OverlappingStatement;
-import io.github.gerarc.arqueo.domain.importing.model.SourceFile;
-import io.github.gerarc.arqueo.domain.importing.model.SourceFileKind;
-import io.github.gerarc.arqueo.domain.importing.model.Unsupported;
-import io.github.gerarc.arqueo.domain.importing.model.UnsupportedReason;
+import io.github.gerarc.arqueo.domain.importing.model.*;
 import io.github.gerarc.arqueo.domain.importing.spi.DocumentCommandPort;
 import io.github.gerarc.arqueo.domain.importing.spi.DocumentFileSource;
 import io.github.gerarc.arqueo.domain.importing.utils.FailureParams;
@@ -54,13 +23,10 @@ import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
 import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
 import io.github.gerarc.arqueo.domain.transfer.api.DetectInternalTransfersServicePort;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+
+import java.util.*;
+
+import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.*;
 
 /**
  * Imports statement PDFs one file at a time and idempotently by file hash (ADR 0018).

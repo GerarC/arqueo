@@ -1,11 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.constants.ArqueoApplicationConstants.CHECK_TIMEOUT_SECONDS;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.constants.ArqueoApplicationConstants.HEIGHT;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.constants.ArqueoApplicationConstants.MIN_HEIGHT;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.constants.ArqueoApplicationConstants.MIN_WIDTH;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.constants.ArqueoApplicationConstants.WIDTH;
-
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter.ChainedPdfPasswordProvider;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.ArqueoComposition;
@@ -24,6 +18,13 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.pres
 import io.github.gerarc.arqueo.uikit.theme.Theme;
 import io.github.gerarc.arqueo.uikit.theme.ThemeManager;
 import io.github.gerarc.arqueo.uikit.util.async.FxExecutors;
+import javafx.animation.AnimationTimer;
+import javafx.application.Application;
+import javafx.application.Platform;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+import javafx.stage.StageStyle;
+
 import java.nio.file.Path;
 import java.time.Clock;
 import java.util.Locale;
@@ -31,12 +32,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
-import javafx.animation.AnimationTimer;
-import javafx.application.Application;
-import javafx.application.Platform;
-import javafx.scene.Scene;
-import javafx.stage.Stage;
-import javafx.stage.StageStyle;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.constants.ArqueoApplicationConstants.*;
 
 /**
  * The JavaFX application: applies the theme, builds the object graph, shows the window and keeps the

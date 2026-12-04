@@ -1,10 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
 import java.util.Map;
-import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /** Pure rule: the environment, the operating system name and the home folder are all passed in. */
 class AppDataDirectoryTest {

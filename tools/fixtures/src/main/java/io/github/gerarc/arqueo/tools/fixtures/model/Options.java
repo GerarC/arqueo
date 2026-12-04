@@ -1,9 +1,9 @@
 package io.github.gerarc.arqueo.tools.fixtures.model;
 
-import static io.github.gerarc.arqueo.tools.fixtures.utils.constants.AnonymizeFixtureToolConstants.DEFAULT_TERMS;
-
 import java.nio.file.Path;
 import java.util.Locale;
+
+import static io.github.gerarc.arqueo.tools.fixtures.utils.constants.AnonymizeFixtureToolConstants.DEFAULT_TERMS;
 
 public record Options(Path pdf, Path terms, Path out, boolean hideOriginals, boolean allowOutside) {
 

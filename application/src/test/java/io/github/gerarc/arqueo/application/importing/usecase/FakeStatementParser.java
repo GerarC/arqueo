@@ -3,6 +3,7 @@ package io.github.gerarc.arqueo.application.importing.usecase;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
+
 import java.util.List;
 import java.util.function.Function;
 

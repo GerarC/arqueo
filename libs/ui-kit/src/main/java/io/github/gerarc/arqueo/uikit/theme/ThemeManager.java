@@ -1,16 +1,17 @@
 package io.github.gerarc.arqueo.uikit.theme;
 
-import static io.github.gerarc.arqueo.uikit.theme.utils.constants.ThemeManagerConstants.TOKENS;
-
 import atlantafx.base.theme.PrimerDark;
 import atlantafx.base.theme.PrimerLight;
+import javafx.application.Application;
+import javafx.scene.Scene;
+
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
-import javafx.application.Application;
-import javafx.scene.Scene;
+
+import static io.github.gerarc.arqueo.uikit.theme.utils.constants.ThemeManagerConstants.TOKENS;
 
 /** Keeps the registered scenes and switches the colour theme live (ADR 0026). Use from the JavaFX thread. */
 public final class ThemeManager {

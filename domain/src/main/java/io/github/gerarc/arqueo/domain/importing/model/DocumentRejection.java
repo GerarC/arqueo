@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.importing.model;
 
 import io.github.gerarc.arqueo.domain.importing.utils.FailureParams;
+
 import java.time.Instant;
 import java.util.Map;
 import java.util.Objects;

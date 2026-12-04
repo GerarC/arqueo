@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.controller;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.utils.constants.ImportBarControllerConstants.TABLE_HEIGHT;
-
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.mapper.ImportResultMapper;
@@ -13,31 +11,31 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmode
 import io.github.gerarc.arqueo.uikit.component.atom.Badge;
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.component.molecule.CollapsiblePanel;
-import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
+import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import io.github.gerarc.arqueo.uikit.util.file.FilePickers;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.*;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+import javafx.stage.Window;
+
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
-import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.SimpleBooleanProperty;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.Node;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.MenuButton;
-import javafx.scene.control.MenuItem;
-import javafx.scene.control.ProgressBar;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.VBox;
-import javafx.stage.Window;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.utils.constants.ImportBarControllerConstants.TABLE_HEIGHT;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.utils.constants.ImportBarControllerConstants.TABLE_MIN_HEIGHT;
 
 /**
  * The import area at the bottom of the window: the import buttons, the progress, one row per file as it finishes
@@ -77,7 +75,7 @@ public final class ImportBarController implements ImportStatementsPresenter.View
                 .column(messages.get("import.column.detail"), ImportRowVm::detailText)
                 .placeholder(messages.get("import.results.empty"), null);
         table.setPrefHeight(TABLE_HEIGHT);
-        table.setMinHeight(TABLE_HEIGHT);
+        table.setMinHeight(TABLE_MIN_HEIGHT);
 
         progress.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(progress, Priority.ALWAYS);
@@ -94,7 +92,7 @@ public final class ImportBarController implements ImportStatementsPresenter.View
         header.setAlignment(Pos.CENTER_LEFT);
 
         VBox content = new VBox(8, header, messageSlot, table);
-        content.setPadding(new Insets(4, 0, 0, 0));
+        content.setPadding(new Insets(4, 12, 12, 12));
         VBox.setVgrow(table, Priority.ALWAYS);
         panel = new CollapsiblePanel(messages.get("import.results.title"), content);
         panel.getStyleClass().add("uk-bottom-panel");

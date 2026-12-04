@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.adapter;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.utils.constants.PdfBoxTextExtractorConstants.PARAM_FILE_NAME;
-
 import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionException;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.model.Reason;
@@ -9,14 +7,17 @@ import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.utils.Sha256;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.utils.WordCollector;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException;
+
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
-import org.apache.pdfbox.Loader;
-import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.utils.constants.PdfBoxTextExtractorConstants.PARAM_FILE_NAME;
 
 /**
  * Extracts words with coordinates using Apache PDFBox.

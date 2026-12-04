@@ -1,16 +1,17 @@
 package io.github.gerarc.arqueo.application.tax.usecase;
 
-import static io.github.gerarc.arqueo.application.tax.utils.constants.SetTaxBracketsUseCaseConstants.HUNDRED;
-
 import io.github.gerarc.arqueo.domain.tax.api.SetTaxBracketsServicePort;
 import io.github.gerarc.arqueo.domain.tax.exception.InvalidTaxTableException;
 import io.github.gerarc.arqueo.domain.tax.model.SetTaxBracketsCommand;
 import io.github.gerarc.arqueo.domain.tax.model.TaxBracket;
 import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
 import io.github.gerarc.arqueo.domain.tax.spi.TaxParametersPort;
+
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+
+import static io.github.gerarc.arqueo.application.tax.utils.constants.SetTaxBracketsUseCaseConstants.HUNDRED;
 
 /**
  * Replaces the income-tax table of a year. The rows are put in order of their starting UVT; a start below zero, a

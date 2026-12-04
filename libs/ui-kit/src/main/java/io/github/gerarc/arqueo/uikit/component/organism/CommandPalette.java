@@ -1,13 +1,6 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
-import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.CommandPaletteConstants.LIST_HEIGHT;
-import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.CommandPaletteConstants.TOP_MARGIN;
-import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.CommandPaletteConstants.WIDTH;
-
 import io.github.gerarc.arqueo.uikit.component.organism.model.Command;
-import java.text.Normalizer;
-import java.util.List;
-import java.util.Locale;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -18,11 +11,13 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
+
+import java.text.Normalizer;
+import java.util.List;
+import java.util.Locale;
+
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.CommandPaletteConstants.*;
 
 /**
  * A searchable list of commands that opens over the window: type to narrow the list, move with the arrow keys, Enter

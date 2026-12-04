@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.domain.movement.model;
 
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
+
 import java.time.LocalDate;
 import java.util.Objects;
 

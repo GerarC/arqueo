@@ -1,22 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.mapper;
 
-import io.github.gerarc.arqueo.domain.analytics.model.AccountPosition;
-import io.github.gerarc.arqueo.domain.analytics.model.DailyFlow;
-import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
-import io.github.gerarc.arqueo.domain.analytics.model.KindVolume;
-import io.github.gerarc.arqueo.domain.analytics.model.MonthlyFlow;
-import io.github.gerarc.arqueo.domain.analytics.model.RankedMovement;
-import io.github.gerarc.arqueo.domain.analytics.model.SummaryReport;
+import io.github.gerarc.arqueo.domain.analytics.model.*;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.DayVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.InsightsVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.KindVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.MonthVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.PointVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.PositionVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.RankedVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.*;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmodel.SummaryVm;
+
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.List;

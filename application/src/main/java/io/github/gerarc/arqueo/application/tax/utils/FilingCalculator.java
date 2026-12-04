@@ -1,31 +1,19 @@
 package io.github.gerarc.arqueo.application.tax.utils;
 
-import static io.github.gerarc.arqueo.application.tax.utils.constants.FilingCalculatorConstants.NOT_A_CARD_PURCHASE;
-import static io.github.gerarc.arqueo.application.tax.utils.constants.FilingCalculatorConstants.NOT_A_PURCHASE;
-
 import io.github.gerarc.arqueo.application.analytics.utils.FlowClassifier;
 import io.github.gerarc.arqueo.application.tax.utils.constants.PesosConstants;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
-import io.github.gerarc.arqueo.domain.tax.model.EquityReport;
-import io.github.gerarc.arqueo.domain.tax.model.FilingConditionKind;
-import io.github.gerarc.arqueo.domain.tax.model.FilingConditionResult;
-import io.github.gerarc.arqueo.domain.tax.model.FilingObligationReport;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameterKey;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
-import io.github.gerarc.arqueo.domain.tax.model.TaxWarning;
+import io.github.gerarc.arqueo.domain.tax.model.*;
+
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Currency;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.Predicate;
+
+import static io.github.gerarc.arqueo.application.tax.utils.constants.FilingCalculatorConstants.NOT_A_CARD_PURCHASE;
+import static io.github.gerarc.arqueo.application.tax.utils.constants.FilingCalculatorConstants.NOT_A_PURCHASE;
 
 /**
  * Evaluates the conditions of art. 592 ET (ADR 0009). Every figure is a lower bound: it only sees what the

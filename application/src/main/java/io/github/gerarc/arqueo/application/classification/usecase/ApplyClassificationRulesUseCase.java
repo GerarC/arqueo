@@ -2,22 +2,13 @@ package io.github.gerarc.arqueo.application.classification.usecase;
 
 import io.github.gerarc.arqueo.application.classification.utils.RuleMatcher;
 import io.github.gerarc.arqueo.domain.classification.api.ApplyClassificationRulesServicePort;
-import io.github.gerarc.arqueo.domain.classification.model.ApplyResult;
-import io.github.gerarc.arqueo.domain.classification.model.ClassificationCandidate;
-import io.github.gerarc.arqueo.domain.classification.model.ClassificationOrigin;
-import io.github.gerarc.arqueo.domain.classification.model.ClassificationRule;
-import io.github.gerarc.arqueo.domain.classification.model.MovementClassification;
+import io.github.gerarc.arqueo.domain.classification.model.*;
 import io.github.gerarc.arqueo.domain.classification.spi.ClassificationRuleQueryPort;
 import io.github.gerarc.arqueo.domain.classification.spi.MovementClassificationCommandPort;
 import io.github.gerarc.arqueo.domain.classification.spi.MovementClassificationQueryPort;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.UUID;
+
+import java.util.*;
 
 /**
  * Materialises the classification the enabled rules give: the first enabled rule that matches a

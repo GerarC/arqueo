@@ -3,8 +3,9 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.ma
 import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.row.StatementLineRow;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.row.StatementLineRow;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Currency;

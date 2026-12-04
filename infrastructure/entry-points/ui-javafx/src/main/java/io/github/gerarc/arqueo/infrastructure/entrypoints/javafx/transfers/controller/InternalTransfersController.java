@@ -1,8 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.controller;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.utils.constants.InternalTransfersControllerConstants.HEIGHT;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.utils.constants.InternalTransfersControllerConstants.WIDTH;
-
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
@@ -16,15 +13,12 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.prese
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.viewmodel.DetectionVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.viewmodel.InternalTransferVm;
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
-import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
 import io.github.gerarc.arqueo.uikit.component.organism.FramedWindow;
+import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.model.FramedWindowTexts;
 import io.github.gerarc.arqueo.uikit.theme.Theme;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
-import java.util.List;
-import java.util.UUID;
-import java.util.function.Supplier;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -36,6 +30,13 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.stage.Window;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Supplier;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.utils.constants.InternalTransfersControllerConstants.HEIGHT;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.utils.constants.InternalTransfersControllerConstants.WIDTH;
 
 /**
  * The "Internal transfers" window: the rule in one sentence, a "Detect now" button, the list of detected transfers

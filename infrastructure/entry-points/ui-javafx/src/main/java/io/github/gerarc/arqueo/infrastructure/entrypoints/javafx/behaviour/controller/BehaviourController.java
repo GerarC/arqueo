@@ -1,8 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.utils.constants.BehaviourControllerConstants.CHART_HEIGHT;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.utils.constants.BehaviourControllerConstants.GAP;
-
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.mapper.BehaviourMapper;
@@ -14,10 +11,11 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.viewm
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.component.KpiValue;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.component.ReportPage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
-import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.component.molecule.Card;
 import io.github.gerarc.arqueo.uikit.component.molecule.ResponsiveGrid;
 import io.github.gerarc.arqueo.uikit.component.organism.BarChartView;
@@ -25,22 +23,20 @@ import io.github.gerarc.arqueo.uikit.component.organism.CalendarHeatMap;
 import io.github.gerarc.arqueo.uikit.component.organism.model.Bar;
 import io.github.gerarc.arqueo.uikit.component.organism.model.BarChartViewSeries;
 import io.github.gerarc.arqueo.uikit.component.organism.model.Cell;
-import io.github.gerarc.arqueo.uikit.theme.Tone;
 import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.time.LocalDate;
-import java.time.format.TextStyle;
-import java.util.ArrayList;
-import java.util.Currency;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 import javafx.scene.Node;
 import javafx.scene.chart.PieChart;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.layout.VBox;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.format.TextStyle;
+import java.util.*;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.utils.constants.BehaviourControllerConstants.CHART_HEIGHT;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.utils.constants.BehaviourControllerConstants.GAP;
 
 /**
  * The Behaviour view: when the money is spent. Spending by day of the week, the two halves of the month and one
@@ -53,10 +49,7 @@ public final class BehaviourController implements View {
     private final DisplayFormats formats;
     private final BehaviourMapper mapper;
     private final GetBehaviourReportPresenter presenter;
-    private final VBox notice = new VBox(6);
-    private final Label loading = new Label();
-    private final VBox content = new VBox(GAP);
-    private final ScrollPane root;
+    private final ReportPage page = new ReportPage();
 
     public BehaviourController(Messages messages, DisplayFormats formats, BehaviourMapper mapper,
             GetBehaviourReportPresenter presenter) {
@@ -65,17 +58,11 @@ public final class BehaviourController implements View {
         this.formats = formats;
         this.mapper = mapper;
         this.presenter = presenter;
-        loading.getStyleClass().add("uk-muted");
-        VBox column = new VBox(GAP, notice, loading, content);
-        column.getStyleClass().add("arqueo-summary-content");
-        root = new ScrollPane(column);
-        root.setFitToWidth(true);
-        root.getStyleClass().add("arqueo-summary");
-        content.getChildren().setAll(new EmptyState(messages.get("summary.noCurrency")));
+        page.showPlaceholder(new EmptyState(messages.get("summary.noCurrency")));
     }
 
     public ScrollPane root() {
-        return root;
+        return page.root();
     }
 
     /** Connects to the presenter and shows its last answer again. */
@@ -90,30 +77,25 @@ public final class BehaviourController implements View {
 
     @Override
     public void showLoading() {
-        loading.setText(messages.get("app.loading"));
+        page.showLoading(messages.get("app.loading"));
     }
 
     @Override
     public void showNoCurrency() {
-        loading.setText("");
-        notice.getChildren().clear();
-        content.getChildren().setAll(new EmptyState(messages.get("summary.noCurrency")));
+        page.showPlaceholder(new EmptyState(messages.get("summary.noCurrency")));
     }
 
     @Override
     public void showError(ErrorVm error) {
-        loading.setText("");
-        content.getChildren().clear();
         String text = codes.describe(error.code(), error.params());
-        notice.getChildren().setAll(new Banner(Tone.DANGER, messages.get("behaviour.loadError", text)));
+        page.showError(messages.get("behaviour.loadError", text));
     }
 
     @Override
     public void showBehaviour(BehaviourVm behaviour) {
-        loading.setText("");
-        notice.getChildren().clear();
+        page.ready();
         if (behaviour.empty()) {
-            content.getChildren().setAll(new EmptyState(messages.get("behaviour.empty")));
+            page.content().getChildren().setAll(new EmptyState(messages.get("behaviour.empty")));
             return;
         }
         Currency currency = behaviour.currency();
@@ -135,14 +117,13 @@ public final class BehaviourController implements View {
         note.getStyleClass().add("uk-muted");
         note.setWrapText(true);
         nodes.add(note);
-        content.getChildren().setAll(nodes);
+        page.content().getChildren().setAll(nodes);
     }
 
     // -------------------------------------------------------------------------------------------- pieces
 
     private AmountLabel amount(double value, Currency currency) {
-        AmountLabel label = new AmountLabel(BigDecimal.valueOf(value), amount -> money(amount, currency));
-        label.getStyleClass().add("arqueo-kpi-value");
+        AmountLabel label = KpiValue.amount(BigDecimal.valueOf(value), amount -> money(amount, currency));
         return label;
     }
 

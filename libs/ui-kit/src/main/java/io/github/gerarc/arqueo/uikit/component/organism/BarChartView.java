@@ -5,12 +5,13 @@ import io.github.gerarc.arqueo.uikit.component.organism.model.BarChartViewSeries
 import io.github.gerarc.arqueo.uikit.component.organism.model.BarChartViewTooltipFormatter;
 import io.github.gerarc.arqueo.uikit.component.organism.model.BarClickHandler;
 import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
-import java.util.List;
 import javafx.scene.chart.BarChart;
 import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
 import javafx.scene.layout.StackPane;
+
+import java.util.List;
 
 /**
  * A grouped vertical bar chart: one group per category, one bar per series in it. Negative values are drawn below

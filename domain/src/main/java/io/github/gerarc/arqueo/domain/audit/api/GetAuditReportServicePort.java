@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.domain.audit.api;
 
 import io.github.gerarc.arqueo.domain.audit.model.AuditReport;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+
 import java.util.Set;
 import java.util.UUID;
 

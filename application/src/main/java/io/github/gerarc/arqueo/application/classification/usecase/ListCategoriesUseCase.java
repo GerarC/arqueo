@@ -3,6 +3,7 @@ package io.github.gerarc.arqueo.application.classification.usecase;
 import io.github.gerarc.arqueo.domain.classification.api.ListCategoriesServicePort;
 import io.github.gerarc.arqueo.domain.classification.model.Category;
 import io.github.gerarc.arqueo.domain.classification.spi.CategoryQueryPort;
+
 import java.util.List;
 import java.util.Objects;
 

@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.domain.statement.spi;
 
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.statement.model.Statement;
+
 import java.util.List;
 
 /**

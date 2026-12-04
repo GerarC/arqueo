@@ -1,40 +1,19 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.mapper;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.utils.constants.TaxMapperConstants.COP;
-
 import io.github.gerarc.arqueo.domain.export.model.TabularExport;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
-import io.github.gerarc.arqueo.domain.tax.model.EquityLine;
-import io.github.gerarc.arqueo.domain.tax.model.EquityReport;
-import io.github.gerarc.arqueo.domain.tax.model.FilingConditionKind;
-import io.github.gerarc.arqueo.domain.tax.model.FilingConditionResult;
-import io.github.gerarc.arqueo.domain.tax.model.ParameterStatus;
-import io.github.gerarc.arqueo.domain.tax.model.SimulationLine;
-import io.github.gerarc.arqueo.domain.tax.model.TaxEntry;
-import io.github.gerarc.arqueo.domain.tax.model.TaxEntryBlock;
-import io.github.gerarc.arqueo.domain.tax.model.TaxIncomeReport;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameterKey;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
-import io.github.gerarc.arqueo.domain.tax.model.TaxReport;
-import io.github.gerarc.arqueo.domain.tax.model.TaxWarning;
+import io.github.gerarc.arqueo.domain.tax.model.*;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.model.Cell;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.BracketVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.ParameterVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.TaxEntryVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.TaxRowVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.TrmVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.*;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.Currency;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.TreeMap;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.Function;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.utils.constants.TaxMapperConstants.COP;
 
 /**
  * Turns the tax report into the lines of the window's tables and into the table of the exported file. A line keeps

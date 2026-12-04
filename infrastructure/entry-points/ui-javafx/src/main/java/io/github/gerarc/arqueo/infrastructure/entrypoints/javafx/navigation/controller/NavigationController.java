@@ -4,14 +4,9 @@ import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.mapper.NavigationMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.AccountNode;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.InstitutionGroup;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.InstitutionNode;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.View;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.YearNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.*;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.ListYearsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.SelectionState;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.NavNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavigationVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
@@ -19,13 +14,6 @@ import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.component.organism.GenericTree;
 import io.github.gerarc.arqueo.uikit.component.organism.model.RowContent;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.Consumer;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ContextMenu;
@@ -34,6 +22,10 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 /** The tree on the left: years newest first, institutions inside each year, accounts inside each institution. */
 public final class NavigationController implements View {

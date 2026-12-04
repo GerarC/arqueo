@@ -1,15 +1,12 @@
 package io.github.gerarc.arqueo.uikit.component.molecule;
 
-import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.ToastHostConstants.LIFETIME;
-import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.ToastHostConstants.MARGIN;
-import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.ToastHostConstants.MAX_VISIBLE;
-import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.ToastHostConstants.MAX_WIDTH;
-
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import javafx.animation.PauseTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.layout.VBox;
+
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.ToastHostConstants.*;
 
 /**
  * A stack of short messages that appear at the bottom right of the window and go away by themselves. Place it as a

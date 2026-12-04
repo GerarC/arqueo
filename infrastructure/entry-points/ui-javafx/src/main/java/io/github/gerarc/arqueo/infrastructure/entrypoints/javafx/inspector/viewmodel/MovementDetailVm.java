@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.viewmodel;
 
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.model.SourceVm;
+
 import java.math.BigDecimal;
 import java.util.List;
 

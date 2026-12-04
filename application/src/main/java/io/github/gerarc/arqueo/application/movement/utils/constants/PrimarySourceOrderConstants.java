@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.application.movement.utils.constants;
 
 import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
+
 import java.util.Comparator;
 
 public final class PrimarySourceOrderConstants {

@@ -3,11 +3,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.pres
 import io.github.gerarc.arqueo.application.movement.utils.MovementTotalsCalculator;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.api.QueryMovementsServicePort;
-import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
-import io.github.gerarc.arqueo.domain.movement.model.MovementFilter;
-import io.github.gerarc.arqueo.domain.movement.model.MovementList;
-import io.github.gerarc.arqueo.domain.movement.model.MovementQuery;
-import io.github.gerarc.arqueo.domain.movement.model.MovementView;
+import io.github.gerarc.arqueo.domain.movement.model.*;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmodel.AccountRef;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.MovementExtras;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.mapper.MovementRowMapper;
@@ -15,14 +11,9 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.model
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.viewmodel.FilterState;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
+
 import java.time.LocalDate;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.Executor;
 
 /**

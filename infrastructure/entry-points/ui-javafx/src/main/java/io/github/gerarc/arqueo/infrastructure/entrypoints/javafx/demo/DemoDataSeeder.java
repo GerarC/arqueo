@@ -1,12 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.utils.constants.DemoDataSeederConstants.BANCOLOMBIA;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.utils.constants.DemoDataSeederConstants.COP;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.utils.constants.DemoDataSeederConstants.FIRST_ROW_LINE;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.utils.constants.DemoDataSeederConstants.NU;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.utils.constants.DemoDataSeederConstants.ROWS_PER_PAGE;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.utils.constants.DemoDataSeederConstants.SEED;
-
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentImport;
@@ -19,17 +12,13 @@ import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
-import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
-import io.github.gerarc.arqueo.domain.statement.model.AccountStatementSummary;
-import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
-import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
-import io.github.gerarc.arqueo.domain.statement.model.Transaction;
-import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+import io.github.gerarc.arqueo.domain.statement.model.*;
 import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaSavingsParserConstants;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAccountParserConstants;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.model.Plan;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.model.Row;
+
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -37,12 +26,9 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.HexFormat;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Random;
+import java.util.*;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.utils.constants.DemoDataSeederConstants.*;
 
 /**
  * Fills a database with invented data through the real write port, so the demo exercises the same read

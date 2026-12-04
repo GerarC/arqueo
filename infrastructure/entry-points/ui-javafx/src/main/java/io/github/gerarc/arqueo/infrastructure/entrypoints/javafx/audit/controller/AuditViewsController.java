@@ -1,37 +1,32 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.controller;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.utils.constants.AuditViewsControllerConstants.GAP;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.utils.constants.AuditViewsControllerConstants.TABLE_HEIGHT;
-
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.mapper.AuditMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.DocumentVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.DuplicateVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.FlaggedVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.IssueVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.JumpVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.StatementVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.View;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.*;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.presenter.GetAuditReportPresenter;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.utils.Page;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.component.KpiValue;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.component.ReportPage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.uikit.component.atom.Badge;
-import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.component.molecule.Card;
 import io.github.gerarc.arqueo.uikit.component.molecule.ResponsiveGrid;
-import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
+import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
-import java.util.Comparator;
-import java.util.List;
-import java.util.function.Consumer;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.Consumer;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.utils.constants.AuditViewsControllerConstants.GAP;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.utils.constants.AuditViewsControllerConstants.TABLE_HEIGHT;
 
 /**
  * The three views fed by the audit report: Documents, Reconciliation and Audit. They share one presenter (one
@@ -45,9 +40,9 @@ public final class AuditViewsController implements View {
     private final GetAuditReportPresenter presenter;
     private final Runnable openTransfers;
     private final Consumer<AuditVm> onReport;
-    private final Page documents = new Page();
-    private final Page reconciliation = new Page();
-    private final Page audit = new Page();
+    private final ReportPage documents = new ReportPage();
+    private final ReportPage reconciliation = new ReportPage();
+    private final ReportPage audit = new ReportPage();
 
     public AuditViewsController(Messages messages, AuditMapper mapper, GetAuditReportPresenter presenter,
             Runnable openTransfers, Consumer<AuditVm> onReport) {
@@ -60,15 +55,15 @@ public final class AuditViewsController implements View {
     }
 
     public ScrollPane documentsRoot() {
-        return documents.root;
+        return documents.root();
     }
 
     public ScrollPane reconciliationRoot() {
-        return reconciliation.root;
+        return reconciliation.root();
     }
 
     public ScrollPane auditRoot() {
-        return audit.root;
+        return audit.root();
     }
 
     /** Connects to the presenter and shows its last answer again. */
@@ -78,30 +73,27 @@ public final class AuditViewsController implements View {
 
     @Override
     public void showLoading() {
-        for (Page page : List.of(documents, reconciliation, audit)) {
-            page.loading.setText(messages.get("app.loading"));
+        for (ReportPage page : List.of(documents, reconciliation, audit)) {
+            page.showLoading(messages.get("app.loading"));
         }
     }
 
     @Override
     public void showError(ErrorVm error) {
         String text = messages.get("audit.loadError", codes.describe(error.code(), error.params()));
-        for (Page page : List.of(documents, reconciliation, audit)) {
-            page.loading.setText("");
-            page.content.getChildren().clear();
-            page.notice.getChildren().setAll(new Banner(Tone.DANGER, text));
+        for (ReportPage page : List.of(documents, reconciliation, audit)) {
+            page.showError(text);
         }
     }
 
     @Override
     public void showReport(AuditVm report) {
-        for (Page page : List.of(documents, reconciliation, audit)) {
-            page.loading.setText("");
-            page.notice.getChildren().clear();
+        for (ReportPage page : List.of(documents, reconciliation, audit)) {
+            page.ready();
         }
-        documents.content.getChildren().setAll(documentsContent(report));
-        reconciliation.content.getChildren().setAll(reconciliationContent(report));
-        audit.content.getChildren().setAll(auditContent(report));
+        documents.content().getChildren().setAll(documentsContent(report));
+        reconciliation.content().getChildren().setAll(reconciliationContent(report));
+        audit.content().getChildren().setAll(auditContent(report));
         onReport.accept(report);
     }
 
@@ -167,8 +159,7 @@ public final class AuditViewsController implements View {
     // ---------------------------------------------------------------------------------------------- pieces
 
     private Card kpi(String titleKey, int value, Tone tone) {
-        Label label = new Label(String.valueOf(value));
-        label.getStyleClass().add("arqueo-kpi-value");
+        Label label = KpiValue.text(String.valueOf(value));
         return new Card(messages.get(titleKey), label, tone);
     }
 

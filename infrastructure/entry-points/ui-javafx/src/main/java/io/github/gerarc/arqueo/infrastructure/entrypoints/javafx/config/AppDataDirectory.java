@@ -1,13 +1,10 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.utils.constants.AppDataDirectoryConstants.APP_FOLDER;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.utils.constants.AppDataDirectoryConstants.DATABASE_FILE_NAME;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.utils.constants.AppDataDirectoryConstants.LOG_FOLDER;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.utils.constants.AppDataDirectoryConstants.MAC_LOGS_FOLDER;
-
 import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Map;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.utils.constants.AppDataDirectoryConstants.*;
 
 /** Decides where the application keeps its database on each operating system. */
 public final class AppDataDirectory {

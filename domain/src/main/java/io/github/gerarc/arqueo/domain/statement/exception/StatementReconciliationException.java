@@ -4,6 +4,7 @@ import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import io.github.gerarc.arqueo.domain.statement.model.Check;
+
 import java.math.BigDecimal;
 import java.util.Map;
 

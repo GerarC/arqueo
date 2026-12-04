@@ -1,0 +1,49 @@
+package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils;
+
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.ViewMode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+import io.github.gerarc.arqueo.uikit.theme.ThemeVariant;
+import io.github.gerarc.arqueo.uikit.util.icon.Icon;
+
+/** The text and the icon the window shows for each view mode and theme. */
+public final class ViewModeLabels {
+
+    private ViewModeLabels() {
+    }
+
+    public static String view(Messages messages, ViewMode viewMode) {
+        return messages.get(switch (viewMode) {
+            case ACCOUNTS -> "view.mode.accounts";
+            case SUMMARY -> "view.mode.summary";
+            case BEHAVIOUR -> "view.mode.behaviour";
+            case RECURRING -> "view.mode.recurring";
+            case PROFILE -> "view.mode.profile";
+            case DOCUMENTS -> "view.mode.documents";
+            case RECONCILIATION -> "view.mode.reconciliation";
+            case AUDIT -> "view.mode.audit";
+            case SETTINGS -> "view.mode.settings";
+        });
+    }
+
+    public static String theme(Messages messages, ThemeVariant variant) {
+        return messages.get(switch (variant) {
+            case ROSE_PINE -> "theme.rosePine";
+            case ROSE_PINE_MOON -> "theme.rosePineMoon";
+            case ROSE_PINE_DAWN -> "theme.rosePineDawn";
+        });
+    }
+
+    public static Icon icon(ViewMode viewMode) {
+        return switch (viewMode) {
+            case ACCOUNTS -> Icon.ACCOUNTS;
+            case SUMMARY -> Icon.SUMMARY;
+            case BEHAVIOUR -> Icon.BEHAVIOUR;
+            case RECURRING -> Icon.RECURRING;
+            case PROFILE -> Icon.PROFILE;
+            case DOCUMENTS -> Icon.DOCUMENTS;
+            case RECONCILIATION -> Icon.RECONCILIATION;
+            case AUDIT -> Icon.AUDIT;
+            case SETTINGS -> Icon.SETTINGS;
+        };
+    }
+}

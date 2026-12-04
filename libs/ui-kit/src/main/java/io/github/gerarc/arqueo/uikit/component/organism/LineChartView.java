@@ -1,16 +1,9 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
-import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.LineChartViewConstants.TOOLTIP_OFFSET;
-
 import io.github.gerarc.arqueo.uikit.component.organism.model.LineChartViewSeries;
 import io.github.gerarc.arqueo.uikit.component.organism.model.LineChartViewTooltipFormatter;
 import io.github.gerarc.arqueo.uikit.component.organism.model.Point;
 import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.function.Function;
 import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
@@ -18,6 +11,14 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 import javafx.util.StringConverter;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.Function;
+
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.LineChartViewConstants.TOOLTIP_OFFSET;
 
 /**
  * A line chart over dates: the x axis is a number axis in epoch days shown as dates. Axis labels, the date text

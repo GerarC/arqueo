@@ -3,12 +3,9 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.data
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.exception.SqliteAdapterException;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.model.RowMapper;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.model.TransactionWork;
+
 import java.math.BigDecimal;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Types;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 

@@ -9,6 +9,7 @@ import io.github.gerarc.arqueo.domain.movement.spi.MovementQueryPort;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
+
 import java.util.Currency;
 import java.util.List;
 import java.util.Optional;

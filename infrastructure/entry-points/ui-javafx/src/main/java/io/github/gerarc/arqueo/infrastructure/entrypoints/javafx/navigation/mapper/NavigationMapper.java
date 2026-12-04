@@ -5,21 +5,12 @@ import io.github.gerarc.arqueo.domain.coverage.model.YearEntry;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.mapper.AccountLabelMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.AccountNode;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.InstitutionGroup;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.InstitutionNode;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.YearGroup;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.YearNode;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.NavNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.*;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavigationVm;
 import io.github.gerarc.arqueo.uikit.component.organism.model.RowContent;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+
+import java.util.*;
 
 /**
  * Builds the navigation view model: years newest first, the institutions of a year sorted by the name shown, the
@@ -81,7 +72,7 @@ public final class NavigationMapper {
         AccountNode node = new AccountNode(year, summary.accountId(),
                 accountLabels.label(summary.alias(), summary.account()),
                 accountLabels.tooltip(summary.alias(), summary.account()), summary.alias(), summary.previousAccountId(),
-                summary.account().kind());
+                summary.account().kind(), accountLabels.suggestedAlias(summary.account()));
         String technical = messages.get("nav.accountKind", labels.accountKind(summary.account().kind()),
                 summary.account().last4());
         boolean hasAlias = summary.alias().filter(text -> !text.isBlank()).isPresent();

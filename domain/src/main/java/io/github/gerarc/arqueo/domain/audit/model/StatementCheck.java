@@ -1,15 +1,16 @@
 package io.github.gerarc.arqueo.domain.audit.model;
 
-import static io.github.gerarc.arqueo.domain.audit.utils.constants.StatementCheckConstants.TOLERANCE;
-
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
+
 import java.math.BigDecimal;
 import java.util.Currency;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+
+import static io.github.gerarc.arqueo.domain.audit.utils.constants.StatementCheckConstants.TOLERANCE;
 
 /**
  * One stored statement with the figures that reconcile it: opening balance plus the net of its lines

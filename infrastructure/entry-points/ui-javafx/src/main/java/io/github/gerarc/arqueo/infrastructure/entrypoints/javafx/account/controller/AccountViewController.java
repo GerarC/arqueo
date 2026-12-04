@@ -1,29 +1,26 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.utils.constants.AccountViewControllerConstants.CHART_TAB;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.utils.constants.AccountViewControllerConstants.DOCUMENTS_TAB;
-
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.controller.BalanceChartController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.controller.DocumentsController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.controller.MovementsController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.AccountNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.SelectionState;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.function.Consumer;
-import java.util.function.Function;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.Tab;
-import javafx.scene.control.TabPane;
-import javafx.scene.control.Tooltip;
+import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.utils.constants.AccountViewControllerConstants.CHART_TAB;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.utils.constants.AccountViewControllerConstants.DOCUMENTS_TAB;
 
 /**
  * What the centre shows for one account of a year: its name, rename and link buttons, the previous account line and the tabs Movements, Documents and

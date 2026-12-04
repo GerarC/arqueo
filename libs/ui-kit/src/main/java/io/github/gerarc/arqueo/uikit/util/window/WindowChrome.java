@@ -1,10 +1,5 @@
 package io.github.gerarc.arqueo.uikit.util.window;
 
-import static io.github.gerarc.arqueo.uikit.util.window.utils.constants.WindowChromeConstants.BORDER;
-import static io.github.gerarc.arqueo.uikit.util.window.utils.constants.WindowChromeConstants.INSTALLED;
-import static io.github.gerarc.arqueo.uikit.util.window.utils.constants.WindowChromeConstants.MAXIMIZED;
-import static io.github.gerarc.arqueo.uikit.util.window.utils.constants.WindowChromeConstants.NORMAL_BOUNDS;
-
 import io.github.gerarc.arqueo.uikit.util.window.model.ResizeEdges;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -19,6 +14,8 @@ import javafx.scene.layout.Region;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
+
+import static io.github.gerarc.arqueo.uikit.util.window.utils.constants.WindowChromeConstants.*;
 
 /**
  * The behaviour of an undecorated window: dragging by a bar, double click to maximize, resizing from the edges and

@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.tax.exception;
 
 import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
+
 import java.util.Map;
 
 /** A calculation needs a parameter the year's file leaves empty: the user fills it by hand. */

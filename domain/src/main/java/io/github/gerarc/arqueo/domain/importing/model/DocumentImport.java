@@ -1,11 +1,7 @@
 package io.github.gerarc.arqueo.domain.importing.model;
 
 import java.time.Instant;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * Everything persistence needs to store one successfully read document in a single transaction.

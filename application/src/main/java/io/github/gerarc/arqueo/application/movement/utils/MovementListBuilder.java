@@ -1,20 +1,15 @@
 package io.github.gerarc.arqueo.application.movement.utils;
 
-import static io.github.gerarc.arqueo.application.movement.utils.constants.MovementListBuilderConstants.MAX_ROWS;
-
 import io.github.gerarc.arqueo.application.movement.model.Group;
 import io.github.gerarc.arqueo.application.movement.utils.constants.PrimarySourceOrderConstants;
 import io.github.gerarc.arqueo.domain.movement.model.MovementList;
 import io.github.gerarc.arqueo.domain.movement.model.MovementQuery;
 import io.github.gerarc.arqueo.domain.movement.model.MovementView;
 import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+
+import java.util.*;
+
+import static io.github.gerarc.arqueo.application.movement.utils.constants.MovementListBuilderConstants.MAX_ROWS;
 
 /**
  * Turns statement lines into the movements of a query. Pure.

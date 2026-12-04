@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.uikit.component.organism.model;
 
 import io.github.gerarc.arqueo.uikit.theme.Tone;
+
 import java.util.Objects;
 
 /**

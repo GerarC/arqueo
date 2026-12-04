@@ -3,6 +3,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.vie
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.NavNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.YearGroup;
 import io.github.gerarc.arqueo.uikit.component.organism.model.RowContent;
+
 import java.util.List;
 import java.util.Map;
 

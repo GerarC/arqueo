@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.a
 
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
+
 import java.math.BigDecimal;
 
 /** A row of the concept table: pesos (signed) and units, with the line they were read from. */

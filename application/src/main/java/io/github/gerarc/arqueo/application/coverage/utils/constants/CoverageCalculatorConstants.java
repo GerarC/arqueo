@@ -3,6 +3,7 @@ package io.github.gerarc.arqueo.application.coverage.utils.constants;
 import io.github.gerarc.arqueo.application.coverage.utils.CoverageCalculator;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
+
 import java.util.Comparator;
 
 /** Constants of {@link CoverageCalculator}. */

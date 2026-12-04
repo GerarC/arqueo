@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.classification.model;
 
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
+
 import java.util.Map;
 import java.util.UUID;
 

@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.application.coverage.utils.constants;
 
 import io.github.gerarc.arqueo.application.coverage.usecase.ListYearsUseCase;
 import io.github.gerarc.arqueo.domain.account.model.Account;
+
 import java.util.Comparator;
 
 /** Constants of {@link ListYearsUseCase}. */

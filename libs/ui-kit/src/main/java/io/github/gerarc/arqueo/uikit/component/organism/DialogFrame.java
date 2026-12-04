@@ -1,15 +1,20 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
-import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.DialogFrameConstants.BAR_HEIGHT;
-
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.stage.StageStyle;
 import javafx.stage.Window;
+
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.DialogFrameConstants.BAR_HEIGHT;
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.DialogFrameConstants.CONTENT_BOTTOM;
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.DialogFrameConstants.CONTENT_SIDE;
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.DialogFrameConstants.CONTENT_TOP;
 
 /**
  * Takes the native title bar off a dialog and puts a bar of its own in its header: the title, and dragging by it.
@@ -43,5 +48,16 @@ public final class DialogFrame {
         DialogPane pane = dialog.getDialogPane();
         pane.setHeader(bar);
         pane.setStyle("-fx-border-color: -uk-color-border; -fx-border-width: 1;");
+        // The content must not touch the frame: give it side margins now and whenever it is replaced.
+        inset(pane.getContent());
+        pane.contentProperty().addListener((_, _, content) -> inset(content));
+    }
+
+    private static void inset(Node content) {
+        if (content instanceof Region region) {
+            Insets own = region.getPadding();
+            region.setPadding(new Insets(Math.max(own.getTop(), CONTENT_TOP), Math.max(own.getRight(), CONTENT_SIDE),
+                    Math.max(own.getBottom(), CONTENT_BOTTOM), Math.max(own.getLeft(), CONTENT_SIDE)));
+        }
     }
 }

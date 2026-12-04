@@ -16,19 +16,15 @@ import io.github.gerarc.arqueo.uikit.component.organism.LineChartView;
 import io.github.gerarc.arqueo.uikit.component.organism.model.LineChartViewSeries;
 import io.github.gerarc.arqueo.uikit.component.organism.model.Point;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
+import javafx.scene.control.Label;
+import javafx.scene.layout.*;
+
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import javafx.scene.control.Label;
-import javafx.scene.layout.FlowPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
 
 /** The balance line of one account over one year (one per currency, with a selector when there are several). The logic lives in the {@link GetBalanceHistoryPresenter}. */
 public final class BalanceChartController implements View {

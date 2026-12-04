@@ -1,14 +1,15 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.repository;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.utils.constants.ClassificationRuleRepositoryConstants.COLUMNS;
-
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationRule;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.model.RuleRow;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
+
 import java.sql.Connection;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.utils.constants.ClassificationRuleRepositoryConstants.COLUMNS;
 
 /** SQL of the {@code classification_rule} table. */
 public final class ClassificationRuleRepository {

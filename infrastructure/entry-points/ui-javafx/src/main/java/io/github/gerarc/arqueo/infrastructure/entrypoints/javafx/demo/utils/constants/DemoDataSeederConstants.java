@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.utils.constants;
 
 import io.github.gerarc.arqueo.domain.account.model.Institution;
+
 import java.util.Currency;
 
 /** Constants of {@link DemoDataSeeder}. */

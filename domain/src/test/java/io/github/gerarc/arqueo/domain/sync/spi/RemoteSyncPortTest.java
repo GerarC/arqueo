@@ -1,9 +1,9 @@
 package io.github.gerarc.arqueo.domain.sync.spi;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import io.github.gerarc.arqueo.domain.sync.model.SyncStatus;
 import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class RemoteSyncPortTest {
 

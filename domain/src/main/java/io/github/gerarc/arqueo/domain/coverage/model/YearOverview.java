@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.coverage.model;
 
 import io.github.gerarc.arqueo.domain.importing.model.DocumentOverview;
+
 import java.util.List;
 
 /**

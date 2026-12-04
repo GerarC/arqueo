@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.model;
 
 import io.github.gerarc.arqueo.domain.shared.model.Money;
+
 import java.util.Currency;
 import java.util.List;
 

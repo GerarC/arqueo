@@ -7,6 +7,7 @@ import io.github.gerarc.arqueo.domain.tax.model.EquityReport;
 import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
 import io.github.gerarc.arqueo.domain.tax.spi.TaxEntryQueryPort;
 import io.github.gerarc.arqueo.domain.tax.spi.TaxParametersPort;
+
 import java.util.Objects;
 
 /** Builds the gross equity and the debts at 31 December from the stored statements and the manual entries. */

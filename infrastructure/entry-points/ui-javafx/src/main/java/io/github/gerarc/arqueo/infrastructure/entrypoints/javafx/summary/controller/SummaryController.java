@@ -1,14 +1,13 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.controller;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.utils.constants.SummaryControllerConstants.CHART_HEIGHT;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.utils.constants.SummaryControllerConstants.GAP;
-
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.component.KpiValue;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.component.ReportPage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.mapper.SummaryMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.InsightsVm;
@@ -20,28 +19,27 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmod
 import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
 import io.github.gerarc.arqueo.uikit.component.atom.Badge;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
-import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.component.molecule.Card;
 import io.github.gerarc.arqueo.uikit.component.molecule.ResponsiveGrid;
 import io.github.gerarc.arqueo.uikit.component.organism.BarChartView;
-import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
 import io.github.gerarc.arqueo.uikit.component.organism.LineChartView;
-import io.github.gerarc.arqueo.uikit.component.organism.model.Bar;
-import io.github.gerarc.arqueo.uikit.component.organism.model.BarChartViewSeries;
-import io.github.gerarc.arqueo.uikit.component.organism.model.LineChartViewSeries;
-import io.github.gerarc.arqueo.uikit.component.organism.model.Point;
+import io.github.gerarc.arqueo.uikit.component.organism.model.*;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.Currency;
-import java.util.List;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.VBox;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Currency;
+import java.util.List;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.utils.constants.SummaryControllerConstants.CHART_HEIGHT;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.utils.constants.SummaryControllerConstants.GAP;
 
 /**
  * The summary view: KPI cards, charts and top lists of one currency and range. Its root is a scroll pane; the logic
@@ -54,10 +52,7 @@ public final class SummaryController implements View {
     private final DisplayFormats formats;
     private final SummaryMapper mapper;
     private final GetSummaryReportPresenter presenter;
-    private final VBox notice = new VBox(6);
-    private final Label loading = new Label();
-    private final VBox content = new VBox(GAP);
-    private final ScrollPane root;
+    private final ReportPage page = new ReportPage();
     private java.util.function.Consumer<RankedVm> onMovementChosen = ignored -> { };
     private java.util.function.BiConsumer<java.time.YearMonth, FlowKind> onMonthChosen = (month, kind) -> { };
     private java.util.function.Consumer<FlowKind> onKindChosen = ignored -> { };
@@ -69,17 +64,11 @@ public final class SummaryController implements View {
         this.formats = formats;
         this.mapper = mapper;
         this.presenter = presenter;
-        loading.getStyleClass().add("uk-muted");
-        VBox column = new VBox(GAP, notice, loading, content);
-        column.getStyleClass().add("arqueo-summary-content");
-        root = new ScrollPane(column);
-        root.setFitToWidth(true);
-        root.getStyleClass().add("arqueo-summary");
-        content.getChildren().setAll(new EmptyState(messages.get("summary.noCurrency")));
+        page.showPlaceholder(new EmptyState(messages.get("summary.noCurrency")));
     }
 
     public ScrollPane root() {
-        return root;
+        return page.root();
     }
 
     /** What happens when the user chooses a movement of a top list (the window opens the inspector). */
@@ -112,30 +101,25 @@ public final class SummaryController implements View {
 
     @Override
     public void showLoading() {
-        loading.setText(messages.get("app.loading"));
+        page.showLoading(messages.get("app.loading"));
     }
 
     @Override
     public void showNoCurrency() {
-        loading.setText("");
-        notice.getChildren().clear();
-        content.getChildren().setAll(new EmptyState(messages.get("summary.noCurrency")));
+        page.showPlaceholder(new EmptyState(messages.get("summary.noCurrency")));
     }
 
     @Override
     public void showError(ErrorVm error) {
-        loading.setText("");
-        content.getChildren().clear();
         String text = codes.describe(error.code(), error.params());
-        notice.getChildren().setAll(new Banner(Tone.DANGER, messages.get("summary.loadError", text)));
+        page.showError(messages.get("summary.loadError", text));
     }
 
     @Override
     public void showSummary(SummaryVm summary) {
-        loading.setText("");
-        notice.getChildren().clear();
+        page.ready();
         if (summary.empty()) {
-            content.getChildren().setAll(new EmptyState(messages.get("summary.empty")));
+            page.content().getChildren().setAll(new EmptyState(messages.get("summary.empty")));
             return;
         }
         Currency currency = summary.currency();
@@ -162,14 +146,13 @@ public final class SummaryController implements View {
         Label note = new Label(messages.get("summary.note"));
         note.getStyleClass().add("uk-muted");
         note.setWrapText(true);
-        content.getChildren().setAll(kpis, cards, note);
+        page.content().getChildren().setAll(kpis, cards, note);
     }
 
     // -------------------------------------------------------------------------------------------- pieces
 
     private AmountLabel amount(BigDecimal value, Currency currency) {
-        AmountLabel label = new AmountLabel(value, amount -> money(amount, currency));
-        label.getStyleClass().add("arqueo-kpi-value");
+        AmountLabel label = KpiValue.amount(value, amount -> money(amount, currency));
         return label;
     }
 
@@ -192,9 +175,8 @@ public final class SummaryController implements View {
     }
 
     private Card savingsRateCard(Double ratePercent) {
-        Label value = new Label(ratePercent == null ? "-"
+        Label value = KpiValue.text(ratePercent == null ? "-"
                 : String.format(formats.formatLocale(), "%.1f %%", ratePercent));
-        value.getStyleClass().add("arqueo-kpi-value");
         Tone accent = ratePercent == null ? Tone.NEUTRAL : ratePercent >= 0 ? Tone.SUCCESS : Tone.DANGER;
         Card card = new Card(messages.get("summary.kpi.savingsRate"), value, accent);
         QuickTooltip.install(card, messages.get("summary.savingsRate.tooltip"));
@@ -202,8 +184,7 @@ public final class SummaryController implements View {
     }
 
     private Card internalCard(int count) {
-        Label value = new Label(String.valueOf(count));
-        value.getStyleClass().add("arqueo-kpi-value");
+        Label value = KpiValue.text(String.valueOf(count));
         Card card = new Card(messages.get("summary.kpi.internal"), value);
         Tooltip.install(card, new Tooltip(messages.get("summary.internal.tooltip")));
         return card;

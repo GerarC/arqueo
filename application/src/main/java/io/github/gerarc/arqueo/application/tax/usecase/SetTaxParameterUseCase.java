@@ -1,12 +1,9 @@
 package io.github.gerarc.arqueo.application.tax.usecase;
 
 import io.github.gerarc.arqueo.domain.tax.api.SetTaxParameterServicePort;
-import io.github.gerarc.arqueo.domain.tax.model.ParameterStatus;
-import io.github.gerarc.arqueo.domain.tax.model.SetTaxParameterCommand;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameter;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameterKey;
-import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
+import io.github.gerarc.arqueo.domain.tax.model.*;
 import io.github.gerarc.arqueo.domain.tax.spi.TaxParametersPort;
+
 import java.math.BigDecimal;
 import java.util.EnumMap;
 import java.util.Map;
