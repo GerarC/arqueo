@@ -106,4 +106,7 @@ public final class BancolombiaSavingsParserConstants {
 
     /** Words this close (or closer) to the left of the SUCURSAL header already belong to that column. */
     public static final double BRANCH_ZONE_MARGIN = 20.0;
+
+    /** Largest gap, in points, between a description word and the next one for the next to still continue it. */
+    public static final double DESCRIPTION_CONTINUATION_GAP = 8.0;
 }

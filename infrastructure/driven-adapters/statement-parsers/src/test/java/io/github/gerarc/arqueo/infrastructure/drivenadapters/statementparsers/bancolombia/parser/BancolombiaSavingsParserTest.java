@@ -279,6 +279,21 @@ class BancolombiaSavingsParserTest {
     }
 
     @Test
+    void acceptsADescriptionThatRunsOnIntoTheBranchColumn() {
+        ExpectedTransaction row = expected.transactions().get(3);
+        double y = yOfLine(fixture, row.page(), row.line());
+        ExtractedDocument longer = fixture;
+        for (double x : new double[] {200.0, 222.0, 244.0, 266.0}) {
+            longer = addWord(longer, row.page(), new TextWord("RUNON", x, y, 18.0, 8.0));
+        }
+
+        AccountStatement statement = (AccountStatement) single(parser.parse(longer));
+
+        assertThat(statement.transactions()).anySatisfy(transaction ->
+                assertThat(transaction.description()).endsWith("RUNON RUNON RUNON RUNON"));
+    }
+
+    @Test
     void failsWhenARowHasNoBalance() {
         ExpectedTransaction row = expected.transactions().get(4);
         double y = yOfLine(fixture, row.page(), row.line());

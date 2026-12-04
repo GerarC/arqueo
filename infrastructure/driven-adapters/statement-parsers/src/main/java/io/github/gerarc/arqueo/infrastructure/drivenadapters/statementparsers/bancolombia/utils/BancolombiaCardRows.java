@@ -100,7 +100,7 @@ public final class BancolombiaCardRows {
                 new SourceRef(sha, line.page(), line.number())));
     }
 
-    private static LocalDate date(String text, NumberedLine line) {
+    public static LocalDate date(String text, NumberedLine line) {
         Matcher matcher = DATE.matcher(text);
         if (!matcher.matches()) {
             throw new StatementParseException("invalidDate", line.page(), line.number());
@@ -113,7 +113,7 @@ public final class BancolombiaCardRows {
         }
     }
 
-    private static BancolombiaCardRowsKind kind(String descriptionKey) {
+    public static BancolombiaCardRowsKind kind(String descriptionKey) {
         if (descriptionKey.startsWith(KEY_PAYMENT)) return BancolombiaCardRowsKind.PAYMENT;
         if (descriptionKey.startsWith(KEY_FEE)) return BancolombiaCardRowsKind.FEE;
         if (descriptionKey.startsWith(KEY_INTEREST)) return BancolombiaCardRowsKind.INTEREST;
@@ -168,9 +168,9 @@ public final class BancolombiaCardRows {
      * The sign must be the one the kind implies; a refund of a credit balance and a purchase row (which may be a reversal or a manual
      * adjustment in the customer's favor, printed negative) are taken as printed.
      */
-    private static void checkSign(BancolombiaCardRowsKind kind, Money printed, NumberedLine line) {
+    public static void checkSign(BancolombiaCardRowsKind kind, Money printed, NumberedLine line) {
         boolean ok = switch (kind) {
-            case FEE, INTEREST, CREDIT_BALANCE_MOVED_OUT -> printed.signum() > 0;
+            case FEE, INTEREST, CREDIT_BALANCE_MOVED_OUT, ADVANCE -> printed.signum() > 0;
             case PAYMENT, CREDIT_BALANCE_MOVED_IN -> printed.signum() < 0;
             case PURCHASE, CREDIT_BALANCE_REFUND -> printed.signum() != 0;
         };

@@ -417,11 +417,14 @@ class NuAccountParserTest {
     }
 
     @Test
-    void reportsPageFourTextAsAnUnrecognizedMovementWhenTheEndOfMovementsIsMissing() {
+    void failsToReconcileWhenTheYieldLineAndItsNoteAreMissing() {
+        // The customer-service heading now closes the movements, so the missing yield shows up as a mismatch.
         ExpectedTransaction yieldRow = expected.transactions().get(expected.transactions().size() - 1);
         ExtractedDocument broken = removeLine(removeLine(fixture, 3, yieldRow.line()), 3, yieldRow.line());
 
-        assertLayoutFailure(broken, "statement.parse.unrecognizedLine", 4, 2);
+        assertThatThrownBy(() -> parser.parse(broken))
+                .isInstanceOfSatisfying(StatementReconciliationException.class,
+                        e -> assertThat(e.check()).isEqualTo(Check.INTEREST));
     }
 
     @Test

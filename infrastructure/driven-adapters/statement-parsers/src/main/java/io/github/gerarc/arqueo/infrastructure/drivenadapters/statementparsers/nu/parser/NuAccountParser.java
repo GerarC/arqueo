@@ -40,10 +40,28 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementpar
 public final class NuAccountParser implements StatementParser {
 
     private final System.Logger log = System.getLogger(NuAccountParser.class.getName());
+    private final NuAccountLayout layout;
+    private final String anchorKey;
+
+    /** The parser for the current layout. */
+    public NuAccountParser() {
+        this(new NuAccountLayout(ID, SUMMARY_TITLE, CREDITS_LABEL, DEBITS_LABEL, MOVEMENTS_END_HEADING));
+    }
+
+    private NuAccountParser(NuAccountLayout layout) {
+        this.layout = layout;
+        this.anchorKey = TextNormalizer.key(layout.anchor());
+    }
+
+    /** The parser for the older layout (2024): no summary title, other labels for credits and debits. */
+    public static NuAccountParser legacy() {
+        return new NuAccountParser(new NuAccountLayout(LEGACY_ID, LEGACY_CREDITS_LABEL, LEGACY_CREDITS_LABEL,
+                LEGACY_DEBITS_LABEL, MOVEMENTS_END_HEADING));
+    }
 
     @Override
     public String id() {
-        return ID;
+        return layout.id();
     }
 
     @Override
@@ -55,7 +73,7 @@ public final class NuAccountParser implements StatementParser {
         for (NumberedLine line : DocumentLines.of(document)) {
             String key = DocumentLines.key(line.text());
             company |= key.contains(KEY_COMPANY);
-            summary |= key.contains(KEY_SUMMARY_TITLE);
+            summary |= key.contains(anchorKey);
             opening |= key.contains(KEY_OPENING);
             movementsTitle |= key.equals(KEY_MOVEMENTS_TITLE);
         }
@@ -80,8 +98,8 @@ public final class NuAccountParser implements StatementParser {
 
         int summaryPage = summaryPage(lines);
         SourcedMoney opening = requiredFigure(lines, summaryPage, sha, OPENING_LABEL, Sign.NONE);
-        SourcedMoney credits = requiredFigure(lines, summaryPage, sha, CREDITS_LABEL, Sign.PLUS);
-        SourcedMoney debits = requiredFigure(lines, summaryPage, sha, DEBITS_LABEL, Sign.MINUS);
+        SourcedMoney credits = requiredFigure(lines, summaryPage, sha, layout.creditsLabel(), Sign.PLUS);
+        SourcedMoney debits = requiredFigure(lines, summaryPage, sha, layout.debitsLabel(), Sign.MINUS);
         SourcedMoney tax = requiredFigure(lines, summaryPage, sha, TAX_LABEL, Sign.MINUS);
         SourcedMoney interest = requiredFigure(lines, summaryPage, sha, INTEREST_LABEL, Sign.PLUS);
         SourcedMoney closing = requiredFigure(lines, summaryPage, sha, CLOSING_LABEL, Sign.NONE);
@@ -160,9 +178,9 @@ public final class NuAccountParser implements StatementParser {
         return new StatementPeriod(yearMonth.atDay(1), yearMonth.atEndOfMonth());
     }
 
-    private static int summaryPage(List<NumberedLine> lines) {
+    private int summaryPage(List<NumberedLine> lines) {
         for (NumberedLine line : lines) {
-            if (DocumentLines.key(line.text()).contains(KEY_SUMMARY_TITLE)) {
+            if (DocumentLines.key(line.text()).contains(anchorKey)) {
                 return line.page();
             }
         }
@@ -214,8 +232,8 @@ public final class NuAccountParser implements StatementParser {
                 .equals(labelKey);
     }
 
-    private static Movements readMovements(List<NumberedLine> lines, StatementPeriod period, String sha) {
-        NuAccountMovementsReader reader = new NuAccountMovementsReader(period, sha);
+    private Movements readMovements(List<NumberedLine> lines, StatementPeriod period, String sha) {
+        NuAccountMovementsReader reader = new NuAccountMovementsReader(period, sha, layout.movementsEnd());
         for (NumberedLine line : lines) {
             reader.accept(line);
         }

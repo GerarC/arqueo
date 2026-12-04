@@ -43,10 +43,13 @@ public final class NuAccountMovementsReader {
     private int currentPage;
     private boolean inFooter;
     private int lastMovementPage;
+    private final String endKey;
 
-    public NuAccountMovementsReader(StatementPeriod period, String sha) {
+    /** @param movementsEnd a heading that closes the movements (layouts without a yield note); empty for none */
+    public NuAccountMovementsReader(StatementPeriod period, String sha, String movementsEnd) {
         this.period = period;
         this.sha = sha;
+        this.endKey = movementsEnd.isEmpty() ? null : TextNormalizer.key(movementsEnd);
     }
 
     /** Reads the next line of the document. */
@@ -57,7 +60,10 @@ public final class NuAccountMovementsReader {
         }
         List<TextWord> words = line.text().words();
         String key = DocumentLines.key(line.text());
-        if (inFooter || key.startsWith(KEY_FOOTER_START)) {
+        if (endKey != null && state == State.IN_MOVEMENTS && key.startsWith(endKey)) {
+            state = State.ENDED;
+            inFooter = true;
+        } else if (inFooter || key.startsWith(KEY_FOOTER_START)) {
             inFooter = true;
         } else if (!key.contains(KEY_COMPANY) && !isPageCounter(words)) {
             switch (state) {
