@@ -3,21 +3,15 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.contro
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.DashboardFilter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.RangeKind;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
-import io.github.gerarc.arqueo.uikit.component.atom.IconButton;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.component.CurrencyBox;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.component.FilterPanelHeader;
+import io.github.gerarc.arqueo.uikit.component.molecule.FormRow;
 import io.github.gerarc.arqueo.uikit.component.molecule.DateRangePicker;
 import io.github.gerarc.arqueo.uikit.component.molecule.SearchField;
 import io.github.gerarc.arqueo.uikit.component.molecule.SegmentedToggle;
-import io.github.gerarc.arqueo.uikit.util.icon.Icon;
-import javafx.geometry.Pos;
 import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.Tooltip;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.util.StringConverter;
 
 import java.util.Currency;
 
@@ -31,7 +25,7 @@ import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.
 public final class FilterPanelController {
 
     private final DashboardFilter filter;
-    private final ComboBox<Currency> currency = new ComboBox<>();
+    private final CurrencyBox currency;
     private final SegmentedToggle<RangeKind> range;
     private final DateRangePicker dates;
     private final SearchField search;
@@ -46,20 +40,8 @@ public final class FilterPanelController {
     public FilterPanelController(Messages messages, DashboardFilter filter, Runnable collapse, Runnable clearAll,
             Region movementSection) {
         this.filter = filter;
+        currency = new CurrencyBox(messages.get("filters.currency"));
 
-        currency.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(Currency value) {
-                return value == null ? "" : value.getCurrencyCode();
-            }
-
-            @Override
-            public Currency fromString(String text) {
-                return null;
-            }
-        });
-        currency.setTooltip(new Tooltip(messages.get("filters.currency")));
-        currency.setMaxWidth(Double.MAX_VALUE);
         currency.valueProperty().addListener((observable, previous, chosen) -> {
             if (!syncing) {
                 filter.currencyProperty().set(chosen);
@@ -99,23 +81,17 @@ public final class FilterPanelController {
             }
         });
 
-        Label title = new Label(messages.get("filters.panel.title"));
-        title.getStyleClass().add("uk-card-title");
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        IconButton fold = new IconButton(Icon.PANEL_RIGHT, messages.get("panel.right.collapse"));
-        fold.setOnAction(event -> collapse.run());
-        HBox header = new HBox(8, title, spacer, fold);
-        header.setAlignment(Pos.CENTER_LEFT);
+        FilterPanelHeader header = new FilterPanelHeader(messages.get("filters.panel.title"),
+                messages.get("panel.right.collapse"), collapse);
 
         Button clear = new Button(messages.get("filters.chip.clearAll"));
         clear.setOnAction(event -> clearAll.run());
 
         root.getChildren().addAll(header,
-                section(messages.get("filters.currency"), currency),
-                section(messages.get("filters.panel.range"), range),
-                section(messages.get("filters.panel.dates"), dates),
-                section(messages.get("filters.panel.search"), search),
+                new FormRow(messages.get("filters.currency"), currency),
+                new FormRow(messages.get("filters.panel.range"), range),
+                new FormRow(messages.get("filters.panel.dates"), dates),
+                new FormRow(messages.get("filters.panel.search"), search),
                 clear, movementSection);
         root.getStyleClass().addAll("uk-side-panel", "arqueo-filter-panel");
         root.setPrefWidth(WIDTH);
@@ -144,12 +120,6 @@ public final class FilterPanelController {
             syncing = false;
         }
         showCurrency();
-    }
-
-    private static VBox section(String caption, javafx.scene.Node content) {
-        Label label = new Label(caption);
-        label.getStyleClass().add("uk-muted");
-        return new VBox(4, label, content);
     }
 
     private void showCurrency() {

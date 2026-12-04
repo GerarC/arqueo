@@ -18,6 +18,9 @@ public final class TextCell<T, V> extends TableCell<T, V> {
         } else if (options.contains(ColumnOption.CENTER)) {
             getStyleClass().add("uk-table-center");
         }
+        if (options.contains(ColumnOption.MONO)) {
+            getStyleClass().add("uk-table-mono");
+        }
         if (options.contains(ColumnOption.WRAP)) {
             setWrapText(true);
         }

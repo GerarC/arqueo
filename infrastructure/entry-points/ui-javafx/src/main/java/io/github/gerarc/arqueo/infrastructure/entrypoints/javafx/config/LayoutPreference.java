@@ -5,6 +5,10 @@ import java.util.prefs.BackingStoreException;
 import java.util.prefs.Preferences;
 
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.utils.constants.LayoutPreferenceConstants.LEFT_KEY;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.utils.constants.LayoutPreferenceConstants.LEFT_WIDTH_KEY;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.utils.constants.LayoutPreferenceConstants.MAX_SAVED_WIDTH;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.utils.constants.LayoutPreferenceConstants.MIN_SAVED_WIDTH;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.utils.constants.LayoutPreferenceConstants.RIGHT_WIDTH_KEY;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.utils.constants.LayoutPreferenceConstants.RIGHT_KEY;
 
 /**
@@ -38,6 +42,45 @@ public final class LayoutPreference {
 
     public void saveRightExpanded(boolean expanded) {
         write(RIGHT_KEY, expanded);
+    }
+
+    public Optional<Double> leftWidth() {
+        return readWidth(LEFT_WIDTH_KEY);
+    }
+
+    public Optional<Double> rightWidth() {
+        return readWidth(RIGHT_WIDTH_KEY);
+    }
+
+    public void saveLeftWidth(double width) {
+        writeWidth(LEFT_WIDTH_KEY, width);
+    }
+
+    public void saveRightWidth(double width) {
+        writeWidth(RIGHT_WIDTH_KEY, width);
+    }
+
+    /** A saved width outside the sane range is ignored. */
+    private Optional<Double> readWidth(String key) {
+        try {
+            String value = node.get(key, null);
+            if (value == null) {
+                return Optional.empty();
+            }
+            double width = Double.parseDouble(value);
+            return width >= MIN_SAVED_WIDTH && width <= MAX_SAVED_WIDTH ? Optional.of(width) : Optional.empty();
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
+    }
+
+    private void writeWidth(String key, double width) {
+        try {
+            node.put(key, Double.toString(width));
+            node.flush();
+        } catch (BackingStoreException | RuntimeException ignored) {
+            // The width just is not remembered.
+        }
     }
 
     private Optional<Boolean> read(String key) {

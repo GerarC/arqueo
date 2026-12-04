@@ -3,9 +3,12 @@ package io.github.gerarc.arqueo.uikit.component.organism;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.beans.value.ObservableValue;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.stage.StageStyle;
@@ -47,10 +50,36 @@ public final class DialogFrame {
         });
         DialogPane pane = dialog.getDialogPane();
         pane.setHeader(bar);
-        pane.setStyle("-fx-border-color: -uk-color-border; -fx-border-width: 1;");
+        pane.getStyleClass().add("uk-dialog");
         // The content must not touch the frame: give it side margins now and whenever it is replaced.
         inset(pane.getContent());
         pane.contentProperty().addListener((_, _, content) -> inset(content));
+    }
+
+    /**
+     * Keeps a button of the dialog disabled while the form has a problem, and says why in the button's tooltip.
+     * The problem text is empty or null when the form is valid; it is re-read whenever the observed value changes.
+     * Enter confirms and Esc cancels through the default and cancel buttons of the dialog itself.
+     */
+    public static void requireValid(Dialog<?> dialog, ButtonType button, ObservableValue<String> problem) {
+        Node node = dialog.getDialogPane().lookupButton(button);
+        if (node == null) {
+            return;
+        }
+        Tooltip reason = new Tooltip();
+        Runnable refresh = () -> {
+            String text = problem.getValue();
+            boolean invalid = text != null && !text.isBlank();
+            node.setDisable(invalid);
+            reason.setText(invalid ? text : "");
+            if (invalid) {
+                Tooltip.install(node, reason);
+            } else {
+                Tooltip.uninstall(node, reason);
+            }
+        };
+        problem.addListener((_, _, _) -> refresh.run());
+        refresh.run();
     }
 
     private static void inset(Node content) {

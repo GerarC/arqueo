@@ -13,6 +13,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
+import javafx.beans.binding.Bindings;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
@@ -114,7 +115,21 @@ final class RuleDialog {
         });
         dialog.setOnShown(event -> pattern.requestFocus());
         DialogFrame.undecorate(dialog);
+        DialogFrame.requireValid(dialog, save, Bindings.createStringBinding(
+                () -> problem(pattern.getText(), type.getValue(), category.getValue()),
+                pattern.textProperty(), type.valueProperty(), category.valueProperty()));
         dialog.showAndWait();
+    }
+
+    /** Why the draft cannot be saved yet, or null when it can: a pattern and a type or a category are needed. */
+    private String problem(String pattern, Optional<TransactionType> type, Optional<Category> category) {
+        if (pattern == null || pattern.isBlank()) {
+            return messages.get("classification.rule.problem.pattern");
+        }
+        if (type.isEmpty() && category.isEmpty()) {
+            return messages.get("classification.rule.problem.target");
+        }
+        return null;
     }
 
     private static <T> StringConverter<T> converter(java.util.function.Function<T, String> text) {

@@ -10,7 +10,8 @@ import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.T
 
 /**
  * A stack of short messages that appear at the bottom right of the window and go away by themselves. Place it as a
- * child of the root stack pane of the window: it lets the mouse through, so it never blocks what is behind it.
+ * child of the root stack pane of the window: only the toasts themselves take the mouse (empty areas let it through).
+ * A toast goes away after a few seconds, or at once with its close button; pointing at it holds it on screen.
  */
 public final class ToastHost extends VBox {
 
@@ -18,7 +19,6 @@ public final class ToastHost extends VBox {
         super(8);
         setAlignment(Pos.BOTTOM_RIGHT);
         setPickOnBounds(false);
-        setMouseTransparent(true);
         setPadding(new Insets(MARGIN));
         setMaxWidth(MAX_WIDTH + 2 * MARGIN);
         setMaxHeight(USE_PREF_SIZE);
@@ -29,12 +29,19 @@ public final class ToastHost extends VBox {
     public void show(String text, Tone tone) {
         Banner toast = new Banner(tone, text);
         toast.setMaxWidth(MAX_WIDTH);
+        PauseTransition life = new PauseTransition(LIFETIME);
+        Runnable dismiss = () -> {
+            life.stop();
+            getChildren().remove(toast);
+        };
+        toast.dismissible(dismiss);
         getChildren().add(toast);
         while (getChildren().size() > MAX_VISIBLE) {
             getChildren().remove(0);
         }
-        PauseTransition life = new PauseTransition(LIFETIME);
-        life.setOnFinished(event -> getChildren().remove(toast));
+        life.setOnFinished(event -> dismiss.run());
+        toast.setOnMouseEntered(event -> life.pause());
+        toast.setOnMouseExited(event -> life.playFromStart());
         life.play();
     }
 }

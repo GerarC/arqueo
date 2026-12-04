@@ -102,5 +102,7 @@
     -uk-color-border: #44415a;
     -uk-color-surface: #2a273f;
     -uk-color-hover: #2a283e;
+    -uk-color-chrome: #2a273f;
+    -uk-shadow: rgba(0, 0, 0, 0.45);
     -uk-color-selection: #44415a;
 }

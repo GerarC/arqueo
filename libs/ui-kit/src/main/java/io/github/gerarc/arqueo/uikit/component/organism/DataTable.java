@@ -3,6 +3,8 @@ package io.github.gerarc.arqueo.uikit.component.organism;
 import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
 import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
+import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnSample;
+import io.github.gerarc.arqueo.uikit.component.organism.utils.ColumnSizer;
 import io.github.gerarc.arqueo.uikit.component.organism.utils.TextCell;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.ObjectProperty;
@@ -17,10 +19,13 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.StackPane;
+import javafx.application.Platform;
 
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.function.Function;
+
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.ColumnSizerConstants.MAX_FIT_ATTEMPTS;
 
 /**
  * A table with declaratively built columns: each column is a title plus a function from the row to its value.
@@ -29,6 +34,8 @@ import java.util.function.Function;
 public final class DataTable<T> extends StackPane {
 
     private final TableView<T> table = new TableView<>();
+    private final Map<TableColumn<T, ?>, ColumnSample<T>> samples = new HashMap<>();
+    private boolean fitPending;
     private final ObjectProperty<ObservableList<T>> items =
             new SimpleObjectProperty<>(this, "items", FXCollections.observableArrayList());
 
@@ -36,6 +43,14 @@ public final class DataTable<T> extends StackPane {
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         table.itemsProperty().bind(items);
         getChildren().add(table);
+        items.addListener((observable, previous, current) -> scheduleFit());
+        // The fonts are only known once the table is styled, so it is measured again when it first appears.
+        table.skinProperty().addListener((observable, previous, current) -> scheduleFit());
+        table.widthProperty().addListener((observable, previous, width) -> {
+            if (previous.doubleValue() == 0 && width.doubleValue() > 0) {
+                scheduleFit();
+            }
+        });
     }
 
     /** Adds a text column. */
@@ -50,6 +65,7 @@ public final class DataTable<T> extends StackPane {
         TableColumn<T, V> column = newColumn(title, chosen);
         column.setCellValueFactory(cell -> valueOf(value.apply(cell.getValue())));
         column.setCellFactory(ignored -> new TextCell<>(format, chosen));
+        samples.put(column, new ColumnSample<>(row -> format.apply(value.apply(row)), chosen.contains(ColumnOption.MONO)));
         table.getColumns().add(column);
         return this;
     }
@@ -58,6 +74,7 @@ public final class DataTable<T> extends StackPane {
     public DataTable<T> amountColumn(String title, Function<T, BigDecimal> value,
             Function<BigDecimal, String> format) {
         TableColumn<T, BigDecimal> column = newColumn(title, EnumSet.of(ColumnOption.RIGHT));
+        samples.put(column, new ColumnSample<>(row -> format.apply(value.apply(row)), true));
         column.setCellValueFactory(cell -> valueOf(value.apply(cell.getValue())));
         column.setCellFactory(ignored -> new TableCell<>() {
             @Override
@@ -76,6 +93,15 @@ public final class DataTable<T> extends StackPane {
      */
     public DataTable<T> nodeColumn(String title, Function<T, Node> node, Comparator<T> sort,
             ColumnOption... options) {
+        return nodeColumn(title, node, sort, null, options);
+    }
+
+    /**
+     * Like {@link #nodeColumn(String, Function, Comparator, ColumnOption...)} with the text the node shows, so the
+     * column can be given a width that fits it (add {@link ColumnOption#MONO} when the node uses the amount font).
+     */
+    public DataTable<T> nodeColumn(String title, Function<T, Node> node, Comparator<T> sort,
+            Function<T, String> sampleText, ColumnOption... options) {
         Set<ColumnOption> chosen = optionSet(options);
         TableColumn<T, T> column = newColumn(title, chosen);
         column.setSortable(sort != null && !chosen.contains(ColumnOption.UNSORTABLE));
@@ -83,6 +109,9 @@ public final class DataTable<T> extends StackPane {
             column.setComparator(sort);
         }
         column.setCellValueFactory(cell -> valueOf(cell.getValue()));
+        if (sampleText != null) {
+            samples.put(column, new ColumnSample<>(sampleText, chosen.contains(ColumnOption.MONO)));
+        }
         column.setCellFactory(ignored -> new TableCell<>() {
             {
                 if (chosen.contains(ColumnOption.RIGHT)) {
@@ -125,9 +154,32 @@ public final class DataTable<T> extends StackPane {
         return table;
     }
 
+    /** Measures the columns once per pulse, however many times the rows changed in it. */
+    private void scheduleFit() {
+        scheduleFit(0);
+    }
+
+    /** Tries again (a few times) while the table is not styled yet, because only then are its fonts known. */
+    private void scheduleFit(int attempt) {
+        if (fitPending) {
+            return;
+        }
+        fitPending = true;
+        Platform.runLater(() -> {
+            fitPending = false;
+            boolean styled = ColumnSizer.fit(table, samples);
+            if (!styled && attempt < MAX_FIT_ATTEMPTS) {
+                scheduleFit(attempt + 1);
+            }
+        });
+    }
+
     private static <T, V> TableColumn<T, V> newColumn(String title, Set<ColumnOption> options) {
         TableColumn<T, V> column = new TableColumn<>(title);
         column.setSortable(!options.contains(ColumnOption.UNSORTABLE));
+        if (options.contains(ColumnOption.RIGHT)) {
+            column.getStyleClass().add("uk-column-right");
+        }
         return column;
     }
 

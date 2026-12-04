@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.component.AccountHeader;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.controller.BalanceChartController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.controller.DocumentsController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
@@ -7,9 +8,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.contr
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.AccountNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.SelectionState;
 import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.control.*;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
@@ -20,6 +19,9 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.utils.constants.AccountViewControllerConstants.CHART_TAB;
+import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.L;
+import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.M;
+import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.S;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.utils.constants.AccountViewControllerConstants.DOCUMENTS_TAB;
 
 /**
@@ -33,13 +35,9 @@ public final class AccountViewController {
     private final MovementsController movements;
     private final DocumentsController documents;
     private final BalanceChartController balance;
-    private final Label title = new Label();
-    private final Label technical = new Label();
-    private final Label previous = new Label();
-    private final Function<UUID, Optional<String>> previousLabel;
-    private final Tooltip titleTip = new Tooltip();
+    private final AccountHeader header;
     private final TabPane tabs = new TabPane();
-    private final VBox root = new VBox(8);
+    private final VBox root = new VBox(S);
     private AccountNode current;
     private AccountNode documentsLoaded;
     private AccountNode balanceLoaded;
@@ -53,32 +51,7 @@ public final class AccountViewController {
         this.movements = movements;
         this.documents = documents;
         this.balance = balance;
-        this.previousLabel = previousLabel;
-
-        title.getStyleClass().add("uk-section-title");
-        title.setTooltip(titleTip);
-        technical.getStyleClass().add("uk-muted");
-        technical.setManaged(false);
-        technical.setVisible(false);
-        Button rename = new Button(messages.get("alias.action.rename"));
-        rename.setOnAction(_ -> {
-            if (current != null) {
-                onRename.accept(current);
-            }
-        });
-        Button link = new Button(messages.get("link.action.link"));
-        link.setOnAction(_ -> {
-            if (current != null) {
-                onLink.accept(current);
-            }
-        });
-        previous.getStyleClass().add("uk-muted");
-        previous.setManaged(false);
-        previous.setVisible(false);
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox header = new HBox(12, title, technical, spacer, link, rename);
-        header.setAlignment(Pos.CENTER_LEFT);
+        this.header = new AccountHeader(messages, onRename, onLink, previousLabel);
 
         Tab movementsTab = new Tab(messages.get("tabs.account.movements"), padded(movements.root()));
         Tab documentsTab = new Tab(messages.get("tabs.account.documents"), padded(documents.root()));
@@ -91,8 +64,8 @@ public final class AccountViewController {
             loadTab(index.intValue());
         });
         VBox.setVgrow(tabs, Priority.ALWAYS);
-        root.setPadding(new Insets(0, 16, 8, 16));
-        root.getChildren().addAll(header, previous, tabs);
+        root.setPadding(new Insets(0, L, S, L));
+        root.getChildren().addAll(header.node(), tabs);
     }
 
     public Region root() {
@@ -114,17 +87,7 @@ public final class AccountViewController {
     /** Updates the names shown (after a rename or a language change) without touching the data. */
     public void label(AccountNode account) {
         this.current = account;
-        title.setText(messages.get("account.view.title", account.label(), String.valueOf(account.year())));
-        titleTip.setText(account.tooltip());
-        String detail = technicalText(account);
-        technical.setText(detail);
-        technical.setManaged(!detail.isEmpty());
-        technical.setVisible(!detail.isEmpty());
-        String previousText = account.previousAccountId().flatMap(previousLabel)
-                .map(text -> messages.get("link.view.previous", text)).orElse("");
-        previous.setText(previousText);
-        previous.setManaged(!previousText.isEmpty());
-        previous.setVisible(!previousText.isEmpty());
+        header.label(account);
         balance.relabel(account.label());
     }
 
@@ -190,25 +153,8 @@ public final class AccountViewController {
         }
     }
 
-    /** The technical name of an aliased account (the tooltip is "alias (technical)"); empty without an alias. */
-    private static String technicalText(AccountNode account) {
-        if (account.alias().filter(alias -> !alias.isBlank()).isEmpty()) {
-            return "";
-        }
-        String tooltip = account.tooltip();
-        String alias = account.alias().get();
-        if (!tooltip.startsWith(alias)) {
-            return tooltip;
-        }
-        String rest = tooltip.substring(alias.length()).strip();
-        if (rest.startsWith("(") && rest.endsWith(")")) {
-            rest = rest.substring(1, rest.length() - 1);
-        }
-        return rest;
-    }
-
     private static Region padded(Region content) {
-        content.setPadding(new Insets(12, 0, 0, 0));
+        content.setPadding(new Insets(M, 0, 0, 0));
         return content;
     }
 }

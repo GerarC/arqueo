@@ -70,6 +70,7 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.ada
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.adapter.TransferMatchQueryAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.parser.AcciValUnifiedParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser.BancolombiaCardParser;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser.BancolombiaLegacyCardParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser.BancolombiaFundParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser.BancolombiaSavingsParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.certificate.parser.Form220Parser;
@@ -246,8 +247,8 @@ public final class ArqueoComposition {
 
     /** The statement strategies are listed here and nowhere else (ADR 0012). */
     public static StatementParserRegistry parserRegistry() {
-        return new StatementParserRegistry(List.of(new BancolombiaSavingsParser(), new NuAccountParser(),
-                new NuCardParser(), new BancolombiaCardParser(), new BancolombiaFundParser(),
+        return new StatementParserRegistry(List.of(new BancolombiaSavingsParser(), new NuAccountParser(), NuAccountParser.legacy(),
+                new NuCardParser(), new BancolombiaCardParser(), new BancolombiaLegacyCardParser(), new BancolombiaFundParser(),
                 new AcciValUnifiedParser()));
     }
 

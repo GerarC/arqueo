@@ -29,6 +29,8 @@ public enum Icon {
     AUDIT("M12 3 L20 6 V12 C20 17 16 20 12 21 C8 20 4 17 4 12 V6 Z"),
     /** Three sliders. */
     SETTINGS("M4 7 H20 M4 12 H20 M4 17 H20 M9 4 V10 M15 9 V15 M7 14 V20"),
+    /** A magnifying glass. */
+    SEARCH("M11 4 A7 7 0 1 0 11 18 A7 7 0 1 0 11 4 M16 16 L21 21"),
     /** A funnel. */
     FILTERS("M3 4 H21 L14 12 V20 L10 18 V12 Z"),
     /** A window with its left panel marked. */

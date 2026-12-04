@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.controller;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.controller.component.CurrencyToggleRow;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.controller.component.ResultWaiter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.mapper.BalanceMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.model.PointVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.model.View;
@@ -11,7 +13,6 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
-import io.github.gerarc.arqueo.uikit.component.molecule.SegmentedToggle;
 import io.github.gerarc.arqueo.uikit.component.organism.LineChartView;
 import io.github.gerarc.arqueo.uikit.component.organism.model.LineChartViewSeries;
 import io.github.gerarc.arqueo.uikit.component.organism.model.Point;
@@ -41,13 +42,12 @@ public final class BalanceChartController implements View {
     private final StackPane content = new StackPane();
     private final VBox root = new VBox(8);
     private final Map<LocalDate, String> balanceTexts = new HashMap<>();
-    private final HBox currencyRow = new HBox();
+    private final CurrencyToggleRow currencyRow = new CurrencyToggleRow();
     private List<BalanceVm> balances = List.of();
     private String selectedCurrency = "";
     /** The currency of the global filter: the toggle starts on it and follows it (it never writes back). */
     private String preferredCurrency = "";
-    private boolean updatingToggle;
-    private CompletableFuture<Void> expected;
+    private final ResultWaiter waiter = new ResultWaiter();
 
     public BalanceChartController(Messages messages, DisplayFormats formats, BalanceMapper mapper,
             GetBalanceHistoryPresenter presenter) {
@@ -63,8 +63,6 @@ public final class BalanceChartController implements View {
         count.getStyleClass().add("uk-muted");
         FlowPane summary = new FlowPane(16, 4, stats, count);
         VBox.setVgrow(content, Priority.ALWAYS);
-        currencyRow.setManaged(false);
-        currencyRow.setVisible(false);
         root.getChildren().addAll(notice, currencyRow, summary, content);
     }
 
@@ -102,8 +100,7 @@ public final class BalanceChartController implements View {
 
     /** A future that completes with the next answer of the presenter (used by the startup check). */
     public CompletableFuture<Void> expectResult() {
-        expected = new CompletableFuture<>();
-        return expected;
+        return waiter.expect();
     }
 
     @Override
@@ -129,27 +126,11 @@ public final class BalanceChartController implements View {
                 .orElse(balances.get(0));
     }
 
-    /** A selector of the currency, only for an account that has several; one chart per currency. */
     private void showCurrencyToggle() {
-        boolean several = balances.size() > 1;
-        currencyRow.getChildren().clear();
-        currencyRow.setManaged(several);
-        currencyRow.setVisible(several);
-        if (!several) {
-            return;
-        }
-        SegmentedToggle<String> toggle = new SegmentedToggle<>(
-                balances.stream().map(BalanceVm::currency).toList(), code -> code);
-        updatingToggle = true;
-        toggle.setSelected(selectedCurrency);
-        updatingToggle = false;
-        toggle.selectedProperty().addListener((observable, previous, code) -> {
-            if (!updatingToggle && code != null) {
-                selectedCurrency = code;
-                showBalance(selected());
-            }
+        currencyRow.show(balances.stream().map(BalanceVm::currency).toList(), selectedCurrency, code -> {
+            selectedCurrency = code;
+            showBalance(selected());
         });
-        currencyRow.getChildren().add(toggle);
     }
 
     private void showBalance(BalanceVm balance) {
@@ -182,14 +163,6 @@ public final class BalanceChartController implements View {
     }
 
     private void complete(Throwable error) {
-        CompletableFuture<Void> waiting = expected;
-        if (waiting != null) {
-            expected = null;
-            if (error == null) {
-                waiting.complete(null);
-            } else {
-                waiting.completeExceptionally(error);
-            }
-        }
+        waiter.complete(error);
     }
 }

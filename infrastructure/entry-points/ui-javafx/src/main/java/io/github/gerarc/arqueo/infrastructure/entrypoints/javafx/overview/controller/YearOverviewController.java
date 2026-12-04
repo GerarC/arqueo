@@ -4,22 +4,15 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessag
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.controller.MovementsController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.SelectionState;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.controller.component.YearOverviewView;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.mapper.YearOverviewMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.presenter.GetYearOverviewPresenter;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.viewmodel.AccountCardVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.viewmodel.BadgeVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.viewmodel.RejectedGroupVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.viewmodel.YearOverviewVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
-import io.github.gerarc.arqueo.uikit.component.atom.Badge;
-import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
-import io.github.gerarc.arqueo.uikit.component.molecule.Card;
-import io.github.gerarc.arqueo.uikit.component.molecule.ResponsiveGrid;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import javafx.geometry.Insets;
-import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
@@ -28,8 +21,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
-
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.utils.constants.YearOverviewControllerConstants.CARD_MIN_WIDTH;
 
 /**
  * What the centre shows for a year: a tab with one card per account (and the documents not imported) and a tab
@@ -43,7 +34,7 @@ public final class YearOverviewController implements View {
     private final GetYearOverviewPresenter presenter;
     private final MovementsController combined;
     private final SelectionState selection;
-    private final BiConsumer<Integer, UUID> onOpenAccount;
+    private final YearOverviewView content;
 
     private final Label title = new Label();
 
@@ -60,7 +51,7 @@ public final class YearOverviewController implements View {
         this.presenter = presenter;
         this.combined = combined;
         this.selection = selection;
-        this.onOpenAccount = onOpenAccount;
+        this.content = new YearOverviewView(messages, onOpenAccount);
 
         title.getStyleClass().add("uk-section-title");
         summary.setPadding(new Insets(12, 4, 12, 4));
@@ -127,26 +118,15 @@ public final class YearOverviewController implements View {
 
     @Override
     public void showLoading() {
-        summary.getChildren().setAll(muted(messages.get("app.loading")));
+        Label loading = new Label(messages.get("app.loading"));
+        loading.getStyleClass().add("uk-muted");
+        summary.getChildren().setAll(loading);
     }
 
     @Override
     public void showYearOverview(YearOverviewVm overview) {
         title.setText(overview.title());
-        summary.getChildren().clear();
-        if (overview.isEmpty()) {
-            summary.getChildren().add(new EmptyState(messages.get("overview.empty")));
-        }
-        if (!overview.cards().isEmpty()) {
-            ResponsiveGrid grid = new ResponsiveGrid(CARD_MIN_WIDTH, 12);
-            for (AccountCardVm card : overview.cards()) {
-                grid.getChildren().add(card(overview.year(), card));
-            }
-            summary.getChildren().add(grid);
-        }
-        if (!overview.rejected().isEmpty()) {
-            summary.getChildren().add(rejectedCard(overview.rejected()));
-        }
+        summary.getChildren().setAll(content.content(overview));
         complete(null);
     }
 
@@ -157,78 +137,9 @@ public final class YearOverviewController implements View {
         complete(new IllegalStateException(text));
     }
 
-    // ----------------------------------------------------------------------------------- build
-
-    private Node card(int year, AccountCardVm vm) {
-        VBox body = new VBox(6);
-        body.getChildren().add(subtitle(vm.statementCount()));
-        FlowPane badges = new FlowPane(8, 6);
-        for (BadgeVm badge : vm.statementBadges()) {
-            badges.getChildren().add(new Badge(badge.text(), badge.tone()));
-        }
-        body.getChildren().add(badges);
-
-        body.getChildren().add(subtitle(messages.get("overview.account.covered")));
-        vm.covered().forEach(range -> body.getChildren().add(new Label(range)));
-
-        body.getChildren().add(subtitle(messages.get("overview.account.gaps")));
-        if (vm.gaps().isEmpty()) {
-            body.getChildren().add(muted(messages.get("overview.account.noGaps")));
-        }
-        vm.gaps().forEach(gap -> body.getChildren().add(warning(gap)));
-
-        body.getChildren().add(subtitle(messages.get("overview.account.balanceBreaks")));
-        if (vm.balanceBreaks().isEmpty()) {
-            body.getChildren().add(muted(messages.get("overview.account.noBalanceBreaks")));
-        }
-        vm.balanceBreaks().forEach(item -> body.getChildren().add(warning(item)));
-
-        vm.yearEndWarning().ifPresent(text -> body.getChildren().add(new Banner(Tone.WARNING, text)));
-
-        Button open = new Button(messages.get("overview.account.openMovements"));
-        open.setOnAction(event -> onOpenAccount.accept(year, vm.accountId()));
-        body.getChildren().add(new HBox(open));
-
-        Card card = new Card(vm.title(), body);
-        if (!vm.tooltip().equals(vm.title())) {
-            Tooltip.install(card, new Tooltip(vm.tooltip()));
-        }
-        return card;
-    }
-
-    private Node rejectedCard(java.util.List<RejectedGroupVm> groups) {
-        VBox body = new VBox(6);
-        for (RejectedGroupVm group : groups) {
-            Label reason = new Label(group.reason());
-            reason.setWrapText(true);
-            body.getChildren().add(new HBox(8, new Badge(group.status().text(), group.status().tone()), reason,
-                    muted(group.countText())));
-        }
-        return new Card(messages.get("overview.rejected.title"), body);
-    }
-
-    private static Node padded(Region content) {
+    private static Region padded(Region content) {
         content.setPadding(new Insets(12, 0, 0, 0));
         return content;
-    }
-
-    private static Label subtitle(String text) {
-        Label label = new Label(text);
-        label.getStyleClass().add("uk-subtitle");
-        return label;
-    }
-
-    private static Label muted(String text) {
-        Label label = new Label(text);
-        label.getStyleClass().add("uk-muted");
-        return label;
-    }
-
-    private static Label warning(String text) {
-        Label label = new Label(text);
-        label.getStyleClass().add("uk-text-warning");
-        label.setWrapText(true);
-        return label;
     }
 
     private void complete(Throwable error) {

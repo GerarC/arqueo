@@ -9,6 +9,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.viewm
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.viewmodel.ImportSummaryVm;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 
+import java.nio.file.Path;
 import java.util.stream.Collectors;
 
 /** Turns what happened to each file, and to the whole run, into texts of the current language. */
@@ -27,8 +28,9 @@ public final class ImportResultMapper {
     }
 
     /** The row of one file; {@code fileName} is for the screen only. */
-    public ImportRowVm row(int position, String fileName, FileImportResult result) {
-        return new ImportRowVm(position, fileName, labels.importStatus(result), tone(result), detail(result));
+    public ImportRowVm row(int position, String fileName, Path source, FileImportResult result) {
+        return new ImportRowVm(position, fileName, labels.importStatus(result), tone(result), detail(result),
+                source, result instanceof Failed);
     }
 
     public ImportSummaryVm summary(ImportReport report) {

@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.compone
 
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
+import javafx.beans.binding.Bindings;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -12,7 +13,7 @@ import javafx.scene.layout.VBox;
  * fills the content and calls the state methods; it never touches the three areas directly.
  */
 public final class ReportPage {
-    private static final double GAP = 16;
+    private static final double GAP = 24;
     private static final double NOTICE_GAP = 6;
 
     private final VBox notice = new VBox(NOTICE_GAP);
@@ -22,6 +23,11 @@ public final class ReportPage {
 
     public ReportPage() {
         loading.getStyleClass().add("uk-muted");
+        // Empty areas take no room, so the content starts right under the toolbar.
+        loading.managedProperty().bind(loading.textProperty().isNotEmpty());
+        loading.visibleProperty().bind(loading.textProperty().isNotEmpty());
+        notice.managedProperty().bind(Bindings.isNotEmpty(notice.getChildren()));
+        notice.visibleProperty().bind(Bindings.isNotEmpty(notice.getChildren()));
         VBox column = new VBox(GAP, notice, loading, content);
         column.getStyleClass().add("arqueo-summary-content");
         root = new ScrollPane(column);

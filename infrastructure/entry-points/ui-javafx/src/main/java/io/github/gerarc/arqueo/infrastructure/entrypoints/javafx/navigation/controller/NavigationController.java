@@ -12,13 +12,10 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmode
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.component.organism.GenericTree;
-import io.github.gerarc.arqueo.uikit.component.organism.model.RowContent;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.controller.component.NavigationLookup;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.controller.component.NavigationRows;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.controller.component.NavigationTreeBuilder;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
-import javafx.scene.Node;
-import javafx.scene.control.Button;
-import javafx.scene.control.ContextMenu;
-import javafx.scene.control.MenuItem;
-import javafx.scene.control.Tooltip;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
@@ -42,7 +39,7 @@ public final class NavigationController implements View {
     private final GenericTree<NavNode> tree;
     private final VBox root = new VBox();
     private final CompletableFuture<Void> loaded = new CompletableFuture<>();
-    private NavigationVm current;
+    private final NavigationLookup lookup = new NavigationLookup();
     private boolean shownBefore;
 
     public NavigationController(Messages messages, NavigationMapper mapper, ListYearsPresenter presenter,
@@ -57,10 +54,11 @@ public final class NavigationController implements View {
         this.onRename = onRename;
         this.onLoaded = onLoaded;
 
-        tree = new GenericTree<NavNode>(NavigationController::text, null)
-                .rowContent(this::rowOf)
-                .rowAction(this::renameButton)
-                .decorate(this::decorate);
+        NavigationRows rows = new NavigationRows(messages, onRename, () -> lookup);
+        tree = new GenericTree<NavNode>(NavigationRows::text, null)
+                .rowContent(rows::rowOf)
+                .rowAction(rows::renameButton)
+                .decorate(rows::decorate);
         tree.selectedProperty().addListener((observable, previous, node) -> {
             if (node != null) {
                 selection.select(node);
@@ -96,48 +94,32 @@ public final class NavigationController implements View {
 
     /** The first year of the tree, when there is one. */
     public Optional<YearNode> firstYear() {
-        return current == null || current.isEmpty() ? Optional.empty()
-                : Optional.of(current.years().get(0).year());
+        return lookup.firstYear();
     }
 
     /** The first institution of the given year, when there is one. */
     public Optional<InstitutionNode> firstInstitution(int year) {
-        return institutionsOf(year).stream().map(InstitutionGroup::institution).findFirst();
+        return lookup.firstInstitution(year);
     }
 
     /** The first account of the given institution of a year, when there is one. */
     public Optional<AccountNode> firstAccount(int year, String institutionCode) {
-        return accountsOf(year, institutionCode).stream().findFirst();
+        return lookup.accountsOf(year, institutionCode).stream().findFirst();
     }
 
     /** The accounts of a year, as the screens name them. */
     public List<AccountNode> accountsOf(int year) {
-        return institutionsOf(year).stream().flatMap(group -> group.accounts().stream()).toList();
+        return lookup.accountsOf(year);
     }
 
     /** Every account of every year, once each (the newest year's node wins), as the screens name them. */
     public List<AccountNode> allAccounts() {
-        if (current == null) {
-            return List.of();
-        }
-        java.util.Map<UUID, AccountNode> byId = new java.util.LinkedHashMap<>();
-        current.years().forEach(group -> group.accounts().forEach(node -> byId.putIfAbsent(node.accountId(), node)));
-        return List.copyOf(byId.values());
+        return lookup.allAccounts();
     }
 
     /** The accounts of one institution of a year. */
     public List<AccountNode> accountsOf(int year, String institutionCode) {
-        return institutionsOf(year).stream()
-                .filter(group -> group.institution().institutionCode().equals(institutionCode))
-                .flatMap(group -> group.accounts().stream())
-                .toList();
-    }
-
-    private List<InstitutionGroup> institutionsOf(int year) {
-        return current == null ? List.of() : current.years().stream()
-                .filter(group -> group.year().year() == year)
-                .flatMap(group -> group.institutions().stream())
-                .toList();
+        return lookup.accountsOf(year, institutionCode);
     }
 
     // ------------------------------------------------------------------------------------ view
@@ -146,14 +128,11 @@ public final class NavigationController implements View {
     public void showNavigation(NavigationVm navigation) {
         // What the user had opened is kept; the first time, the newest year and its institutions are opened.
         Set<NavNode> expanded = shownBefore ? tree.expandedValues() : Set.of();
-        current = navigation;
+        lookup.update(navigation);
         if (navigation.isEmpty()) {
             root.getChildren().setAll(new EmptyState(messages.get("nav.empty"), messages.get("nav.empty.hint")));
         } else {
-            List<io.github.gerarc.arqueo.uikit.component.organism.model.Node<NavNode>> roots = new ArrayList<>();
-            navigation.years().forEach(group -> roots.add(new io.github.gerarc.arqueo.uikit.component.organism.model.Node<>(group.year(),
-                    group.institutions().stream().map(this::institutionNode).toList())));
-            tree.setRoots(roots);
+            tree.setRoots(NavigationTreeBuilder.roots(navigation));
             int newestYear = navigation.years().get(0).year().year();
             tree.expandWhere(node -> shownBefore ? expanded.contains(node)
                     : node.year() == newestYear && !(node instanceof AccountNode));
@@ -173,50 +152,6 @@ public final class NavigationController implements View {
         String text = codes.describe(error.code(), error.params());
         root.getChildren().setAll(new Banner(Tone.DANGER, messages.get("nav.loadError", text)));
         loaded.completeExceptionally(new IllegalStateException(text));
-    }
-
-    // ----------------------------------------------------------------------------------- build
-
-    private io.github.gerarc.arqueo.uikit.component.organism.model.Node<NavNode> institutionNode(InstitutionGroup group) {
-        return new io.github.gerarc.arqueo.uikit.component.organism.model.Node<>(group.institution(),
-                group.accounts().stream().<io.github.gerarc.arqueo.uikit.component.organism.model.Node<NavNode>>map(io.github.gerarc.arqueo.uikit.component.organism.model.Node::leaf).toList());
-    }
-
-    private static String text(NavNode node) {
-        return switch (node) {
-            case YearNode year -> String.valueOf(year.year());
-            case InstitutionNode institution -> institution.label();
-            case AccountNode account -> account.label();
-        };
-    }
-
-    /** The row texts the mapper prepared; a plain label if the node is not in the model (cannot normally happen). */
-    private RowContent rowOf(NavNode node) {
-        RowContent row = current == null ? null : current.rows().get(node);
-        return row != null ? row : new RowContent(text(node), null, null, null, null);
-    }
-
-    /** Accounts get a tooltip and a context menu with the rename action. */
-    private void decorate(javafx.scene.control.TreeCell<NavNode> cell, NavNode node) {
-        if (!(node instanceof AccountNode account)) {
-            return;
-        }
-        cell.setTooltip(new Tooltip(account.tooltip()));
-        MenuItem rename = new MenuItem(messages.get("alias.action.rename"));
-        rename.setOnAction(event -> onRename.accept(account));
-        cell.setContextMenu(new ContextMenu(rename));
-    }
-
-    /** A small rename button at the right of an account row; the tree shows it only on hover or selection. */
-    private Node renameButton(NavNode node) {
-        if (!(node instanceof AccountNode account)) {
-            return null;
-        }
-        Button button = new Button(messages.get("alias.action.renameShort"));
-        button.getStyleClass().add("uk-icon-button");
-        button.setTooltip(new Tooltip(messages.get("alias.action.rename")));
-        button.setOnAction(event -> onRename.accept(account));
-        return button;
     }
 
     /** Used by the startup check and by the overview to select an account whose texts are not at hand. */

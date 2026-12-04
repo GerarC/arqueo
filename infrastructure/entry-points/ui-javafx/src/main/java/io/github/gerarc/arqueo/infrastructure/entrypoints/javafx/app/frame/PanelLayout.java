@@ -26,6 +26,10 @@ public final class PanelLayout {
         this.shell = shell;
         shell.leftExpandedProperty().set(layout.leftExpanded().orElse(true));
         shell.rightExpandedProperty().set(layout.rightExpanded().orElse(true));
+        layout.leftWidth().ifPresent(shell.leftWidthProperty()::set);
+        layout.rightWidth().ifPresent(shell.rightWidthProperty()::set);
+        shell.leftWidthProperty().addListener((_, _, width) -> layout.saveLeftWidth(width.doubleValue()));
+        shell.rightWidthProperty().addListener((_, _, width) -> layout.saveRightWidth(width.doubleValue()));
         stack.sceneProperty().addListener((observable, previous, scene) -> {
             if (scene != null) {
                 scene.getAccelerators().put(new KeyCodeCombination(KeyCode.K, KeyCombination.CONTROL_DOWN),

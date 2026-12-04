@@ -18,6 +18,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.pres
 import io.github.gerarc.arqueo.uikit.theme.Theme;
 import io.github.gerarc.arqueo.uikit.theme.ThemeManager;
 import io.github.gerarc.arqueo.uikit.util.async.FxExecutors;
+import io.github.gerarc.arqueo.uikit.util.snapshot.SceneSnapshots;
 import javafx.animation.AnimationTimer;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -25,12 +26,15 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.constants.ArqueoApplicationConstants.*;
@@ -48,6 +52,7 @@ public final class ArqueoApplication extends Application {
     private final DashboardFilter filter = new DashboardFilter(Clock.systemDefaultZone());
 
     private LaunchOptions options;
+    private Optional<ScreenshotRequest> screenshot = Optional.empty();
     private ArqueoComposition composition;
     private Stage stage;
     private SupportedLanguage language;
@@ -76,7 +81,9 @@ public final class ArqueoApplication extends Application {
             composition = new ArqueoComposition(database, passwords);
             presenters = Presenters.create(composition, executors.background(), executors.ui());
 
-            ThemeManager.instance().select(new ThemePreference().load());
+            screenshot = ScreenshotRequest.fromEnvironment();
+            ThemeManager.instance().select(
+                    screenshot.flatMap(ScreenshotRequest::theme).orElseGet(() -> new ThemePreference().load()));
             Theme.apply(this);
             stage = primaryStage;
             // No native title bar: the window draws its own (the style cannot change after the first show).
@@ -93,7 +100,9 @@ public final class ArqueoApplication extends Application {
             stage.show();
             log.log(System.Logger.Level.INFO, "Window shown");
             window.loadNavigation();
-            if (options.checkStartup()) {
+            if (screenshot.isPresent()) {
+                runScreenshot(screenshot.get());
+            } else if (options.checkStartup()) {
                 runStartupCheck();
             }
         } catch (RuntimeException e) {
@@ -124,6 +133,63 @@ public final class ArqueoApplication extends Application {
         stage.setTitle(window.windowTitle(options.demo()));
     }
 
+    // ---------------------------------------------------------------- developer screenshot
+
+    /**
+     * Selects the first year, institution and account, shows the requested view, waits for the data to load and for
+     * the layout to settle, saves the window as a PNG and exits (see {@link ScreenshotRequest}).
+     */
+    private void runScreenshot(ScreenshotRequest request) {
+        applyRequestedSize();
+        Executor settled = CompletableFuture.delayedExecutor(SCREENSHOT_SETTLE_MILLIS, TimeUnit.MILLISECONDS,
+                executors.ui());
+        window.navigationLoaded()
+                .thenComposeAsync(ignored -> "year".equals(System.getenv("ARQUEO_SCOPE"))
+                        ? selectFirstYear() : selectFirstYearAndAccount(), executors.ui())
+                .thenRunAsync(() -> {
+                    if (System.getenv("ARQUEO_CLEAR_FILTERS") != null) {
+                        window.clearAllFilters();
+                    }
+                    window.selectView(request.view());
+                }, executors.ui())
+                .thenRunAsync(() -> { }, settled)
+                .thenRunAsync(() -> {
+                    if (System.getenv("ARQUEO_INSPECT") != null) {
+                        window.selectFirstMovement();
+                    }
+                }, executors.ui())
+                .thenRunAsync(() -> { }, settled)
+                .thenRunAsync(() -> saveScreenshot(request), executors.ui())
+                .orTimeout(CHECK_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                .whenComplete((ignored, error) -> {
+                    if (error != null) {
+                        System.err.println("Screenshot failed: " + error);
+                        System.exit(1);
+                    }
+                    System.exit(0);
+                });
+    }
+
+    /** {@code ARQUEO_SIZE=1600x1200} makes the screenshot window that size, to see content below the fold. */
+    private void applyRequestedSize() {
+        String size = System.getenv("ARQUEO_SIZE");
+        if (size == null || !size.matches("\\d+x\\d+")) {
+            return;
+        }
+        String[] parts = size.split("x");
+        stage.setWidth(Double.parseDouble(parts[0]));
+        stage.setHeight(Double.parseDouble(parts[1]));
+    }
+
+    private void saveScreenshot(ScreenshotRequest request) {
+        try {
+            SceneSnapshots.save(stage.getScene(), request.file());
+            System.out.println("Screenshot saved.");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     // ------------------------------------------------------------------- --check-startup
 
     /**
@@ -152,6 +218,12 @@ public final class ArqueoApplication extends Application {
                             + "its first institution (filtered overview and movements) and that institution's first account selected, overview and movements loaded, documents and balance chart loaded, import flow exercised.");
                     System.exit(0);
                 });
+    }
+
+    /** Developer screenshots only: selects the first year, so the views cover all its accounts. */
+    private CompletableFuture<Void> selectFirstYear() {
+        return window.firstYear().map(year -> window.selectAndAwait(year).<Void>thenApply(ignored -> null))
+                .orElseGet(() -> CompletableFuture.completedFuture(null));
     }
 
     /** Runs on the FX thread. An empty database has nothing to select and passes with a note. */

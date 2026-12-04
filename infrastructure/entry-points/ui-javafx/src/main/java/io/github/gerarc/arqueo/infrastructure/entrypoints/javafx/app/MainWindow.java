@@ -13,6 +13,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmod
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.CrossFilter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.PaletteCommands;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.PanelLayout;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.ViewShortcuts;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.SidePanels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.TopBar;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.ViewScope;
@@ -162,6 +163,7 @@ final class MainWindow {
     private final PrivacyController privacy;
     private final ToastHost toasts = new ToastHost();
     private final CommandPalette palette;
+    private PaletteCommands paletteCommands;
     private final MovementInspectorController inspector;
     private final ActiveFiltersController activeFilters;
     private CompletableFuture<Void> navigationRefresh;
@@ -253,8 +255,6 @@ final class MainWindow {
         summaryView.setOnMovementChosen(row -> inspector.inspect(
                 new MovementDetailQuery(row.movementId(), row.accountId(), row.date())));
         summaryView.setOnMonthChosen((month, kind) -> crossFilter.toMovements(month.atDay(1), month.atEndOfMonth(), kind));
-        // Income and expense are a direction of the movements table; investments are the fund movement types.
-        // Internal transfers have no filter that keeps only them, so that row stays inert.
         summaryView.setOnKindChosen(kind -> {
             if (kind == FlowKind.INCOME || kind == FlowKind.EXPENSE) {
                 crossFilter.toMovements(filter.toDateRange().from(), filter.toDateRange().to(), kind);
@@ -265,8 +265,8 @@ final class MainWindow {
                 crossFilter.toMovements(filter.toDateRange().from(), filter.toDateRange().to(), kind);
             }
         });
-        Region bar = TopBar.build(messages, windowTitle(demo), healthPill, privacy, importBar, transfersWindow::open,
-                classificationWindow::open, taxWindow::open, stage);
+        Region bar = TopBar.build(messages, windowTitle(demo), healthPill, privacy, importBar, this::openPalette,
+                transfersWindow::open, classificationWindow::open, taxWindow::open, stage);
         AppShell shell = new AppShell(bar, SidePanels.navigationPanel(messages, switcher, navigation, panels),
                 SidePanels.leftRail(messages, switcher, panels), center(), filterPanel.root(),
                 SidePanels.rightRail(messages, panels, activeFilters), importBar.root());
@@ -277,14 +277,14 @@ final class MainWindow {
         stack.getChildren().addAll(toasts, palette);
         FileDrop.install(stack, overlay, importBar::dropped);
         stack.getStyleClass().add("arqueo-window-root");
-        // The window has no native frame: the top bar is its title bar and the root handles drag and resize.
         WindowChrome.install(stage, stack, bar);
         root = stack;
         privacy.attach(stack);
-        PaletteCommands paletteCommands = new PaletteCommands(messages, toasts, switcher, privacy, panels, importBar,
+        paletteCommands = new PaletteCommands(messages, toasts, switcher, privacy, panels, importBar,
                 activeFilters, transfersWindow::open, classificationWindow::open, taxWindow::open, this::printView,
                 this::suggestAliases, this::movementsExport);
-        panels.install(shell, stack, () -> palette.open(paletteCommands.commands()));
+        panels.install(shell, stack, this::openPalette);
+        ViewShortcuts.install(stack, switcher::select);
 
         combinedMovements.start();
         accountMovements.start();
@@ -442,6 +442,20 @@ final class MainWindow {
     }
 
     // ------------------------------------------------------------------------ startup check
+
+    private void openPalette() {
+        palette.open(paletteCommands.commands());
+    }
+
+    /** Shows one of the views in the centre, as if the user had chosen it in the menu. */
+    void selectView(ViewMode viewMode) {
+        switcher.select(viewMode);
+    }
+
+    /** Developer screenshots: opens the inspector on the first movement of the account in view. */
+    void selectFirstMovement() {
+        accountMovements.selectFirstRow();
+    }
 
     CompletableFuture<Void> navigationLoaded() {
         return navigation.loaded();
@@ -635,21 +649,18 @@ final class MainWindow {
     }
 
     /** Removes every filter: the range, the search text and the account limit. */
-    private void clearAllFilters() {
+    public void clearAllFilters() {
         activeFilters.clearAll();
     }
 
     private Region center() {
-        Label dropHint = new Label(messages.get("import.dropHint"));
-        dropHint.getStyleClass().add("uk-hint-box");
-        dropHint.setMaxWidth(Double.MAX_VALUE);
-        dropHint.setAlignment(Pos.CENTER);
-
         // The inspector slides over the right side of the centre.
         StackPane centerStack = new StackPane(centerHost, inspector.root());
+        centerStack.getStyleClass().add("uk-sheet");
         StackPane.setAlignment(inspector.root(), Pos.CENTER_RIGHT);
-        VBox box = new VBox(8, dropHint, activeFilters.root(), centerStack);
+        VBox box = new VBox(8, activeFilters.root(), centerStack);
         box.setPadding(new Insets(12, 0, 0, 0));
+        box.getStyleClass().add("arqueo-center");
         VBox.setVgrow(centerStack, Priority.ALWAYS);
         return box;
     }

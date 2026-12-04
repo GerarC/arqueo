@@ -3,6 +3,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.cont
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.controller.component.InternalTransfersWindow;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.mapper.InternalTransferMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.model.DetectInternalTransfersPresenterView;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.model.ListInternalTransfersPresenterView;
@@ -14,19 +15,11 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.viewm
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.viewmodel.InternalTransferVm;
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
-import io.github.gerarc.arqueo.uikit.component.organism.FramedWindow;
 import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
-import io.github.gerarc.arqueo.uikit.component.organism.model.FramedWindowTexts;
-import io.github.gerarc.arqueo.uikit.theme.Theme;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.stage.Window;
@@ -35,8 +28,6 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.utils.constants.InternalTransfersControllerConstants.HEIGHT;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.utils.constants.InternalTransfersControllerConstants.WIDTH;
 
 /**
  * The "Internal transfers" window: the rule in one sentence, a "Detect now" button, the list of detected transfers
@@ -109,27 +100,7 @@ public final class InternalTransfersController implements ListInternalTransfersP
     }
 
     private Stage buildStage() {
-        Label rule = new Label(messages.get("transfers.rule"));
-        rule.setWrapText(true);
-        HBox actions = new HBox(12, detect, status);
-        actions.setAlignment(Pos.CENTER_LEFT);
-        VBox content = new VBox(8, rule, actions, messageSlot, table);
-        content.setPadding(new Insets(12));
-        VBox.setVgrow(table, Priority.ALWAYS);
-
-        Stage created = new Stage();
-        Window parent = owner.get();
-        if (parent != null) {
-            created.initOwner(parent);
-        }
-        created.setTitle(messages.get("transfers.window.title"));
-        Scene scene = new Scene(FramedWindow.frame(created, created.getTitle(), content,
-                new FramedWindowTexts(messages.get("window.minimize"), messages.get("window.maximize"),
-                        messages.get("window.restore"), messages.get("window.close"))), WIDTH, HEIGHT);
-        // The window follows the application theme live.
-        Theme.apply(scene);
-        created.setScene(scene);
-        return created;
+        return new InternalTransfersWindow(messages).build(owner.get(), detect, status, messageSlot, table);
     }
 
     private Node removeButton(InternalTransferVm row) {

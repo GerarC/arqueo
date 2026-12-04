@@ -11,5 +11,7 @@ public enum ColumnOption {
     /** The user cannot sort by this column. */
     UNSORTABLE,
     /** Long text wraps instead of being cut. */
-    WRAP
+    WRAP,
+    /** The cells use the monospaced font (amounts, codes); it only affects how the column width is measured. */
+    MONO
 }

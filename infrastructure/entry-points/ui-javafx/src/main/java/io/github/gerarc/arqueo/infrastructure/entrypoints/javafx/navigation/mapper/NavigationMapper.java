@@ -60,7 +60,7 @@ public final class NavigationMapper {
         String label = labels.institution(code);
         InstitutionNode institution = new InstitutionNode(year, code, label);
         List<AccountNode> accounts = summaries.stream()
-                .map(summary -> account(year, summary, rows))
+                .map(summary -> account(year, label, summary, rows))
                 .sorted(Comparator.comparing(AccountNode::label, String.CASE_INSENSITIVE_ORDER))
                 .toList();
         rows.put(institution, new RowContent(label, null, initial(label), Tone.INFO,
@@ -68,11 +68,11 @@ public final class NavigationMapper {
         return new InstitutionGroup(institution, accounts);
     }
 
-    private AccountNode account(int year, AccountSummary summary, Map<NavNode, RowContent> rows) {
+    private AccountNode account(int year, String institution, AccountSummary summary, Map<NavNode, RowContent> rows) {
         AccountNode node = new AccountNode(year, summary.accountId(),
                 accountLabels.label(summary.alias(), summary.account()),
                 accountLabels.tooltip(summary.alias(), summary.account()), summary.alias(), summary.previousAccountId(),
-                summary.account().kind(), accountLabels.suggestedAlias(summary.account()));
+                summary.account().kind(), accountLabels.suggestedAlias(summary.account()), institution);
         String technical = messages.get("nav.accountKind", labels.accountKind(summary.account().kind()),
                 summary.account().last4());
         boolean hasAlias = summary.alias().filter(text -> !text.isBlank()).isPresent();
