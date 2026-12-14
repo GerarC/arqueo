@@ -614,3 +614,30 @@
 /* UsageBar: a thin bar that shows how much of a limit is used; the fill takes the colour of its tone. */
 .uk-usage-track { -fx-background-color: -uk-color-border; -fx-min-height: 8; -fx-pref-height: 8; -fx-max-height: 8; }
 .uk-usage-fill { -fx-background-color: -uk-tone; }
+
+/* SankeyChart: bars and bands take the theme's chart colours; a band darkens under the mouse. */
+.uk-sankey-label { -fx-text-fill: -uk-color-text-muted; }
+.uk-sankey-node-1 { -fx-fill: -color-chart-1; }
+.uk-sankey-link-1 { -fx-fill: -color-chart-1-alpha20; }
+.uk-sankey-link-1:hover { -fx-fill: -color-chart-1-alpha70; }
+.uk-sankey-node-2 { -fx-fill: -color-chart-2; }
+.uk-sankey-link-2 { -fx-fill: -color-chart-2-alpha20; }
+.uk-sankey-link-2:hover { -fx-fill: -color-chart-2-alpha70; }
+.uk-sankey-node-3 { -fx-fill: -color-chart-3; }
+.uk-sankey-link-3 { -fx-fill: -color-chart-3-alpha20; }
+.uk-sankey-link-3:hover { -fx-fill: -color-chart-3-alpha70; }
+.uk-sankey-node-4 { -fx-fill: -color-chart-4; }
+.uk-sankey-link-4 { -fx-fill: -color-chart-4-alpha20; }
+.uk-sankey-link-4:hover { -fx-fill: -color-chart-4-alpha70; }
+.uk-sankey-node-5 { -fx-fill: -color-chart-5; }
+.uk-sankey-link-5 { -fx-fill: -color-chart-5-alpha20; }
+.uk-sankey-link-5:hover { -fx-fill: -color-chart-5-alpha70; }
+.uk-sankey-node-6 { -fx-fill: -color-chart-6; }
+.uk-sankey-link-6 { -fx-fill: -color-chart-6-alpha20; }
+.uk-sankey-link-6:hover { -fx-fill: -color-chart-6-alpha70; }
+.uk-sankey-node-7 { -fx-fill: -color-chart-7; }
+.uk-sankey-link-7 { -fx-fill: -color-chart-7-alpha20; }
+.uk-sankey-link-7:hover { -fx-fill: -color-chart-7-alpha70; }
+.uk-sankey-node-8 { -fx-fill: -color-chart-8; }
+.uk-sankey-link-8 { -fx-fill: -color-chart-8-alpha20; }
+.uk-sankey-link-8:hover { -fx-fill: -color-chart-8-alpha70; }

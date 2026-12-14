@@ -66,11 +66,14 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.mapper
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.controller.PrivacyController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller.BudgetsTab;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller.ComparisonTab;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller.FlowTab;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller.PlanningController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.mapper.BudgetsMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.mapper.ComparisonMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.mapper.FlowMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.controller.ProfileController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.mapper.ProfileMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.MoneyFormat;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.controller.RecurringController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.mapper.RecurringMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.controller.SettingsController;
@@ -235,7 +238,9 @@ final class MainWindow {
                         presenters.planningComparison()),
                 new BudgetsTab(messages, formats, new BudgetsMapper(messages, formats.formatLocale()),
                         presenters.budgetProgress(), presenters.saveBudget(), presenters.deleteBudget(),
-                        this::ownerWindow)));
+                        this::ownerWindow),
+                new FlowTab(messages, new MoneyFormat(formats), new FlowMapper(messages, new MoneyFormat(formats)),
+                        presenters.flowDiagram())));
         showHealth(messages.get("health.checking"), Tone.NEUTRAL);
         auditViews = new AuditViewsController(messages, new AuditMapper(messages, formats, labels, this::accountLabel),
                 presenters.audit(), transfersWindow::open, this::healthChanged);

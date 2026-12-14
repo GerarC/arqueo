@@ -16,6 +16,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.prese
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.ListYearsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.presenter.GetYearOverviewPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.presenter.DeleteBudgetPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.presenter.GetFlowDiagramPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.presenter.GetPeriodComparisonPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.presenter.ListBudgetProgressPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.presenter.SaveBudgetPresenter;
@@ -52,6 +53,7 @@ record Presenters(
         GetBehaviourReportPresenter behaviour,
         GetFinancialProfilePresenter profile,
         GetPeriodComparisonPresenter planningComparison,
+        GetFlowDiagramPresenter flowDiagram,
         ListBudgetProgressPresenter budgetProgress,
         SaveBudgetPresenter saveBudget,
         DeleteBudgetPresenter deleteBudget,
@@ -83,6 +85,7 @@ record Presenters(
                         background, ui),
                 new GetPeriodComparisonPresenter(composition.periodComparison(), composition.listCategories(),
                         background, ui),
+                new GetFlowDiagramPresenter(composition.flowDiagram(), composition.listCategories(), background, ui),
                 new ListBudgetProgressPresenter(composition.budgetProgress(), composition.listCategories(),
                         background, ui),
                 new SaveBudgetPresenter(composition.saveBudget(), background, ui),

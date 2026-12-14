@@ -19,6 +19,7 @@ import io.github.gerarc.arqueo.application.movement.usecase.GetMovementDetailUse
 import io.github.gerarc.arqueo.application.movement.usecase.ListAllMovementsUseCase;
 import io.github.gerarc.arqueo.application.movement.usecase.QueryMovementsUseCase;
 import io.github.gerarc.arqueo.application.planning.usecase.DeleteBudgetUseCase;
+import io.github.gerarc.arqueo.application.planning.usecase.GetFlowDiagramUseCase;
 import io.github.gerarc.arqueo.application.planning.usecase.GetPeriodComparisonUseCase;
 import io.github.gerarc.arqueo.application.planning.usecase.ListBudgetProgressUseCase;
 import io.github.gerarc.arqueo.application.planning.usecase.SaveBudgetUseCase;
@@ -47,6 +48,7 @@ import io.github.gerarc.arqueo.domain.movement.api.GetMovementDetailServicePort;
 import io.github.gerarc.arqueo.domain.movement.api.ListAllMovementsServicePort;
 import io.github.gerarc.arqueo.domain.movement.api.QueryMovementsServicePort;
 import io.github.gerarc.arqueo.domain.planning.api.DeleteBudgetServicePort;
+import io.github.gerarc.arqueo.domain.planning.api.GetFlowDiagramServicePort;
 import io.github.gerarc.arqueo.domain.planning.api.GetPeriodComparisonServicePort;
 import io.github.gerarc.arqueo.domain.planning.api.ListBudgetProgressServicePort;
 import io.github.gerarc.arqueo.domain.planning.api.SaveBudgetServicePort;
@@ -114,6 +116,7 @@ public final class ArqueoComposition {
     private final GetBehaviourReportServicePort behaviourReport;
     private final GetFinancialProfileServicePort financialProfile;
     private final GetPeriodComparisonServicePort periodComparison;
+    private final GetFlowDiagramServicePort flowDiagram;
     private final ListBudgetProgressServicePort budgetProgress;
     private final SaveBudgetServicePort saveBudget;
     private final DeleteBudgetServicePort deleteBudget;
@@ -218,6 +221,7 @@ public final class ArqueoComposition {
         this.behaviourReport = new GetBehaviourReportUseCase(analyticsQueries);
         this.financialProfile = new GetFinancialProfileUseCase(analyticsQueries, statementQueries);
         this.periodComparison = new GetPeriodComparisonUseCase(analyticsQueries);
+        this.flowDiagram = new GetFlowDiagramUseCase(analyticsQueries);
         BudgetQueryAdapter budgetQueries = new BudgetQueryAdapter(database);
         BudgetCommandAdapter budgetCommands = new BudgetCommandAdapter(database);
         this.budgetProgress = new ListBudgetProgressUseCase(budgetQueries, analyticsQueries);
@@ -387,6 +391,10 @@ public final class ArqueoComposition {
 
     public GetPeriodComparisonServicePort periodComparison() {
         return periodComparison;
+    }
+
+    public GetFlowDiagramServicePort flowDiagram() {
+        return flowDiagram;
     }
 
     public ListBudgetProgressServicePort budgetProgress() {
