@@ -610,3 +610,7 @@
    the sheet and the padding keeps the text off the edge of the shadow. */
 .uk-card-lifted { -fx-background-color: -uk-color-surface; -fx-padding: 12 16 16 16; -fx-effect: dropshadow(gaussian, -uk-shadow, 8, 0, 0, 3); }
 .uk-card-lifted:hover { -fx-effect: dropshadow(gaussian, -uk-shadow, 15, 0, 0, 5); }
+
+/* UsageBar: a thin bar that shows how much of a limit is used; the fill takes the colour of its tone. */
+.uk-usage-track { -fx-background-color: -uk-color-border; -fx-min-height: 8; -fx-pref-height: 8; -fx-max-height: 8; }
+.uk-usage-fill { -fx-background-color: -uk-tone; }

@@ -64,8 +64,10 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.view
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.controller.YearOverviewController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.mapper.YearOverviewMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.controller.PrivacyController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller.BudgetsTab;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller.ComparisonTab;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller.PlanningController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.mapper.BudgetsMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.mapper.ComparisonMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.controller.ProfileController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.mapper.ProfileMapper;
@@ -228,8 +230,12 @@ final class MainWindow {
         recurringView = new RecurringController(messages, formats, new RecurringMapper(messages, formats),
                 presenters.recurring());
         profileView = new ProfileController(messages, formats, new ProfileMapper(messages), presenters.profile());
-        planningView = new PlanningController(java.util.List.of(new ComparisonTab(messages, formats,
-                new ComparisonMapper(messages, formats), presenters.planningComparison())));
+        planningView = new PlanningController(java.util.List.of(
+                new ComparisonTab(messages, formats, new ComparisonMapper(messages, formats),
+                        presenters.planningComparison()),
+                new BudgetsTab(messages, formats, new BudgetsMapper(messages, formats.formatLocale()),
+                        presenters.budgetProgress(), presenters.saveBudget(), presenters.deleteBudget(),
+                        this::ownerWindow)));
         showHealth(messages.get("health.checking"), Tone.NEUTRAL);
         auditViews = new AuditViewsController(messages, new AuditMapper(messages, formats, labels, this::accountLabel),
                 presenters.audit(), transfersWindow::open, this::healthChanged);
