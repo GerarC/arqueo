@@ -5,11 +5,13 @@ import io.github.gerarc.arqueo.domain.classification.model.ClassificationCandida
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationRule;
 import io.github.gerarc.arqueo.domain.classification.model.MatchMode;
 import io.github.gerarc.arqueo.domain.classification.model.RuleSign;
+import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -27,7 +29,7 @@ class RuleMatcherTest {
 
     private static ClassificationCandidate movement(String amount, String description, int dayOfMonth) {
         return new ClassificationCandidate(UUID.randomUUID(), AccountKind.SAVINGS, "synthetic-bank",
-                new BigDecimal(amount), description, LocalDate.of(2031, 3, dayOfMonth));
+                new BigDecimal(amount), TextNormalizer.key(description), LocalDate.of(2031, 3, dayOfMonth));
     }
 
     @Test
@@ -75,5 +77,53 @@ class RuleMatcherTest {
         assertThat(matcher.matches(movement("-150", "RENT", 6))).isFalse();
         assertThat(matcher.matches(movement("-50", "RENT", 5))).isFalse();
         assertThat(matcher.matches(movement("-150", "OTHER", 5))).isFalse();
+    }
+
+    private static ClassificationRule textRule(MatchMode mode, String pattern, RuleSign sign, boolean enabled) {
+        return new ClassificationRule(UUID.randomUUID(), 1, enabled, false, mode, pattern, Optional.empty(),
+                Optional.empty(), sign, Optional.of(TransactionType.PURCHASE), Optional.empty());
+    }
+
+    @Test
+    void textMatchingIgnoresAccentsCaseAndSpacesAndPrefixOnlyLooksAtTheStart() {
+        ClassificationCandidate movement = movement("-10", "PAGO CAFETERIA CENTRAL", 3);
+
+        assertThat(new RuleMatcher(textRule(MatchMode.CONTAINS, "cafetería  central", RuleSign.ANY, true))
+                .matches(movement)).isTrue();
+        assertThat(new RuleMatcher(textRule(MatchMode.PREFIX, "pago", RuleSign.ANY, true)).matches(movement))
+                .isTrue();
+        assertThat(new RuleMatcher(textRule(MatchMode.PREFIX, "central", RuleSign.ANY, true)).matches(movement))
+                .isFalse();
+    }
+
+    @Test
+    void aRegexMatchesAndAnInvalidOneNeverMatchesInsteadOfFailing() {
+        ClassificationCandidate movement = movement("-10", "CUOTA 12 DE 36", 3);
+
+        assertThat(new RuleMatcher(textRule(MatchMode.REGEX, "CUOTA\\d+DE", RuleSign.ANY, true))
+                .matches(movement)).isTrue();
+        assertThat(new RuleMatcher(textRule(MatchMode.REGEX, "([unclosed", RuleSign.ANY, true)).matches(movement))
+                .isFalse();
+    }
+
+    @Test
+    void theSignFilterSeparatesMoneyInFromMoneyOut() {
+        RuleMatcher incoming = new RuleMatcher(textRule(MatchMode.CONTAINS, "RENT", RuleSign.IN, true));
+
+        assertThat(incoming.matches(movement("50", "RENT", 1))).isTrue();
+        assertThat(incoming.matches(movement("-50", "RENT", 1))).isFalse();
+    }
+
+    @Test
+    void theFirstEnabledMatchingRuleWinsAndDisabledRulesAreSkipped() {
+        ClassificationRule disabled = textRule(MatchMode.CONTAINS, "RENT", RuleSign.ANY, false);
+        ClassificationRule first = textRule(MatchMode.CONTAINS, "RENT", RuleSign.ANY, true);
+        ClassificationRule second = textRule(MatchMode.CONTAINS, "RENT", RuleSign.ANY, true);
+
+        Optional<ClassificationRule> found = RuleMatcher.firstMatch(
+                List.of(new RuleMatcher(disabled), new RuleMatcher(first), new RuleMatcher(second)),
+                movement("-1", "MONTHLY RENT", 2));
+
+        assertThat(found).containsSame(first);
     }
 }

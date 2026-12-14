@@ -76,4 +76,42 @@ class ClassificationValidationsTest {
         assertThat(valid.maxAmount()).contains(new BigDecimal("100"));
         assertThat(valid.dayOfMonth()).contains(31);
     }
+
+    private static ClassificationRuleDraft textDraft(MatchMode mode, String pattern, boolean withAction) {
+        return new ClassificationRuleDraft(mode, pattern, Optional.empty(), Optional.empty(), RuleSign.ANY,
+                withAction ? Optional.of(TransactionType.PURCHASE) : Optional.empty(), Optional.empty(), true);
+    }
+
+    @Test
+    void aBlankPatternAnInvalidRegexAndAPatternWithoutLettersAreRejected() {
+        assertRejected(textDraft(MatchMode.CONTAINS, "   ", true), "pattern", "blank");
+        assertRejected(textDraft(MatchMode.REGEX, "([unclosed", true), "pattern", "invalidRegex");
+        assertRejected(textDraft(MatchMode.CONTAINS, "---", true), "pattern", "noLettersOrDigits");
+    }
+
+    @Test
+    void aRuleThatAssignsNothingIsRejected() {
+        assertRejected(textDraft(MatchMode.CONTAINS, "RENT", false), "action", "missing");
+    }
+
+    @Test
+    void aRuleWithAnUnknownCategoryIsRejected() {
+        ClassificationRuleDraft draft = new ClassificationRuleDraft(MatchMode.CONTAINS, "RENT", Optional.empty(),
+                Optional.empty(), RuleSign.ANY, Optional.empty(), Optional.of(UUID.randomUUID()), true);
+
+        assertThatThrownBy(() -> ClassificationValidations.rule(draft, NO_CATEGORIES))
+                .isInstanceOf(io.github.gerarc.arqueo.domain.classification.exception.CategoryNotFoundException.class);
+    }
+
+    @Test
+    void theCleanedDraftTrimsThePatternAndLowerCasesTheInstitution() {
+        ClassificationRuleDraft draft = new ClassificationRuleDraft(MatchMode.CONTAINS, "  RENT ", Optional.empty(),
+                Optional.of(" Example-Bank "), RuleSign.ANY, Optional.of(TransactionType.PURCHASE), Optional.empty(),
+                true);
+
+        ClassificationRuleDraft valid = ClassificationValidations.rule(draft, NO_CATEGORIES);
+
+        assertThat(valid.pattern()).isEqualTo("RENT");
+        assertThat(valid.institution()).contains("example-bank");
+    }
 }
