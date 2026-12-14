@@ -18,6 +18,7 @@ public final class ViewModeLabels {
             case BEHAVIOUR -> "view.mode.behaviour";
             case RECURRING -> "view.mode.recurring";
             case PROFILE -> "view.mode.profile";
+            case PLANNING -> "view.mode.planning";
             case DOCUMENTS -> "view.mode.documents";
             case RECONCILIATION -> "view.mode.reconciliation";
             case AUDIT -> "view.mode.audit";
@@ -40,6 +41,7 @@ public final class ViewModeLabels {
             case BEHAVIOUR -> Icon.BEHAVIOUR;
             case RECURRING -> Icon.RECURRING;
             case PROFILE -> Icon.PROFILE;
+            case PLANNING -> Icon.PLANNING;
             case DOCUMENTS -> Icon.DOCUMENTS;
             case RECONCILIATION -> Icon.RECONCILIATION;
             case AUDIT -> Icon.AUDIT;

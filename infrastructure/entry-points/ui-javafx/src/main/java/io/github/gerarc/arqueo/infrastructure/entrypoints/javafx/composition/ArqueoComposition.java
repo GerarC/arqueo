@@ -18,6 +18,7 @@ import io.github.gerarc.arqueo.application.movement.usecase.GetBalanceHistoryUse
 import io.github.gerarc.arqueo.application.movement.usecase.GetMovementDetailUseCase;
 import io.github.gerarc.arqueo.application.movement.usecase.ListAllMovementsUseCase;
 import io.github.gerarc.arqueo.application.movement.usecase.QueryMovementsUseCase;
+import io.github.gerarc.arqueo.application.planning.usecase.GetPeriodComparisonUseCase;
 import io.github.gerarc.arqueo.application.profile.usecase.GetFinancialProfileUseCase;
 import io.github.gerarc.arqueo.application.statement.utils.StatementParserRegistry;
 import io.github.gerarc.arqueo.application.tax.usecase.*;
@@ -42,6 +43,7 @@ import io.github.gerarc.arqueo.domain.movement.api.GetBalanceHistoryServicePort;
 import io.github.gerarc.arqueo.domain.movement.api.GetMovementDetailServicePort;
 import io.github.gerarc.arqueo.domain.movement.api.ListAllMovementsServicePort;
 import io.github.gerarc.arqueo.domain.movement.api.QueryMovementsServicePort;
+import io.github.gerarc.arqueo.domain.planning.api.GetPeriodComparisonServicePort;
 import io.github.gerarc.arqueo.domain.profile.api.GetFinancialProfileServicePort;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
 import io.github.gerarc.arqueo.domain.tax.api.*;
@@ -103,6 +105,7 @@ public final class ArqueoComposition {
     private final GetAuditReportServicePort auditReport;
     private final GetBehaviourReportServicePort behaviourReport;
     private final GetFinancialProfileServicePort financialProfile;
+    private final GetPeriodComparisonServicePort periodComparison;
     private final GetRecurringReportServicePort recurringReport;
     private final GetMovementDetailServicePort movementDetail;
     private final ListAllMovementsServicePort listAllMovements;
@@ -203,6 +206,7 @@ public final class ArqueoComposition {
         this.summaryReport = new GetSummaryReportUseCase(analyticsQueries);
         this.behaviourReport = new GetBehaviourReportUseCase(analyticsQueries);
         this.financialProfile = new GetFinancialProfileUseCase(analyticsQueries, statementQueries);
+        this.periodComparison = new GetPeriodComparisonUseCase(analyticsQueries);
         this.recurringReport = new GetRecurringReportUseCase(analyticsQueries, statementQueries);
         this.movementDetail = new GetMovementDetailUseCase(movementQueries, analyticsQueries);
         this.listAllMovements = new ListAllMovementsUseCase(movementQueries);
@@ -363,6 +367,10 @@ public final class ArqueoComposition {
 
     public GetFinancialProfileServicePort financialProfile() {
         return financialProfile;
+    }
+
+    public GetPeriodComparisonServicePort periodComparison() {
+        return periodComparison;
     }
 
     public GetAuditReportServicePort auditReport() {

@@ -15,6 +15,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.prese
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter.QueryMovementsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.ListYearsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.presenter.GetYearOverviewPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.presenter.GetPeriodComparisonPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.presenter.GetFinancialProfilePresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.presenter.GetRecurringReportPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.presenter.GetSummaryReportPresenter;
@@ -47,6 +48,7 @@ record Presenters(
         GetAuditReportPresenter audit,
         GetBehaviourReportPresenter behaviour,
         GetFinancialProfilePresenter profile,
+        GetPeriodComparisonPresenter planningComparison,
         GetRecurringReportPresenter recurring,
         GetMovementDetailPresenter movementDetail,
         ExportMovementsPresenter exportMovements,
@@ -72,6 +74,8 @@ record Presenters(
                 new GetAuditReportPresenter(composition.auditReport(), background, ui),
                 new GetBehaviourReportPresenter(composition.behaviourReport(), background, ui),
                 new GetFinancialProfilePresenter(composition.financialProfile(), composition.listCategories(),
+                        background, ui),
+                new GetPeriodComparisonPresenter(composition.periodComparison(), composition.listCategories(),
                         background, ui),
                 new GetRecurringReportPresenter(composition.recurringReport(), background, ui),
                 new GetMovementDetailPresenter(composition.movementDetail(), background, ui),

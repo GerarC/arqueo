@@ -64,6 +64,9 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.view
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.controller.YearOverviewController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.mapper.YearOverviewMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.controller.PrivacyController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller.ComparisonTab;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller.PlanningController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.mapper.ComparisonMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.controller.ProfileController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.mapper.ProfileMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.controller.RecurringController;
@@ -158,6 +161,7 @@ final class MainWindow {
     private final BehaviourController behaviourView;
     private final RecurringController recurringView;
     private final ProfileController profileView;
+    private final PlanningController planningView;
     /** Holds the health pill; a tone change builds a new badge instead of restyling the old one. */
     private final StackPane healthPill = new StackPane();
     private final PrivacyController privacy;
@@ -224,6 +228,8 @@ final class MainWindow {
         recurringView = new RecurringController(messages, formats, new RecurringMapper(messages, formats),
                 presenters.recurring());
         profileView = new ProfileController(messages, formats, new ProfileMapper(messages), presenters.profile());
+        planningView = new PlanningController(java.util.List.of(new ComparisonTab(messages, formats,
+                new ComparisonMapper(messages, formats), presenters.planningComparison())));
         showHealth(messages.get("health.checking"), Tone.NEUTRAL);
         auditViews = new AuditViewsController(messages, new AuditMapper(messages, formats, labels, this::accountLabel),
                 presenters.audit(), transfersWindow::open, this::healthChanged);
@@ -300,6 +306,7 @@ final class MainWindow {
         behaviourView.start();
         recurringView.start();
         profileView.start();
+        planningView.start();
         importBar.start(new ImportResultMapper(messages, formats, labels, codes), this::importFinished);
         // The views obey the global filter: they get its current state now and every later change.
         applyFilter();
@@ -422,6 +429,7 @@ final class MainWindow {
             case BEHAVIOUR -> behaviourView.load(currency, range, accounts);
             case RECURRING -> recurringView.load(currency, range, accounts);
             case PROFILE -> profileView.load(currency, range, accounts);
+            case PLANNING -> planningView.load(currency, range, accounts);
             default -> { }
         }
     }
@@ -433,6 +441,7 @@ final class MainWindow {
             case BEHAVIOUR -> behaviourView.root();
             case RECURRING -> recurringView.root();
             case PROFILE -> profileView.root();
+            case PLANNING -> planningView.root();
             case DOCUMENTS -> auditViews.documentsRoot();
             case RECONCILIATION -> auditViews.reconciliationRoot();
             case AUDIT -> auditViews.auditRoot();

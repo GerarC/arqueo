@@ -8,7 +8,7 @@ import javafx.scene.layout.Region;
 
 import java.util.function.Consumer;
 
-/** Ctrl+1 to Ctrl+9 choose the views of the menu in the order the menu lists them. */
+/** Ctrl+1 to Ctrl+9 and Ctrl+0 choose the views of the menu in the order the menu lists them. */
 public final class ViewShortcuts {
 
     private ViewShortcuts() {
@@ -21,9 +21,9 @@ public final class ViewShortcuts {
             if (scene == null) {
                 return;
             }
-            for (int index = 0; index < views.length && index < 9; index++) {
+            for (int index = 0; index < views.length && index < 10; index++) {
                 ViewMode view = views[index];
-                KeyCode digit = KeyCode.valueOf("DIGIT" + (index + 1));
+                KeyCode digit = KeyCode.valueOf("DIGIT" + (index + 1) % 10);
                 scene.getAccelerators().put(new KeyCodeCombination(digit, KeyCombination.CONTROL_DOWN),
                         () -> select.accept(view));
             }
