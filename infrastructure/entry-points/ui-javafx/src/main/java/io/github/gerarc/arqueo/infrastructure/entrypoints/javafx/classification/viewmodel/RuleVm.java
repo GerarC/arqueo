@@ -13,6 +13,7 @@ public record RuleVm(
         String signText,
         String typeText,
         String categoryText,
+        String conditionsText,
         boolean enabled,
         ClassificationRule rule) {
 }

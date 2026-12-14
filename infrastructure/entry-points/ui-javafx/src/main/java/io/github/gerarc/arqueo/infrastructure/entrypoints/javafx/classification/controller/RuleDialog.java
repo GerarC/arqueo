@@ -70,6 +70,12 @@ final class RuleDialog {
         sign.setValue(initial.sign());
         ComboBox<Optional<TransactionType>> type = ChoiceBoxes.types(messages, labels, initial.type());
         ComboBox<Optional<Category>> category = ChoiceBoxes.categories(messages, names, initial.categoryId());
+        TextField minAmount = amountField(initial.minAmount());
+        TextField maxAmount = amountField(initial.maxAmount());
+        TextField day = new TextField(initial.dayOfMonth().map(String::valueOf).orElse(""));
+        day.setPrefWidth(FIELD_WIDTH / 3.0);
+        day.setTextFormatter(new TextFormatter<String>(change ->
+                change.getControlNewText().matches("\\d{0,2}") ? change : null));
         CheckBox enabled = new CheckBox(messages.get("classification.rule.field.enabled"));
         enabled.setSelected(initial.enabled());
         VBox errorSlot = new VBox();
@@ -83,7 +89,10 @@ final class RuleDialog {
         grid.addRow(2, new Label(messages.get("classification.rule.field.sign")), sign);
         grid.addRow(3, new Label(messages.get("classification.rule.field.type")), type);
         grid.addRow(4, new Label(messages.get("classification.rule.field.category")), category);
-        grid.add(enabled, 1, 5);
+        grid.addRow(5, new Label(messages.get("classification.rule.field.minAmount")), minAmount);
+        grid.addRow(6, new Label(messages.get("classification.rule.field.maxAmount")), maxAmount);
+        grid.addRow(7, new Label(messages.get("classification.rule.field.day")), day);
+        grid.add(enabled, 1, 8);
         Label hint = new Label(messages.get("classification.rule.hint"));
         hint.setWrapText(true);
         hint.getStyleClass().add("uk-muted");
@@ -101,7 +110,8 @@ final class RuleDialog {
             errorSlot.getChildren().clear();
             ClassificationRuleDraft draft = new ClassificationRuleDraft(mode.getValue(), pattern.getText(),
                     initial.accountKind(), initial.institution(), sign.getValue(), type.getValue(),
-                    category.getValue().map(Category::id), enabled.isSelected());
+                    category.getValue().map(Category::id), enabled.isSelected(), parseAmount(minAmount.getText()),
+                    parseAmount(maxAmount.getText()), parseDay(day.getText()));
             submitter.submit(draft,
                     () -> {
                         saveButton.setDisable(false);
@@ -130,6 +140,27 @@ final class RuleDialog {
             return messages.get("classification.rule.problem.target");
         }
         return null;
+    }
+
+    private static TextField amountField(Optional<java.math.BigDecimal> value) {
+        TextField field = new TextField(value.map(java.math.BigDecimal::toPlainString).orElse(""));
+        field.setPrefWidth(FIELD_WIDTH / 2.0);
+        field.setTextFormatter(new TextFormatter<String>(change ->
+                change.getControlNewText().matches("\\d{0,15}([.]\\d{0,4})?") ? change : null));
+        return field;
+    }
+
+    /** A blank or incomplete number means no condition. */
+    private static Optional<java.math.BigDecimal> parseAmount(String text) {
+        try {
+            return text == null || text.isBlank() ? Optional.empty() : Optional.of(new java.math.BigDecimal(text.trim()));
+        } catch (NumberFormatException _) {
+            return Optional.empty();
+        }
+    }
+
+    private static Optional<Integer> parseDay(String text) {
+        return text == null || text.isBlank() ? Optional.empty() : Optional.of(Integer.parseInt(text.trim()));
     }
 
     private static <T> StringConverter<T> converter(java.util.function.Function<T, String> text) {

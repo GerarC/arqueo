@@ -58,7 +58,7 @@ public final class RuleMatcher {
         return Optional.empty();
     }
 
-    /** Whether the filters and the pattern of the rule accept the movement (the enabled flag is not looked at). */
+    /** Whether the filters, the amount and day conditions and the pattern of the rule accept the movement (the enabled flag is not looked at). */
     public boolean matches(ClassificationCandidate candidate) {
         if (rule.accountKind().isPresent() && rule.accountKind().get() != candidate.accountKind()) {
             return false;
@@ -69,7 +69,20 @@ public final class RuleMatcher {
         if (!rule.sign().accepts(candidate.amount())) {
             return false;
         }
+        if (!matchesAmount(candidate.amount().abs())) {
+            return false;
+        }
+        if (rule.dayOfMonth().isPresent() && rule.dayOfMonth().get() != candidate.date().getDayOfMonth()) {
+            return false;
+        }
         return matchesDescription(candidate.descriptionKey());
+    }
+
+    /** Both bounds are inclusive and compare the absolute amount. */
+    private boolean matchesAmount(java.math.BigDecimal absolute) {
+        boolean aboveMin = rule.minAmount().map(min -> absolute.compareTo(min) >= 0).orElse(true);
+        boolean belowMax = rule.maxAmount().map(max -> absolute.compareTo(max) <= 0).orElse(true);
+        return aboveMin && belowMax;
     }
 
     private boolean matchesDescription(String descriptionKey) {

@@ -77,13 +77,13 @@ public final class MovementClassificationRepository {
     /** Every live movement that has no manual classification, with the account facts the rules look at. */
     public List<CandidateRow> findRuleCandidates() {
         return Jdbc.query(connection,
-                "SELECT m.id, a.kind, a.institution_code, m.amount, m.description_key FROM movement m"
+                "SELECT m.id, a.kind, a.institution_code, m.amount, m.description_key, m.booking_date FROM movement m"
                         + " JOIN account a ON a.id = m.account_id"
                         + " LEFT JOIN movement_classification mc ON mc.movement_id = m.id AND mc.deleted_at IS NULL"
                         + " WHERE m.deleted_at IS NULL AND (mc.movement_id IS NULL OR mc.origin <> 'MANUAL')"
                         + " ORDER BY m.id",
                 rs -> new CandidateRow(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
-                        rs.getString(5)));
+                        rs.getString(5), rs.getString(6)));
     }
 
     public List<RuleClassificationRow> findRuleClassifications() {

@@ -74,7 +74,7 @@ class MigrationV0002Test {
         SqliteDatabase upgraded = SqliteDatabase.open(file);
 
         assertThat(Sql.column(upgraded, "SELECT version FROM schema_version ORDER BY version"))
-                .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10");
+                .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11");
         assertThat(Sql.text(upgraded, "SELECT description FROM schema_version WHERE version = 2"))
                 .isEqualTo("account alias");
         assertThat(Sql.text(upgraded, "SELECT checksum_sha256 FROM schema_version WHERE version = 1"))
@@ -110,7 +110,7 @@ class MigrationV0002Test {
         SqliteDatabase.open(file);
         new Migrator(upgraded, Migrations.all()).migrate();
 
-        assertThat(Sql.column(upgraded, versions)).isEqualTo(versionsBefore).hasSize(10);
+        assertThat(Sql.column(upgraded, versions)).isEqualTo(versionsBefore).hasSize(11);
         assertThat(Sql.column(upgraded, tables)).isEqualTo(tablesBefore);
         assertThat(new StatementQueryAdapter(upgraded).findBySha256(SHA)).contains(statement);
     }
@@ -122,6 +122,7 @@ class MigrationV0002Test {
     private SqliteDatabase atVersionOne(AccountStatement statement) {
         SqliteDatabase database = SqliteDatabase.open(file);
         new DocumentCommandAdapter(database).saveImported(importOf(SHA, statement));
+        Sql.execute(database, "DELETE FROM schema_version WHERE version = ?", 11);
         Sql.execute(database, "DELETE FROM schema_version WHERE version = ?", 10);
         Sql.execute(database, "DROP TABLE income_certificate");
         Sql.execute(database, "DELETE FROM schema_version WHERE version = ?", 9);
