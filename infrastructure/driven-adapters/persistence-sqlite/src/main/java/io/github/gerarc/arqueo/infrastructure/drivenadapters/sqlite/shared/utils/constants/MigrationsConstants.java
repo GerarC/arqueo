@@ -27,5 +27,6 @@ public final class MigrationsConstants {
                     new Migration(12, "budget", "db/migration/V0012__budget.sql"),
                     new Migration(13, "savings period start", "db/migration/V0013__savings_period_start.sql"),
                     new Migration(14, "keybinding", "db/migration/V0014__keybinding.sql"),
-                    new Migration(15, "change log", "db/migration/V0015__change_log.sql"));
+                    new Migration(15, "change log", "db/migration/V0015__change_log.sql"),
+                    new Migration(16, "plugin record", "db/migration/V0016__plugin_record.sql"));
 }

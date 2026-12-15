@@ -333,6 +333,18 @@ public final class ArqueoComposition {
         this.listChanges = new ListChangesUseCase(changeLogQueries);
         pluginHost.offerScoped(SaveDataServicePort.class, SCOPE_DATA_PREFIX,
                 (id, scopes) -> new SaveDataController(saveEntity, id, scopes));
+        // The data a plugin keeps for itself, in its own collections of the database.
+        io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.data.adapter.PluginRecordAdapter pluginRecords =
+                new io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.data.adapter.PluginRecordAdapter(database);
+        var putRecord = new io.github.gerarc.arqueo.application.data.usecase.PutPluginRecordUseCase(pluginRecords,
+                pluginRecords, ClockPort.system());
+        var listRecords = new io.github.gerarc.arqueo.application.data.usecase.ListPluginRecordsUseCase(pluginRecords);
+        var deleteRecord = new io.github.gerarc.arqueo.application.data.usecase.DeletePluginRecordUseCase(pluginRecords,
+                ClockPort.system());
+        pluginHost.offerScoped(io.github.gerarc.arqueo.pluginapi.domain.store.api.PluginStoreServicePort.class,
+                io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.SCOPE_STORE_PREFIX,
+                (id, scopes) -> new io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.store.controller
+                        .PluginStoreController(putRecord, listRecords, deleteRecord, id, scopes));
         BuiltInActions.all().forEach(keybindingRegistry::register);
         // Each kind of contribution has its own handler; a new kind is one more handler in this list.
         ParserContributionHandler pluginParsers = new ParserContributionHandler(builtInParsers());

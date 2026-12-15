@@ -26,6 +26,15 @@ public final class DataConstants {
     /** Name of the internal transfer entity. */
     public static final String ENTITY_TRANSFER = "transfer";
 
+    /** Records one plugin may keep in all its collections. */
+    public static final int MAX_PLUGIN_RECORDS = 10_000;
+
+    /** Longest value of a plugin record field. */
+    public static final int MAX_PLUGIN_VALUE_LENGTH = 10_000;
+
+    /** What a collection, a record id and a field name of a plugin's own data may be. */
+    public static final String PLUGIN_NAME_PATTERN = "[A-Za-z0-9._-]{1,100}";
+
     /** The actor of changes made by the application itself. */
     public static final String APP_ACTOR = "app";
 

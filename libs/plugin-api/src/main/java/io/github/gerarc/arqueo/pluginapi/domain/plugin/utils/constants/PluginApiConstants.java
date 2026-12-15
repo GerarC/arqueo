@@ -48,7 +48,13 @@ public final class PluginApiConstants {
     public static final String SCOPE_DATA_PREFIX = "data:";
 
     /** The shape of a data scope: an entity, or a field of it, and what is allowed on it. */
-    public static final String SCOPE_DATA_PATTERN = "data:[A-Za-z]+(\\.[A-Za-z]+)?:(read|write)";
+    public static final String SCOPE_DATA_PATTERN = "(data:[A-Za-z]+(\\.[A-Za-z]+)?:(read|write))|store:own";
+
+    /** Scope that lets a plugin keep data of its own. */
+    public static final String SCOPE_STORE = "store:own";
+
+    /** What the scope of the plugin store starts with. */
+    public static final String SCOPE_STORE_PREFIX = "store:";
 
     /** Kind of a contribution that adds a statement parser. */
     public static final String KIND_PARSER = "parser";

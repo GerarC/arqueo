@@ -12,5 +12,6 @@ public final class DataErrorConstants {
     public static final String BAD_AGGREGATE = "data.badAggregate";
     public static final String NOT_EDITABLE = "data.notEditable";
     public static final String RATE_LIMITED = "data.rateLimited";
+    public static final String QUOTA_EXCEEDED = "data.quotaExceeded";
     public static final String NOT_FOUND = "data.notFound";
 }

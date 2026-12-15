@@ -15,6 +15,7 @@ Declare what you need in `plugin.json`:
 | `data:<entity>:read`                | query the entity (without its sensitive fields)                                 |
 | `data:<entity>.<field>:read`        | also read, filter, group and sort by one sensitive field                        |
 | `data:<entity>:write`               | change the editable fields of the entity (see below)                            |
+| `store:own`                         | keep data of its own (see *Data of your own*)                                   |
 
 The port is `QueryDataServicePort` (and `SaveDataServicePort` for writes), obtained with `context.port(...)`. Every call
 is checked against the scopes, so revoking or declaring less takes effect at the next call.
@@ -70,3 +71,21 @@ Before the first write of a plugin ever, Arqueo copies the database to a `backup
 
 Not built yet: bulk-write confirmation above a threshold, plugin-owned data
 (collections and namespaced fields), deleting rows.
+
+## Data of your own
+
+With the scope `store:own` a plugin keeps records in collections of its own through `PluginStoreServicePort`:
+
+```java
+PluginStoreServicePort store = context.port(PluginStoreServicePort.class);
+store.put("notes", "n1", Map.of("text", "remember this", "pinned", "true"));
+List<StoredRecord> notes = store.list("notes");
+store.delete("notes", "n1");
+```
+
+- The plugin id is part of every key: a plugin never sees the records of another, and the application's entities never
+  read them. They live in Arqueo's database, so they are backed up with it and survive a new version of the plugin.
+- Names (collection, record id, field) use letters, digits, dots, hyphens and underscores up to 100 characters; a value is
+  text up to 10 000 characters; a plugin keeps at most 10 000 records (`data.quotaExceeded`). Updating an existing record is
+  always allowed.
+- Deleting is soft: the row is marked, not erased.
