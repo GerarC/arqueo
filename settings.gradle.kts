@@ -24,5 +24,6 @@ include(
     "infrastructure:entry-points:ui-javafx",
     "libs:ui-kit",
     "libs:plugin-api",
+    "libs:plugin-api-ui",
     "tools:fixtures",
 )

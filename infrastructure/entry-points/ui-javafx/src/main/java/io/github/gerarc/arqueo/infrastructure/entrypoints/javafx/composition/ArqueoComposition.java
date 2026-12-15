@@ -98,7 +98,11 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.a
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter.PluginHostAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PluginLoadResult;
 import io.github.gerarc.arqueo.domain.keybinding.model.KeybindingAction;
+import io.github.gerarc.arqueo.domain.plugin.model.PluginPermission;
 import io.github.gerarc.arqueo.pluginapi.contribution.ActionContribution;
+import io.github.gerarc.arqueo.pluginapi.ui.ViewContribution;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.ViewMode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants;
 import io.github.gerarc.arqueo.pluginapi.contribution.ThemeContribution;
 import io.github.gerarc.arqueo.uikit.theme.ThemeManager;
 import io.github.gerarc.arqueo.uikit.theme.ThemeVariant;
@@ -168,6 +172,7 @@ public final class ArqueoComposition {
     private final KeybindingRegistry keybindingRegistry = new KeybindingRegistry();
     private final Map<String, Runnable> pluginActionHandlers = new java.util.HashMap<>();
     private final List<ThemeContribution> pluginThemes;
+    private final List<ViewContribution> pluginViews;
     private final ListKeybindingsServicePort listKeybindings;
     private final SetKeybindingServicePort setKeybinding;
     private final ResetKeybindingsServicePort resetKeybindings;
@@ -243,7 +248,17 @@ public final class ArqueoComposition {
                 new DetectInternalTransfersUseCase(transferCommands, transferQueries, ClockPort.system());
         this.pluginDirectory = externalPlugins
                 ? Optional.of(databaseFile.toAbsolutePath().getParent().resolve("plugins")) : Optional.empty();
+        // The read-only ports plugins may ask for; they only depend on query adapters, so they exist before the plugins load.
+        this.listYears = new ListYearsUseCase(statementQueries, accountQueries);
+        this.yearOverview = new GetYearOverviewUseCase(statementQueries, documentQueries, accountQueries);
+        this.queryMovements = new QueryMovementsUseCase(movementQueries);
+        AnalyticsQueryAdapter analyticsQueries = new AnalyticsQueryAdapter(database);
+        this.summaryReport = new GetSummaryReportUseCase(analyticsQueries);
         PluginHostAdapter pluginHost = new PluginHostAdapter(pluginDirectory);
+        pluginHost.offer(QueryMovementsServicePort.class, PluginPermission.READ_MOVEMENTS, queryMovements);
+        pluginHost.offer(ListYearsServicePort.class, PluginPermission.READ_ACCOUNTS, listYears);
+        pluginHost.offer(GetYearOverviewServicePort.class, PluginPermission.READ_ACCOUNTS, yearOverview);
+        pluginHost.offer(GetSummaryReportServicePort.class, PluginPermission.READ_REPORTS, summaryReport);
         List<StatementParser> builtInParsers = builtInParsers();
         // Each kind of contribution has its own handler; the parser one only feeds the parser registry.
         BuiltInActions.all().forEach(keybindingRegistry::register);
@@ -255,10 +270,18 @@ public final class ArqueoComposition {
                         .collect(java.util.stream.Collectors.toSet()),
                 PluginApiConstants.KIND_THEME,
                 ThemeManager.instance().available().stream().map(ThemeVariant::id)
+                        .collect(java.util.stream.Collectors.toSet()),
+                PluginApiConstants.KIND_VIEW,
+                ViewMode.builtIn().stream().map(mode -> mode.name().toLowerCase(java.util.Locale.ROOT))
                         .collect(java.util.stream.Collectors.toSet())));
+        this.pluginViews = loadedPlugins.contributions().stream().filter(ViewContribution.class::isInstance)
+                .map(ViewContribution.class::cast).toList();
         this.pluginThemes = loadedPlugins.contributions().stream().filter(ThemeContribution.class::isInstance)
                 .map(ThemeContribution.class::cast).toList();
         registerPluginActions(loadedPlugins);
+        // Every plugin view can also be opened with a shortcut the user binds; the window gives the action its handler.
+        pluginViews.forEach(view -> keybindingRegistry.register(new KeybindingAction(
+                KeybindingConstants.PLUGIN_VIEW_ACTION_PREFIX + view.id(), Optional.of(view.title()), Optional.empty())));
         List<StatementParser> allParsers = new java.util.ArrayList<>(builtInParsers);
         loadedPlugins.contributions().stream().filter(ParserContribution.class::isInstance)
                 .map(contribution -> ((ParserContribution) contribution).parser()).forEach(allParsers::add);
@@ -281,17 +304,12 @@ public final class ArqueoComposition {
                 detectInternalTransfers,
                 applyClassificationRules);
         this.coverage = new GetCoverageReportUseCase(statementQueries, documentQueries);
-        this.listYears = new ListYearsUseCase(statementQueries, accountQueries);
-        this.yearOverview = new GetYearOverviewUseCase(statementQueries, documentQueries, accountQueries);
-        this.queryMovements = new QueryMovementsUseCase(movementQueries);
         this.balanceHistory = new GetBalanceHistoryUseCase(movementQueries, statementQueries);
         this.updateAccountAlias = new UpdateAccountAliasUseCase(accountCommands, accountQueries, ClockPort.system());
         this.linkPreviousAccount = new LinkPreviousAccountUseCase(accountCommands, accountQueries, ClockPort.system());
         this.listInternalTransfers = new ListInternalTransfersUseCase(transferQueries);
         this.removeInternalTransfer =
                 new RemoveInternalTransferUseCase(transferCommands, transferQueries, ClockPort.system());
-        AnalyticsQueryAdapter analyticsQueries = new AnalyticsQueryAdapter(database);
-        this.summaryReport = new GetSummaryReportUseCase(analyticsQueries);
         this.behaviourReport = new GetBehaviourReportUseCase(analyticsQueries);
         this.financialProfile = new GetFinancialProfileUseCase(analyticsQueries, statementQueries);
         this.periodComparison = new GetPeriodComparisonUseCase(analyticsQueries);
@@ -468,6 +486,11 @@ public final class ArqueoComposition {
                             taken ? Optional.empty() : action.defaultShortcut()));
                     pluginActionHandlers.put(action.id(), action.handler());
                 });
+    }
+
+    /** The views plugins contribute; the window lists them after its own. */
+    public List<ViewContribution> pluginViews() {
+        return pluginViews;
     }
 
     /** The themes plugins contribute; the window registers them with the theme manager when it starts. */

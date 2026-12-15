@@ -50,7 +50,7 @@ public final class KeybindingMapper {
         if (!actionId.startsWith(VIEW_ACTION_PREFIX)) {
             return Optional.empty();
         }
-        for (ViewMode view : ViewMode.values()) {
+        for (ViewMode view : ViewMode.builtIn()) {
             if (actionId.equals(VIEW_ACTION_PREFIX + view.name().toLowerCase(Locale.ROOT))) {
                 return Optional.of(ViewModeLabels.view(messages, view));
             }

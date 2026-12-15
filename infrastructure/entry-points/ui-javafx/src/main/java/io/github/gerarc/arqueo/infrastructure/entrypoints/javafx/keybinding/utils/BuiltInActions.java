@@ -28,9 +28,9 @@ public final class BuiltInActions {
                 action(ACTION_PALETTE, "ctrl+KeyK"), action(ACTION_LEFT_PANEL, "ctrl+KeyB"),
                 action(ACTION_RIGHT_PANEL, "ctrl+shift+KeyB"), action(ACTION_PRIVACY, "ctrl+shift+KeyP"),
                 action(ACTION_SETTINGS, "ctrl+Comma")));
-        ViewMode[] views = ViewMode.values();
-        for (int index = 0; index < views.length; index++) {
-            actions.add(action(VIEW_ACTION_PREFIX + views[index].name().toLowerCase(Locale.ROOT),
+        List<ViewMode> views = ViewMode.builtIn();
+        for (int index = 0; index < views.size(); index++) {
+            actions.add(action(VIEW_ACTION_PREFIX + views.get(index).name().toLowerCase(Locale.ROOT),
                     index < 10 ? "ctrl+Digit" + (index + 1) % 10 : null));
         }
         return actions;

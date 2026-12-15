@@ -35,6 +35,9 @@ public final class PluginApiConstants {
     /** Kind of a contribution that adds a colour theme. */
     public static final String KIND_THEME = "theme";
 
+    /** Kind of a contribution that adds a view to the desktop main area. */
+    public static final String KIND_VIEW = "view";
+
     /** The colours every theme gives, as {@code #rrggbb}. */
     public static final java.util.List<String> THEME_REQUIRED_COLOURS = java.util.List.of("background", "surface",
             "overlay", "highlightLow", "highlightMed", "highlightHigh", "muted", "subtle", "text", "accent", "success",

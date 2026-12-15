@@ -20,6 +20,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.TopBa
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.ViewScope;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.ViewSwitcher;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.ViewMode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.PluginViewHost;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.ViewModeLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.ViewPrinter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.controller.AuditViewsController;
@@ -127,6 +128,7 @@ import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybindi
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_PRIVACY;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_RIGHT_PANEL;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_SETTINGS;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.PLUGIN_VIEW_ACTION_PREFIX;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.VIEW_ACTION_PREFIX;
 
 import java.util.*;
@@ -156,6 +158,7 @@ final class MainWindow {
     private final SettingsController settingsView;
     private final PluginsController pluginsView;
     private final ShortcutBinder shortcuts;
+    private final List<PluginViewHost> pluginViewHosts;
     private final KeybindingsController keybindingsView;
     private final PanelLayout panels = new PanelLayout();
     private final ViewSwitcher switcher;
@@ -261,6 +264,7 @@ final class MainWindow {
         importBar = new ImportBarController(messages, presenters.importing(), this::ownerWindow);
         privacy = new PrivacyController(messages);
         pluginsView = new PluginsController(messages, presenters.plugins(), this::ownerWindow);
+        pluginViewHosts = presenters.plugins().views().stream().map(view -> new PluginViewHost(view, messages)).toList();
         shortcuts = new ShortcutBinder(shortcutHandlers(), presenters.keybindings().list());
         keybindingsView = new KeybindingsController(messages, presenters.keybindings(), shortcuts::reload);
         settingsView = new SettingsController(messages, labels, current, onLanguageChosen, privacy.enabledProperty(),
@@ -278,7 +282,8 @@ final class MainWindow {
         activeFilters = new ActiveFiltersController(messages, formats, labels, filter, this::clearScope);
 
         centerHost.getChildren().add(new EmptyState(messages.get("center.selectHint")));
-        switcher = new ViewSwitcher(messages, centerHost, this::viewRoot, this::updateScopeLabel, this::reloadSummary);
+        switcher = new ViewSwitcher(messages, centerHost, this::viewRoot, this::updateScopeLabel, this::reloadSummary,
+                pluginViewHosts);
         scope = new ViewScope(messages, navigation, activeFilters, movementFilters, switcher::mode, accounts -> {
             presenters.audit().load(filter.toDateRange(), accounts);
             reloadSummary();
@@ -435,8 +440,8 @@ final class MainWindow {
         int alerts = report.alerts();
         showHealth(alerts == 0 ? messages.get("health.ok") : messages.get("health.alerts", alerts),
                 alerts == 0 ? Tone.SUCCESS : report.severe() ? Tone.DANGER : Tone.WARNING);
-        switcher.menu().setBadge(ViewMode.AUDIT, alerts == 0 ? null : String.valueOf(alerts));
-        switcher.menu().setBadge(ViewMode.DOCUMENTS, String.valueOf(report.documents().size()));
+        switcher.setBadge(ViewMode.AUDIT, alerts == 0 ? null : String.valueOf(alerts));
+        switcher.setBadge(ViewMode.DOCUMENTS, String.valueOf(report.documents().size()));
     }
 
     private void showHealth(String text, Tone tone) {
@@ -473,7 +478,7 @@ final class MainWindow {
             case DOCUMENTS -> auditViews.documentsRoot();
             case RECONCILIATION -> auditViews.reconciliationRoot();
             case AUDIT -> auditViews.auditRoot();
-            case ACCOUNTS -> throw new IllegalArgumentException("the accounts content is not a filter view");
+            case ACCOUNTS, PLUGIN -> throw new IllegalArgumentException("not a view of the global filter: " + viewMode);
         };
     }
 
@@ -487,8 +492,11 @@ final class MainWindow {
         handlers.put(ACTION_RIGHT_PANEL, panels::toggleRight);
         handlers.put(ACTION_SETTINGS, () -> settingsView.open());
         handlers.put(ACTION_PRIVACY, () -> privacy.enabledProperty().set(!privacy.enabledProperty().get()));
-        for (ViewMode view : ViewMode.values()) {
+        for (ViewMode view : ViewMode.builtIn()) {
             handlers.put(VIEW_ACTION_PREFIX + view.name().toLowerCase(Locale.ROOT), () -> switcher.select(view));
+        }
+        for (PluginViewHost view : pluginViewHosts) {
+            handlers.put(PLUGIN_VIEW_ACTION_PREFIX + view.id(), () -> switcher.select(view));
         }
         presenters.keybindings().pluginHandlers().forEach((id, handler) -> handlers.put(id, () -> {
             try {
@@ -507,6 +515,11 @@ final class MainWindow {
     /** Shows one of the views in the centre, as if the user had chosen it in the menu. */
     void selectView(ViewMode viewMode) {
         switcher.select(viewMode);
+    }
+
+    /** Developer screenshots: shows the plugin view with that id. */
+    void selectPluginView(String id) {
+        pluginViewHosts.stream().filter(view -> view.id().equals(id)).findFirst().ifPresent(switcher::select);
     }
 
     /** Developer screenshots: opens the Settings window and returns its stage. */

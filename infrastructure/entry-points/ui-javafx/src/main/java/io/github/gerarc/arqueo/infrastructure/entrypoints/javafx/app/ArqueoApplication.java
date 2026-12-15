@@ -154,6 +154,9 @@ public final class ArqueoApplication extends Application {
                         window.clearAllFilters();
                     }
                     window.selectView(request.view());
+                    if (System.getenv("ARQUEO_PLUGIN_VIEW") != null) {
+                        window.selectPluginView(System.getenv("ARQUEO_PLUGIN_VIEW"));
+                    }
                 }, executors.ui())
                 .thenRunAsync(() -> { }, settled)
                 .thenRunAsync(() -> {

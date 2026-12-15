@@ -61,8 +61,11 @@ public final class PaletteCommands {
         String actions = messages.get("palette.group.action");
         String themes = messages.get("palette.group.theme");
         List<Command> commands = new ArrayList<>();
-        for (ViewMode viewMode : ViewMode.values()) {
+        for (ViewMode viewMode : ViewMode.builtIn()) {
             commands.add(new Command(views, ViewModeLabels.view(messages, viewMode), () -> switcher.select(viewMode)));
+        }
+        for (var plugin : switcher.plugins()) {
+            commands.add(new Command(views, plugin.view().title(), () -> switcher.select(plugin.view())));
         }
         commands.add(new Command(actions, messages.get("palette.privacy"),
                 () -> privacy.enabledProperty().set(!privacy.enabledProperty().get())));
