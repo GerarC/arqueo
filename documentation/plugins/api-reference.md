@@ -27,7 +27,7 @@ io.github.gerarc.arqueo.pluginapi.domain.<feature>.exception   what can go wrong
 | `report` | `ReadSummaryServicePort` |  | `SummaryInfo`, `MonthInfo` |
 | `theme` |  |  | `ThemeContribution` |
 | `action` |  |  | `ActionContribution` |
-| `infrastructure.entrypoints.javafx.view` (plugin-api-ui) |  |  | `ViewContribution` (a `viewmodel`) |
+| `infrastructure.entrypoints.javafx.view` (plugin-api-ui) |  |  | `ViewContribution` |
 
 JavaFX is infrastructure, so a type that needs it cannot be part of the `domain` of the contract. The screens live in
 a separate module, `plugin-api-ui`, under `pluginapi.infrastructure.entrypoints.javafx`: the extension point of the

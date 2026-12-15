@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.pluginapi.infrastructure.entrypoints.javafx.view.controller;
+package io.github.gerarc.arqueo.pluginapi.infrastructure.entrypoints.javafx.view.model;
 
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Platform;

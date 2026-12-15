@@ -110,7 +110,7 @@ import io.github.gerarc.arqueo.pluginapi.domain.account.api.ReadAccountCoverageS
 import io.github.gerarc.arqueo.pluginapi.domain.movement.api.ReadMovementsServicePort;
 import io.github.gerarc.arqueo.pluginapi.domain.report.api.ReadSummaryServicePort;
 import io.github.gerarc.arqueo.pluginapi.domain.action.model.ActionContribution;
-import io.github.gerarc.arqueo.pluginapi.infrastructure.entrypoints.javafx.view.controller.ViewContribution;
+import io.github.gerarc.arqueo.pluginapi.infrastructure.entrypoints.javafx.view.model.ViewContribution;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.ViewMode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants;
 import io.github.gerarc.arqueo.pluginapi.domain.theme.model.ThemeContribution;
