@@ -128,7 +128,8 @@ Every read port of the contract names the permission it needs with `@RequiresPer
 lists one controller per port, and the composition root hands them all to the host, which reads the port and its
 permission from the object itself. Adding a read port therefore takes three things: the interface and its records in
 `libs/plugin-api`, a controller and its mapper in `plugin-gateway`, and its entry in `ports()`. A test fails the
-build when a port of the contract has no controller.
+build when a port of the contract has no controller. The permissions exist only in the contract; the domain keeps
+the names a plugin declared as plain text, and the UI translates them.
 
 The composition root loads the approved plugins at start and routes each kind of contribution to the system that owns
 it (parsers to the parser registry, themes to the theme manager, actions to the shortcut registry), so the systems stay

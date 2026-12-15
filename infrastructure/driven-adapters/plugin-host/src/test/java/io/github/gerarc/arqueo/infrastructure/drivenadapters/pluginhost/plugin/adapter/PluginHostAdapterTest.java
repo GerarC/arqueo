@@ -1,7 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter;
 
 import io.github.gerarc.arqueo.domain.plugin.model.PluginInfo;
-import io.github.gerarc.arqueo.domain.plugin.model.PluginPermission;
 import io.github.gerarc.arqueo.domain.plugin.model.PluginStatus;
 import io.github.gerarc.arqueo.pluginapi.domain.account.api.ListAccountYearsServicePort;
 import io.github.gerarc.arqueo.pluginapi.domain.parser.spi.ParserContribution;
@@ -89,7 +88,7 @@ class PluginHostAdapterTest {
         assertThat(result.contributions()).isEmpty();
         assertThat(result.plugins()).singleElement().satisfies(info -> {
             assertThat(info.status()).isEqualTo(PluginStatus.PENDING_APPROVAL);
-            assertThat(info.permissions()).containsExactly(PluginPermission.READ_MOVEMENTS);
+            assertThat(info.permissions()).containsExactly("READ_MOVEMENTS");
         });
     }
 

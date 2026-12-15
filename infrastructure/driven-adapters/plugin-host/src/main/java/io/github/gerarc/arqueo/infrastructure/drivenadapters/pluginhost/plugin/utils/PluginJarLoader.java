@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils;
 
 import io.github.gerarc.arqueo.domain.plugin.model.PluginInfo;
-import io.github.gerarc.arqueo.domain.plugin.model.PluginPermission;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.PluginPermission;
 import io.github.gerarc.arqueo.domain.plugin.model.PluginStatus;
 import io.github.gerarc.arqueo.domain.keybinding.model.Shortcut;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.spi.ArqueoPlugin;
@@ -85,7 +85,7 @@ public final class PluginJarLoader {
         }
         if (!approved) {
             return new LoadedPlugin(new PluginInfo(fileName, sha256, name, version, PluginStatus.PENDING_APPROVAL,
-                    false, permissions.get(), List.of(), Optional.empty()), List.of());
+                    false, names(permissions.get()), List.of(), Optional.empty()), List.of());
         }
         return instantiate(jar, fileName, sha256, name, version, entry.strip(), permissions.get());
     }
@@ -122,7 +122,7 @@ public final class PluginJarLoader {
             List<String> shown = contributions.stream()
                     .map(contribution -> contribution.kind() + CONTRIBUTION_SEPARATOR + contribution.id()).toList();
             return new LoadedPlugin(new PluginInfo(fileName, sha256, name, version, PluginStatus.LOADED, true,
-                    permissions, shown, Optional.empty()), contributions);
+                    names(permissions), shown, Optional.empty()), contributions);
         } catch (Exception | LinkageError _) {
             close(loader);
             return rejected(fileName, sha256, name, version, permissions, true, PluginStatus.FAILED, LOAD_ERROR);
@@ -159,7 +159,7 @@ public final class PluginJarLoader {
                 if (text.isBlank()) {
                     continue;
                 }
-                Optional<PluginPermission> permission = PluginPermission.parse(text);
+                Optional<PluginPermission> permission = parse(text);
                 if (permission.isEmpty()) {
                     return Optional.empty();
                 }
@@ -169,9 +169,23 @@ public final class PluginJarLoader {
         return Optional.of(permissions);
     }
 
+    private static Optional<PluginPermission> parse(String text) {
+        for (PluginPermission permission : PluginPermission.values()) {
+            if (permission.name().equalsIgnoreCase(text.strip())) {
+                return Optional.of(permission);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** The permissions as the application shows them: their names in the contract. */
+    private static List<String> names(List<PluginPermission> permissions) {
+        return permissions.stream().map(PluginPermission::name).toList();
+    }
+
     private static LoadedPlugin rejected(String fileName, String sha256, String name, String version,
             List<PluginPermission> permissions, boolean approved, PluginStatus status, String reason) {
-        return new LoadedPlugin(new PluginInfo(fileName, sha256, name, version, status, approved, permissions,
+        return new LoadedPlugin(new PluginInfo(fileName, sha256, name, version, status, approved, names(permissions),
                 List.of(), Optional.of(reason)), List.of());
     }
 

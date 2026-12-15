@@ -1,16 +1,17 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.mapper;
 
 import io.github.gerarc.arqueo.domain.plugin.model.PluginInfo;
-import io.github.gerarc.arqueo.domain.plugin.model.PluginPermission;
 import io.github.gerarc.arqueo.domain.plugin.model.PluginStatus;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.viewmodel.PluginVm;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.utils.constants.PluginsConstants.PERMISSION_KEY_PREFIX;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.utils.constants.PluginsConstants.SHORT_HASH_LENGTH;
 
 /** Turns the plugins of the domain into what the Settings card shows. */
@@ -28,12 +29,22 @@ public final class PluginsMapper {
         return plugins.stream().map(this::map).toList();
     }
 
-    private String permissionLabel(PluginPermission permission) {
-        return switch (permission) {
-            case READ_MOVEMENTS -> messages.get("settings.plugins.permission.readMovements");
-            case READ_ACCOUNTS -> messages.get("settings.plugins.permission.readAccounts");
-            case READ_REPORTS -> messages.get("settings.plugins.permission.readReports");
-        };
+    /**
+     * The text of a permission of the plugin contract: {@code READ_MOVEMENTS} is looked up as
+     * {@code settings.plugins.permission.readMovements}. A permission without text is shown by its name.
+     */
+    private String permissionLabel(String permission) {
+        StringBuilder key = new StringBuilder(PERMISSION_KEY_PREFIX);
+        boolean upperNext = false;
+        for (char c : permission.toLowerCase(Locale.ROOT).toCharArray()) {
+            if (c == '_') {
+                upperNext = true;
+            } else {
+                key.append(upperNext ? Character.toUpperCase(c) : c);
+                upperNext = false;
+            }
+        }
+        return messages.find(key.toString()).orElse(permission);
     }
 
     private PluginVm map(PluginInfo plugin) {

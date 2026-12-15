@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils;
 
-import io.github.gerarc.arqueo.domain.plugin.model.PluginPermission;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.PluginPermission;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginContext;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.exception.PluginPermissionException;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PortGrant;
@@ -36,11 +36,8 @@ public final class PluginRuntimeContext implements PluginContext {
     }
 
     @Override
-    public Set<io.github.gerarc.arqueo.pluginapi.domain.plugin.model.PluginPermission> granted() {
-        Set<io.github.gerarc.arqueo.pluginapi.domain.plugin.model.PluginPermission> contract = new java.util.LinkedHashSet<>();
-        declared.forEach(permission ->
-                contract.add(io.github.gerarc.arqueo.pluginapi.domain.plugin.model.PluginPermission.valueOf(permission.name())));
-        return contract;
+    public Set<PluginPermission> granted() {
+        return declared;
     }
 
     @Override

@@ -1,7 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter;
 
 import io.github.gerarc.arqueo.domain.plugin.model.PluginInfo;
-import io.github.gerarc.arqueo.domain.plugin.model.PluginPermission;
 import io.github.gerarc.arqueo.domain.plugin.spi.PluginCatalogPort;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.RequiresPermission;
@@ -55,7 +54,7 @@ public final class PluginHostAdapter implements PluginCatalogPort {
     public synchronized void offer(Object port) {
         Class<?> type = ContractPorts.portOf(port);
         RequiresPermission required = type.getAnnotation(RequiresPermission.class);
-        grants.put(type, new PortGrant(PluginPermission.valueOf(required.value().name()), port));
+        grants.put(type, new PortGrant(required.value(), port));
     }
 
     /**
