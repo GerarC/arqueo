@@ -1,13 +1,11 @@
 package io.github.gerarc.arqueo.plugins.yeargaps;
 
-import io.github.gerarc.arqueo.domain.coverage.api.GetYearOverviewServicePort;
-import io.github.gerarc.arqueo.domain.coverage.api.ListYearsServicePort;
-import io.github.gerarc.arqueo.domain.coverage.model.AccountYear;
-import io.github.gerarc.arqueo.domain.coverage.model.YearEntry;
-import io.github.gerarc.arqueo.domain.coverage.model.YearOverview;
-import io.github.gerarc.arqueo.pluginapi.ArqueoPlugin;
-import io.github.gerarc.arqueo.pluginapi.PluginContext;
-import io.github.gerarc.arqueo.pluginapi.ui.ViewContribution;
+import io.github.gerarc.arqueo.pluginapi.domain.account.api.ListAccountYearsServicePort;
+import io.github.gerarc.arqueo.pluginapi.domain.account.api.ReadAccountCoverageServicePort;
+import io.github.gerarc.arqueo.pluginapi.domain.account.model.AccountCoverageInfo;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginContext;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.spi.ArqueoPlugin;
+import io.github.gerarc.arqueo.pluginapi.domain.view.model.ViewContribution;
 import javafx.application.Platform;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -21,12 +19,12 @@ public final class YearGapsPlugin implements ArqueoPlugin {
 
     @Override
     public void register(PluginContext context) {
-        ListYearsServicePort years = context.port(ListYearsServicePort.class);
-        GetYearOverviewServicePort overview = context.port(GetYearOverviewServicePort.class);
-        context.contribute(new ViewContribution("yeargaps.view", "Year gaps", () -> build(years, overview)));
+        ListAccountYearsServicePort years = context.port(ListAccountYearsServicePort.class);
+        ReadAccountCoverageServicePort coverage = context.port(ReadAccountCoverageServicePort.class);
+        context.contribute(new ViewContribution("yeargaps.view", "Year gaps", () -> build(years, coverage)));
     }
 
-    private static ScrollPane build(ListYearsServicePort years, GetYearOverviewServicePort overview) {
+    private static ScrollPane build(ListAccountYearsServicePort years, ReadAccountCoverageServicePort coverage) {
         VBox box = new VBox(8);
         box.setStyle("-fx-padding: 24;");
         Label title = new Label("Uncovered periods per account");
@@ -34,11 +32,10 @@ public final class YearGapsPlugin implements ArqueoPlugin {
         box.getChildren().addAll(title, new Label("Loading..."));
         Thread.startVirtualThread(() -> {
             List<String> lines = new ArrayList<>();
-            for (YearEntry entry : years.listYears()) {
-                YearOverview year = overview.getYearOverview(entry.year());
-                for (AccountYear account : year.accounts()) {
-                    lines.add(entry.year() + "  " + account.account().institution().code() + " ..."
-                            + account.account().last4() + ": " + account.gaps().size() + " gap(s)");
+            for (int year : years.years()) {
+                for (AccountCoverageInfo account : coverage.coverage(year)) {
+                    lines.add(year + "  " + account.institution() + " ..." + account.last4() + ": "
+                            + account.gaps().size() + " gap(s)");
                 }
             }
             Platform.runLater(() -> {

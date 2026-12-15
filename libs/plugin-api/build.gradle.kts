@@ -2,8 +2,10 @@ plugins {
     id("arqueo.java-conventions")
 }
 
-// The contract a plugin is written against. It depends only on the domain module and carries no JavaFX or
-// database type, so it stays valid for every frontend.
+// The contract a plugin is written against, and the only thing a plugin needs to compile. It depends on nothing: not
+// on the domain, not on JavaFX, not on a database. The application maps it to its own model (see the plugin-host
+// module), so the domain can change without breaking plugins and the contract can be published on its own.
+
 dependencies {
-    api(project(":domain"))
+    testImplementation(libs.archunit)
 }

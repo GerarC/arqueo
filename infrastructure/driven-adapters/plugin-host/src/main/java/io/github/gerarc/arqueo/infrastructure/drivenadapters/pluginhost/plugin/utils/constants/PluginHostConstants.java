@@ -23,4 +23,14 @@ public final class PluginHostConstants {
 
     /** Joins the kind and the id of a contribution in the list shown to the user. */
     public static final String CONTRIBUTION_SEPARATOR = ":";
+
+    /** Packages of the application a plugin can see: the contract and JavaFX (the platform comes from the parent). */
+    public static final java.util.List<String> VISIBLE_PACKAGES =
+            java.util.List.of("io.github.gerarc.arqueo.pluginapi.domain.", "javafx.");
+
+    /** Codes of the errors raised for a parser a plugin contributed. */
+    public static final String PARSE_PLUGIN_FORMAT = "pluginFormat";
+    public static final String PARSE_PLUGIN_FAILURE = "pluginFailure";
+    public static final String PARSE_PLUGIN_NO_STATEMENTS = "pluginNoStatements";
+    public static final String PARSE_INVALID_STATEMENT = "pluginInvalidStatement";
 }

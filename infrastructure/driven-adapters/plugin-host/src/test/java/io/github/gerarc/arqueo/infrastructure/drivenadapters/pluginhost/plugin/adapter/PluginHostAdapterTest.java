@@ -3,7 +3,7 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.
 import io.github.gerarc.arqueo.domain.plugin.model.PluginInfo;
 import io.github.gerarc.arqueo.domain.plugin.model.PluginPermission;
 import io.github.gerarc.arqueo.domain.plugin.model.PluginStatus;
-import io.github.gerarc.arqueo.pluginapi.contribution.ParserContribution;
+import io.github.gerarc.arqueo.pluginapi.domain.parser.spi.ParserContribution;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PluginLoadResult;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.support.PluginJars;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.ApprovalFile;
@@ -154,23 +154,23 @@ class PluginHostAdapterTest {
                 .containsExactly(PluginStatus.FAILED, PluginStatus.LOADED);
     }
 
-    private static String actionSource(String id) {
+    private static String actionSource(String id, String shortcut) {
         return "package synthetic;\n"
-                + "import io.github.gerarc.arqueo.pluginapi.*;\n"
-                + "import io.github.gerarc.arqueo.pluginapi.contribution.ActionContribution;\n"
-                + "import io.github.gerarc.arqueo.domain.keybinding.model.Shortcut;\n"
+                + "import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginContext;\n"
+                + "import io.github.gerarc.arqueo.pluginapi.domain.plugin.spi.ArqueoPlugin;\n"
+                + "import io.github.gerarc.arqueo.pluginapi.domain.action.model.ActionContribution;\n"
                 + "import java.util.Optional;\n"
                 + "public class Entry implements ArqueoPlugin {\n"
                 + "  public void register(PluginContext context) {\n"
                 + "    context.contribute(new ActionContribution(\"" + id + "\", \"Do it\", "
-                + "Optional.of(Shortcut.parse(\"ctrl+alt+KeyJ\")), () -> { }));\n"
+                + "Optional.of(\"" + shortcut + "\"), () -> { }));\n"
                 + "  }\n"
                 + "}\n";
     }
 
     @Test
     void anActionContributionLoadsAndAnIdOfTheApplicationIsAConflict() throws IOException {
-        approve(PluginJars.build(folder, "action.jar", actionSource("plugin.do"), manifest("1", "")));
+        approve(PluginJars.build(folder, "action.jar", actionSource("plugin.do", "ctrl+alt+KeyJ"), manifest("1", "")));
 
         PluginLoadResult free = load(new PluginHostAdapter(Optional.of(folder)));
         assertThat(free.plugins()).singleElement().satisfies(info -> {
@@ -181,6 +181,31 @@ class PluginHostAdapterTest {
         PluginLoadResult taken = new PluginHostAdapter(Optional.of(folder))
                 .load(Map.of("action", Set.of("plugin.do")));
         assertThat(taken.plugins()).singleElement().extracting(PluginInfo::status).isEqualTo(PluginStatus.CONFLICT);
+    }
+
+    @Test
+    void aMalformedShortcutFailsThePlugin() throws IOException {
+        approve(PluginJars.build(folder, "bad-shortcut.jar", actionSource("plugin.bad", "K"), manifest("1", "")));
+
+        assertThat(load(new PluginHostAdapter(Optional.of(folder))).plugins()).singleElement()
+                .extracting(PluginInfo::status).isEqualTo(PluginStatus.FAILED);
+    }
+
+    private static String load(String className) {
+        return "try { Class.forName(\"" + className + "\"); } catch (ClassNotFoundException e) { throw new IllegalStateException(e); }";
+    }
+
+    @Test
+    void aPluginCannotReachTheDomainOnlyTheContract() throws IOException {
+        String reachDomain = load("io.github.gerarc.arqueo.domain.shared.model.Money");
+        String reachContract = load("io.github.gerarc.arqueo.pluginapi.domain.parser.model.Position");
+        approve(jar("a-domain.jar", "domain-format", reachDomain, manifest("1", "")));
+        approve(jar("b-contract.jar", "contract-format", reachContract, manifest("1", "")));
+
+        PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
+
+        assertThat(result.plugins()).extracting(PluginInfo::status)
+                .containsExactly(PluginStatus.FAILED, PluginStatus.LOADED);
     }
 
     @Test

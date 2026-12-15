@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.example.theme;
 
-import io.github.gerarc.arqueo.pluginapi.contribution.ThemeContribution;
+import io.github.gerarc.arqueo.pluginapi.domain.theme.model.ThemeContribution;
 
 import java.io.IOException;
 import java.io.InputStream;

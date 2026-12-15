@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config;
 
-import io.github.gerarc.arqueo.pluginapi.contribution.ThemeContribution;
+import io.github.gerarc.arqueo.pluginapi.domain.theme.model.ThemeContribution;
 import io.github.gerarc.arqueo.uikit.theme.ThemeManager;
 import io.github.gerarc.arqueo.uikit.theme.ThemePalette;
 

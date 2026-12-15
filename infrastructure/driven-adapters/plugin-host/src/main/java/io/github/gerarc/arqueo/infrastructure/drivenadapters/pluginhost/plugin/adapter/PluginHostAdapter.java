@@ -3,7 +3,7 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.
 import io.github.gerarc.arqueo.domain.plugin.model.PluginInfo;
 import io.github.gerarc.arqueo.domain.plugin.model.PluginPermission;
 import io.github.gerarc.arqueo.domain.plugin.spi.PluginCatalogPort;
-import io.github.gerarc.arqueo.pluginapi.Contribution;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.LoadedPlugin;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PluginLoadResult;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PortGrant;

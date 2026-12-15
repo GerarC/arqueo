@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.example.view;
 
-import io.github.gerarc.arqueo.domain.coverage.api.ListYearsServicePort;
-import io.github.gerarc.arqueo.pluginapi.ui.ViewContribution;
+import io.github.gerarc.arqueo.pluginapi.domain.account.api.ListAccountYearsServicePort;
+import io.github.gerarc.arqueo.pluginapi.domain.view.model.ViewContribution;
 import javafx.application.Platform;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
@@ -15,11 +15,11 @@ public final class ExampleViews {
     private ExampleViews() {
     }
 
-    public static ViewContribution overview(ListYearsServicePort years) {
+    public static ViewContribution overview(ListAccountYearsServicePort years) {
         return new ViewContribution(VIEW_ID, VIEW_TITLE, () -> {
             Label summary = new Label("Loading...");
             Thread.startVirtualThread(() -> {
-                int count = years.listYears().size();
+                int count = years.years().size();
                 Platform.runLater(() -> summary.setText("Years with imported statements: " + count));
             });
             Label title = new Label("Hello from a plugin view");

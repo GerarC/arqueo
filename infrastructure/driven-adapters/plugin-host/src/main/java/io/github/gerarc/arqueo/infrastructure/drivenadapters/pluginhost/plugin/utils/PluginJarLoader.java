@@ -3,9 +3,11 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.
 import io.github.gerarc.arqueo.domain.plugin.model.PluginInfo;
 import io.github.gerarc.arqueo.domain.plugin.model.PluginPermission;
 import io.github.gerarc.arqueo.domain.plugin.model.PluginStatus;
-import io.github.gerarc.arqueo.pluginapi.ArqueoPlugin;
-import io.github.gerarc.arqueo.pluginapi.Contribution;
-import io.github.gerarc.arqueo.pluginapi.Platform;
+import io.github.gerarc.arqueo.domain.keybinding.model.Shortcut;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.spi.ArqueoPlugin;
+import io.github.gerarc.arqueo.pluginapi.domain.action.model.ActionContribution;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Platform;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.LoadedPlugin;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PortGrant;
 
@@ -30,12 +32,12 @@ import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReason
 import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.LOAD_ERROR;
 import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.NO_CONTRIBUTIONS;
 import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.UNKNOWN_PERMISSION;
-import static io.github.gerarc.arqueo.pluginapi.utils.constants.PluginApiConstants.API_VERSION;
-import static io.github.gerarc.arqueo.pluginapi.utils.constants.PluginApiConstants.ATTRIBUTE_API;
-import static io.github.gerarc.arqueo.pluginapi.utils.constants.PluginApiConstants.ATTRIBUTE_CLASS;
-import static io.github.gerarc.arqueo.pluginapi.utils.constants.PluginApiConstants.ATTRIBUTE_NAME;
-import static io.github.gerarc.arqueo.pluginapi.utils.constants.PluginApiConstants.ATTRIBUTE_PERMISSIONS;
-import static io.github.gerarc.arqueo.pluginapi.utils.constants.PluginApiConstants.ATTRIBUTE_VERSION;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.API_VERSION;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_API;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_CLASS;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_NAME;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_PERMISSIONS;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_VERSION;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.CONTRIBUTION_SEPARATOR;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.PERMISSION_SEPARATOR;
 
@@ -92,7 +94,9 @@ public final class PluginJarLoader {
             String entry, List<PluginPermission> permissions) {
         URLClassLoader loader = null;
         try {
-            loader = new URLClassLoader(new URL[] {jar.toUri().toURL()}, ArqueoPlugin.class.getClassLoader());
+            // The parent shows the plugin only the contract and the platform, never the domain.
+            loader = new URLClassLoader(new URL[] {jar.toUri().toURL()},
+                    new ContractClassLoader(ArqueoPlugin.class.getClassLoader()));
             Class<?> type = Class.forName(entry, true, loader);
             ArqueoPlugin plugin = (ArqueoPlugin) type.getDeclaredConstructor().newInstance();
             PluginRuntimeContext context = new PluginRuntimeContext(new LinkedHashSet<>(permissions), grants);
@@ -100,6 +104,9 @@ public final class PluginJarLoader {
             List<Contribution> contributions = context.close().stream()
                     .filter(contribution -> contribution.platforms().contains(Platform.DESKTOP))
                     .toList();
+            // A malformed shortcut is a bug of the plugin: it fails as a whole (this throws and is caught below).
+            contributions.stream().filter(ActionContribution.class::isInstance).map(ActionContribution.class::cast)
+                    .forEach(action -> action.defaultShortcut().ifPresent(Shortcut::parse));
             if (contributions.isEmpty()) {
                 close(loader);
                 return rejected(fileName, sha256, name, version, permissions, true, PluginStatus.FAILED,

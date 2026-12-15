@@ -1,7 +1,6 @@
 package io.github.gerarc.arqueo.example.action;
 
-import io.github.gerarc.arqueo.domain.keybinding.model.Shortcut;
-import io.github.gerarc.arqueo.pluginapi.contribution.ActionContribution;
+import io.github.gerarc.arqueo.pluginapi.domain.action.model.ActionContribution;
 import javafx.scene.control.Alert;
 
 import java.util.Optional;
@@ -17,7 +16,7 @@ public final class ExampleActions {
     }
 
     public static ActionContribution about() {
-        return new ActionContribution(ACTION_ID, ACTION_TITLE, Optional.of(Shortcut.parse(ACTION_SHORTCUT)), () -> {
+        return new ActionContribution(ACTION_ID, ACTION_TITLE, Optional.of(ACTION_SHORTCUT), () -> {
             Alert alert = new Alert(Alert.AlertType.INFORMATION, "Hello from the Arqueo example plugin.");
             alert.setHeaderText(null);
             alert.show();

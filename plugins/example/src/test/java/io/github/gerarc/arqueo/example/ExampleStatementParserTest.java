@@ -1,12 +1,12 @@
 package io.github.gerarc.arqueo.example;
 
-import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
-import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
-import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
-import io.github.gerarc.arqueo.domain.statement.exception.StatementReconciliationException;
-import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
-import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.example.parser.ExampleStatementParser;
+import io.github.gerarc.arqueo.pluginapi.domain.parser.exception.StatementFormatException;
+import io.github.gerarc.arqueo.pluginapi.domain.parser.model.DocumentText;
+import io.github.gerarc.arqueo.pluginapi.domain.parser.model.LineText;
+import io.github.gerarc.arqueo.pluginapi.domain.parser.model.PageText;
+import io.github.gerarc.arqueo.pluginapi.domain.parser.model.ParsedStatement;
+import io.github.gerarc.arqueo.pluginapi.domain.parser.model.WordText;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -20,28 +20,29 @@ class ExampleStatementParserTest {
     private final ExampleStatementParser parser = new ExampleStatementParser();
 
     @Test
-    void readsAndReconcilesAMadeUpStatement() {
-        ExtractedDocument document = document("EXAMPLE BANK DEMO STATEMENT", "Account 0000123456",
+    void readsAMadeUpStatementWithThePositionOfEveryFigure() {
+        DocumentText document = document("EXAMPLE BANK DEMO STATEMENT", "Account 0000123456",
                 "Period 2031-01-01 to 2031-01-31", "Opening balance 100.00", "2031-01-05 Coffee shop -3.50",
                 "2031-01-20 Salary demo 50.00", "Closing balance 146.50");
 
         assertThat(parser.supports(document)).isTrue();
-        List<Statement> statements = parser.parse(document);
+        List<ParsedStatement> statements = parser.parse(document);
 
         assertThat(statements).hasSize(1);
-        AccountStatement statement = (AccountStatement) statements.getFirst();
+        ParsedStatement statement = statements.getFirst();
+        assertThat(statement.accountNumber()).isEqualTo("0000123456");
         assertThat(statement.transactions()).hasSize(2);
         assertThat(statement.transactions().getFirst().description()).isEqualTo("Coffee shop");
-        assertThat(statement.account().last4()).isEqualTo("3456");
+        assertThat(statement.transactions().getFirst().at().line()).isEqualTo(5);
     }
 
     @Test
-    void rejectsAStatementWhoseBalancesDoNotAddUp() {
-        ExtractedDocument document = document("EXAMPLE BANK DEMO STATEMENT", "Account 0000123456",
-                "Period 2031-01-01 to 2031-01-31", "Opening balance 100.00", "2031-01-05 Coffee shop -3.50",
-                "Closing balance 99.00");
+    void reportsALayoutProblemWithItsPosition() {
+        DocumentText document = document("EXAMPLE BANK DEMO STATEMENT", "Account 0000123456",
+                "Period 2031-01-01 to 2031-01-31", "Opening balance abc");
 
-        assertThatThrownBy(() -> parser.parse(document)).isInstanceOf(StatementReconciliationException.class);
+        assertThatThrownBy(() -> parser.parse(document)).isInstanceOf(StatementFormatException.class)
+                .hasMessageContaining("invalidAmount");
     }
 
     @Test
@@ -49,17 +50,19 @@ class ExampleStatementParserTest {
         assertThat(parser.supports(document("SOME OTHER BANK", "Account 1"))).isFalse();
     }
 
-    private static ExtractedDocument document(String... lines) {
-        List<TextWord> words = new ArrayList<>();
+    private static DocumentText document(String... texts) {
+        List<LineText> lines = new ArrayList<>();
         double y = 50;
-        for (String line : lines) {
+        for (int i = 0; i < texts.length; i++) {
+            List<WordText> words = new ArrayList<>();
             double x = 20;
-            for (String token : line.split(" ")) {
-                words.add(new TextWord(token, x, y, token.length() * 6, 10));
+            for (String token : texts[i].split(" ")) {
+                words.add(new WordText(token, x, y, token.length() * 6, 10));
                 x += token.length() * 6 + 4;
             }
+            lines.add(new LineText(i + 1, words));
             y += 20;
         }
-        return new ExtractedDocument("a".repeat(64), List.of(new PageContent(1, 600, 800, words)));
+        return new DocumentText("a".repeat(64), List.of(new PageText(1, lines)));
     }
 }

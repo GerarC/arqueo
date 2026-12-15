@@ -98,17 +98,27 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.a
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter.PluginHostAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PluginLoadResult;
 import io.github.gerarc.arqueo.domain.keybinding.model.KeybindingAction;
+import io.github.gerarc.arqueo.domain.keybinding.model.Shortcut;
 import io.github.gerarc.arqueo.domain.plugin.model.PluginPermission;
-import io.github.gerarc.arqueo.pluginapi.contribution.ActionContribution;
-import io.github.gerarc.arqueo.pluginapi.ui.ViewContribution;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.account.adapter.ListAccountYearsAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.account.adapter.ReadAccountCoverageAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.movement.adapter.ReadMovementsAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.parser.adapter.PluginStatementParser;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.report.adapter.ReadSummaryAdapter;
+import io.github.gerarc.arqueo.pluginapi.domain.account.api.ListAccountYearsServicePort;
+import io.github.gerarc.arqueo.pluginapi.domain.account.api.ReadAccountCoverageServicePort;
+import io.github.gerarc.arqueo.pluginapi.domain.movement.api.ReadMovementsServicePort;
+import io.github.gerarc.arqueo.pluginapi.domain.report.api.ReadSummaryServicePort;
+import io.github.gerarc.arqueo.pluginapi.domain.action.model.ActionContribution;
+import io.github.gerarc.arqueo.pluginapi.domain.view.model.ViewContribution;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.ViewMode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants;
-import io.github.gerarc.arqueo.pluginapi.contribution.ThemeContribution;
+import io.github.gerarc.arqueo.pluginapi.domain.theme.model.ThemeContribution;
 import io.github.gerarc.arqueo.uikit.theme.ThemeManager;
 import io.github.gerarc.arqueo.uikit.theme.ThemeVariant;
-import io.github.gerarc.arqueo.pluginapi.contribution.ParserContribution;
+import io.github.gerarc.arqueo.pluginapi.domain.parser.spi.ParserContribution;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.BuiltInActions;
-import io.github.gerarc.arqueo.pluginapi.utils.constants.PluginApiConstants;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.parser.AcciValUnifiedParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser.BancolombiaCardParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser.BancolombiaLegacyCardParser;
@@ -255,10 +265,15 @@ public final class ArqueoComposition {
         AnalyticsQueryAdapter analyticsQueries = new AnalyticsQueryAdapter(database);
         this.summaryReport = new GetSummaryReportUseCase(analyticsQueries);
         PluginHostAdapter pluginHost = new PluginHostAdapter(pluginDirectory);
-        pluginHost.offer(QueryMovementsServicePort.class, PluginPermission.READ_MOVEMENTS, queryMovements);
-        pluginHost.offer(ListYearsServicePort.class, PluginPermission.READ_ACCOUNTS, listYears);
-        pluginHost.offer(GetYearOverviewServicePort.class, PluginPermission.READ_ACCOUNTS, yearOverview);
-        pluginHost.offer(GetSummaryReportServicePort.class, PluginPermission.READ_REPORTS, summaryReport);
+        // What a plugin can reach is the contract's read ports, backed by adapters that translate to the domain.
+        pluginHost.offer(ReadMovementsServicePort.class, PluginPermission.READ_MOVEMENTS,
+                new ReadMovementsAdapter(queryMovements));
+        pluginHost.offer(ListAccountYearsServicePort.class, PluginPermission.READ_ACCOUNTS,
+                new ListAccountYearsAdapter(listYears));
+        pluginHost.offer(ReadAccountCoverageServicePort.class, PluginPermission.READ_ACCOUNTS,
+                new ReadAccountCoverageAdapter(yearOverview));
+        pluginHost.offer(ReadSummaryServicePort.class, PluginPermission.READ_REPORTS,
+                new ReadSummaryAdapter(summaryReport));
         List<StatementParser> builtInParsers = builtInParsers();
         // Each kind of contribution has its own handler; the parser one only feeds the parser registry.
         BuiltInActions.all().forEach(keybindingRegistry::register);
@@ -284,7 +299,8 @@ public final class ArqueoComposition {
                 KeybindingConstants.PLUGIN_VIEW_ACTION_PREFIX + view.id(), Optional.of(view.title()), Optional.empty())));
         List<StatementParser> allParsers = new java.util.ArrayList<>(builtInParsers);
         loadedPlugins.contributions().stream().filter(ParserContribution.class::isInstance)
-                .map(contribution -> ((ParserContribution) contribution).parser()).forEach(allParsers::add);
+                .map(contribution -> new PluginStatementParser(((ParserContribution) contribution).parser()))
+                .forEach(allParsers::add);
         this.listPlugins = new ListPluginsUseCase(pluginHost);
         KeybindingQueryAdapter keybindingQueries = new KeybindingQueryAdapter(database);
         KeybindingCommandAdapter keybindingCommands = new KeybindingCommandAdapter(database);
@@ -480,10 +496,12 @@ public final class ArqueoComposition {
     private void registerPluginActions(PluginLoadResult loaded) {
         loaded.contributions().stream().filter(ActionContribution.class::isInstance)
                 .map(ActionContribution.class::cast).forEach(action -> {
-                    boolean taken = action.defaultShortcut().isPresent() && keybindingRegistry.actions().stream()
-                            .anyMatch(other -> other.defaultShortcut().equals(action.defaultShortcut()));
+                    // The shortcut text was validated when the plugin loaded.
+                    Optional<Shortcut> wanted = action.defaultShortcut().map(Shortcut::parse);
+                    boolean taken = wanted.isPresent() && keybindingRegistry.actions().stream()
+                            .anyMatch(other -> other.defaultShortcut().equals(wanted));
                     keybindingRegistry.register(new KeybindingAction(action.id(), Optional.of(action.title()),
-                            taken ? Optional.empty() : action.defaultShortcut()));
+                            taken ? Optional.empty() : wanted));
                     pluginActionHandlers.put(action.id(), action.handler());
                 });
     }

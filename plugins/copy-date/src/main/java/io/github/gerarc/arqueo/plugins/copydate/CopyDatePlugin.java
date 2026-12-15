@@ -1,9 +1,8 @@
 package io.github.gerarc.arqueo.plugins.copydate;
 
-import io.github.gerarc.arqueo.domain.keybinding.model.Shortcut;
-import io.github.gerarc.arqueo.pluginapi.ArqueoPlugin;
-import io.github.gerarc.arqueo.pluginapi.PluginContext;
-import io.github.gerarc.arqueo.pluginapi.contribution.ActionContribution;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.spi.ArqueoPlugin;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginContext;
+import io.github.gerarc.arqueo.pluginapi.domain.action.model.ActionContribution;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 
@@ -16,7 +15,7 @@ public final class CopyDatePlugin implements ArqueoPlugin {
     @Override
     public void register(PluginContext context) {
         context.contribute(new ActionContribution("copydate.copy", "Copy today's date",
-                Optional.of(Shortcut.parse("ctrl+alt+KeyD")), () -> {
+                Optional.of("ctrl+alt+KeyD"), () -> {
                     ClipboardContent content = new ClipboardContent();
                     content.putString(LocalDate.now().toString());
                     Clipboard.getSystemClipboard().setContent(content);

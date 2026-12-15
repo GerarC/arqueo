@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model;
 
 import io.github.gerarc.arqueo.domain.plugin.model.PluginInfo;
-import io.github.gerarc.arqueo.pluginapi.Contribution;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
 
 import java.util.List;
 

@@ -1,8 +1,8 @@
 package io.github.gerarc.arqueo.plugins.forest;
 
-import io.github.gerarc.arqueo.pluginapi.ArqueoPlugin;
-import io.github.gerarc.arqueo.pluginapi.PluginContext;
-import io.github.gerarc.arqueo.pluginapi.contribution.ThemeContribution;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.spi.ArqueoPlugin;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginContext;
+import io.github.gerarc.arqueo.pluginapi.domain.theme.model.ThemeContribution;
 
 import java.util.Map;
 
