@@ -41,7 +41,7 @@ an executable.
 
 ## Where the data lives
 
-The approvals are in `approved-plugins.txt` in the plugins folder (a hash and a file name per line). The file is
+The approvals are in `approved-plugins.txt` next to the plugins folder (a hash and a file name per line). The file is
 local, never part of the database, and never shared. Deleting a line revokes the plugin; so does the **Revoke**
 button in Settings.
 
@@ -57,3 +57,18 @@ the web the same ports become a REST API that clients, not server-side code, use
 ## Next
 
 [Publishing](publishing.md) · [Troubleshooting](troubleshooting.md)
+
+## What v3 adds (and what it does not)
+
+- **Scopes, checked on every call.** Data is reached through a catalog of entities (see the [Data API](data-api.md)).
+  A plugin gets its own port built from the scopes it declared; a sensitive field (a movement's description, the
+  pattern of a rule) needs its own scope and is never returned, nor usable in a filter, grouping or sort, without it.
+- **Writes are narrow, logged and undoable.** A write goes through the same use case the screens use, only editable
+  fields can be written, never the facts read from documents. Every change is logged with the plugin as the actor, and
+  *Settings → Plugins → Undo changes* reverts all of them, leaving what you changed yourself afterwards.
+- **Contained failures.** A plugin's callbacks (events) run on a thread Arqueo owns, with a 5 second limit; three
+  failures in a row cut the plugin off. An `Error` in a listener never aborts an import.
+- **What it is still not.** Arqueo has no sandbox on Java 25 and plugins run in the same process: a plugin that is
+  approved can still read the database file or the network directly. Scopes are an honest API discipline and a safety
+  net for writes, not a barrier against a malicious plugin; approve only what you trust. Running plugins out of
+  process, and a bytecode lint at approval, are planned and not built.

@@ -30,6 +30,7 @@ include(
     "plugins:theme-forest",
     "plugins:year-gaps",
     "plugins:copy-date",
+    "plugins:spending-overview",
     "tools:fixtures",
     "tools:diagnostics",
 )

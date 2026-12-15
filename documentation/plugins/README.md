@@ -1,6 +1,6 @@
 # Plugins
 
-A plugin is a **JAR file** with Java code that adds something to Arqueo. You drop it into the plugins folder,
+A plugin is a **folder** (a `plugin.json` and a JAR with Java code) that adds something to Arqueo. You drop it into the plugins folder,
 approve it in Settings, and it is part of the application at once, without restarting.
 
 ## What a plugin can add
@@ -12,6 +12,14 @@ approve it in Settings, and it is part of the application at once, without resta
 | Action             | A command with an optional keyboard shortcut the user can rebind.                                    | desktop                             | [Actions](actions-and-shortcuts.md) |
 | View               | A screen in the main area, listed in the views menu, that can read data through the granted ports.   | desktop                             | [Views](views.md)                   |
 | Event subscription | Is told when something happens in Arqueo, such as an import that ends. Needs the event's permission. | desktop, web                        | [Events](api-reference.md#events)   |
+| Widget             | A key figure, table, chart or calendar described as a **query**: no UI code, drawn by Arqueo.        | desktop, web                        | [Widgets](widgets.md)               |
+
+Besides contributions, a plugin can **read and write your data** through a catalog of entities with scopes checked on
+every call: see the [Data API](data-api.md).
+
+> [!NOTE]
+> Contract **v3 is in development**: the data API, widgets, the folder layout and `plugin.json` are in; exporters,
+> importers, out-of-process isolation and plugin-to-plugin services described in the plan are not built yet.
 
 More kinds arrive the same way: a new contribution type, handled by the system that owns it.
 One plugin can contribute several things at once, of any kind, and keep its own
@@ -38,7 +46,7 @@ New here? Read [Getting started](getting-started.md), then pick a recipe in the 
 
 ```mermaid
 flowchart TD
-    A["Plugins folder\n*.jar + approved-plugins.txt"] --> B["Read the manifest only\n(no plugin code runs)"]
+    A["Plugins folder\none folder per plugin"] --> B["Read the manifest only\n(no plugin code runs)"]
     B --> C{"Approved?\n(SHA-256 of the file)"}
     C -- no --> D["Pending approval\nlisted in Settings"]
     C -- yes --> E["Own class loader\ncreate entry class, call register()"]
@@ -48,10 +56,10 @@ flowchart TD
     H -- "revoked, or file gone\n(no restart)" --> I["unregister(), contributions\nand ports withdrawn"]
 ```
 
-1. **Discovery.** At start, and whenever you press *Look again* in *Settings → Plugins*, Arqueo lists the `*.jar`
-   files in the plugins folder and reads each manifest. No plugin code runs at this point.
+1. **Discovery.** At start, and whenever you press *Look again* in *Settings → Plugins*, Arqueo lists the folders
+   of the plugins folder and reads each `plugin.json`. No plugin code runs at this point.
 2. **Approval.** Nothing external runs until you approve that exact file in *Settings → Plugins*. The approval is
-   bound to the SHA-256 of the file: change one byte and the plugin is pending again.
+   bound to the SHA-256 of the whole plugin folder: change one byte of any file and the plugin is pending again.
 3. **Loading.** An approved plugin gets its own class loader (the application's loader is its parent). Arqueo
    creates the entry class and calls `register(context)` once; the plugin calls `context.contribute(...)`.
 4. **Routing.** Each contribution goes to the system that handles its kind (the parser registry, the theme
@@ -76,8 +84,9 @@ A folder called `plugins` next to the database:
 | Windows | `%LOCALAPPDATA%\Arqueo\plugins`                                           |
 | Linux   | `$XDG_DATA_HOME/arqueo/plugins` (usually `~/.local/share/arqueo/plugins`) |
 
-*Settings → Plugins* shows the exact path. The file `approved-plugins.txt` next to the JARs records your
-approvals (a hash and the file name per line); it is local to the machine and is never shared.
+*Settings → Plugins* shows the exact path. The file `approved-plugins.txt` **next to** the plugins folder (not inside it) records your
+approvals (a hash and the plugin id per line); it is local to the machine and is never shared. Each plugin's own
+settings live in `plugin-data/<id>/` next to it.
 The demo mode never loads external plugins.
 
 ## The architecture of the contract
@@ -154,5 +163,6 @@ flowchart LR
 | Read a complete, working plugin      | [Examples](examples.md)                                 |
 | Test and debug it                    | [Testing and debugging](testing-and-debugging.md)       |
 | Understand an error                  | [Troubleshooting](troubleshooting.md)                   |
+| Read and write the user's data      | [Data API](data-api.md) and [Widgets](widgets.md)       |
 | Look up an exact type                | [API reference](api-reference.md)                       |
 | Share it safely                      | [Publishing](publishing.md) and [Security](security.md) |

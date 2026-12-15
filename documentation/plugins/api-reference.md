@@ -6,7 +6,7 @@ for screens,
 it, so a plugin compiles against these two small modules alone. The contract version is `2`
 (`PluginApiConstants.API_VERSION`); it goes up whenever a change could break a plugin built for the previous one.
 Version `2` moved `ParserContribution` from `parser.spi` to `parser.model` and added `ArqueoPlugin.unregister()`:
-rebuild a plugin made for `1` against the new contract and set `Arqueo-Plugin-Api` to `2`.
+rebuild a plugin made for an older contract against the new one and set `api` in `plugin.json` to the new number (today `3`).
 
 ## How the contract is organised
 

@@ -169,6 +169,10 @@ public final class WidgetRenderer {
     }
 
     private static Node calendar(CalendarSpec spec, DataRows rows) {
+        // Amounts of different currencies are never added: a calendar needs a query that keeps one currency.
+        if (rows.rows().stream().map(row -> row.get("currency")).filter(java.util.Objects::nonNull).distinct().count() > 1) {
+            return notice("data.mixedCurrencies");
+        }
         Map<LocalDate, BigDecimal> perDay = new TreeMap<>();
         for (Map<String, Object> row : rows.rows()) {
             if (row.get(spec.dateField()) instanceof LocalDate day && row.get(spec.valueField()) instanceof Number n) {

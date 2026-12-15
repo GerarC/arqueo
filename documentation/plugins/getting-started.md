@@ -43,17 +43,16 @@ tasks.jar {
     archiveFileName = "arqueo-my-plugin.jar"
     manifest {
         attributes(
-            "Arqueo-Plugin-Api" to "2",
+            "Arqueo-Plugin-Api" to "3",
             "Arqueo-Plugin-Class" to "io.github.you.myplugin.MyPlugin",
-            "Arqueo-Plugin-Name" to "My plugin",
-            "Arqueo-Plugin-Version" to "0.1",
-            "Arqueo-Plugin-Permissions" to "",       // e.g. "READ_ACCOUNTS,READ_REPORTS"
         )
     }
 }
 ```
 
-Build it with `./gradlew :plugins:my-plugin:jar`. Nothing in the application depends on `plugins/`: your plugin never
+The JAR alone is no longer the plugin: a plugin is a **folder** with a `plugin.json` next to the JAR (see
+[The manifest](#the-manifest)). The example plugins of the repository have a `pluginFolder` task that builds it;
+copy it. Build it with `./gradlew :plugins:my-plugin:pluginFolder`. Nothing in the application depends on `plugins/`: your plugin never
 ends up in the installer, it is a separate JAR the user installs.
 
 ### Route B: a project of your own
@@ -85,11 +84,8 @@ dependencies {
 tasks.jar {
     manifest {
         attributes(
-            "Arqueo-Plugin-Api" to "2",
+            "Arqueo-Plugin-Api" to "3",
             "Arqueo-Plugin-Class" to "example.NightPlugin",
-            "Arqueo-Plugin-Name" to "Night",
-            "Arqueo-Plugin-Version" to "1.0",
-            "Arqueo-Plugin-Permissions" to "",
         )
     }
 }
@@ -101,13 +97,44 @@ tasks.jar {
 
 ### The manifest
 
-| Attribute                   | Required | Meaning                                                                                                                          |
-|-----------------------------|----------|----------------------------------------------------------------------------------------------------------------------------------|
-| `Arqueo-Plugin-Api`         | yes      | Version of the plugin contract you built against. Today `2`. A different value makes the plugin *Incompatible*.                  |
-| `Arqueo-Plugin-Class`       | yes      | Fully qualified name of your entry class.                                                                                        |
-| `Arqueo-Plugin-Name`        | no       | Display name (the file name is used when missing).                                                                               |
-| `Arqueo-Plugin-Version`     | no       | Your version, shown in Settings.                                                                                                 |
-| `Arqueo-Plugin-Permissions` | no       | Comma-separated permissions: `READ_MOVEMENTS`, `READ_ACCOUNTS`, `READ_REPORTS`. An unknown name makes the plugin *Incompatible*. |
+A plugin is a folder named after its id, inside the plugins folder:
+
+```
+plugins/
+  my-plugin/
+    plugin.json
+    my-plugin.jar          <- exactly one JAR (shade third-party libraries into it)
+    i18n/ ...              <- anything else the plugin ships
+```
+
+`plugin.json`:
+
+```json
+{
+  "id": "my-plugin",
+  "name": "My plugin",
+  "version": "0.1",
+  "api": "3",
+  "class": "io.github.you.myplugin.MyPlugin",
+  "permissions": ["READ_ACCOUNTS"],
+  "scopes": ["data:movement:read"]
+}
+```
+
+| Field         | Required | Meaning                                                                                                                                                  |
+|---------------|----------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `id`          | yes      | Short name: lowercase letters, digits and hyphens, 3 to 50 characters. **Must equal the folder name**, otherwise the plugin *Failed*. Settings, the change log and the plugin's data are keyed by it. |
+| `api`         | yes      | Version of the plugin contract you built against. Today `3` (in development). A different value makes the plugin *Incompatible*.                       |
+| `class`       | yes      | Fully qualified name of your entry class.                                                                                                                |
+| `name`        | no       | Display name (the id is used when missing).                                                                                                              |
+| `version`     | no       | Your version, shown in Settings.                                                                                                                         |
+| `permissions` | no       | Coarse permissions of the old ports: `READ_MOVEMENTS`, `READ_ACCOUNTS`, `READ_REPORTS`, `READ_IMPORTS`, `READ_CHANGES`. An unknown name makes it *Incompatible*. |
+| `scopes`      | no       | Data scopes, see the [Data API](data-api.md): `data:<entity>:read`, `data:<entity>.<field>:read`, `data:<entity>:write`. A scope of another shape makes it *Incompatible*. |
+
+**The approval hashes the whole folder** (every file): changing `plugin.json` or anything else makes the plugin
+pending again. Arqueo runs a verified private copy of the folder, so a file swapped after the approval never runs.
+Approvals are kept **next to** the plugins folder (`approved-plugins.txt`), never inside it, and a plugin's own data
+lives in `plugin-data/<id>/` next to it, so copying or syncing the plugins folder never brings approvals or data.
 
 ## 2. Write the entry class
 
