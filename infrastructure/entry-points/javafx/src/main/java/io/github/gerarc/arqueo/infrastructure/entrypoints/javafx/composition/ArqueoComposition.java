@@ -17,6 +17,15 @@ import io.github.gerarc.arqueo.application.importing.usecase.ImportStatementsUse
 import io.github.gerarc.arqueo.application.movement.usecase.GetBalanceHistoryUseCase;
 import io.github.gerarc.arqueo.application.movement.usecase.GetMovementDetailUseCase;
 import io.github.gerarc.arqueo.application.movement.usecase.ListAllMovementsUseCase;
+import io.github.gerarc.arqueo.application.data.usecase.DescribeEntitiesUseCase;
+import io.github.gerarc.arqueo.application.data.usecase.QueryEntitiesUseCase;
+import io.github.gerarc.arqueo.application.data.utils.CategoryEntitySource;
+import io.github.gerarc.arqueo.application.data.utils.EntitySource;
+import io.github.gerarc.arqueo.application.data.utils.MovementEntitySource;
+import io.github.gerarc.arqueo.domain.data.api.DescribeEntitiesServicePort;
+import io.github.gerarc.arqueo.domain.data.api.QueryEntitiesServicePort;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.data.controller.QueryDataController;
+import io.github.gerarc.arqueo.pluginapi.domain.data.api.QueryDataServicePort;
 import io.github.gerarc.arqueo.application.movement.usecase.QueryMovementsUseCase;
 import io.github.gerarc.arqueo.application.planning.usecase.DeleteBudgetUseCase;
 import io.github.gerarc.arqueo.application.planning.usecase.GetFlowDiagramUseCase;
@@ -125,6 +134,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Locale;
+
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.SCOPE_DATA_PREFIX;
 
 /**
  * Builds the object graph of the application once. This is the only place that knows the adapters and
@@ -263,6 +274,13 @@ public final class ArqueoComposition {
         this.pluginHost = new PluginHostAdapter(pluginDirectory);
         // What a plugin can reach is the contract's read ports, served by the plugin gateway from the use cases.
         new PluginGateway(queryMovements, listYears, yearOverview, summaryReport).ports().forEach(pluginHost::offer);
+        // The data catalog: one instance per plugin, built from the scopes it declared and checked on every call.
+        List<EntitySource> catalog = List.of(new MovementEntitySource(new ListAllMovementsUseCase(movementQueries)),
+                new CategoryEntitySource(listCategories));
+        DescribeEntitiesServicePort describeEntities = new DescribeEntitiesUseCase(catalog);
+        QueryEntitiesServicePort queryEntities = new QueryEntitiesUseCase(catalog);
+        pluginHost.offerScoped(QueryDataServicePort.class, SCOPE_DATA_PREFIX,
+                scopes -> new QueryDataController(describeEntities, queryEntities, scopes));
         BuiltInActions.all().forEach(keybindingRegistry::register);
         // Each kind of contribution has its own handler; a new kind is one more handler in this list.
         ParserContributionHandler pluginParsers = new ParserContributionHandler(builtInParsers());

@@ -12,7 +12,7 @@ tasks.jar {
     archiveFileName = "arqueo-copy-date.jar"
     manifest {
         attributes(
-            "Arqueo-Plugin-Api" to "2",
+            "Arqueo-Plugin-Api" to "3",
             "Arqueo-Plugin-Class" to "io.github.gerarc.arqueo.plugins.copydate.CopyDatePlugin",
             "Arqueo-Plugin-Name" to "Copy today's date",
             "Arqueo-Plugin-Version" to "0.1",

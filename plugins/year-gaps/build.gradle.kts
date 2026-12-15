@@ -12,7 +12,7 @@ tasks.jar {
     archiveFileName = "arqueo-year-gaps.jar"
     manifest {
         attributes(
-            "Arqueo-Plugin-Api" to "2",
+            "Arqueo-Plugin-Api" to "3",
             "Arqueo-Plugin-Class" to "io.github.gerarc.arqueo.plugins.yeargaps.YearGapsPlugin",
             "Arqueo-Plugin-Name" to "Year gaps view",
             "Arqueo-Plugin-Version" to "0.1",

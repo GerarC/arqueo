@@ -10,6 +10,7 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.m
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.LoadedPlugin;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PluginLoadResult;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PortGrant;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.ScopedPortGrant;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.ApprovalFile;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.ContractPorts;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.FileHashes;
@@ -32,6 +33,7 @@ import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.JAR_SUFFIX;
@@ -52,6 +54,7 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
 
     private final Optional<Path> directory;
     private final Map<Class<?>, PortGrant> grants = new HashMap<>();
+    private final Map<Class<?>, ScopedPortGrant> scopedGrants = new HashMap<>();
     private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
     /** What was found, by file name (so the plugins keep the folder order). */
     private final SortedMap<String, Found> found = new TreeMap<>();
@@ -71,6 +74,14 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
         Class<?> type = ContractPorts.portOf(port);
         RequiresPermission required = type.getAnnotation(RequiresPermission.class);
         grants.put(type, new PortGrant(required.value(), port));
+    }
+
+    /**
+     * Offers a port whose answers depend on the scopes of the plugin that asks: every plugin that declared a scope
+     * starting with the prefix gets its own instance, built by the factory from the scopes it declared.
+     */
+    public synchronized <T> void offerScoped(Class<T> type, String scopePrefix, Function<Set<String>, T> factory) {
+        scopedGrants.put(type, new ScopedPortGrant(scopePrefix, scopes -> factory.apply(scopes)));
     }
 
     /** Called after plugins were started or stopped, on the thread that changed them. */
@@ -116,7 +127,7 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
             for (Map.Entry<String, Found> entry : List.copyOf(found.entrySet())) {
                 Found plugin = entry.getValue();
                 if (plugin.plugin().info().sha256().equals(sha256) && plugin.plugin().running().isEmpty()) {
-                    LoadedPlugin loaded = new PluginJarLoader(takenIds(), grants, reservedIds.keySet(), this::settingsOf).load(plugin.jar(), sha256, true);
+                    LoadedPlugin loaded = new PluginJarLoader(takenIds(), grants, scopedGrants, reservedIds.keySet(), this::settingsOf).load(plugin.jar(), sha256, true);
                     found.put(entry.getKey(), new Found(plugin.jar(), loaded));
                     logStatus(loaded);
                     started = true;
@@ -179,7 +190,7 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
             }
         }
         Map<String, String> approved = directory.map(folder -> new ApprovalFile(folder).read()).orElse(Map.of());
-        PluginJarLoader loader = new PluginJarLoader(takenIds(), grants, reservedIds.keySet(), this::settingsOf);
+        PluginJarLoader loader = new PluginJarLoader(takenIds(), grants, scopedGrants, reservedIds.keySet(), this::settingsOf);
         for (Map.Entry<String, Path> jar : new TreeMap<>(jars).entrySet()) {
             if (!found.containsKey(jar.getKey())) {
                 String sha256 = hashes.get(jar.getKey());

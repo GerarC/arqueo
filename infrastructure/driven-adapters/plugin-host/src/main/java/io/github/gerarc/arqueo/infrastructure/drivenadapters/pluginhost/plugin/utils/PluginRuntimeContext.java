@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils;
 
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PortGrant;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.ScopedPortGrant;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginContext;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginSettings;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.exception.PluginPermissionException;
@@ -25,7 +26,9 @@ import java.util.Set;
 public final class PluginRuntimeContext implements PluginContext {
 
     private final Set<PluginPermission> declared;
+    private final Set<String> scopes;
     private final Map<Class<?>, PortGrant> grants;
+    private final Map<Class<?>, ScopedPortGrant> scopedGrants;
     private final PluginSettings settings;
     private final List<Contribution> contributions = new ArrayList<>();
     private boolean open = true;
@@ -33,8 +36,15 @@ public final class PluginRuntimeContext implements PluginContext {
 
     public PluginRuntimeContext(Set<PluginPermission> declared, Map<Class<?>, PortGrant> grants,
             PluginSettings settings) {
+        this(declared, Set.of(), grants, Map.of(), settings);
+    }
+
+    public PluginRuntimeContext(Set<PluginPermission> declared, Set<String> scopes, Map<Class<?>, PortGrant> grants,
+            Map<Class<?>, ScopedPortGrant> scopedGrants, PluginSettings settings) {
         this.declared = Set.copyOf(declared);
+        this.scopes = Set.copyOf(scopes);
         this.grants = grants;
+        this.scopedGrants = scopedGrants;
         this.settings = revocable(PluginSettings.class, settings);
     }
 
@@ -52,9 +62,21 @@ public final class PluginRuntimeContext implements PluginContext {
     }
 
     @Override
+    public Set<String> grantedScopes() {
+        return scopes;
+    }
+
+    @Override
     public <T> T port(Class<T> type) {
         if (revoked) {
             throw stopped(type);
+        }
+        ScopedPortGrant scoped = scopedGrants.get(type);
+        if (scoped != null) {
+            if (scopes.stream().noneMatch(scope -> scope.startsWith(scoped.scopePrefix()))) {
+                throw new PluginPermissionException(type.getName() + " needs a scope starting with " + scoped.scopePrefix());
+            }
+            return revocable(type, scoped.factory().apply(scopes));
         }
         PortGrant grant = grants.get(type);
         if (grant == null) {

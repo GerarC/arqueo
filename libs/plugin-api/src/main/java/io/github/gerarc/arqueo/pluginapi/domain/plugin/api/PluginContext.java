@@ -15,6 +15,9 @@ public interface PluginContext {
     /** The permissions the plugin declared and the user approved. */
     Set<PluginPermission> granted();
 
+    /** The data scopes the plugin declared and the user approved, such as {@code data:movement:read}. */
+    Set<String> grantedScopes();
+
     /**
      * A read-only port of the application.
      *

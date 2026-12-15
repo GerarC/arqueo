@@ -235,6 +235,39 @@ class PluginHostAdapterTest {
     }
 
     @Test
+    void aScopedPortIsHandedOnlyToAPluginThatDeclaredAScopeOfItAndGetsItsOwnInstance() {
+        ListAccountYearsServicePort scopedPort = () -> List.of(2032);
+        var grants = Map.<Class<?>, io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.ScopedPortGrant>of(
+                ListAccountYearsServicePort.class,
+                new io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.ScopedPortGrant(
+                        "data:", scopes -> (ListAccountYearsServicePort) () -> List.of(scopes.size())));
+        PluginSettingsFile settings = new PluginSettingsFile(folder.resolve("scoped.properties"));
+        PluginRuntimeContext without = new PluginRuntimeContext(Set.of(), Set.of(), Map.of(), grants, settings);
+        PluginRuntimeContext with = new PluginRuntimeContext(Set.of(), Set.of("data:movement:read", "data:category:read"),
+                Map.of(), grants, settings);
+
+        assertThatThrownBy(() -> without.port(ListAccountYearsServicePort.class))
+                .isInstanceOf(PluginPermissionException.class);
+        assertThat(with.port(ListAccountYearsServicePort.class).years()).containsExactly(2);
+        assertThat(scopedPort.years()).containsExactly(2032);
+    }
+
+    @Test
+    void aManifestWithADataScopeOfAnUnknownShapeIsIncompatible() throws IOException {
+        Path plugin = PluginJars.build(folder, "scopes.jar", PluginJars.entrySource("synthetic-format", ""),
+                java.util.stream.Stream.concat(manifest(API_VERSION, "").entrySet().stream(),
+                        Map.of("Arqueo-Plugin-Scopes", "data:movement:write").entrySet().stream())
+                        .collect(java.util.stream.Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
+        approve(plugin);
+        PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
+
+        load(host);
+
+        assertThat(host.plugins()).singleElement().satisfies(info ->
+                assertThat(info.status()).isEqualTo(PluginStatus.INCOMPATIBLE_API));
+    }
+
+    @Test
     void anObjectThatServesNoPortOfTheContractIsRefused() {
         PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
         Supplier<String> notAPort = () -> "data";

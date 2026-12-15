@@ -15,6 +15,7 @@ import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.RequiresPermission;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.LoadedPlugin;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PortGrant;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.RunningPlugin;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.ScopedPortGrant;
 
 import java.io.IOException;
 import java.net.URL;
@@ -47,6 +48,8 @@ import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.Pl
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_CLASS;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_NAME;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_PERMISSIONS;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_SCOPES;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.SCOPE_DATA_PATTERN;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_VERSION;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.CONTRIBUTION_SEPARATOR;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.JAR_SUFFIX;
@@ -64,6 +67,7 @@ public final class PluginJarLoader {
     /** The ids already in use, per kind of contribution; grows with every plugin that is loaded. */
     private final Map<String, Set<String>> takenIds = new HashMap<>();
     private final Map<Class<?>, PortGrant> grants;
+    private final Map<Class<?>, ScopedPortGrant> scopedGrants;
     private final Set<String> kinds;
     private final Function<String, PluginSettings> settings;
 
@@ -72,10 +76,12 @@ public final class PluginJarLoader {
      * @param kinds    the kinds of contribution the application has a place for
      * @param settings the settings store of a plugin, by the name of its entry class
      */
-    public PluginJarLoader(Map<String, Set<String>> takenIds, Map<Class<?>, PortGrant> grants, Set<String> kinds,
+    public PluginJarLoader(Map<String, Set<String>> takenIds, Map<Class<?>, PortGrant> grants,
+            Map<Class<?>, ScopedPortGrant> scopedGrants, Set<String> kinds,
             Function<String, PluginSettings> settings) {
         takenIds.forEach((kind, ids) -> this.takenIds.put(kind, new HashSet<>(ids)));
         this.grants = grants;
+        this.scopedGrants = scopedGrants;
         this.kinds = Set.copyOf(kinds);
         this.settings = settings;
     }
@@ -86,34 +92,39 @@ public final class PluginJarLoader {
         try {
             manifest = manifestOf(jar);
         } catch (IOException | RuntimeException _) {
-            return rejected(fileName, sha256, fileName, "", List.of(), approved, PluginStatus.FAILED, LOAD_ERROR);
+            return rejected(fileName, sha256, fileName, "", List.of(), List.of(), approved, PluginStatus.FAILED, LOAD_ERROR);
         }
         String name = Optional.ofNullable(manifest.getValue(ATTRIBUTE_NAME)).filter(text -> !text.isBlank())
                 .orElse(fileName);
         String version = Optional.ofNullable(manifest.getValue(ATTRIBUTE_VERSION)).orElse("");
         if (!API_VERSION.equals(manifest.getValue(ATTRIBUTE_API))) {
-            return rejected(fileName, sha256, name, version, List.of(), approved, PluginStatus.INCOMPATIBLE_API,
+            return rejected(fileName, sha256, name, version, List.of(), List.of(), approved, PluginStatus.INCOMPATIBLE_API,
                     INCOMPATIBLE_API);
         }
         Optional<List<PluginPermission>> permissions = permissionsOf(manifest.getValue(ATTRIBUTE_PERMISSIONS));
         if (permissions.isEmpty()) {
-            return rejected(fileName, sha256, name, version, List.of(), approved, PluginStatus.INCOMPATIBLE_API,
+            return rejected(fileName, sha256, name, version, List.of(), List.of(), approved, PluginStatus.INCOMPATIBLE_API,
                     UNKNOWN_PERMISSION);
+        }
+        Optional<List<String>> scopes = scopesOf(manifest.getValue(ATTRIBUTE_SCOPES));
+        if (scopes.isEmpty()) {
+            return rejected(fileName, sha256, name, version, List.of(), List.of(), approved,
+                    PluginStatus.INCOMPATIBLE_API, UNKNOWN_PERMISSION);
         }
         String entry = manifest.getValue(ATTRIBUTE_CLASS);
         if (entry == null || entry.isBlank()) {
-            return rejected(fileName, sha256, name, version, permissions.get(), approved, PluginStatus.FAILED,
+            return rejected(fileName, sha256, name, version, permissions.get(), scopes.get(), approved, PluginStatus.FAILED,
                     LOAD_ERROR);
         }
         if (!approved) {
             return new LoadedPlugin(new PluginInfo(fileName, sha256, name, version, PluginStatus.PENDING_APPROVAL,
-                    false, names(permissions.get()), List.of(), Optional.empty()));
+                    false, shown(permissions.get(), scopes.get()), List.of(), Optional.empty()));
         }
-        return instantiate(jar, fileName, sha256, name, version, entry.strip(), permissions.get());
+        return instantiate(jar, fileName, sha256, name, version, entry.strip(), permissions.get(), scopes.get());
     }
 
     private LoadedPlugin instantiate(Path jar, String fileName, String sha256, String name, String version,
-            String entry, List<PluginPermission> permissions) {
+            String entry, List<PluginPermission> permissions, List<String> scopes) {
         URLClassLoader loader = null;
         ArqueoPlugin plugin = null;
         PluginRuntimeContext context = null;
@@ -126,7 +137,8 @@ public final class PluginJarLoader {
                     new ContractClassLoader(ArqueoPlugin.class.getClassLoader()));
             Class<?> type = Class.forName(entry, true, loader);
             plugin = (ArqueoPlugin) type.getDeclaredConstructor().newInstance();
-            context = new PluginRuntimeContext(new LinkedHashSet<>(permissions), grants, settings.apply(entry));
+            context = new PluginRuntimeContext(new LinkedHashSet<>(permissions), new LinkedHashSet<>(scopes), grants,
+                    scopedGrants, settings.apply(entry));
             plugin.register(context);
             List<Contribution> contributions = context.close().stream()
                     .filter(contribution -> contribution.platforms().contains(Platform.DESKTOP))
@@ -136,22 +148,22 @@ public final class PluginJarLoader {
                     .forEach(action -> action.defaultShortcut().ifPresent(Shortcut::parse));
             if (contributions.isEmpty()) {
                 stop(new RunningPlugin(plugin, loader, context, copy));
-                return rejected(fileName, sha256, name, version, permissions, true, PluginStatus.FAILED,
+                return rejected(fileName, sha256, name, version, permissions, scopes, true, PluginStatus.FAILED,
                         NO_CONTRIBUTIONS);
             }
             if (contributions.stream().anyMatch(contribution -> !kinds.contains(contribution.kind()))) {
                 stop(new RunningPlugin(plugin, loader, context, copy));
-                return rejected(fileName, sha256, name, version, permissions, true, PluginStatus.FAILED,
+                return rejected(fileName, sha256, name, version, permissions, scopes, true, PluginStatus.FAILED,
                         UNKNOWN_CONTRIBUTION);
             }
             if (contributions.stream().anyMatch(contribution -> !allowed(contribution, permissions))) {
                 stop(new RunningPlugin(plugin, loader, context, copy));
-                return rejected(fileName, sha256, name, version, permissions, true, PluginStatus.FAILED,
+                return rejected(fileName, sha256, name, version, permissions, scopes, true, PluginStatus.FAILED,
                         MISSING_PERMISSION);
             }
             if (conflicts(contributions)) {
                 stop(new RunningPlugin(plugin, loader, context, copy));
-                return rejected(fileName, sha256, name, version, permissions, true, PluginStatus.CONFLICT,
+                return rejected(fileName, sha256, name, version, permissions, scopes, true, PluginStatus.CONFLICT,
                         ID_CONFLICT);
             }
             contributions.forEach(contribution ->
@@ -159,7 +171,7 @@ public final class PluginJarLoader {
             List<String> shown = contributions.stream()
                     .map(contribution -> contribution.kind() + CONTRIBUTION_SEPARATOR + contribution.id()).toList();
             return new LoadedPlugin(new PluginInfo(fileName, sha256, name, version, PluginStatus.LOADED, true,
-                    names(permissions), shown, Optional.empty()), contributions,
+                    shown(permissions, scopes), shown, Optional.empty()), contributions,
                     Optional.of(new RunningPlugin(plugin, loader, context, copy)));
         } catch (Exception | LinkageError _) {
             if (context != null) {
@@ -167,7 +179,7 @@ public final class PluginJarLoader {
             }
             close(loader);
             delete(copy);
-            return rejected(fileName, sha256, name, version, permissions, true, PluginStatus.FAILED, LOAD_ERROR);
+            return rejected(fileName, sha256, name, version, permissions, scopes, true, PluginStatus.FAILED, LOAD_ERROR);
         }
     }
 
@@ -239,14 +251,40 @@ public final class PluginJarLoader {
         return Optional.empty();
     }
 
+    /** What the application shows as the permissions: the names of the permissions, then the data scopes. */
+    private static List<String> shown(List<PluginPermission> permissions, List<String> scopes) {
+        List<String> all = new ArrayList<>(names(permissions));
+        all.addAll(scopes);
+        return all;
+    }
+
+    /** The declared data scopes; empty when one of them is not of the shape this version knows. */
+    private static Optional<List<String>> scopesOf(String declared) {
+        List<String> scopes = new ArrayList<>();
+        if (declared != null && !declared.isBlank()) {
+            for (String text : declared.split(PERMISSION_SEPARATOR)) {
+                if (text.isBlank()) {
+                    continue;
+                }
+                if (!text.strip().matches(SCOPE_DATA_PATTERN)) {
+                    return Optional.empty();
+                }
+                scopes.add(text.strip());
+            }
+        }
+        return Optional.of(scopes);
+    }
+
     /** The permissions as the application shows them: their names in the contract. */
     private static List<String> names(List<PluginPermission> permissions) {
         return permissions.stream().map(PluginPermission::name).toList();
     }
 
     private static LoadedPlugin rejected(String fileName, String sha256, String name, String version,
-            List<PluginPermission> permissions, boolean approved, PluginStatus status, String reason) {
-        return new LoadedPlugin(new PluginInfo(fileName, sha256, name, version, status, approved, names(permissions),
+            List<PluginPermission> permissions, List<String> scopes, boolean approved, PluginStatus status,
+            String reason) {
+        return new LoadedPlugin(new PluginInfo(fileName, sha256, name, version, status, approved,
+                shown(permissions, scopes),
                 List.of(), Optional.of(reason)));
     }
 

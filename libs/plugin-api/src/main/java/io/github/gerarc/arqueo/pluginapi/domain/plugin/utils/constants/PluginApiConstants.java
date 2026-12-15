@@ -9,7 +9,7 @@ public final class PluginApiConstants {
     /**
      * Version of the plugin contract. It goes up whenever a change could break a plugin built for the previous one.
      */
-    public static final String API_VERSION = "2";
+    public static final String API_VERSION = "3";
 
     /** Manifest attribute with the version of the contract the plugin was built for. */
     public static final String ATTRIBUTE_API = "Arqueo-Plugin-Api";
@@ -25,6 +25,15 @@ public final class PluginApiConstants {
 
     /** Manifest attribute with the permissions the plugin needs, separated by commas. */
     public static final String ATTRIBUTE_PERMISSIONS = "Arqueo-Plugin-Permissions";
+
+    /** Manifest attribute with the data scopes the plugin needs, separated by commas (for example {@code data:movement:read}). */
+    public static final String ATTRIBUTE_SCOPES = "Arqueo-Plugin-Scopes";
+
+    /** What every data scope starts with. */
+    public static final String SCOPE_DATA_PREFIX = "data:";
+
+    /** The shape of a data scope: an entity, or a field of it, and what is allowed on it. */
+    public static final String SCOPE_DATA_PATTERN = "data:[A-Za-z]+(\\.[A-Za-z]+)?:read";
 
     /** Kind of a contribution that adds a statement parser. */
     public static final String KIND_PARSER = "parser";
