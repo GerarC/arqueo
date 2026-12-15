@@ -54,3 +54,7 @@ Rules, so a shortcut never steals the keys people type with:
 ## Platforms
 
 Actions list only the desktop: a keyboard shortcut has no direct equivalent on every frontend yet.
+
+## Next
+
+[Cookbook](cookbook.md#3-an-action-with-a-default-shortcut) · [Views](views.md) · [Troubleshooting](troubleshooting.md)

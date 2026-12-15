@@ -60,3 +60,7 @@ A view id is unique among views. The ids of Arqueo's own views are reserved (`ac
 
 Views list only the desktop. A web frontend will get its own way to extend the screens; the ports your view reads
 are the same ones a web client uses through the REST API.
+
+## Next
+
+[Cookbook](cookbook.md#5-a-view-that-loads-data-in-the-background) · [API reference](api-reference.md#ports) · [Testing and debugging](testing-and-debugging.md)

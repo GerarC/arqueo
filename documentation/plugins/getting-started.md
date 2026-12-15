@@ -1,36 +1,84 @@
 # Getting started
 
-This page builds a plugin from nothing, installs it and approves it. The example adds one colour theme because it
-needs no data, but the steps are the same for every kind.
+Build a plugin, install it, approve it. About ten minutes the first time.
 
-## 1. What you need
+> [!TIP]
+> The fastest way to start is to **copy a plugin of the repository** (see [Examples](examples.md)) and change it.
+> They are real, tested and built with the same Gradle setup you will use. The rest of this page explains each piece.
 
-- **JDK 25.** Plugins are compiled for the Java version Arqueo runs on.
-- Arqueo's two contract JARs: `arqueo-plugin-api` and `arqueo-domain`. Build them from a checkout of the repository:
+```mermaid
+flowchart LR
+    A["1. Set up<br/>the project"] --> B["2. Write the<br/>entry class"]
+    B --> C["3. Build the JAR"]
+    C --> D["4. Drop it in<br/>the plugins folder"]
+    D --> E["5. Approve it<br/>in Settings"]
+    E --> F["6. Restart"]
+```
 
-  ```bash
-  ./gradlew :libs:plugin-api:jar :domain:jar
-  # libs/plugin-api/build/libs/*.jar  and  domain/build/libs/*.jar
-  ```
+## 1. Set up the project
 
-  Copy both into a `lib/` folder of your plugin project. You compile **against** them and do **not** bundle
-  them: Arqueo provides these classes at run time.
+You need **JDK 25**: plugins are compiled for the Java version Arqueo runs on. Then pick a route.
 
-A plugin can also use any class of the Java platform that the packaged application includes. If you bundle
-third-party libraries, put them inside your JAR (a "fat" JAR) and keep them private to the plugin.
+### Route A: inside the Arqueo repository (recommended)
 
-## 2. The project
-
-A plain Gradle project (any build tool works, it only has to produce a JAR with a manifest):
+Best if you will contribute the plugin, or just want the least friction. Copy a folder of `plugins/`, rename it, and
+register it in `settings.gradle.kts`:
 
 ```kotlin
-// build.gradle.kts
+include("plugins:my-plugin")
+```
+
+Its `build.gradle.kts` is a few lines (the manifest is the important part):
+
+```kotlin
+plugins {
+    id("arqueo.javafx-conventions")        // use "arqueo.java-conventions" when you need no JavaFX
+}
+
+dependencies {
+    compileOnly(project(":libs:plugin-api-ui"))   // brings plugin-api and the domain; add JavaFX for views
+}
+
+tasks.jar {
+    archiveFileName = "arqueo-my-plugin.jar"
+    manifest {
+        attributes(
+            "Arqueo-Plugin-Api" to "1",
+            "Arqueo-Plugin-Class" to "io.github.you.myplugin.MyPlugin",
+            "Arqueo-Plugin-Name" to "My plugin",
+            "Arqueo-Plugin-Version" to "0.1",
+            "Arqueo-Plugin-Permissions" to "",       // e.g. "READ_ACCOUNTS,READ_REPORTS"
+        )
+    }
+}
+```
+
+Build it with `./gradlew :plugins:my-plugin:jar`. Nothing in the application depends on `plugins/`: your plugin never
+ends up in the installer, it is a separate JAR the user installs.
+
+### Route B: a project of your own
+
+Build the contract JARs once from a checkout of the repository:
+
+```bash
+./gradlew :libs:plugin-api:jar :libs:plugin-api-ui:jar :domain:jar
+# libs/plugin-api/build/libs/   libs/plugin-api-ui/build/libs/   domain/build/libs/
+```
+
+Copy them into a `lib/` folder of your project and compile **against** them, never bundling them: Arqueo provides
+these classes at run time.
+
+```kotlin
 plugins { java }
 
 java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
 
+repositories { mavenCentral() }
+
 dependencies {
-    compileOnly(files("lib/arqueo-plugin-api.jar", "lib/arqueo-domain.jar"))
+    compileOnly(files("lib/arqueo-plugin-api.jar", "lib/arqueo-plugin-api-ui.jar", "lib/arqueo-domain.jar"))
+    // Only for views and actions that touch JavaFX types; the application provides JavaFX at run time.
+    compileOnly("org.openjfx:javafx-controls:<version>")
 }
 
 tasks.jar {
@@ -40,13 +88,17 @@ tasks.jar {
             "Arqueo-Plugin-Class" to "example.NightPlugin",
             "Arqueo-Plugin-Name" to "Night",
             "Arqueo-Plugin-Version" to "1.0",
-            "Arqueo-Plugin-Permissions" to ""   // none needed for a theme
+            "Arqueo-Plugin-Permissions" to "",
         )
     }
 }
 ```
 
-The manifest attributes:
+> [!NOTE]
+> Use the JavaFX version of the repository (`javafx` in `gradle/libs.versions.toml`). Any build tool works:
+> all Arqueo needs is a JAR with the manifest below.
+
+### The manifest
 
 | Attribute                   | Required | Meaning                                                                                                                          |
 |-----------------------------|----------|----------------------------------------------------------------------------------------------------------------------------------|
@@ -56,9 +108,10 @@ The manifest attributes:
 | `Arqueo-Plugin-Version`     | no       | Your version, shown in Settings.                                                                                                 |
 | `Arqueo-Plugin-Permissions` | no       | Comma-separated permissions: `READ_MOVEMENTS`, `READ_ACCOUNTS`, `READ_REPORTS`. An unknown name makes the plugin *Incompatible*. |
 
-## 3. The entry class
+## 2. Write the entry class
 
-One public class with a public no-argument constructor, implementing `ArqueoPlugin`:
+One public class with a public no-argument constructor, implementing `ArqueoPlugin`. This one adds a colour theme
+(it needs no data, so no permissions):
 
 ```java
 package example;
@@ -85,27 +138,34 @@ public class NightPlugin implements ArqueoPlugin {
 }
 ```
 
-`register` runs once, while Arqueo starts. Keep it quick, and do not keep the
-`PluginContext` after it returns: contributing is only valid while `register` runs.
+`register` runs once, while Arqueo starts. Keep it quick, and do not keep the `PluginContext` after it returns:
+contributing is only valid while `register` runs. Ports you ask for during `register` can be kept and used later.
 
-## 4. Build and install
+## 3. Build
 
 ```bash
-./gradlew jar
+./gradlew jar          # or :plugins:my-plugin:jar on route A
 ```
 
-Copy `build/libs/<your>.jar` into the [plugins folder](README.md#where-plugins-live).
+## 4. Install
 
-## 5. Approve and restart
+Copy the JAR into the [plugins folder](README.md#where-plugins-live) (*Settings → Plugins* shows the exact path).
+
+## 5. Approve
 
 1. Open Arqueo, then **Tools → Settings → Plugins** (or press `Ctrl+,`).
 2. Your plugin is listed as *Pending approval* with its file name, a short hash and the permissions it declares.
 3. Press **Approve**, read the confirmation, confirm.
-4. Restart Arqueo. The plugin is *Loaded* and its theme appears in *Settings → General → Colour theme* and in the
-   command palette (`Ctrl+K`).
 
-If something is wrong the card shows the status and the reason (see [statuses](README.md#statuses)). The
-application log has the details of an exception thrown by your code.
+## 6. Restart
+
+Restart Arqueo. The plugin is *Loaded*. A theme appears in *Settings → General → Colour theme* and in the command
+palette (`Ctrl+K`); a view in the views menu; an action in *Settings → Shortcuts*; a parser starts recognising
+documents on the next import.
+
+> [!IMPORTANT]
+> **Rebuilding means re-approving.** A new build has a new hash, and the approval is bound to the hash. That is the
+> point of the approval, and it is also why a development loop needs a [test database](testing-and-debugging.md).
 
 ## Tips
 
@@ -113,10 +173,10 @@ application log has the details of an exception thrown by your code.
   plugin already uses makes the whole plugin a *Conflict*.
 - **Be defensive in `register`.** If it throws, the plugin is *Failed* and nothing it contributed is applied.
 - **Never test with real data.** Use invented figures and synthetic documents, always.
-- **Rebuild means re-approve.** A new build has a new hash. That is the point of the approval.
+- **One plugin can contribute many things**, of any kind. Keep them together only if they belong together.
 
-## A complete example
+## Next
 
-The repository contains a working plugin with one of every kind of contribution, built with Gradle and with all of
-its data invented: [`plugins/example`](../../plugins/README.md). Build it with `./gradlew :plugins:example:jar` and
-use its `build.gradle.kts` (the manifest) as a template.
+- Not sure what to build? See the [Cookbook](cookbook.md) for copy-paste recipes.
+- Test it properly: [Testing and debugging](testing-and-debugging.md).
+- Something does not work: [Troubleshooting](troubleshooting.md).

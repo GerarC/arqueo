@@ -47,3 +47,7 @@ button in Settings.
 
 A hosted or self-hosted web server will **never** load third-party JARs. Plugins as code are a desktop feature; on
 the web the same ports become a REST API that clients, not server-side code, use.
+
+## Next
+
+[Publishing](publishing.md) · [Troubleshooting](troubleshooting.md)

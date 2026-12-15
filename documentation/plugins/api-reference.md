@@ -112,3 +112,7 @@ Plugins are compiled against `domain` types (for example `StatementParser` and i
 parts of the domain they use. Within one contract version those types stay source- and binary-compatible. A change
 that cannot be compatible raises the contract version, and plugins built for the old one are listed as
 *Incompatible* instead of failing in strange ways.
+
+## Next
+
+[Cookbook](cookbook.md) · [Troubleshooting](troubleshooting.md) · [Publishing](publishing.md)

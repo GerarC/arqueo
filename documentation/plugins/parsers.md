@@ -70,3 +70,7 @@ fictitious values; that is the recommended way to keep fixtures.
 ## Platforms
 
 A parser contribution runs on every platform: it is pure logic over an extracted document.
+
+## Next
+
+[Cookbook](cookbook.md#8-a-statement-parser) · [Testing and debugging](testing-and-debugging.md) · [Examples](examples.md)

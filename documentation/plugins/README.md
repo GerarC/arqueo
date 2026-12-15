@@ -15,6 +15,23 @@ approve it in Settings, restart, and it is part of the application.
 More kinds arrive the same way: a new contribution type, handled by the system that owns it.
 One plugin can contribute several things at once, of any kind.
 
+### Which guide do I need?
+
+```mermaid
+flowchart TD
+    Q{"What do you<br/>want to do?"}
+    Q --> P["Read a bank or format<br/>Arqueo does not know"] --> PG["Parsers"]
+    Q --> T["Change how it looks"] --> TG["Themes"]
+    Q --> A["Run a command<br/>with a shortcut"] --> AG["Actions and shortcuts"]
+    Q --> V["Show my own screen<br/>or use my data"] --> VG["Views"]
+    Q --> N["Not sure,<br/>or a bit of everything"] --> CG["Cookbook"]
+```
+
+Each box above is a page of this guide: [Parsers](parsers.md), [Themes](themes.md),
+[Actions and shortcuts](actions-and-shortcuts.md), [Views](views.md), [Cookbook](cookbook.md).
+
+New here? Read [Getting started](getting-started.md), then pick a recipe in the [Cookbook](cookbook.md).
+
 ## How it works
 
 ```mermaid
@@ -76,5 +93,12 @@ The demo mode never loads external plugins.
 
 ## Continue with
 
-- [Getting started](getting-started.md) to build and install a plugin.
-- [API reference](api-reference.md) for the exact types.
+| I want to | Page |
+|---|---|
+| Build and install my first plugin | [Getting started](getting-started.md) |
+| Copy a snippet that does what I need | [Cookbook](cookbook.md) |
+| Read a complete, working plugin | [Examples](examples.md) |
+| Test and debug it | [Testing and debugging](testing-and-debugging.md) |
+| Understand an error | [Troubleshooting](troubleshooting.md) |
+| Look up an exact type | [API reference](api-reference.md) |
+| Share it safely | [Publishing](publishing.md) and [Security](security.md) |
