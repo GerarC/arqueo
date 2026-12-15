@@ -26,3 +26,12 @@ new StatusItemContribution("my.pending", "Pending", StatusTone.WARNING, Optional
 
 Shown as a badge beside the health pill. With a query, the first row's `valueField` follows the label; a failed query
 leaves the label alone. Keep labels short.
+
+## Widgets and "My panel"
+
+A widget (`WidgetContribution`) no longer gets a view of its own in the views menu. Arqueo has a view called **My panel**,
+off until the user turns it on in *Settings → General*. There the user chooses which widgets to keep and in which order
+(*Customize*), from Arqueo's own five (latest month, net flow of the last 12 months, budgets exceeded, statement
+coverage, documents with problems) and from the running plugins. A new plugin widget is not shown until the user adds
+it. Widgets of Arqueo read one currency (COP when an account has it, otherwise the first by code) and do not follow the
+filters of the Summary.

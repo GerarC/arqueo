@@ -40,12 +40,14 @@ public final class SettingsController {
      * @param current          the language of the window now
      * @param onLanguageChosen what happens when another language is chosen
      * @param privacyEnabled   the privacy mode, shared with the toggle of the top bar
+ * @param panelEnabled     whether "My panel" is on now
+ * @param onPanelChosen    what happens when the user turns it on or off
      * @param plugins          the content of the Plugins tab
      * @param keybindings      the content of the Shortcuts tab
      */
     public SettingsController(Messages messages, EnumLabels labels, SupportedLanguage current,
-            Consumer<SupportedLanguage> onLanguageChosen, BooleanProperty privacyEnabled,
-            Runnable openClassification, Node plugins, Node keybindings, Supplier<Window> owner) {
+            Consumer<SupportedLanguage> onLanguageChosen, BooleanProperty privacyEnabled, boolean panelEnabled,
+            Consumer<Boolean> onPanelChosen, Runnable openClassification, Node plugins, Node keybindings, Supplier<Window> owner) {
         ComboBox<ThemeVariant> theme = new ComboBox<>();
         theme.getItems().setAll(ThemeManager.instance().available());
         theme.setConverter(new StringConverter<>() {
@@ -97,10 +99,16 @@ public final class SettingsController {
         classification.setOnAction(event -> openClassification.run());
         Label classificationNote = wrapped(messages.get("settings.classification.note"));
 
+        javafx.scene.control.CheckBox panel = new javafx.scene.control.CheckBox(messages.get("settings.panel.toggle"));
+        panel.setSelected(panelEnabled);
+        panel.selectedProperty().addListener((observable, before, now) -> onPanelChosen.accept(now));
+        Label panelNote = wrapped(messages.get("settings.panel.note"));
+
         VBox general = new VBox(GAP,
                 new Card(messages.get("settings.theme.title"), theme),
                 new Card(messages.get("settings.language.title"), language),
                 new Card(messages.get("settings.privacy.title"), new VBox(8, privacy, privacyNote)),
+                new Card(messages.get("settings.panel.title"), new VBox(8, panel, panelNote)),
                 new Card(messages.get("settings.classification.title"),
                         new VBox(8, classification, classificationNote)));
         window = new ToolWindow(new ToolWindowTexts(messages.get("settings.window.title"),

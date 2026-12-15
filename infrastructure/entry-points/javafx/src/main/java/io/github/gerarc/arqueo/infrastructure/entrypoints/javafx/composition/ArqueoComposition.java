@@ -234,6 +234,9 @@ public final class ArqueoComposition {
     private final ListChangesServicePort listChanges;
     private final ViewContributionHandler pluginViews;
     private final WidgetContributionHandler pluginWidgets;
+    private final java.util.function.Function<io.github.gerarc.arqueo.pluginapi.domain.data.model.DataQuery,
+            io.github.gerarc.arqueo.pluginapi.domain.data.model.DataRows> panelData;
+    private final java.util.function.Supplier<java.util.Set<java.util.Currency>> panelCurrencies;
     private final io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.SettingsContributionHandler pluginSettings;
     private final io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.StatusContributionHandler pluginStatus;
     private final ExporterContributionHandler pluginExporters = new ExporterContributionHandler();
@@ -371,6 +374,9 @@ public final class ArqueoComposition {
                         new ListTaxEntriesUseCase(new TaxEntryQueryAdapter(database))));
         DescribeEntitiesServicePort describeEntities = new DescribeEntitiesUseCase(catalog);
         QueryEntitiesServicePort queryEntities = new QueryEntitiesUseCase(catalog);
+        this.panelData = new QueryDataController(describeEntities, queryEntities,
+                io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.utils.constants.PanelConstants.SCOPES)::query;
+        this.panelCurrencies = currencies;
         // One limit of 600 queries a minute per plugin, however many ports it asks for.
         java.util.Map<String, CallLimiter> queryLimiters = new java.util.concurrent.ConcurrentHashMap<>();
         pluginHost.offerScoped(QueryDataServicePort.class, SCOPE_DATA_PREFIX,
@@ -709,7 +715,29 @@ public final class ArqueoComposition {
 
     /** The views the running plugins contribute; the window lists them after its own. */
     public List<ViewContribution> pluginViews() {
-        return java.util.stream.Stream.concat(pluginViews.views().stream(), pluginWidgets.views().stream()).toList();
+        return pluginViews.views();
+    }
+
+    /** The widgets the running plugins contribute (shown in "My panel"). */
+    public List<io.github.gerarc.arqueo.pluginapi.domain.widget.model.BoundWidget> pluginWidgets() {
+        return pluginWidgets.widgets();
+    }
+
+    /** Answers the queries of the widgets of Arqueo itself. */
+    public java.util.function.Function<io.github.gerarc.arqueo.pluginapi.domain.data.model.DataQuery,
+            io.github.gerarc.arqueo.pluginapi.domain.data.model.DataRows> panelData() {
+        return panelData;
+    }
+
+    /** The currency the widgets of Arqueo itself show: the preferred one when an account has it, else the first. */
+    public java.util.Currency panelCurrency() {
+        java.util.Set<java.util.Currency> all = panelCurrencies.get();
+        return all.stream().filter(currency -> currency.getCurrencyCode().equals(
+                io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.utils.constants.PanelConstants.PREFERRED_CURRENCY))
+                .findFirst().orElseGet(() -> all.stream()
+                        .min(java.util.Comparator.comparing(java.util.Currency::getCurrencyCode))
+                        .orElse(java.util.Currency.getInstance(
+                                io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.utils.constants.PanelConstants.PREFERRED_CURRENCY)));
     }
 
     /** The settings sections the running plugins contribute. */

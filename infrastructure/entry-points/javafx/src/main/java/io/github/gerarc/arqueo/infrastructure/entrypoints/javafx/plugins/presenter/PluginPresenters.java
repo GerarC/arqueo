@@ -32,6 +32,7 @@ import java.util.function.Supplier;
  * @param saveBulkThreshold stores that number
  * @param settingsSections the settings sections the running plugins contribute
  * @param statusItems the status items the running plugins contribute
+ * @param panel what "My panel" needs
  */
 public record PluginPresenters(ListPluginsPresenter list, SetPluginApprovalPresenter approval,
         RescanPluginsPresenter rescan, UndoPluginChangesPresenter undo, ImportPluginFilePresenter importFile,
@@ -42,7 +43,8 @@ public record PluginPresenters(ListPluginsPresenter list, SetPluginApprovalPrese
         PendingPluginWritesPresenter pending, Consumer<Runnable> onPendingChange,
         java.util.function.IntSupplier bulkThreshold, java.util.function.IntConsumer saveBulkThreshold,
         Supplier<List<io.github.gerarc.arqueo.pluginapi.domain.settings.model.BoundSettings>> settingsSections,
-        Supplier<List<io.github.gerarc.arqueo.pluginapi.domain.status.model.BoundStatusItem>> statusItems) {
+        Supplier<List<io.github.gerarc.arqueo.pluginapi.domain.status.model.BoundStatusItem>> statusItems,
+        io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.presenter.PanelPresenter panel) {
 
     public static PluginPresenters create(ArqueoComposition composition, Executor background, Executor ui) {
         return new PluginPresenters(
@@ -59,6 +61,8 @@ public record PluginPresenters(ListPluginsPresenter list, SetPluginApprovalPrese
                         background, ui),
                 composition::onPendingWritesChange, composition.bulkWritePreference()::threshold,
                 composition.bulkWritePreference()::save, composition::pluginSettingsSections,
-                composition::pluginStatusItems);
+                composition::pluginStatusItems,
+                new io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.presenter.PanelPresenter(composition::pluginWidgets, composition.panelData(),
+                        composition::panelCurrency));
     }
 }
