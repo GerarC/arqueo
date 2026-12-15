@@ -26,6 +26,7 @@ class SaveAndUndoTest {
 
     private final Map<String, Map<String, String>> rows = new HashMap<>(Map.of("m1", Map.of(), "m2", Map.of()));
     private final List<ChangeRecord> log = new ArrayList<>();
+    private final java.util.concurrent.atomic.AtomicInteger backups = new java.util.concurrent.atomic.AtomicInteger();
     private final List<Object> published = new ArrayList<>();
     private final ClockPort clock = () -> Instant.parse("2031-01-01T00:00:00Z");
 
@@ -47,7 +48,7 @@ class SaveAndUndoTest {
     };
     private final ChangeLogQueryPort queries = actor -> log.stream().filter(c -> c.actor().equals(actor)).toList();
 
-    private final SaveEntityUseCase save = new SaveEntityUseCase(List.of(writer), commands, clock, published::add);
+    private final SaveEntityUseCase save = new SaveEntityUseCase(List.of(writer), commands, clock, published::add, queries, () -> backups.incrementAndGet());
     private final UndoActorChangesUseCase undo = new UndoActorChangesUseCase(List.of(writer), queries, commands, clock);
 
     private void set(String id, String category) {
@@ -65,6 +66,15 @@ class SaveAndUndoTest {
             assertThat(change.before()).isEmpty();
             assertThat(change.after()).containsEntry("categoryId", "food");
         });
+    }
+
+    @Test
+    void aBackupIsTakenBeforeTheFirstWriteOfAPluginOnly() {
+        set("m1", "a");
+        set("m2", "b");
+        save.saveEntity(new SaveEntityCommand("movement", Optional.of("m1"), Map.of("categoryId", "c"), "app"));
+
+        assertThat(backups.get()).isEqualTo(1);
     }
 
     @Test

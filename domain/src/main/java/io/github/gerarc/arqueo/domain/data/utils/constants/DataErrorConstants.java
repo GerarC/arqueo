@@ -11,5 +11,6 @@ public final class DataErrorConstants {
     public static final String BAD_VALUE = "data.badValue";
     public static final String BAD_AGGREGATE = "data.badAggregate";
     public static final String NOT_EDITABLE = "data.notEditable";
+    public static final String RATE_LIMITED = "data.rateLimited";
     public static final String NOT_FOUND = "data.notFound";
 }

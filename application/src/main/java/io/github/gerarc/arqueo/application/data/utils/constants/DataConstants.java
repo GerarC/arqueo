@@ -23,6 +23,15 @@ public final class DataConstants {
     /** Name of the statement entity. */
     public static final String ENTITY_STATEMENT = "statement";
 
+    /** Name of the internal transfer entity. */
+    public static final String ENTITY_TRANSFER = "transfer";
+
+    /** The actor of changes made by the application itself. */
+    public static final String APP_ACTOR = "app";
+
+    /** Writes one plugin may make in a minute. */
+    public static final int MAX_WRITES_PER_MINUTE = 600;
+
     /** Name of the classification rule entity. */
     public static final String ENTITY_RULE = "rule";
 

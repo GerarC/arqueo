@@ -34,6 +34,8 @@ import io.github.gerarc.arqueo.application.data.usecase.QueryEntitiesUseCase;
 import io.github.gerarc.arqueo.application.data.utils.AccountEntitySource;
 import io.github.gerarc.arqueo.application.data.utils.CategoryEntitySource;
 import io.github.gerarc.arqueo.application.data.utils.RuleEntitySource;
+import io.github.gerarc.arqueo.application.data.utils.TransferEntitySource;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.data.adapter.DatabaseBackupAdapter;
 import io.github.gerarc.arqueo.application.data.utils.StatementEntitySource;
 import io.github.gerarc.arqueo.application.data.utils.EntitySource;
 import io.github.gerarc.arqueo.application.data.utils.MovementEntitySource;
@@ -299,7 +301,8 @@ public final class ArqueoComposition {
                 new CategoryEntitySource(listCategories),
                 new AccountEntitySource(new GetCoverageReportUseCase(statementQueries, documentQueries)),
                 new StatementEntitySource(new GetCoverageReportUseCase(statementQueries, documentQueries)),
-                new RuleEntitySource(listClassificationRules));
+                new RuleEntitySource(listClassificationRules),
+                new TransferEntitySource(new ListInternalTransfersUseCase(transferQueries)));
         DescribeEntitiesServicePort describeEntities = new DescribeEntitiesUseCase(catalog);
         QueryEntitiesServicePort queryEntities = new QueryEntitiesUseCase(catalog);
         pluginHost.offerScoped(QueryDataServicePort.class, SCOPE_DATA_PREFIX,
@@ -308,7 +311,8 @@ public final class ArqueoComposition {
         ChangeLogCommandAdapter changeLogCommands = new ChangeLogCommandAdapter(database);
         ChangeLogQueryAdapter changeLogQueries = new ChangeLogQueryAdapter(database);
         List<EntityWriter> writers = List.of(new MovementWriter(classifyMovement, classificationQueries));
-        SaveEntityServicePort saveEntity = new SaveEntityUseCase(writers, changeLogCommands, ClockPort.system(), eventBus);
+        SaveEntityServicePort saveEntity = new SaveEntityUseCase(writers, changeLogCommands, ClockPort.system(), eventBus,
+                changeLogQueries, new DatabaseBackupAdapter(database, databaseFile.toAbsolutePath().getParent().resolve("backups")));
         this.undoActorChanges = new UndoActorChangesUseCase(writers, changeLogQueries, changeLogCommands,
                 ClockPort.system());
         this.listChanges = new ListChangesUseCase(changeLogQueries);

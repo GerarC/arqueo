@@ -26,6 +26,7 @@ is checked against the scopes, so revoking or declaring less takes effect at the
 | `movement`  | id, accountId, date, amount (+ `currency`), currency, *description*, type, categoryId, internalTransfer, anomaly | `type`, `categoryId`     |
 | `category`  | id, key, name, kind, builtin                                                                          | no                       |
 | `account`   | id, institution, kind, last4 (never the number), currency, firstDate, coveredUntil, gapCount           | no                       |
+| `transfer`  | id, outflowId, inflowId, fromAccountId, toAccountId, date, amount (+ `currency`), currency               | no                       |
 | `statement` | id, accountId, parser, from, to, reconciliation (no file name or path: they are never stored)         | no                       |
 | `rule`      | id, priority, enabled, builtin, matchMode, *pattern*, type, categoryId                                | no                       |
 
@@ -65,5 +66,7 @@ save.save(SaveRequest.of("movement", movementId, Map.of("categoryId", categoryId
 - A plugin is told through `EntityChanged` (permission `READ_CHANGES`) about changes made by Arqueo or other plugins,
   never about its own.
 
-Not built yet: bulk-write confirmation above a threshold, a backup before the first write, plugin-owned data
+Before the first write of a plugin ever, Arqueo copies the database to a `backups` folder next to it (the latest five are kept), and a plugin may make at most 600 writes a minute (`data.rateLimited`).
+
+Not built yet: bulk-write confirmation above a threshold, plugin-owned data
 (collections and namespaced fields), deleting rows.
