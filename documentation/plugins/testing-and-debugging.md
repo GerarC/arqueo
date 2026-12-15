@@ -60,7 +60,7 @@ that file**:
 mkdir -p /tmp/arqueo-try/plugins
 cp build/libs/my-plugin.jar /tmp/arqueo-try/plugins/
 
-./gradlew :infrastructure:entry-points:ui-javafx:run --args="--db /tmp/arqueo-try/arqueo.db"
+./gradlew :infrastructure:entry-points:javafx:run --args="--db /tmp/arqueo-try/arqueo.db"
 ```
 
 (from a checkout of the repository; use any folder). You get an empty application with only your plugins.

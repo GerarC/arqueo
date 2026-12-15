@@ -5,7 +5,7 @@ import io.github.gerarc.arqueo.pluginapi.domain.account.api.ReadAccountCoverageS
 import io.github.gerarc.arqueo.pluginapi.domain.account.model.AccountCoverageInfo;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginContext;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.spi.ArqueoPlugin;
-import io.github.gerarc.arqueo.pluginapi.desktop.view.model.ViewContribution;
+import io.github.gerarc.arqueo.pluginapi.infrastructure.entrypoints.javafx.view.controller.ViewContribution;
 import javafx.application.Platform;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;

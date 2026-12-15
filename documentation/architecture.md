@@ -12,7 +12,7 @@ code and not a wish.
 ```mermaid
 flowchart LR
     subgraph entry["Entry points"]
-        UI["ui-javafx\n(composition root)"]
+        UI["javafx\n(composition root)"]
     end
     subgraph app["application"]
         UC["Use cases\n(*UseCase)"]
@@ -49,7 +49,7 @@ flowchart LR
 | `infrastructure/entry-points/*`    | Things that drive the use cases through `api` ports. Today: the JavaFX desktop UI.                                          | `domain`, `application` |
 
 Adapters never depend on each other. The only place where everything meets is the composition root in
-`ui-javafx`, which wires the objects by hand with constructor injection.
+`javafx`, which wires the objects by hand with constructor injection.
 
 ## Package structure
 
@@ -80,7 +80,7 @@ Naming carries meaning: an input port is `<Verb><Noun>ServicePort` (one method),
 ```mermaid
 sequenceDiagram
     participant U as User
-    participant UI as ui-javafx
+    participant UI as javafx
     participant UC as ImportStatementsUseCase
     participant X as PdfTextExtractor (PDFBox)
     participant P as StatementParserRegistry
@@ -146,7 +146,7 @@ language, and each parser defines its own locale: there is no global locale.
 | `infrastructure/driven-adapters/secrets`            | Secret storage.                                       |
 | `infrastructure/driven-adapters/tax-parameters`     | Per-year tax parameter templates.                     |
 | `infrastructure/driven-adapters/export`             | CSV / XLSX export.                                    |
-| `infrastructure/entry-points/ui-javafx`             | The desktop UI and the composition root.              |
+| `infrastructure/entry-points/javafx`             | The desktop UI and the composition root.              |
 | `libs/ui-kit`                                       | Shared JavaFX look and feel, charts, themes.          |
 | `libs/plugin-api`                                   | The contract between the application and its plugins. |
 | `tools/fixtures`                                    | Test tooling for anonymised fixtures (not shipped).   |

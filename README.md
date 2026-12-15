@@ -103,7 +103,7 @@ domain  <-  application  <-  infrastructure/*
 | `infrastructure/driven-adapters/secrets`            | Secret storage (OS keychain, or ask the user).                                                                                                 |
 | `infrastructure/driven-adapters/tax-parameters`     | Tax parameter templates per year, with a status per value (confirmed, unconfirmed or empty).                                                   |
 | `infrastructure/driven-adapters/export`             | CSV / XLSX table export.                                                                                                                       |
-| `infrastructure/entry-points/ui-javafx`             | JavaFX desktop UI and composition root (`main`).                                                                                               |
+| `infrastructure/entry-points/javafx`             | JavaFX desktop UI and composition root (`main`).                                                                                               |
 | `libs/ui-kit`                                       | Shared JavaFX look and feel, charts, themes and async helpers.                                                                                 |
 | `libs/plugin-api`                                   | The contract between the application and its plugins: its own model and ports, no dependency on `domain`.                                     |
 | `tools/fixtures`                                    | Test tooling: fixture anonymization and generation (not shipped).                                                                              |
@@ -113,7 +113,7 @@ the
 details.
 
 Adapters are split into driven adapters (implement the output ports of `domain`) and entry points (drive the use cases).
-Adapters never depend on each other; the wiring happens only in `ui-javafx`.
+Adapters never depend on each other; the wiring happens only in `javafx`.
 
 ## Internationalization
 
@@ -156,8 +156,8 @@ gradlew.bat build      # Windows
 Self-contained builds (jpackage only builds for the OS it runs on):
 
 ```bash
-./gradlew :infrastructure:entry-points:ui-javafx:jpackageImage      # app folder
-./gradlew :infrastructure:entry-points:ui-javafx:jpackageInstaller  # Windows .exe (needs WiX 3)
+./gradlew :infrastructure:entry-points:javafx:jpackageImage      # app folder
+./gradlew :infrastructure:entry-points:javafx:jpackageInstaller  # Windows .exe (needs WiX 3)
 ```
 
 ## Contributing

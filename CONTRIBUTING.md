@@ -36,7 +36,7 @@ Respect the dependency rule `domain <- application <- infrastructure`:
 - `domain` depends on nothing (no PDFBox, JavaFX, JDBC, POI).
 - `application` depends only on `domain`.
 - Infrastructure adapters depend on `domain` and never on each other; wiring happens in
-  `ui-javafx`.
+  `javafx`.
 
 ArchUnit tests fail the build when the rule is broken.
 
