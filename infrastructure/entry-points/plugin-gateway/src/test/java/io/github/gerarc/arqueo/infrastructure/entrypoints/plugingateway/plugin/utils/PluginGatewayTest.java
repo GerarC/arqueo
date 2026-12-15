@@ -19,7 +19,7 @@ class PluginGatewayTest {
         Set<Class<?>> contractPorts = new ClassFileImporter()
                 .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
                 .importPackages("io.github.gerarc.arqueo.pluginapi").stream()
-                .filter(type -> type.isAnnotatedWith(RequiresPermission.class))
+                .filter(type -> type.isInterface() && type.isAnnotatedWith(RequiresPermission.class))
                 .map(JavaClass::reflect)
                 .collect(Collectors.toSet());
         PluginGateway gateway = new PluginGateway(query -> null, () -> null, year -> null, query -> null);

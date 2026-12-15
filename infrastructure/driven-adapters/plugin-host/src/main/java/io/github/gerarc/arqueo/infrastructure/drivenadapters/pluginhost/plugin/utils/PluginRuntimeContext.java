@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.
 
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PortGrant;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginContext;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginSettings;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.exception.PluginPermissionException;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.PluginPermission;
@@ -17,21 +18,24 @@ import java.util.Set;
 
 /**
  * The context one plugin gets. It collects the contributions while the plugin registers (later calls fail) and hands
- * out a port only when the plugin declared the permission that goes with it. A port is handed out behind a proxy, so
- * when the plugin is stopped {@link #revoke} makes every later call through it fail, even from a reference the plugin
- * kept.
+ * out a port only when the plugin declared the permission that goes with it. A port, and the plugin's settings, are
+ * handed out behind a proxy, so when the plugin is stopped {@link #revoke} makes every later call through them fail,
+ * even from a reference the plugin kept.
  */
 public final class PluginRuntimeContext implements PluginContext {
 
     private final Set<PluginPermission> declared;
     private final Map<Class<?>, PortGrant> grants;
+    private final PluginSettings settings;
     private final List<Contribution> contributions = new ArrayList<>();
     private boolean open = true;
     private volatile boolean revoked;
 
-    public PluginRuntimeContext(Set<PluginPermission> declared, Map<Class<?>, PortGrant> grants) {
+    public PluginRuntimeContext(Set<PluginPermission> declared, Map<Class<?>, PortGrant> grants,
+            PluginSettings settings) {
         this.declared = Set.copyOf(declared);
         this.grants = grants;
+        this.settings = revocable(PluginSettings.class, settings);
     }
 
     @Override
@@ -59,9 +63,15 @@ public final class PluginRuntimeContext implements PluginContext {
         if (!declared.contains(grant.permission())) {
             throw new PluginPermissionException(type.getName() + " needs the permission " + grant.permission());
         }
-        Object target = grant.port();
-        return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[] {type},
-                (proxy, method, args) -> call(type, target, proxy, method, args)));
+        return revocable(type, grant.port());
+    }
+
+    @Override
+    public PluginSettings settings() {
+        if (revoked) {
+            throw stopped(PluginSettings.class);
+        }
+        return settings;
     }
 
     /** Ends the registration: the collected contributions, and no more can be added. */
@@ -74,6 +84,12 @@ public final class PluginRuntimeContext implements PluginContext {
     public void revoke() {
         open = false;
         revoked = true;
+    }
+
+    /** The target behind a proxy that refuses every call once the plugin is stopped. */
+    private <T> T revocable(Class<T> type, Object target) {
+        return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[] {type},
+                (proxy, method, args) -> call(type, target, proxy, method, args)));
     }
 
     private Object call(Class<?> type, Object target, Object proxy, Method method, Object[] args) throws Throwable {

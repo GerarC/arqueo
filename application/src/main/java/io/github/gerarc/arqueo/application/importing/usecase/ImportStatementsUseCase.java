@@ -12,6 +12,7 @@ import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
 import io.github.gerarc.arqueo.domain.importing.api.ImportStatementsServicePort;
 import io.github.gerarc.arqueo.domain.importing.model.*;
 import io.github.gerarc.arqueo.domain.importing.spi.DocumentCommandPort;
+import io.github.gerarc.arqueo.domain.importing.spi.ImportEventPort;
 import io.github.gerarc.arqueo.domain.importing.spi.DocumentFileSource;
 import io.github.gerarc.arqueo.domain.importing.utils.FailureParams;
 import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
@@ -47,6 +48,7 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
     private final ClockPort clock;
     private final DetectInternalTransfersServicePort transferDetection;
     private final ApplyClassificationRulesServicePort classification;
+    private final ImportEventPort events;
 
     /** Without classification rules: nothing is classified after the batch. */
     public ImportStatementsUseCase(
@@ -70,6 +72,21 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
             ClockPort clock,
             DetectInternalTransfersServicePort transferDetection,
             ApplyClassificationRulesServicePort classification) {
+        this(files, extractor, passwords, registry, documents, clock, transferDetection, classification,
+                ImportEventPort.none());
+    }
+
+    /** @param events told once per import, at the end; a failure there never fails the import */
+    public ImportStatementsUseCase(
+            DocumentFileSource files,
+            PdfTextExtractor extractor,
+            PdfPasswordProvider passwords,
+            StatementParserRegistry registry,
+            DocumentCommandPort documents,
+            ClockPort clock,
+            DetectInternalTransfersServicePort transferDetection,
+            ApplyClassificationRulesServicePort classification,
+            ImportEventPort events) {
         this.files = files;
         this.extractor = extractor;
         this.passwords = passwords;
@@ -78,6 +95,7 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
         this.clock = clock;
         this.transferDetection = transferDetection;
         this.classification = classification;
+        this.events = events;
     }
 
     @Override
@@ -110,7 +128,13 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
             classify();
         }
         logSummary(results, millisSince(batchStart));
-        return new ImportReport(results);
+        ImportReport report = new ImportReport(results);
+        try {
+            events.importFinished(report);
+        } catch (RuntimeException e) {
+            log.log(System.Logger.Level.WARNING, "An import listener failed", e);
+        }
+        return report;
     }
 
     private static String sha8Of(FileImportResult result) {

@@ -24,12 +24,13 @@ io.github.gerarc.arqueo.pluginapi.domain.<feature>.exception   what can go wrong
 
 | Feature                                                  | `api` (you call)                                                | `spi` (you implement) | `model`                                                                                                                                      |
 |----------------------------------------------------------|-----------------------------------------------------------------|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------|
-| `plugin`                                                 | `PluginContext`                                                 | `ArqueoPlugin`        | `Contribution`, `Platform`, `PluginPermission`, `RequiresPermission`                                                                         |
+| `plugin`                                                 | `PluginContext`, `PluginSettings`                               | `ArqueoPlugin`        | `Contribution`, `Platform`, `PluginPermission`, `RequiresPermission`                                                                         |
 | `parser`                                                 |                                                                 | `StatementParser`     | `ParserContribution`, `DocumentText`, `PageText`, `LineText`, `WordText`, `ParsedStatement`, `ParsedTransaction`, `MovementKind`, `Position` |
 | `movement`                                               | `ReadMovementsServicePort`                                      |                       | `MovementRequest`, `MovementPage`, `MovementInfo`                                                                                            |
 | `account`                                                | `ListAccountYearsServicePort`, `ReadAccountCoverageServicePort` |                       | `AccountCoverageInfo`, `PeriodInfo`                                                                                                          |
 | `report`                                                 | `ReadSummaryServicePort`                                        |                       | `SummaryInfo`, `MonthInfo`                                                                                                                   |
 | `theme`                                                  |                                                                 |                       | `ThemeContribution`                                                                                                                          |
+| `importing`                                              |                                                                 | `ImportListener`      | `ImportFinished`, `ImportListenerContribution`                                                                                               |
 | `action`                                                 |                                                                 |                       | `ActionContribution`                                                                                                                         |
 | `infrastructure.entrypoints.javafx.view` (plugin-api-ui) |                                                                 |                       | `ViewContribution`                                                                                                                           |
 
@@ -67,6 +68,8 @@ public interface PluginContext {
     Set<PluginPermission> granted();
 
     <T> T port(Class<T> type);
+
+    PluginSettings settings();
 }
 ```
 
@@ -75,6 +78,7 @@ public interface PluginContext {
 | `contribute` | Adds something to the application. Valid only while `register` runs.                                                                     |
 | `granted`    | The permissions you declared and the user approved.                                                                                      |
 | `port`       | A read-only port of the application. Throws `PluginPermissionException` when the port is not offered or its permission was not declared. |
+| `settings`   | The plugin's own settings, kept between runs (see [Settings](#pluginsettings)). Needs no permission.                                     |
 
 ### Ports
 
@@ -95,11 +99,32 @@ throws `PluginPermissionException`. Calls may take a moment, so make them off th
 thread in a view (see [Views](views.md)). More ports will be added over time, always read-only and always behind a
 permission.
 
+### `PluginSettings`
+
+```java
+public interface PluginSettings {
+    Optional<String> get(String key);
+
+    void put(String key, String value);   // written to disk before it returns
+
+    void remove(String key);
+
+    Map<String, String> all();
+}
+```
+
+A small text store that belongs to your plugin, for its own preferences. Arqueo keeps it on the user's computer,
+outside its database, in a file bound to your entry class: it survives restarts and new versions of your JAR, and no
+other plugin reads it through the contract. Keys are 1 to 100 letters, digits, `.`, `_` or `-`; a value is at most
+10 000 characters; a plugin keeps at most 200 entries (`PluginApiConstants.SETTINGS_*`). Breaking a limit throws
+`IllegalArgumentException`. Once the plugin is stopped every call throws `PluginPermissionException`. Do not keep
+personal data in it.
+
 ## `Contribution`
 
 ```java
 public interface Contribution {
-    String kind();                  // "parser", "theme", "action", "view"
+    String kind();                  // "parser", "theme", "action", "view", "importListener"
 
     String id();                    // unique among contributions of the same kind
 
@@ -109,27 +134,31 @@ public interface Contribution {
 }
 ```
 
-The application handles the kinds it knows. The desktop skips a contribution whose `platforms()` does not include
-`DESKTOP`. Ids are unique **per kind**: ids the application itself uses are reserved, and two plugins cannot share one.
+Each kind has one handler in Arqueo that takes it to the system that owns it. A kind Arqueo has no handler for makes
+the plugin fail to load. The desktop skips a contribution whose `platforms()` does not include `DESKTOP`. A
+contribution type can name a permission with `@RequiresPermission`, like a port: a plugin that contributes it without
+declaring that permission fails to load. Ids are unique **per kind**: ids the application itself uses are reserved, and two plugins cannot share one.
 
 ## Contributions
 
-| Type                                                                                                                | Kind     | Platforms    | Page                                |
-|---------------------------------------------------------------------------------------------------------------------|----------|--------------|-------------------------------------|
-| `ParserContribution(StatementParser parser)`                                                                        | `parser` | desktop, web | [Parsers](parsers.md)               |
-| `ThemeContribution(String id, String label, boolean dark, Map<String,String> colours, Optional<String> desktopCss)` | `theme`  | desktop, web | [Themes](themes.md)                 |
-| `ActionContribution(String id, String title, Optional<String> defaultShortcut, Runnable handler)`                   | `action` | desktop      | [Actions](actions-and-shortcuts.md) |
-| `ViewContribution(String id, String title, Supplier<Node> factory)` (module `plugin-api-ui`)                        | `view`   | desktop      | [Views](views.md)                   |
+| Type                                                                                                                | Kind             | Platforms    | Page                                                 |
+|---------------------------------------------------------------------------------------------------------------------|------------------|--------------|------------------------------------------------------|
+| `ParserContribution(StatementParser parser)`                                                                        | `parser`         | desktop, web | [Parsers](parsers.md)                                |
+| `ThemeContribution(String id, String label, boolean dark, Map<String,String> colours, Optional<String> desktopCss)` | `theme`          | desktop, web | [Themes](themes.md)                                  |
+| `ActionContribution(String id, String title, Optional<String> defaultShortcut, Runnable handler)`                   | `action`         | desktop      | [Actions](actions-and-shortcuts.md)                  |
+| `ViewContribution(String id, String title, Supplier<Node> factory)` (module `plugin-api-ui`)                        | `view`           | desktop      | [Views](views.md)                                    |
+| `ImportListenerContribution(String id, ImportListener listener)`, needs `READ_IMPORTS`                              | `importListener` | desktop, web | [Cookbook](cookbook.md#13-react-when-an-import-ends) |
 
 ## `PluginPermission`
 
 A declaration of what the plugin needs. It is what the user reads before approving.
 
-| Permission       | Meaning                                               |
-|------------------|-------------------------------------------------------|
-| `READ_MOVEMENTS` | Read transactions.                                    |
-| `READ_ACCOUNTS`  | Read accounts and the periods their statements cover. |
-| `READ_REPORTS`   | Read computed reports (the summary).                  |
+| Permission       | Meaning                                                                  |
+|------------------|--------------------------------------------------------------------------|
+| `READ_MOVEMENTS` | Read transactions.                                                       |
+| `READ_ACCOUNTS`  | Read accounts and the periods their statements cover.                    |
+| `READ_REPORTS`   | Read computed reports (the summary).                                     |
+| `READ_IMPORTS`   | Be told when an import ends, with its counts (no file names or content). |
 
 ## `Platform`
 
@@ -147,6 +176,8 @@ See [Getting started](getting-started.md#the-manifest). The constants are in `Pl
 | Declared an unknown permission                                 | Incompatible (it cannot be approved)          |
 | Entry class not found, or `register` threw                     | Failed                                        |
 | Contributed nothing                                            | Failed                                        |
+| Contributed a kind Arqueo has no place for                     | Failed                                        |
+| Contributed something whose permission you did not declare     | Failed                                        |
 | Used a malformed shortcut text, or a malformed colour          | Failed                                        |
 | Referred to a class of Arqueo that is not part of the contract | Failed (the class is not visible to a plugin) |
 | Used an id already taken for that kind                         | Conflict (nothing of the plugin is applied)   |

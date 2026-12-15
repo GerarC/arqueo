@@ -45,6 +45,10 @@ The approvals are in `approved-plugins.txt` in the plugins folder (a hash and a 
 local, never part of the database, and never shared. Deleting a line revokes the plugin; so does the **Revoke**
 button in Settings.
 
+The settings a plugin keeps are in `plugins/settings`, one properties file per plugin, also local and outside the
+database. The contract gives each plugin only its own file. A plugin's code runs with the permissions of Arqueo,
+though, so this keeps honest plugins apart; it is not a barrier against a malicious one.
+
 ## The future web version
 
 A hosted or self-hosted web server will **never** load third-party JARs. Plugins as code are a desktop feature; on

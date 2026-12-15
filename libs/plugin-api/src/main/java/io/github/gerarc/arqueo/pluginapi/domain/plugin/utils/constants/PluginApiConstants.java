@@ -37,4 +37,19 @@ public final class PluginApiConstants {
 
     /** Kind of a contribution that adds a view to the desktop main area. */
     public static final String KIND_VIEW = "view";
+
+    /** Longest key of a plugin setting. */
+    public static final int SETTINGS_MAX_KEY_LENGTH = 100;
+
+    /** Longest value of a plugin setting. */
+    public static final int SETTINGS_MAX_VALUE_LENGTH = 10_000;
+
+    /** Most settings one plugin keeps. */
+    public static final int SETTINGS_MAX_ENTRIES = 200;
+
+    /** What a settings key may contain. */
+    public static final String SETTINGS_KEY_PATTERN = "[A-Za-z0-9._-]+";
+
+    /** Kind of a contribution that is told when an import of statements ends. */
+    public static final String KIND_IMPORT_LISTENER = "importListener";
 }

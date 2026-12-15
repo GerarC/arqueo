@@ -14,5 +14,10 @@ public enum PluginPermission {
      */
     READ_ACCOUNTS,
     /** Read computed reports ({@link io.github.gerarc.arqueo.pluginapi.domain.report.api.ReadSummaryServicePort}). */
-    READ_REPORTS
+    READ_REPORTS,
+    /**
+     * Be told when an import of statements ends, with its counts
+     * ({@link io.github.gerarc.arqueo.pluginapi.domain.importing.model.ImportListenerContribution}).
+     */
+    READ_IMPORTS
 }

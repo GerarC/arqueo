@@ -14,6 +14,8 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.u
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.ContractPorts;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.FileHashes;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.PluginJarLoader;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.PluginSettingsFile;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginSettings;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -33,6 +35,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Stream;
 
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.JAR_SUFFIX;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.SETTINGS_FOLDER;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.SETTINGS_SUFFIX;
 
 /**
  * Reads the plugins folder and runs the approved plugins. With no folder (demo mode, tests) there are no plugins and
@@ -77,7 +81,8 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
     /**
      * Looks at the plugins folder for the first time and loads the approved, compatible plugins.
      *
-     * @param reservedIds ids a plugin may not use, per kind of contribution (for example the built-in parsers)
+     * @param reservedIds ids a plugin may not use, per kind of contribution (for example the built-in parsers); its
+     *                    keys are the kinds the application has a place for, any other kind makes a plugin fail
      */
     public PluginLoadResult load(Map<String, Set<String>> reservedIds) {
         synchronized (this) {
@@ -111,7 +116,7 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
             for (Map.Entry<String, Found> entry : List.copyOf(found.entrySet())) {
                 Found plugin = entry.getValue();
                 if (plugin.plugin().info().sha256().equals(sha256) && plugin.plugin().running().isEmpty()) {
-                    LoadedPlugin loaded = new PluginJarLoader(takenIds(), grants).load(plugin.jar(), sha256, true);
+                    LoadedPlugin loaded = new PluginJarLoader(takenIds(), grants, reservedIds.keySet(), this::settingsOf).load(plugin.jar(), sha256, true);
                     found.put(entry.getKey(), new Found(plugin.jar(), loaded));
                     logStatus(loaded);
                     started = true;
@@ -174,7 +179,7 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
             }
         }
         Map<String, String> approved = directory.map(folder -> new ApprovalFile(folder).read()).orElse(Map.of());
-        PluginJarLoader loader = new PluginJarLoader(takenIds(), grants);
+        PluginJarLoader loader = new PluginJarLoader(takenIds(), grants, reservedIds.keySet(), this::settingsOf);
         for (Map.Entry<String, Path> jar : new TreeMap<>(jars).entrySet()) {
             if (!found.containsKey(jar.getKey())) {
                 String sha256 = hashes.get(jar.getKey());
@@ -183,6 +188,15 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
                 logStatus(loaded);
             }
         }
+    }
+
+    /**
+     * The settings of the plugin with that entry class, in the settings folder inside the plugins folder. They are
+     * bound to the entry class, so they survive a new version of the plugin file.
+     */
+    private PluginSettings settingsOf(String entryClass) {
+        String name = entryClass.replaceAll("[^A-Za-z0-9._$-]", "_");
+        return new PluginSettingsFile(directory.orElseThrow().resolve(SETTINGS_FOLDER).resolve(name + SETTINGS_SUFFIX));
     }
 
     /** The ids that are taken now: the reserved ones and those of the running plugins. */

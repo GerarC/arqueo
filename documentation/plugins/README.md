@@ -5,15 +5,17 @@ approve it in Settings, and it is part of the application at once, without resta
 
 ## What a plugin can add
 
-| Kind             | What it does                                                                                       | Platforms                           | Guide                               |
-|------------------|----------------------------------------------------------------------------------------------------|-------------------------------------|-------------------------------------|
-| Statement parser | Teaches Arqueo to read a bank or format it does not know.                                          | desktop, web                        | [Parsers](parsers.md)               |
-| Colour theme     | A palette of named colours, plus optional CSS to restyle any component.                            | palette: desktop, web; CSS: desktop | [Themes](themes.md)                 |
-| Action           | A command with an optional keyboard shortcut the user can rebind.                                  | desktop                             | [Actions](actions-and-shortcuts.md) |
-| View             | A screen in the main area, listed in the views menu, that can read data through the granted ports. | desktop                             | [Views](views.md)                   |
+| Kind             | What it does                                                                                       | Platforms                           | Guide                                                |
+|------------------|----------------------------------------------------------------------------------------------------|-------------------------------------|------------------------------------------------------|
+| Statement parser | Teaches Arqueo to read a bank or format it does not know.                                          | desktop, web                        | [Parsers](parsers.md)                                |
+| Colour theme     | A palette of named colours, plus optional CSS to restyle any component.                            | palette: desktop, web; CSS: desktop | [Themes](themes.md)                                  |
+| Action           | A command with an optional keyboard shortcut the user can rebind.                                  | desktop                             | [Actions](actions-and-shortcuts.md)                  |
+| View             | A screen in the main area, listed in the views menu, that can read data through the granted ports. | desktop                             | [Views](views.md)                                    |
+| Import listener  | Is told when an import of statements ends, with its counts. Needs `READ_IMPORTS`.                  | desktop, web                        | [Cookbook](cookbook.md#13-react-when-an-import-ends) |
 
 More kinds arrive the same way: a new contribution type, handled by the system that owns it.
-One plugin can contribute several things at once, of any kind.
+One plugin can contribute several things at once, of any kind, and keep its own
+[settings](api-reference.md#pluginsettings) between runs.
 
 ### Which guide do I need?
 

@@ -24,6 +24,8 @@ each one explain the details. Ids are always yours: prefix them (`example.` belo
 | Work with what the user allowed         | [10](#10-degrade-gracefully-without-a-permission) |
 | Ship a file (CSS, image) inside the JAR | [11](#11-bundle-a-resource)                       |
 | Use a third-party library               | [12](#12-use-a-library)                           |
+| React when an import ends               | [13](#13-react-when-an-import-ends)               |
+| Remember a preference                   | [14](#14-remember-a-preference)                   |
 
 ## 1. A palette-only theme
 
@@ -230,6 +232,34 @@ tasks.jar {
 > [!WARNING]
 > Everything you bundle is code the user approves with the hash of the whole file. Bundle only what you need, and say
 > so in your description.
+
+## 13. React when an import ends
+
+Declare `READ_IMPORTS` in the manifest, then:
+
+```java
+context.contribute(new ImportListenerContribution("myplugin.imports", event -> {
+    // Called on the import thread, never on the JavaFX thread: return quickly.
+    if (event.imported() > 0) {
+        refreshMyCache();
+    }
+}));
+```
+
+The event carries only counts (`imported`, `alreadyImported`, `failed`, `unsupported`). Without the permission the
+plugin fails to load, so the user always sees it in the list of permissions before approving.
+
+## 14. Remember a preference
+
+```java
+PluginSettings settings = context.settings();
+String period = settings.get("myplugin.period").orElse("month");
+// ...later, when the user changes it:
+settings.put("myplugin.period", "year");
+```
+
+No permission is needed: the settings belong to your plugin and survive restarts and new versions of your JAR. See
+[the limits](api-reference.md#pluginsettings).
 
 ## Next
 

@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.application.importing.usecase;
 
 import io.github.gerarc.arqueo.application.importing.utils.constants.OverlapCheckConstants;
 import io.github.gerarc.arqueo.application.statement.utils.StatementParserRegistry;
+import io.github.gerarc.arqueo.domain.classification.model.ApplyResult;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
@@ -130,6 +131,25 @@ class ImportStatementsUseCaseTest {
                 assertThat(statement.keys()).isEqualTo(MovementKeys.of(twoMovements()));
             });
         });
+    }
+
+    @Test
+    void theListenersAreToldOnceWhenTheImportEndsAndTheirFailureDoesNotFailIt() {
+        files.add(pdf(FILE, SHA));
+        extractor.prepare(FILE, DOCUMENT);
+        List<ImportReport> told = new java.util.ArrayList<>();
+        ImportStatementsUseCase useCase = new ImportStatementsUseCase(files, extractor, PdfPasswordProvider.none(),
+                new StatementParserRegistry(List.of(parserReturning("example-parser", twoMovements()))), store,
+                new FakeClock(NOW), () -> new TransferDetectionResult(0, 0), () -> new ApplyResult(0, 0, 0),
+                report -> {
+                    told.add(report);
+                    throw new IllegalStateException("a listener that fails");
+                });
+
+        ImportReport report = useCase.importStatements(REQUEST);
+
+        assertThat(told).containsExactly(report);
+        assertThat(report.importedCount()).isEqualTo(1);
     }
 
     @Test

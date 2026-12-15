@@ -4,10 +4,12 @@ import io.github.gerarc.arqueo.domain.plugin.model.PluginInfo;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.PluginPermission;
 import io.github.gerarc.arqueo.domain.plugin.model.PluginStatus;
 import io.github.gerarc.arqueo.domain.keybinding.model.Shortcut;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginSettings;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.spi.ArqueoPlugin;
 import io.github.gerarc.arqueo.pluginapi.domain.action.model.ActionContribution;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Platform;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.RequiresPermission;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.LoadedPlugin;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PortGrant;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.RunningPlugin;
@@ -24,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.jar.Attributes;
 import java.util.jar.JarFile;
 import java.util.jar.Manifest;
@@ -31,7 +34,9 @@ import java.util.jar.Manifest;
 import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.ID_CONFLICT;
 import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.INCOMPATIBLE_API;
 import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.LOAD_ERROR;
+import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.MISSING_PERMISSION;
 import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.NO_CONTRIBUTIONS;
+import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.UNKNOWN_CONTRIBUTION;
 import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.UNKNOWN_PERMISSION;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.API_VERSION;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_API;
@@ -53,10 +58,20 @@ public final class PluginJarLoader {
     /** The ids already in use, per kind of contribution; grows with every plugin that is loaded. */
     private final Map<String, Set<String>> takenIds = new HashMap<>();
     private final Map<Class<?>, PortGrant> grants;
+    private final Set<String> kinds;
+    private final Function<String, PluginSettings> settings;
 
-    public PluginJarLoader(Map<String, Set<String>> reservedIds, Map<Class<?>, PortGrant> grants) {
-        reservedIds.forEach((kind, ids) -> takenIds.put(kind, new HashSet<>(ids)));
+    /**
+     * @param takenIds the ids already in use, per kind of contribution
+     * @param kinds    the kinds of contribution the application has a place for
+     * @param settings the settings store of a plugin, by the name of its entry class
+     */
+    public PluginJarLoader(Map<String, Set<String>> takenIds, Map<Class<?>, PortGrant> grants, Set<String> kinds,
+            Function<String, PluginSettings> settings) {
+        takenIds.forEach((kind, ids) -> this.takenIds.put(kind, new HashSet<>(ids)));
         this.grants = grants;
+        this.kinds = Set.copyOf(kinds);
+        this.settings = settings;
     }
 
     public LoadedPlugin load(Path jar, String sha256, boolean approved) {
@@ -102,7 +117,7 @@ public final class PluginJarLoader {
                     new ContractClassLoader(ArqueoPlugin.class.getClassLoader()));
             Class<?> type = Class.forName(entry, true, loader);
             plugin = (ArqueoPlugin) type.getDeclaredConstructor().newInstance();
-            context = new PluginRuntimeContext(new LinkedHashSet<>(permissions), grants);
+            context = new PluginRuntimeContext(new LinkedHashSet<>(permissions), grants, settings.apply(entry));
             plugin.register(context);
             List<Contribution> contributions = context.close().stream()
                     .filter(contribution -> contribution.platforms().contains(Platform.DESKTOP))
@@ -114,6 +129,16 @@ public final class PluginJarLoader {
                 stop(new RunningPlugin(plugin, loader, context));
                 return rejected(fileName, sha256, name, version, permissions, true, PluginStatus.FAILED,
                         NO_CONTRIBUTIONS);
+            }
+            if (contributions.stream().anyMatch(contribution -> !kinds.contains(contribution.kind()))) {
+                stop(new RunningPlugin(plugin, loader, context));
+                return rejected(fileName, sha256, name, version, permissions, true, PluginStatus.FAILED,
+                        UNKNOWN_CONTRIBUTION);
+            }
+            if (contributions.stream().anyMatch(contribution -> !allowed(contribution, permissions))) {
+                stop(new RunningPlugin(plugin, loader, context));
+                return rejected(fileName, sha256, name, version, permissions, true, PluginStatus.FAILED,
+                        MISSING_PERMISSION);
             }
             if (conflicts(contributions)) {
                 stop(new RunningPlugin(plugin, loader, context));
@@ -134,6 +159,12 @@ public final class PluginJarLoader {
             close(loader);
             return rejected(fileName, sha256, name, version, permissions, true, PluginStatus.FAILED, LOAD_ERROR);
         }
+    }
+
+    /** A contribution whose type names a permission (see {@link RequiresPermission}) needs it declared. */
+    private static boolean allowed(Contribution contribution, List<PluginPermission> declared) {
+        RequiresPermission required = contribution.getClass().getAnnotation(RequiresPermission.class);
+        return required == null || declared.contains(required.value());
     }
 
     /** An id that is already taken, or one the plugin repeats, or a contribution without kind or id. */

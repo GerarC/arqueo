@@ -18,6 +18,12 @@ public final class PluginHostConstants {
     /** Length of a SHA-256 in hex. */
     public static final int SHA256_HEX_LENGTH = 64;
 
+    /** Folder, inside the plugins folder, with one settings file per plugin. */
+    public static final String SETTINGS_FOLDER = "settings";
+
+    /** Suffix of a plugin settings file, after the name of the plugin's entry class. */
+    public static final String SETTINGS_SUFFIX = ".properties";
+
     /** Separates the permissions in the manifest. */
     public static final String PERMISSION_SEPARATOR = ",";
 
