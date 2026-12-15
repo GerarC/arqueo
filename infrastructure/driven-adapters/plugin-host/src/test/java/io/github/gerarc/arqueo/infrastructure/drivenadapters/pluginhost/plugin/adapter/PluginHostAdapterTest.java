@@ -209,6 +209,19 @@ class PluginHostAdapterTest {
     }
 
     @Test
+    void aPluginCanReachTheWholeContractIncludingTheViewExtension() throws IOException {
+        approve(jar("a-view.jar", "view-format",
+                load("io.github.gerarc.arqueo.pluginapi.infrastructure.entrypoints.javafx.view.model.ViewContribution"),
+                manifest("1", "")));
+        approve(jar("b-javafx.jar", "javafx-format", load("javafx.scene.Node"), manifest("1", "")));
+
+        PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
+
+        assertThat(result.plugins()).extracting(PluginInfo::status)
+                .containsExactly(PluginStatus.LOADED, PluginStatus.LOADED);
+    }
+
+    @Test
     void aGarbledApprovalFileApprovesNothing() throws IOException {
         Files.writeString(folder.resolve("approved-plugins.txt"), "not a hash\n\u0000\u0001 garbage\n");
 

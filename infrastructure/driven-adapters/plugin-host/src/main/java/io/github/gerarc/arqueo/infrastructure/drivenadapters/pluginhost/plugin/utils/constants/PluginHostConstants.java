@@ -26,7 +26,7 @@ public final class PluginHostConstants {
 
     /** Packages of the application a plugin can see: the contract and JavaFX (the platform comes from the parent). */
     public static final java.util.List<String> VISIBLE_PACKAGES =
-            java.util.List.of("io.github.gerarc.arqueo.pluginapi.domain.", "javafx.");
+            java.util.List.of("io.github.gerarc.arqueo.pluginapi.", "javafx.");
 
     /** Codes of the errors raised for a parser a plugin contributed. */
     public static final String PARSE_PLUGIN_FORMAT = "pluginFormat";

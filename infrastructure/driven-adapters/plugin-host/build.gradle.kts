@@ -6,4 +6,6 @@ plugins {
 dependencies {
     implementation(project(":domain"))
     implementation(project(":libs:plugin-api"))
+    // Test-only: a plugin with a view loads a class of the JavaFX extension of the contract.
+    testImplementation(project(":libs:plugin-api-ui"))
 }
