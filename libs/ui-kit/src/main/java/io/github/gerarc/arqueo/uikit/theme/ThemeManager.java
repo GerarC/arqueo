@@ -58,7 +58,19 @@ public final class ThemeManager {
      * @throws IllegalArgumentException when a theme with that id exists
      */
     public ThemeVariant registerTheme(String id, String label, boolean dark, ThemePalette palette) {
+        return registerTheme(id, label, dark, palette, Optional.empty());
+    }
+
+    /**
+     * Adds a theme built from a palette plus extra stylesheet text that is appended after the generated colours, so it
+     * can restyle any component.
+     *
+     * @throws IllegalArgumentException when a theme with that id exists
+     */
+    public ThemeVariant registerTheme(String id, String label, boolean dark, ThemePalette palette,
+            Optional<String> extraCss) {
         Objects.requireNonNull(label, "label");
+        Objects.requireNonNull(extraCss, "extraCss");
         Objects.requireNonNull(palette, "palette");
         if (find(id).isPresent()) {
             throw new IllegalArgumentException("Two themes share the id " + id);
@@ -66,7 +78,8 @@ public final class ThemeManager {
         try {
             Path file = Files.createTempFile("arqueo-theme-", ".css");
             file.toFile().deleteOnExit();
-            Files.writeString(file, ThemeStylesheet.generate(palette, dark), StandardCharsets.UTF_8);
+            Files.writeString(file, ThemeStylesheet.generate(palette, dark) + extraCss.map(css -> "\n" + css).orElse(""),
+                    StandardCharsets.UTF_8);
             String url = file.toUri().toString();
             ThemeVariant theme = new ThemeVariant(id, dark, Optional.of(label), () -> url);
             themes.add(theme);

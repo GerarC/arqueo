@@ -18,7 +18,8 @@ public final class PluginThemes {
     public static void register(List<ThemeContribution> themes) {
         for (ThemeContribution theme : themes) {
             try {
-                ThemeManager.instance().registerTheme(theme.id(), theme.label(), theme.dark(), palette(theme));
+                ThemeManager.instance().registerTheme(theme.id(), theme.label(), theme.dark(), palette(theme),
+                        theme.desktopCss());
             } catch (RuntimeException e) {
                 LOG.log(System.Logger.Level.WARNING, "Theme " + theme.id() + " was not registered", e);
             }
