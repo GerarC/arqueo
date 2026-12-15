@@ -26,12 +26,15 @@ public final class ClassificationMapper {
                 Optional.ofNullable(row.accountKind()).map(AccountKind::valueOf),
                 Optional.ofNullable(row.institution()), RuleSign.valueOf(row.sign()),
                 Optional.ofNullable(row.transactionType()).map(TransactionType::valueOf),
-                Optional.ofNullable(row.categoryId()).map(UUID::fromString));
+                Optional.ofNullable(row.categoryId()).map(UUID::fromString),
+                Optional.ofNullable(row.minAmount()).map(BigDecimal::new),
+                Optional.ofNullable(row.maxAmount()).map(BigDecimal::new), Optional.ofNullable(row.dayOfMonth()));
     }
 
     public ClassificationCandidate toCandidate(CandidateRow row) {
         return new ClassificationCandidate(UUID.fromString(row.movementId()), AccountKind.valueOf(row.accountKind()),
-                row.institution(), new BigDecimal(row.amount()), row.descriptionKey());
+                row.institution(), new BigDecimal(row.amount()), row.descriptionKey(),
+                row.description(), java.time.LocalDate.parse(row.bookingDate()));
     }
 
     public MovementClassification toRuleClassification(RuleClassificationRow row) {

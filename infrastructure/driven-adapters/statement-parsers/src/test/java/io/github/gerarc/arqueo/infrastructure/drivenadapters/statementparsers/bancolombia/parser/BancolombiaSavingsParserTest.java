@@ -343,6 +343,24 @@ class BancolombiaSavingsParserTest {
     }
 
     @Test
+    void thePeriodStartsTheDayAfterThePrintedClosingDateWhenNoRowIsDatedOnIt() {
+        ExtractedDocument noRowOnThePrintedStart = mutate(fixture, word -> word.text().equals("31/12"),
+                word -> new TextWord("2/01", word.x(), word.y(), word.width(), word.height()));
+
+        AccountStatement statement = (AccountStatement) single(parser.parse(noRowOnThePrintedStart));
+
+        assertThat(statement.period().from()).isEqualTo(LocalDate.of(2026, 1, 1));
+        assertThat(statement.period().to()).isEqualTo(LocalDate.of(2026, 3, 31));
+    }
+
+    @Test
+    void thePeriodKeepsThePrintedStartWhenARowIsDatedOnIt() {
+        AccountStatement statement = (AccountStatement) single(parser.parse(fixture));
+
+        assertThat(statement.period().from()).isEqualTo(LocalDate.of(2025, 12, 31));
+    }
+
+    @Test
     void failsWhenThePeriodIsMissing() {
         ExtractedDocument broken = mutate(fixture, word -> word.text().equals("DESDE:"),
                 word -> new TextWord("DE:", word.x(), word.y(), word.width(), word.height()));

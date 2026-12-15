@@ -33,6 +33,10 @@ public final class ClassificationErrors {
                 case "pattern.invalidRegex" -> messages.get("classification.error.patternRegex");
                 case "pattern.noLettersOrDigits" -> messages.get("classification.error.patternNoLetters");
                 case "institution.tooLong" -> messages.get("classification.error.institutionTooLong");
+                case "minAmount.negative" -> messages.get("classification.error.minNegative");
+                case "maxAmount.negative" -> messages.get("classification.error.maxNegative");
+                case "maxAmount.belowMin" -> messages.get("classification.error.maxBelowMin");
+                case "dayOfMonth.outOfRange" -> messages.get("classification.error.dayOutOfRange");
                 case "action.missing" -> messages.get("classification.error.actionMissing");
                 default -> codes.describe(error.code(), error.params());
             };

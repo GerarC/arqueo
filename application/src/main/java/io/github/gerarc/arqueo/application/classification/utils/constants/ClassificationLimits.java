@@ -14,6 +14,11 @@ public final class ClassificationLimits {
     /** Time one regular expression may spend on one description before it counts as not matching. */
     public static final long REGEX_BUDGET_NANOS = 20_000_000L;
 
+    /** First valid day of the month in a rule condition. */
+    public static final int MIN_DAY_OF_MONTH = 1;
+    /** Last valid day of the month in a rule condition. */
+    public static final int MAX_DAY_OF_MONTH = 31;
+
     private ClassificationLimits() {
     }
 }
