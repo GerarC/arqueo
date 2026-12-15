@@ -99,6 +99,9 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.a
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PluginLoadResult;
 import io.github.gerarc.arqueo.domain.keybinding.model.KeybindingAction;
 import io.github.gerarc.arqueo.pluginapi.contribution.ActionContribution;
+import io.github.gerarc.arqueo.pluginapi.contribution.ThemeContribution;
+import io.github.gerarc.arqueo.uikit.theme.ThemeManager;
+import io.github.gerarc.arqueo.uikit.theme.ThemeVariant;
 import io.github.gerarc.arqueo.pluginapi.contribution.ParserContribution;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.BuiltInActions;
 import io.github.gerarc.arqueo.pluginapi.utils.constants.PluginApiConstants;
@@ -164,6 +167,7 @@ public final class ArqueoComposition {
     private final SetPluginApprovalServicePort setPluginApproval;
     private final KeybindingRegistry keybindingRegistry = new KeybindingRegistry();
     private final Map<String, Runnable> pluginActionHandlers = new java.util.HashMap<>();
+    private final List<ThemeContribution> pluginThemes;
     private final ListKeybindingsServicePort listKeybindings;
     private final SetKeybindingServicePort setKeybinding;
     private final ResetKeybindingsServicePort resetKeybindings;
@@ -248,7 +252,12 @@ public final class ArqueoComposition {
                 builtInParsers.stream().map(StatementParser::id).collect(java.util.stream.Collectors.toSet()),
                 PluginApiConstants.KIND_ACTION,
                 keybindingRegistry.actions().stream().map(KeybindingAction::id)
+                        .collect(java.util.stream.Collectors.toSet()),
+                PluginApiConstants.KIND_THEME,
+                ThemeManager.instance().available().stream().map(ThemeVariant::id)
                         .collect(java.util.stream.Collectors.toSet())));
+        this.pluginThemes = loadedPlugins.contributions().stream().filter(ThemeContribution.class::isInstance)
+                .map(ThemeContribution.class::cast).toList();
         registerPluginActions(loadedPlugins);
         List<StatementParser> allParsers = new java.util.ArrayList<>(builtInParsers);
         loadedPlugins.contributions().stream().filter(ParserContribution.class::isInstance)
@@ -459,6 +468,11 @@ public final class ArqueoComposition {
                             taken ? Optional.empty() : action.defaultShortcut()));
                     pluginActionHandlers.put(action.id(), action.handler());
                 });
+    }
+
+    /** The themes plugins contribute; the window registers them with the theme manager when it starts. */
+    public List<ThemeContribution> pluginThemes() {
+        return pluginThemes;
     }
 
     /** What the plugin actions do, by action id. */

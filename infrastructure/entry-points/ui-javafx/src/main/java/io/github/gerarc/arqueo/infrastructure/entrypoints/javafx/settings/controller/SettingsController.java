@@ -5,6 +5,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
 import io.github.gerarc.arqueo.uikit.component.molecule.Card;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.ViewModeLabels;
 import io.github.gerarc.arqueo.uikit.theme.ThemeManager;
 import io.github.gerarc.arqueo.uikit.theme.ThemeVariant;
 import javafx.beans.property.BooleanProperty;
@@ -35,11 +36,11 @@ public final class SettingsController {
             Consumer<SupportedLanguage> onLanguageChosen, BooleanProperty privacyEnabled,
             Runnable openClassification, Node plugins, Node keybindings) {
         ComboBox<ThemeVariant> theme = new ComboBox<>();
-        theme.getItems().setAll(ThemeVariant.values());
+        theme.getItems().setAll(ThemeManager.instance().available());
         theme.setConverter(new StringConverter<>() {
             @Override
             public String toString(ThemeVariant value) {
-                return value == null ? "" : messages.get(themeKey(value));
+                return value == null ? "" : ViewModeLabels.theme(messages, value);
             }
 
             @Override
@@ -110,11 +111,4 @@ public final class SettingsController {
         return label;
     }
 
-    private static String themeKey(ThemeVariant variant) {
-        return switch (variant) {
-            case ROSE_PINE -> "theme.rosePine";
-            case ROSE_PINE_MOON -> "theme.rosePineMoon";
-            case ROSE_PINE_DAWN -> "theme.rosePineDawn";
-        };
-    }
 }

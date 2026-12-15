@@ -76,7 +76,7 @@ public final class PaletteCommands {
                 commands.add(new Command(actions, messages.get("export.csv"), export)));
         commands.add(new Command(actions, messages.get("palette.print"), print));
         commands.add(new Command(actions, messages.get("palette.suggestAliases"), suggestAliases));
-        for (ThemeVariant variant : ThemeVariant.values()) {
+        for (ThemeVariant variant : ThemeManager.instance().available()) {
             commands.add(new Command(themes, ViewModeLabels.theme(messages, variant), () -> {
                 ThemeManager.instance().select(variant);
                 new ThemePreference().save(variant);

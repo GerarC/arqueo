@@ -5,6 +5,7 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.ArqueoComposition;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.FxPasswordPrompter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.AppDataDirectory;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.PluginThemes;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.ThemePreference;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.DemoDatabase;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.DashboardFilter;
@@ -80,6 +81,7 @@ public final class ArqueoApplication extends Application {
                     new FxPasswordPrompter(() -> stage, () -> new Messages(language)));
             composition = new ArqueoComposition(database, passwords, !options.demo());
             presenters = Presenters.create(composition, executors.background(), executors.ui());
+            PluginThemes.register(composition.pluginThemes());
 
             screenshot = ScreenshotRequest.fromEnvironment();
             ThemeManager.instance().select(

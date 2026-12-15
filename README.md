@@ -49,21 +49,22 @@ Strict hexagonal architecture, enforced by ArchUnit tests that fail the build:
 domain  <-  application  <-  infrastructure/*
 ```
 
-| Module | Role |
-|---|---|
-| `domain` | Canonical model, input ports (`api`), output ports (`spi`), domain exceptions, pure utilities. Depends on nothing. |
-| `application` | Use case implementations for every feature (import, queries, classification, analytics, tax, profile, certificates). Depends only on `domain`. |
-| `infrastructure/driven-adapters/pdf-pdfbox` | PDF text extraction with coordinates (Apache PDFBox). |
-| `infrastructure/driven-adapters/statement-parsers` | One parser per statement format, plus the Form 220 certificate parser. |
-| `infrastructure/driven-adapters/persistence-sqlite` | Repositories on SQLite. |
-| `infrastructure/driven-adapters/secrets` | Secret storage (OS keychain, or ask the user). |
-| `infrastructure/driven-adapters/tax-parameters` | Tax parameter templates per year, with a status per value (confirmed, unconfirmed or empty). |
-| `infrastructure/driven-adapters/export` | CSV / XLSX table export. |
-| `infrastructure/entry-points/ui-javafx` | JavaFX desktop UI and composition root (`main`). |
-| `libs/ui-kit` | Shared JavaFX look and feel, charts and async helpers. |
-| `tools/fixtures` | Test tooling: fixture anonymization and generation (not shipped). |
+| Module                                              | Role                                                                                                                                           |
+|-----------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| `domain`                                            | Canonical model, input ports (`api`), output ports (`spi`), domain exceptions, pure utilities. Depends on nothing.                             |
+| `application`                                       | Use case implementations for every feature (import, queries, classification, analytics, tax, profile, certificates). Depends only on `domain`. |
+| `infrastructure/driven-adapters/pdf-pdfbox`         | PDF text extraction with coordinates (Apache PDFBox).                                                                                          |
+| `infrastructure/driven-adapters/statement-parsers`  | One parser per statement format, plus the Form 220 certificate parser.                                                                         |
+| `infrastructure/driven-adapters/persistence-sqlite` | Repositories on SQLite.                                                                                                                        |
+| `infrastructure/driven-adapters/secrets`            | Secret storage (OS keychain, or ask the user).                                                                                                 |
+| `infrastructure/driven-adapters/tax-parameters`     | Tax parameter templates per year, with a status per value (confirmed, unconfirmed or empty).                                                   |
+| `infrastructure/driven-adapters/export`             | CSV / XLSX table export.                                                                                                                       |
+| `infrastructure/entry-points/ui-javafx`             | JavaFX desktop UI and composition root (`main`).                                                                                               |
+| `libs/ui-kit`                                       | Shared JavaFX look and feel, charts and async helpers.                                                                                         |
+| `tools/fixtures`                                    | Test tooling: fixture anonymization and generation (not shipped).                                                                              |
 
-Adapters are split into driven adapters (implement the output ports of `domain`) and entry points (drive the use cases). Adapters never depend on each other; the wiring happens only in `ui-javafx`.
+Adapters are split into driven adapters (implement the output ports of `domain`) and entry points (drive the use cases).
+Adapters never depend on each other; the wiring happens only in `ui-javafx`.
 
 ## Internationalization
 
@@ -94,8 +95,8 @@ Requirements:
 - **JDK 25** (for example [Eclipse Temurin](https://adoptium.net/)). The build uses Gradle
   toolchains (`languageVersion = 25`), so the JDK on your `PATH` does not have to be 25, but a JDK 25
   must be installed where Gradle can find it. Gradle itself needs a JDK (17+) to start.
-  - Windows: `winget install EclipseAdoptium.Temurin.25.JDK`
-  - Linux: `sdk install java 25-tem` (SDKMAN) or your distribution's package manager
+    - Windows: `winget install EclipseAdoptium.Temurin.25.JDK`
+    - Linux: `sdk install java 25-tem` (SDKMAN) or your distribution's package manager
 - Git. No separate Gradle installation is needed: use the wrapper.
 
 ```bash

@@ -27,11 +27,11 @@ public final class ViewModeLabels {
     }
 
     public static String theme(Messages messages, ThemeVariant variant) {
-        return messages.get(switch (variant) {
-            case ROSE_PINE -> "theme.rosePine";
-            case ROSE_PINE_MOON -> "theme.rosePineMoon";
-            case ROSE_PINE_DAWN -> "theme.rosePineDawn";
-        });
+        return variant.label().orElseGet(() -> messages.get(switch (variant.id()) {
+            case "rose-pine-moon" -> "theme.rosePineMoon";
+            case "rose-pine-dawn" -> "theme.rosePineDawn";
+            default -> "theme.rosePine";
+        }));
     }
 
     public static Icon icon(ViewMode viewMode) {
