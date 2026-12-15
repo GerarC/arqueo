@@ -32,6 +32,12 @@ public final class PluginApiConstants {
     /** Manifest attribute with the data scopes the plugin needs, separated by commas (for example {@code data:movement:read}). */
     public static final String ATTRIBUTE_SCOPES = "Arqueo-Plugin-Scopes";
 
+    /** Manifest field with the ids of plugins this one needs running; without them it fails to load. */
+    public static final String ATTRIBUTE_REQUIRES = "Arqueo-Plugin-Requires";
+
+    /** Manifest field with the ids of plugins this one may call when they run. */
+    public static final String ATTRIBUTE_OPTIONAL = "Arqueo-Plugin-Optional";
+
     /** Manifest field naming where the plugin runs; {@code process} runs it in a child JVM of its own. */
     public static final String ATTRIBUTE_ISOLATION = "Arqueo-Plugin-Isolation";
 

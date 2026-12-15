@@ -92,7 +92,8 @@ public final class PluginJars {
                 json.append(",\"").append(key).append("\":\"").append(manifest.get(attribute)).append('"');
             }
         });
-        Map<String, String> lists = Map.of("Arqueo-Plugin-Permissions", "permissions", "Arqueo-Plugin-Scopes", "scopes");
+        Map<String, String> lists = Map.of("Arqueo-Plugin-Permissions", "permissions", "Arqueo-Plugin-Scopes", "scopes",
+                "Arqueo-Plugin-Requires", "requires", "Arqueo-Plugin-Optional", "optional");
         lists.forEach((attribute, key) -> {
             if (manifest.containsKey(attribute)) {
                 String items = String.join(",", java.util.Arrays.stream(manifest.get(attribute).split(","))

@@ -21,6 +21,9 @@ public final class PluginReasonConstants {
     /** It contributes something that needs a permission it did not declare. */
     public static final String MISSING_PERMISSION = "plugin.missingPermission";
 
+    /** A plugin it requires is not running. */
+    public static final String MISSING_DEPENDENCY = "plugin.missingDependency";
+
     /** The plugin contributes nothing. */
     public static final String NO_CONTRIBUTIONS = "plugin.noContributions";
 

@@ -59,6 +59,12 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.p
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.JAR_SUFFIX;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.MANIFEST_FILE;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_ISOLATION;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_OPTIONAL;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_REQUIRES;
+import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.MISSING_DEPENDENCY;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.Dependencies;
+import java.util.Arrays;
+import java.util.stream.Collectors;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ISOLATION_PROCESS;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.PERMISSION_SEPARATOR;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.PRIVATE_COPY_PREFIX;
@@ -77,6 +83,7 @@ public final class PluginJarLoader {
     private final Map<Class<?>, ScopedPortGrant> scopedGrants;
     private final Set<String> kinds;
     private final Function<String, PluginSettings> settings;
+    private final PluginServices services;
 
     /**
      * @param takenIds the ids already in use, per kind of contribution
@@ -85,7 +92,8 @@ public final class PluginJarLoader {
      */
     public PluginJarLoader(Map<String, Set<String>> takenIds, Map<Class<?>, PortGrant> grants,
             Map<Class<?>, ScopedPortGrant> scopedGrants, Set<String> kinds,
-            Function<String, PluginSettings> settings) {
+            Function<String, PluginSettings> settings, PluginServices services) {
+        this.services = services;
         takenIds.forEach((kind, ids) -> this.takenIds.put(kind, new HashSet<>(ids)));
         this.grants = grants;
         this.scopedGrants = scopedGrants;
@@ -132,13 +140,20 @@ public final class PluginJarLoader {
             return new LoadedPlugin(new PluginInfo(fileName, sha256, name, version, PluginStatus.PENDING_APPROVAL,
                     false, shown(permissions.get(), scopes.get()), List.of(), Optional.empty()));
         }
+        Dependencies dependencies = new Dependencies(idsOf(manifest.getValue(ATTRIBUTE_REQUIRES)),
+                idsOf(manifest.getValue(ATTRIBUTE_OPTIONAL)));
+        if (dependencies.required().stream().anyMatch(id -> !services.isRunning(id))) {
+            return rejected(fileName, sha256, name, version, permissions.get(), scopes.get(), true, PluginStatus.FAILED,
+                    MISSING_DEPENDENCY);
+        }
         boolean isolated = ISOLATION_PROCESS.equals(manifest.getValue(ATTRIBUTE_ISOLATION));
         return instantiate(jar, fileName, sha256, name, version, entry.strip(), permissions.get(), scopes.get(),
-                isolated);
+                isolated, dependencies);
     }
 
     private LoadedPlugin instantiate(Path jar, String fileName, String sha256, String name, String version,
-            String entry, List<PluginPermission> permissions, List<String> scopes, boolean isolated) {
+            String entry, List<PluginPermission> permissions, List<String> scopes, boolean isolated,
+            Dependencies dependencies) {
         URLClassLoader loader = null;
         ArqueoPlugin plugin = null;
         PluginRuntimeContext context = null;
@@ -158,7 +173,7 @@ public final class PluginJarLoader {
                 plugin = (ArqueoPlugin) type.getDeclaredConstructor().newInstance();
             }
             context = new PluginRuntimeContext(new LinkedHashSet<>(permissions), fileName, new LinkedHashSet<>(scopes), grants,
-                    scopedGrants, settings.apply(fileName));
+                    scopedGrants, settings.apply(fileName), dependencies, services, copy);
             plugin.register(context);
             List<Contribution> contributions = context.close().stream()
                     .filter(contribution -> contribution.platforms().contains(Platform.DESKTOP))
@@ -166,7 +181,7 @@ public final class PluginJarLoader {
             // A malformed shortcut is a bug of the plugin: it fails as a whole (this throws and is caught below).
             contributions.stream().filter(ActionContribution.class::isInstance).map(ActionContribution.class::cast)
                     .forEach(action -> action.defaultShortcut().ifPresent(Shortcut::parse));
-            if (contributions.isEmpty()) {
+            if (contributions.isEmpty() && !context.offersServices()) {
                 stop(new RunningPlugin(plugin, loader, context, copy));
                 return rejected(fileName, sha256, name, version, permissions, scopes, true, PluginStatus.FAILED,
                         NO_CONTRIBUTIONS);
@@ -186,6 +201,7 @@ public final class PluginJarLoader {
                 return rejected(fileName, sha256, name, version, permissions, scopes, true, PluginStatus.CONFLICT,
                         ID_CONFLICT);
             }
+            context.publish();
             contributions.forEach(contribution ->
                     takenIds.computeIfAbsent(contribution.kind(), kind -> new HashSet<>()).add(contribution.id()));
             List<String> shown = contributions.stream()
@@ -252,6 +268,8 @@ public final class PluginJarLoader {
         put(attributes, ATTRIBUTE_PERMISSIONS, json.get("permissions"));
         put(attributes, ATTRIBUTE_SCOPES, json.get("scopes"));
         put(attributes, ATTRIBUTE_ISOLATION, json.get("isolation"));
+        put(attributes, ATTRIBUTE_REQUIRES, json.get("requires"));
+        put(attributes, ATTRIBUTE_OPTIONAL, json.get("optional"));
         return attributes;
     }
 
@@ -263,6 +281,25 @@ public final class PluginJarLoader {
         } else if (value != null) {
             attributes.putValue(name, value.toString());
         }
+    }
+
+    /** The plugins a plugin folder names in {@code requires} and {@code optional}; none when the manifest is unreadable. */
+    public static Dependencies dependenciesOf(Path folder) {
+        try {
+            Attributes manifest = manifestOf(folder);
+            return new Dependencies(idsOf(manifest.getValue(ATTRIBUTE_REQUIRES)),
+                    idsOf(manifest.getValue(ATTRIBUTE_OPTIONAL)));
+        } catch (IOException | RuntimeException _) {
+            return Dependencies.NONE;
+        }
+    }
+
+    private static Set<String> idsOf(String text) {
+        if (text == null || text.isBlank()) {
+            return Set.of();
+        }
+        return Arrays.stream(text.split(PERMISSION_SEPARATOR)).map(String::strip).filter(id -> id.matches(ID_PATTERN))
+                .collect(Collectors.toSet());
     }
 
     /** The only JAR of the plugin folder. */

@@ -164,6 +164,7 @@ flowchart LR
 | Read a complete, working plugin      | [Examples](examples.md)                                 |
 | Test and debug it                    | [Testing and debugging](testing-and-debugging.md)       |
 | Understand an error                  | [Troubleshooting](troubleshooting.md)                   |
+| Depend on plugins, offer services, texts, dev mode, testkit | [Collaboration](collaboration.md) |
 | Run a plugin in its own process      | [Isolation](isolation.md)                               |
 | Read and write the user's data      | [Data API](data-api.md) and [Widgets](widgets.md)       |
 | Look up an exact type                | [API reference](api-reference.md)                       |

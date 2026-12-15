@@ -434,6 +434,128 @@ class PluginHostAdapterTest {
         assertThat(result.plugins()).extracting(PluginInfo::status).containsExactly(PluginStatus.FAILED);
     }
 
+    private static String service(String registerBody, String widgetTitle) {
+        return "package synthetic;\n"
+                + "import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginContext;\n"
+                + "import io.github.gerarc.arqueo.pluginapi.domain.plugin.spi.ArqueoPlugin;\n"
+                + "import io.github.gerarc.arqueo.pluginapi.domain.data.model.DataQuery;\n"
+                + "import io.github.gerarc.arqueo.pluginapi.domain.widget.model.*;\n"
+                + "import java.util.Map;\n"
+                + "public class Entry implements ArqueoPlugin {\n"
+                + "  public void register(PluginContext context) {\n"
+                + "    " + registerBody + "\n"
+                + (widgetTitle == null ? "" : "    context.contribute(new WidgetContribution(\"w\", " + widgetTitle
+                + ", WidgetSize.SMALL, new KpiSpec(DataQuery.all(\"movement\"), \"n\", \"N\", ValueFormat.NUMBER)));\n")
+                + "  }\n"
+                + "}\n";
+    }
+
+    private Map<String, String> manifestWith(String key, String value) {
+        Map<String, String> manifest = new java.util.HashMap<>(manifest(API_VERSION, ""));
+        manifest.put(key, value);
+        manifest.put("Arqueo-Plugin-Scopes", "data:movement:read");
+        return manifest;
+    }
+
+    private PluginLoadResult loadWithDataPort(PluginHostAdapter host) {
+        host.offerScoped(io.github.gerarc.arqueo.pluginapi.domain.data.api.QueryDataServicePort.class, "data:",
+                (id, scopes) -> new io.github.gerarc.arqueo.pluginapi.domain.data.api.QueryDataServicePort() {
+                    public List<io.github.gerarc.arqueo.pluginapi.domain.data.model.EntityInfo> entities() {
+                        return List.of();
+                    }
+
+                    public io.github.gerarc.arqueo.pluginapi.domain.data.model.DataRows query(
+                            io.github.gerarc.arqueo.pluginapi.domain.data.model.DataQuery query) {
+                        return new io.github.gerarc.arqueo.pluginapi.domain.data.model.DataRows(List.of(), false);
+                    }
+                });
+        return load(host);
+    }
+
+    @Test
+    void aPluginCallsAServiceOfAPluginItRequiresAndTheProviderLoadsFirst() throws IOException {
+        // "a-consumer" sorts before "z-provider" but needs it, so the provider is loaded first.
+        approve(PluginJars.build(folder, "z-provider.jar",
+                service("context.provide(\"echo\", request -> Map.of(\"out\", \"got-\" + request.get(\"in\")));", null),
+                manifest(API_VERSION, "")));
+        approve(PluginJars.build(folder, "a-consumer.jar", service(
+                "String out = (String) context.call(\"z-provider\", \"echo\", Map.of(\"in\", \"x\")).get(\"out\");",
+                "out"), manifestWith("Arqueo-Plugin-Requires", "z-provider")));
+
+        PluginLoadResult result = loadWithDataPort(new PluginHostAdapter(Optional.of(folder)));
+
+        assertThat(result.plugins()).extracting(PluginInfo::status)
+                .containsExactly(PluginStatus.LOADED, PluginStatus.LOADED);
+        var widget = (io.github.gerarc.arqueo.pluginapi.domain.widget.model.BoundWidget) result.contributions().getFirst();
+        assertThat(widget.widget().title()).isEqualTo("got-x");
+    }
+
+    @Test
+    void aPluginCannotCallAServiceOfAPluginItDidNotDeclare() throws IOException {
+        approve(PluginJars.build(folder, "provider.jar",
+                service("context.provide(\"echo\", request -> Map.of());", null), manifest(API_VERSION, "")));
+        approve(PluginJars.build(folder, "undeclared.jar",
+                service("context.call(\"provider\", \"echo\", Map.of());", "\"x\""),
+                manifestWith("Arqueo-Plugin-Api", API_VERSION)));
+
+        PluginLoadResult result = loadWithDataPort(new PluginHostAdapter(Optional.of(folder)));
+
+        assertThat(result.plugins()).extracting(PluginInfo::status)
+                .containsExactly(PluginStatus.LOADED, PluginStatus.FAILED);
+    }
+
+    @Test
+    void aPluginWhoseRequiredPluginIsNotRunningFailsWithTheReasonAndStopsWhenItsProviderIsRevoked() throws IOException {
+        Path provider = PluginJars.build(folder, "provider.jar",
+                service("context.provide(\"echo\", request -> Map.of());", null), manifest(API_VERSION, ""));
+        approve(provider);
+        Path needy = PluginJars.build(folder, "needy.jar", service("", "\"x\""),
+                manifestWith("Arqueo-Plugin-Requires", "provider,absent"));
+        approve(needy);
+        PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
+
+        PluginLoadResult result = loadWithDataPort(host);
+
+        assertThat(result.plugins()).filteredOn(info -> info.fileName().equals("needy")).singleElement()
+                .satisfies(info -> {
+                    assertThat(info.status()).isEqualTo(PluginStatus.FAILED);
+                    assertThat(info.reason()).contains("plugin.missingDependency");
+                });
+
+        Path dependent = PluginJars.build(folder, "dependent.jar", service("", "\"x\""),
+                manifestWith("Arqueo-Plugin-Requires", "provider"));
+        approve(dependent);
+        host.rescan();
+        assertThat(host.plugins()).filteredOn(info -> info.fileName().equals("dependent")).singleElement()
+                .satisfies(info -> assertThat(info.status()).isEqualTo(PluginStatus.LOADED));
+
+        host.deactivate(FileHashes.sha256(provider));
+
+        assertThat(host.plugins()).filteredOn(info -> info.fileName().equals("dependent")).singleElement()
+                .satisfies(info -> assertThat(info.status()).isNotEqualTo(PluginStatus.LOADED));
+    }
+
+    @Test
+    void aPluginReadsItsTextsInTheLanguageOfTheUserAndFallsBackToTheDefaultFile() throws IOException {
+        Path plugin = PluginJars.build(folder, "texts.jar", service(
+                "String title = context.text(\"greeting\", \"A\") + \"|\" + context.text(\"only.default\") + \"|\" "
+                        + "+ context.text(\"missing\");", "title"), manifestWith("Arqueo-Plugin-Api", API_VERSION));
+        Path i18n = Files.createDirectories(plugin.resolve("i18n"));
+        Files.writeString(i18n.resolve("messages.properties"), "greeting=Hello {0}\nonly.default=Default text\n");
+        Files.writeString(i18n.resolve("messages_es.properties"), "greeting=Hola {0}\n");
+        approve(plugin);
+        java.util.Locale previous = java.util.Locale.getDefault();
+        java.util.Locale.setDefault(java.util.Locale.forLanguageTag("es"));
+        try {
+            PluginLoadResult result = loadWithDataPort(new PluginHostAdapter(Optional.of(folder)));
+
+            var widget = (io.github.gerarc.arqueo.pluginapi.domain.widget.model.BoundWidget) result.contributions().getFirst();
+            assertThat(widget.widget().title()).isEqualTo("Hola A|Default text|missing");
+        } finally {
+            java.util.Locale.setDefault(previous);
+        }
+    }
+
     @Test
     void anEventSubscriptionLoadsOnlyWhenThePluginDeclaresThePermissionItsEventNeeds() throws IOException {
         String listener = "new EventSubscription<>(\"synthetic.listener\", ImportFinished.class, event -> { })";

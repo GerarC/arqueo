@@ -248,6 +248,12 @@ public final class ArqueoComposition {
      * in the {@code plugins} folder next to the database are loaded too.
      */
     public ArqueoComposition(Path databaseFile, PdfPasswordProvider passwords, boolean externalPlugins) {
+        this(databaseFile, passwords, externalPlugins, Optional.empty());
+    }
+
+    /** @param devPlugin a plugin folder under development: it is the only plugin loaded, approved for this run */
+    public ArqueoComposition(Path databaseFile, PdfPasswordProvider passwords, boolean externalPlugins,
+            Optional<io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.DevPluginFolder> devPlugin) {
         SqliteDatabase database = SqliteDatabase.open(databaseFile);
         DocumentCommandAdapter documentCommands = new DocumentCommandAdapter(database);
         DocumentQueryAdapter documentQueries = new DocumentQueryAdapter(database);
@@ -289,7 +295,9 @@ public final class ArqueoComposition {
         seedDefaultClassification.seedDefaultClassification();
         this.detectInternalTransfers =
                 new DetectInternalTransfersUseCase(transferCommands, transferQueries, ClockPort.system());
-        this.pluginDirectory = externalPlugins
+        this.pluginDirectory = devPlugin.isPresent() ? devPlugin.map(
+                        io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.DevPluginFolder::pluginsDirectory)
+                : externalPlugins
                 ? Optional.of(databaseFile.toAbsolutePath().getParent().resolve("plugins")) : Optional.empty();
         // The read-only ports plugins may ask for; they only depend on query adapters, so they exist before the plugins load.
         this.listYears = new ListYearsUseCase(statementQueries, accountQueries);
@@ -345,7 +353,12 @@ public final class ArqueoComposition {
         this.resetKeybindings = new ResetKeybindingsUseCase(keybindingCommands, ClockPort.system());
         this.setPluginApproval = new SetPluginApprovalUseCase(pluginHost,
                 new PluginApprovalCommandAdapter(pluginDirectory), pluginHost);
-        this.rescanPlugins = new RescanPluginsUseCase(pluginHost, pluginHost);
+        RescanPluginsServicePort realRescan = new RescanPluginsUseCase(pluginHost, pluginHost);
+        // In development mode "Look again" first copies the plugin folder again, so a rebuild is picked up.
+        this.rescanPlugins = devPlugin.isPresent() ? () -> {
+            devPlugin.get().sync();
+            return realRescan.rescanPlugins();
+        } : realRescan;
         this.importStatements = new ImportStatementsUseCase(
                 new PdfFileSourceAdapter(),
                 new PdfBoxTextExtractor(),

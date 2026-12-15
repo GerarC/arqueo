@@ -26,6 +26,7 @@ include(
     "libs:ui-kit",
     "libs:plugin-api",
     "libs:plugin-runner",
+    "libs:plugin-testkit",
     "libs:plugin-api-ui",
     "plugins:example",
     "plugins:theme-forest",

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils;
 
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.Dependencies;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PortGrant;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.ScopedPortGrant;
 import io.github.gerarc.arqueo.pluginapi.domain.data.model.EntityChanged;
@@ -13,6 +14,7 @@ import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginSettings;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.exception.PluginPermissionException;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.PluginPermission;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.spi.PluginService;
 
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.CALLBACK_TIMEOUT_SECONDS;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.MAX_CONSECUTIVE_FAILURES;
@@ -24,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.nio.file.Path;
 import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
@@ -58,6 +61,10 @@ public final class PluginRuntimeContext implements PluginContext {
     private final ScheduledExecutorService watchdog =
             Executors.newSingleThreadScheduledExecutor(runnable -> daemon(runnable, "watchdog"));
     private final AtomicInteger failures = new AtomicInteger();
+    private final Map<String, PluginService> services = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Dependencies dependencies;
+    private final PluginServices registry;
+    private final PluginMessagesFile messages;
 
     public PluginRuntimeContext(Set<PluginPermission> declared, Map<Class<?>, PortGrant> grants,
             PluginSettings settings) {
@@ -67,6 +74,21 @@ public final class PluginRuntimeContext implements PluginContext {
     public PluginRuntimeContext(Set<PluginPermission> declared, String pluginId, Set<String> scopes,
             Map<Class<?>, PortGrant> grants,
             Map<Class<?>, ScopedPortGrant> scopedGrants, PluginSettings settings) {
+        this(declared, pluginId, scopes, grants, scopedGrants, settings, Dependencies.NONE, new PluginServices(),
+                Path.of("."));
+    }
+
+    /**
+     * @param dependencies the plugins this one named in its manifest
+     * @param registry     where running plugins can be found by id
+     * @param folder       the plugin's own folder (its texts are in {{@code i18n}})
+     */
+    public PluginRuntimeContext(Set<PluginPermission> declared, String pluginId, Set<String> scopes,
+            Map<Class<?>, PortGrant> grants, Map<Class<?>, ScopedPortGrant> scopedGrants, PluginSettings settings,
+            Dependencies dependencies, PluginServices registry, Path folder) {
+        this.dependencies = dependencies;
+        this.registry = registry;
+        this.messages = new PluginMessagesFile(folder);
         this.declared = Set.copyOf(declared);
         this.pluginId = pluginId;
         this.scopes = Set.copyOf(scopes);
@@ -131,6 +153,69 @@ public final class PluginRuntimeContext implements PluginContext {
             throw stopped(PluginSettings.class);
         }
         return settings;
+    }
+
+    @Override
+    public void provide(String name, PluginService service) {
+        if (!open) {
+            throw new IllegalStateException("A plugin can only offer services while it registers");
+        }
+        if (!name.matches("[a-z0-9.-]{1,60}")) {
+            throw new IllegalArgumentException("A service name has lowercase letters, digits, dots and hyphens");
+        }
+        services.put(name, Objects.requireNonNull(service, "service"));
+    }
+
+    /** Whether the plugin offers at least one service (a plugin that only offers services contributes nothing). */
+    public boolean offersServices() {
+        return !services.isEmpty();
+    }
+
+    /** Makes the services of this plugin callable by the plugins that depend on it. */
+    public void publish() {
+        registry.add(pluginId, this);
+    }
+
+    @Override
+    public Map<String, Object> call(String providerId, String service, Map<String, Object> request) {
+        if (revoked) {
+            throw stopped(PluginContext.class);
+        }
+        if (!dependencies.mentions(providerId)) {
+            throw new PluginPermissionException("The plugin did not declare " + providerId + " in requires or optional");
+        }
+        PluginRuntimeContext provider = registry.provider(providerId).orElseThrow(
+                () -> new PluginPermissionException(providerId + " is not running"));
+        return provider.serve(service, request);
+    }
+
+    private Map<String, Object> serve(String name, Map<String, Object> request) {
+        PluginService service = services.get(name);
+        if (service == null || revoked) {
+            throw new PluginPermissionException("The plugin " + pluginId + " offers no service " + name);
+        }
+        Future<Map<String, Object>> answer = worker.submit(() -> service.call(Map.copyOf(request)));
+        try {
+            return Map.copyOf(answer.get(CALLBACK_TIMEOUT_SECONDS, TimeUnit.SECONDS));
+        } catch (TimeoutException e) {
+            answer.cancel(true);
+            failed(e);
+            throw new IllegalStateException("The service took too long");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        } catch (java.util.concurrent.ExecutionException | RuntimeException e) {
+            // Only that it failed travels: the message of a plugin is not for the caller.
+            throw new IllegalStateException("The service failed");
+        }
+    }
+
+    @Override
+    public String text(String key, Object... arguments) {
+        if (revoked) {
+            throw stopped(PluginContext.class);
+        }
+        return messages.text(key, arguments);
     }
 
     /** Ends the registration: the collected contributions, and no more can be added. */
@@ -204,6 +289,7 @@ public final class PluginRuntimeContext implements PluginContext {
     public void revoke() {
         open = false;
         revoked = true;
+        registry.remove(pluginId, this);
         worker.shutdownNow();
         watchdog.shutdownNow();
     }

@@ -80,7 +80,8 @@ public final class ArqueoApplication extends Application {
             // The chain remembers passwords that worked during this session and asks in a dialog.
             PdfPasswordProvider passwords = ChainedPdfPasswordProvider.fromEnvironment(
                     new FxPasswordPrompter(() -> stage, () -> new Messages(language)));
-            composition = new ArqueoComposition(database, passwords, !options.demo());
+            composition = new ArqueoComposition(database, passwords, !options.demo() || options.pluginDev().isPresent(),
+                    options.pluginDev().map(io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.DevPluginFolder::new));
             presenters = Presenters.create(composition, executors.background(), executors.ui());
             PluginThemes.sync(composition.pluginThemes());
             ArqueoComposition started = composition;

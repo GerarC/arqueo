@@ -6,6 +6,8 @@ import io.github.gerarc.arqueo.domain.plugin.spi.PluginCatalogPort;
 import io.github.gerarc.arqueo.domain.plugin.spi.PluginRuntimePort;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.RequiresPermission;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.Dependencies;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.PluginServices;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.Found;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.LoadedPlugin;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PluginLoadResult;
@@ -56,6 +58,7 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
     private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
     /** What was found, by file name (so the plugins keep the folder order). */
     private final SortedMap<String, Found> found = new TreeMap<>();
+    private final PluginServices services = new PluginServices();
     private Map<String, Set<String>> reservedIds = Map.of();
 
     public PluginHostAdapter(Optional<Path> directory) {
@@ -126,7 +129,7 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
             for (Map.Entry<String, Found> entry : List.copyOf(found.entrySet())) {
                 Found plugin = entry.getValue();
                 if (plugin.plugin().info().sha256().equals(sha256) && plugin.plugin().running().isEmpty()) {
-                    LoadedPlugin loaded = new PluginJarLoader(takenIds(), grants, scopedGrants, reservedIds.keySet(), this::settingsOf).load(plugin.jar(), sha256, true);
+                    LoadedPlugin loaded = new PluginJarLoader(takenIds(), grants, scopedGrants, reservedIds.keySet(), this::settingsOf, services).load(plugin.jar(), sha256, true);
                     found.put(entry.getKey(), new Found(plugin.jar(), loaded));
                     logStatus(loaded);
                     started = true;
@@ -149,6 +152,7 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
                     stopped |= plugin.plugin().running().isPresent();
                 }
             }
+            stopped |= stopOrphans();
         }
         if (stopped) {
             changed();
@@ -188,9 +192,10 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
                 found.remove(name);
             }
         }
+        stopOrphans();
         Map<String, String> approved = directory.map(folder -> new ApprovalFile(folder).read()).orElse(Map.of());
-        PluginJarLoader loader = new PluginJarLoader(takenIds(), grants, scopedGrants, reservedIds.keySet(), this::settingsOf);
-        for (Map.Entry<String, Path> jar : new TreeMap<>(jars).entrySet()) {
+        PluginJarLoader loader = new PluginJarLoader(takenIds(), grants, scopedGrants, reservedIds.keySet(), this::settingsOf, services);
+        for (Map.Entry<String, Path> jar : loadOrder(jars)) {
             if (!found.containsKey(jar.getKey())) {
                 String sha256 = hashes.get(jar.getKey());
                 LoadedPlugin loaded = loader.load(jar.getValue(), sha256, approved.containsKey(sha256));
@@ -198,6 +203,51 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
                 logStatus(loaded);
             }
         }
+    }
+
+    /**
+     * The folders in the order to load them: a plugin comes after the ones it names in {@code requires} or
+     * {@code optional}, otherwise by id. A cycle or a missing dependency does not reorder anything: the plugin that
+     * needs a missing one fails when it loads.
+     */
+    private static List<Map.Entry<String, Path>> loadOrder(Map<String, Path> folders) {
+        List<Map.Entry<String, Path>> ordered = new java.util.ArrayList<>();
+        Set<String> visited = new HashSet<>();
+        for (Map.Entry<String, Path> entry : new TreeMap<>(folders).entrySet()) {
+            visit(entry, folders, visited, ordered);
+        }
+        return ordered;
+    }
+
+    private static void visit(Map.Entry<String, Path> entry, Map<String, Path> folders, Set<String> visited,
+            List<Map.Entry<String, Path>> ordered) {
+        if (!visited.add(entry.getKey())) {
+            return;
+        }
+        Dependencies dependencies = PluginJarLoader.dependenciesOf(entry.getValue());
+        Stream.concat(dependencies.required().stream(), dependencies.optional().stream()).sorted()
+                .filter(folders::containsKey)
+                .forEach(id -> visit(Map.entry(id, folders.get(id)), folders, visited, ordered));
+        ordered.add(entry);
+    }
+
+    /** Stops the running plugins whose required plugins are no longer running; true when any stopped. */
+    private boolean stopOrphans() {
+        boolean any = false;
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (Map.Entry<String, Found> entry : List.copyOf(found.entrySet())) {
+                Found plugin = entry.getValue();
+                if (plugin.plugin().running().isPresent() && PluginJarLoader.dependenciesOf(plugin.jar()).required()
+                        .stream().anyMatch(id -> !services.isRunning(id))) {
+                    found.put(entry.getKey(), new Found(plugin.jar(), stopped(plugin.plugin())));
+                    changed = true;
+                    any = true;
+                }
+            }
+        }
+        return any;
     }
 
     /**
