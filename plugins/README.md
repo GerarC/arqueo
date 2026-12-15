@@ -7,11 +7,14 @@ They exist to show how a plugin is written and to be copied.
 | Plugin | What it shows |
 |---|---|
 | [`example`](example) | One of every kind of contribution: a parser for a made-up statement format, a dark theme with its own stylesheet, an action with a default shortcut, and a view that reads the years with data through a port. Every value in it is invented. |
+| [`theme-forest`](theme-forest) | A dark green theme made only of a palette. |
+| [`year-gaps`](year-gaps) | A view that lists, per year and account, how many periods the statements leave uncovered (permission `READ_ACCOUNTS`). |
+| [`copy-date`](copy-date) | An action, `Ctrl+Alt+D`, that copies today's date to the clipboard. |
 
 ## Try it
 
 ```bash
-./gradlew :plugins:example:jar
+./gradlew :plugins:example:jar   # or :plugins:theme-forest:jar, :plugins:year-gaps:jar, :plugins:copy-date:jar
 ```
 
 Copy `plugins/example/build/libs/arqueo-example-plugin.jar` into the `plugins` folder next to the database
