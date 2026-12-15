@@ -64,6 +64,11 @@ public final class ClassificationValidations {
         if (institution.isPresent() && institution.get().length() > ClassificationLimits.MAX_INSTITUTION_LENGTH) {
             throw new InvalidRuleException("institution", "tooLong");
         }
+        checkAmounts(draft);
+        if (draft.dayOfMonth().isPresent() && (draft.dayOfMonth().get() < ClassificationLimits.MIN_DAY_OF_MONTH
+                || draft.dayOfMonth().get() > ClassificationLimits.MAX_DAY_OF_MONTH)) {
+            throw new InvalidRuleException("dayOfMonth", "outOfRange");
+        }
         if (draft.type().isEmpty() && draft.categoryId().isEmpty()) {
             throw new InvalidRuleException("action", "missing");
         }
@@ -71,7 +76,21 @@ public final class ClassificationValidations {
             throw new CategoryNotFoundException(draft.categoryId().get());
         }
         return new ClassificationRuleDraft(draft.matchMode(), pattern, draft.accountKind(), institution,
-                draft.sign(), draft.type(), draft.categoryId(), draft.enabled());
+                draft.sign(), draft.type(), draft.categoryId(), draft.enabled(), draft.minAmount(), draft.maxAmount(),
+                draft.dayOfMonth());
+    }
+
+    private static void checkAmounts(ClassificationRuleDraft draft) {
+        if (draft.minAmount().isPresent() && draft.minAmount().get().signum() < 0) {
+            throw new InvalidRuleException("minAmount", "negative");
+        }
+        if (draft.maxAmount().isPresent() && draft.maxAmount().get().signum() < 0) {
+            throw new InvalidRuleException("maxAmount", "negative");
+        }
+        if (draft.minAmount().isPresent() && draft.maxAmount().isPresent()
+                && draft.minAmount().get().compareTo(draft.maxAmount().get()) > 0) {
+            throw new InvalidRuleException("maxAmount", "belowMin");
+        }
     }
 
     private static boolean hasControlCharacters(String text) {

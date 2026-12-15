@@ -22,5 +22,8 @@ public final class MigrationsConstants {
                     new Migration(7, "tax entry", "db/migration/V0007__tax_entry.sql"),
                     new Migration(8, "default rule types", "db/migration/V0008__default_rule_types.sql"),
                     new Migration(9, "cash withdrawal type", "db/migration/V0009__cash_withdrawal_type.sql"),
-                    new Migration(10, "income certificate", "db/migration/V0010__income_certificate.sql"));
+                    new Migration(10, "income certificate", "db/migration/V0010__income_certificate.sql"),
+                    new Migration(11, "rule amount and day", "db/migration/V0011__rule_amount_and_day.sql"),
+                    new Migration(12, "budget", "db/migration/V0012__budget.sql"),
+                    new Migration(13, "savings period start", "db/migration/V0013__savings_period_start.sql"));
 }

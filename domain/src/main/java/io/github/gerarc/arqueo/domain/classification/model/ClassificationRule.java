@@ -3,6 +3,7 @@ package io.github.gerarc.arqueo.domain.classification.model;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 
+import java.math.BigDecimal;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -22,6 +23,9 @@ import java.util.UUID;
  * @param sign        the direction of the money
  * @param type        the transaction type to assign, when present
  * @param categoryId  the category to assign, when present
+ * @param minAmount   only movements whose absolute amount is at least this, when present
+ * @param maxAmount   only movements whose absolute amount is at most this, when present
+ * @param dayOfMonth  only movements booked on this day of the month (1 to 31), when present
  */
 public record ClassificationRule(
         UUID id,
@@ -34,7 +38,10 @@ public record ClassificationRule(
         Optional<String> institution,
         RuleSign sign,
         Optional<TransactionType> type,
-        Optional<UUID> categoryId) {
+        Optional<UUID> categoryId,
+        Optional<BigDecimal> minAmount,
+        Optional<BigDecimal> maxAmount,
+        Optional<Integer> dayOfMonth) {
 
     public ClassificationRule {
         Objects.requireNonNull(id, "id");
@@ -45,14 +52,25 @@ public record ClassificationRule(
         Objects.requireNonNull(sign, "sign");
         Objects.requireNonNull(type, "type");
         Objects.requireNonNull(categoryId, "categoryId");
+        Objects.requireNonNull(minAmount, "minAmount");
+        Objects.requireNonNull(maxAmount, "maxAmount");
+        Objects.requireNonNull(dayOfMonth, "dayOfMonth");
         if (type.isEmpty() && categoryId.isEmpty()) {
             throw new IllegalArgumentException("a rule assigns a type, a category or both");
         }
     }
 
+    /** A rule without amount or day conditions. */
+    public ClassificationRule(UUID id, int priority, boolean enabled, boolean builtin, MatchMode matchMode,
+            String pattern, Optional<AccountKind> accountKind, Optional<String> institution, RuleSign sign,
+            Optional<TransactionType> type, Optional<UUID> categoryId) {
+        this(id, priority, enabled, builtin, matchMode, pattern, accountKind, institution, sign, type, categoryId,
+                Optional.empty(), Optional.empty(), Optional.empty());
+    }
+
     /** The same rule at another position. */
     public ClassificationRule withPriority(int value) {
         return new ClassificationRule(id, value, enabled, builtin, matchMode, pattern, accountKind, institution,
-                sign, type, categoryId);
+                sign, type, categoryId, minAmount, maxAmount, dayOfMonth);
     }
 }

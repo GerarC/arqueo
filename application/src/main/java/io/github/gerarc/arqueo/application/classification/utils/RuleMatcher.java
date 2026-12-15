@@ -16,9 +16,9 @@ import java.util.regex.PatternSyntaxException;
 /**
  * Decides whether a rule matches a movement. Pure.
  *
- * <p>The description of a movement is its normalised key (upper case, no accents, spaces or punctuation), the same
- * one stored with the movement, so the pattern of a CONTAINS or PREFIX rule is normalised the same way. A REGEX
- * pattern is applied as written, ignoring case, to that key. A regular expression that runs for too long on one
+ * <p>CONTAINS and PREFIX rules look at the normalised key of the movement (upper case, no accents, spaces or
+ * punctuation), so their pattern is normalised the same way. A REGEX pattern is applied as written, ignoring case,
+ * to the description as printed in the statement, so a pattern may contain spaces. A regular expression that runs for too long on one
  * description counts as not matching (the guard against catastrophic backtracking).
  */
 public final class RuleMatcher {
@@ -58,7 +58,7 @@ public final class RuleMatcher {
         return Optional.empty();
     }
 
-    /** Whether the filters and the pattern of the rule accept the movement (the enabled flag is not looked at). */
+    /** Whether the filters, the amount and day conditions and the pattern of the rule accept the movement (the enabled flag is not looked at). */
     public boolean matches(ClassificationCandidate candidate) {
         if (rule.accountKind().isPresent() && rule.accountKind().get() != candidate.accountKind()) {
             return false;
@@ -69,21 +69,35 @@ public final class RuleMatcher {
         if (!rule.sign().accepts(candidate.amount())) {
             return false;
         }
-        return matchesDescription(candidate.descriptionKey());
+        if (!matchesAmount(candidate.amount().abs())) {
+            return false;
+        }
+        if (rule.dayOfMonth().isPresent() && rule.dayOfMonth().get() != candidate.date().getDayOfMonth()) {
+            return false;
+        }
+        return matchesDescription(candidate);
     }
 
-    private boolean matchesDescription(String descriptionKey) {
+    /** Both bounds are inclusive and compare the absolute amount. */
+    private boolean matchesAmount(java.math.BigDecimal absolute) {
+        boolean aboveMin = rule.minAmount().map(min -> absolute.compareTo(min) >= 0).orElse(true);
+        boolean belowMax = rule.maxAmount().map(max -> absolute.compareTo(max) <= 0).orElse(true);
+        return aboveMin && belowMax;
+    }
+
+    private boolean matchesDescription(ClassificationCandidate candidate) {
+        String descriptionKey = candidate.descriptionKey();
         return switch (rule.matchMode()) {
             case CONTAINS -> !normalisedPattern.isEmpty() && descriptionKey.contains(normalisedPattern);
             case PREFIX -> !normalisedPattern.isEmpty() && descriptionKey.startsWith(normalisedPattern);
-            case REGEX -> regex != null && regexFinds(descriptionKey);
+            case REGEX -> regex != null && regexFinds(candidate.description());
         };
     }
 
-    private boolean regexFinds(String descriptionKey) {
-        String text = descriptionKey.length() > ClassificationLimits.MAX_MATCHED_TEXT_LENGTH
-                ? descriptionKey.substring(0, ClassificationLimits.MAX_MATCHED_TEXT_LENGTH)
-                : descriptionKey;
+    private boolean regexFinds(String description) {
+        String text = description.length() > ClassificationLimits.MAX_MATCHED_TEXT_LENGTH
+                ? description.substring(0, ClassificationLimits.MAX_MATCHED_TEXT_LENGTH)
+                : description;
         try {
             return regex.matcher(new TimeLimited(text, System.nanoTime() + ClassificationLimits.REGEX_BUDGET_NANOS))
                     .find();

@@ -54,6 +54,7 @@ final class RulesTab {
                 .column(m.get("classification.column.sign"), RuleVm::signText)
                 .column(m.get("classification.column.type"), RuleVm::typeText)
                 .column(m.get("classification.column.category"), RuleVm::categoryText)
+                .column(m.get("classification.column.conditions"), RuleVm::conditionsText)
                 .nodeColumn(m.get("classification.column.enabled"), this::enabledBox, null)
                 .placeholder(m.get("classification.rules.empty"), m.get("classification.rules.hint"));
     }
@@ -120,7 +121,8 @@ final class RulesTab {
 
     private static ClassificationRuleDraft draftOf(ClassificationRule rule, boolean enabled) {
         return new ClassificationRuleDraft(rule.matchMode(), rule.pattern(), rule.accountKind(), rule.institution(),
-                rule.sign(), rule.type(), rule.categoryId(), enabled);
+                rule.sign(), rule.type(), rule.categoryId(), enabled, rule.minAmount(), rule.maxAmount(),
+                rule.dayOfMonth());
     }
 
     private void addRule() {

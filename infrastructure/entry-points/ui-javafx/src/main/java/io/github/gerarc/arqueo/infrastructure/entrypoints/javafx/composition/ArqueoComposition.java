@@ -18,6 +18,11 @@ import io.github.gerarc.arqueo.application.movement.usecase.GetBalanceHistoryUse
 import io.github.gerarc.arqueo.application.movement.usecase.GetMovementDetailUseCase;
 import io.github.gerarc.arqueo.application.movement.usecase.ListAllMovementsUseCase;
 import io.github.gerarc.arqueo.application.movement.usecase.QueryMovementsUseCase;
+import io.github.gerarc.arqueo.application.planning.usecase.DeleteBudgetUseCase;
+import io.github.gerarc.arqueo.application.planning.usecase.GetFlowDiagramUseCase;
+import io.github.gerarc.arqueo.application.planning.usecase.GetPeriodComparisonUseCase;
+import io.github.gerarc.arqueo.application.planning.usecase.ListBudgetProgressUseCase;
+import io.github.gerarc.arqueo.application.planning.usecase.SaveBudgetUseCase;
 import io.github.gerarc.arqueo.application.profile.usecase.GetFinancialProfileUseCase;
 import io.github.gerarc.arqueo.application.statement.utils.StatementParserRegistry;
 import io.github.gerarc.arqueo.application.tax.usecase.*;
@@ -42,6 +47,11 @@ import io.github.gerarc.arqueo.domain.movement.api.GetBalanceHistoryServicePort;
 import io.github.gerarc.arqueo.domain.movement.api.GetMovementDetailServicePort;
 import io.github.gerarc.arqueo.domain.movement.api.ListAllMovementsServicePort;
 import io.github.gerarc.arqueo.domain.movement.api.QueryMovementsServicePort;
+import io.github.gerarc.arqueo.domain.planning.api.DeleteBudgetServicePort;
+import io.github.gerarc.arqueo.domain.planning.api.GetFlowDiagramServicePort;
+import io.github.gerarc.arqueo.domain.planning.api.GetPeriodComparisonServicePort;
+import io.github.gerarc.arqueo.domain.planning.api.ListBudgetProgressServicePort;
+import io.github.gerarc.arqueo.domain.planning.api.SaveBudgetServicePort;
 import io.github.gerarc.arqueo.domain.profile.api.GetFinancialProfileServicePort;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
 import io.github.gerarc.arqueo.domain.tax.api.*;
@@ -59,6 +69,8 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.audit.adapte
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.certificate.adapter.IncomeCertificateCommandAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.certificate.adapter.IncomeCertificateQueryAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.adapter.*;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.planning.adapter.BudgetCommandAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.planning.adapter.BudgetQueryAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.adapter.DocumentCommandAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.adapter.DocumentQueryAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.adapter.MovementQueryAdapter;
@@ -103,6 +115,11 @@ public final class ArqueoComposition {
     private final GetAuditReportServicePort auditReport;
     private final GetBehaviourReportServicePort behaviourReport;
     private final GetFinancialProfileServicePort financialProfile;
+    private final GetPeriodComparisonServicePort periodComparison;
+    private final GetFlowDiagramServicePort flowDiagram;
+    private final ListBudgetProgressServicePort budgetProgress;
+    private final SaveBudgetServicePort saveBudget;
+    private final DeleteBudgetServicePort deleteBudget;
     private final GetRecurringReportServicePort recurringReport;
     private final GetMovementDetailServicePort movementDetail;
     private final ListAllMovementsServicePort listAllMovements;
@@ -203,6 +220,13 @@ public final class ArqueoComposition {
         this.summaryReport = new GetSummaryReportUseCase(analyticsQueries);
         this.behaviourReport = new GetBehaviourReportUseCase(analyticsQueries);
         this.financialProfile = new GetFinancialProfileUseCase(analyticsQueries, statementQueries);
+        this.periodComparison = new GetPeriodComparisonUseCase(analyticsQueries);
+        this.flowDiagram = new GetFlowDiagramUseCase(analyticsQueries);
+        BudgetQueryAdapter budgetQueries = new BudgetQueryAdapter(database);
+        BudgetCommandAdapter budgetCommands = new BudgetCommandAdapter(database);
+        this.budgetProgress = new ListBudgetProgressUseCase(budgetQueries, analyticsQueries);
+        this.saveBudget = new SaveBudgetUseCase(budgetCommands, categoryQueries, ClockPort.system());
+        this.deleteBudget = new DeleteBudgetUseCase(budgetCommands, ClockPort.system());
         this.recurringReport = new GetRecurringReportUseCase(analyticsQueries, statementQueries);
         this.movementDetail = new GetMovementDetailUseCase(movementQueries, analyticsQueries);
         this.listAllMovements = new ListAllMovementsUseCase(movementQueries);
@@ -363,6 +387,26 @@ public final class ArqueoComposition {
 
     public GetFinancialProfileServicePort financialProfile() {
         return financialProfile;
+    }
+
+    public GetPeriodComparisonServicePort periodComparison() {
+        return periodComparison;
+    }
+
+    public GetFlowDiagramServicePort flowDiagram() {
+        return flowDiagram;
+    }
+
+    public ListBudgetProgressServicePort budgetProgress() {
+        return budgetProgress;
+    }
+
+    public SaveBudgetServicePort saveBudget() {
+        return saveBudget;
+    }
+
+    public DeleteBudgetServicePort deleteBudget() {
+        return deleteBudget;
     }
 
     public GetAuditReportServicePort auditReport() {

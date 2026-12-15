@@ -76,7 +76,7 @@ public final class BancolombiaSavingsParser implements StatementParser {
         String sha = document.sha256();
         List<NumberedLine> lines = DocumentLines.of(document);
 
-        StatementPeriod period = readPeriod(lines);
+        StatementPeriod printedPeriod = readPeriod(lines);
         Account account = readAccount(lines);
         SourcedMoney opening = requiredFigure(lines, sha, OPENING_BALANCE_LABEL, true);
         SourcedMoney credits = requiredFigure(lines, sha, TOTAL_CREDITS_LABEL, true);
@@ -85,9 +85,10 @@ public final class BancolombiaSavingsParser implements StatementParser {
         Optional<SourcedMoney> interestPaid = figure(lines, sha, INTEREST_PAID_LABEL, false);
         Optional<SourcedMoney> withholding = figure(lines, sha, WITHHOLDING_LABEL, false);
 
-        List<Transaction> transactions = readTransactions(document, period);
+        List<Transaction> transactions = readTransactions(document, printedPeriod);
         reconcile(opening, credits, debits, closing, transactions);
 
+        StatementPeriod period = listedDays(printedPeriod, transactions);
         return new AccountStatement(sha, account, period, opening, closing, transactions,
                 new AccountStatementSummary(credits, debits, interestPaid, withholding,
                         Optional.empty(), Optional.empty()),
@@ -111,6 +112,22 @@ public final class BancolombiaSavingsParser implements StatementParser {
             }
         }
         throw new StatementParseException("periodNotFound", 0, 0);
+    }
+
+    /**
+     * The quarterly statements print the closing date of the previous one as "from" (the day of the opening balance,
+     * whose movements belong to the previous statement). The period of a statement is the days it lists, so a "from"
+     * that is the last day of a month moves to the next day (the first of a month is kept), but never past the first
+     * movement the statement does list. Dates of the rows are still placed against the printed period.
+     */
+    private static StatementPeriod listedDays(StatementPeriod printed, List<Transaction> transactions) {
+        LocalDate from = printed.from().plusDays(1).getDayOfMonth() == 1 ? printed.from().plusDays(1) : printed.from();
+        for (Transaction transaction : transactions) {
+            if (transaction.date().isBefore(from)) {
+                from = transaction.date();
+            }
+        }
+        return new StatementPeriod(from.isAfter(printed.to()) ? printed.to() : from, printed.to());
     }
 
     private static Account readAccount(List<NumberedLine> lines) {

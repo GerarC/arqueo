@@ -3,6 +3,7 @@ package io.github.gerarc.arqueo.domain.classification.model;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 
+import java.math.BigDecimal;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -18,6 +19,9 @@ import java.util.UUID;
  * @param type        the transaction type to assign, when present
  * @param categoryId  the category to assign, when present
  * @param enabled     whether the rule is tried
+ * @param minAmount   only movements whose absolute amount is at least this, when present
+ * @param maxAmount   only movements whose absolute amount is at most this, when present
+ * @param dayOfMonth  only movements booked on this day of the month (1 to 31), when present
  */
 public record ClassificationRuleDraft(
         MatchMode matchMode,
@@ -27,7 +31,10 @@ public record ClassificationRuleDraft(
         RuleSign sign,
         Optional<TransactionType> type,
         Optional<UUID> categoryId,
-        boolean enabled) {
+        boolean enabled,
+        Optional<BigDecimal> minAmount,
+        Optional<BigDecimal> maxAmount,
+        Optional<Integer> dayOfMonth) {
 
     public ClassificationRuleDraft {
         Objects.requireNonNull(matchMode, "matchMode");
@@ -37,5 +44,16 @@ public record ClassificationRuleDraft(
         Objects.requireNonNull(sign, "sign");
         Objects.requireNonNull(type, "type");
         Objects.requireNonNull(categoryId, "categoryId");
+        Objects.requireNonNull(minAmount, "minAmount");
+        Objects.requireNonNull(maxAmount, "maxAmount");
+        Objects.requireNonNull(dayOfMonth, "dayOfMonth");
+    }
+
+    /** A draft without amount or day conditions. */
+    public ClassificationRuleDraft(MatchMode matchMode, String pattern, Optional<AccountKind> accountKind,
+            Optional<String> institution, RuleSign sign, Optional<TransactionType> type,
+            Optional<UUID> categoryId, boolean enabled) {
+        this(matchMode, pattern, accountKind, institution, sign, type, categoryId, enabled, Optional.empty(),
+                Optional.empty(), Optional.empty());
     }
 }

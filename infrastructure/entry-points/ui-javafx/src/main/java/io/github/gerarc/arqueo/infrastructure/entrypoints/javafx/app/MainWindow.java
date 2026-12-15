@@ -58,14 +58,23 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.mapp
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.AccountNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.InstitutionNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.NavNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.RangeKind;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.YearNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.SelectionState;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavigationVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.controller.YearOverviewController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.mapper.YearOverviewMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.controller.PrivacyController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller.BudgetsTab;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller.ComparisonTab;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller.FlowTab;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller.PlanningController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.mapper.BudgetsMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.mapper.ComparisonMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.mapper.FlowMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.controller.ProfileController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.mapper.ProfileMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.MoneyFormat;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.controller.RecurringController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.mapper.RecurringMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.controller.SettingsController;
@@ -158,6 +167,7 @@ final class MainWindow {
     private final BehaviourController behaviourView;
     private final RecurringController recurringView;
     private final ProfileController profileView;
+    private final PlanningController planningView;
     /** Holds the health pill; a tone change builds a new badge instead of restyling the old one. */
     private final StackPane healthPill = new StackPane();
     private final PrivacyController privacy;
@@ -224,6 +234,14 @@ final class MainWindow {
         recurringView = new RecurringController(messages, formats, new RecurringMapper(messages, formats),
                 presenters.recurring());
         profileView = new ProfileController(messages, formats, new ProfileMapper(messages), presenters.profile());
+        planningView = new PlanningController(java.util.List.of(
+                new ComparisonTab(messages, formats, new ComparisonMapper(messages, formats),
+                        presenters.planningComparison()),
+                new BudgetsTab(messages, formats, new BudgetsMapper(messages, formats.formatLocale()),
+                        presenters.budgetProgress(), presenters.saveBudget(), presenters.deleteBudget(),
+                        this::ownerWindow),
+                new FlowTab(messages, new MoneyFormat(formats), new FlowMapper(messages, new MoneyFormat(formats)),
+                        presenters.flowDiagram())));
         showHealth(messages.get("health.checking"), Tone.NEUTRAL);
         auditViews = new AuditViewsController(messages, new AuditMapper(messages, formats, labels, this::accountLabel),
                 presenters.audit(), transfersWindow::open, this::healthChanged);
@@ -300,6 +318,7 @@ final class MainWindow {
         behaviourView.start();
         recurringView.start();
         profileView.start();
+        planningView.start();
         importBar.start(new ImportResultMapper(messages, formats, labels, codes), this::importFinished);
         // The views obey the global filter: they get its current state now and every later change.
         applyFilter();
@@ -422,6 +441,7 @@ final class MainWindow {
             case BEHAVIOUR -> behaviourView.load(currency, range, accounts);
             case RECURRING -> recurringView.load(currency, range, accounts);
             case PROFILE -> profileView.load(currency, range, accounts);
+            case PLANNING -> planningView.load(currency, range, accounts);
             default -> { }
         }
     }
@@ -433,6 +453,7 @@ final class MainWindow {
             case BEHAVIOUR -> behaviourView.root();
             case RECURRING -> recurringView.root();
             case PROFILE -> profileView.root();
+            case PLANNING -> planningView.root();
             case DOCUMENTS -> auditViews.documentsRoot();
             case RECONCILIATION -> auditViews.reconciliationRoot();
             case AUDIT -> auditViews.auditRoot();
@@ -507,6 +528,7 @@ final class MainWindow {
         boolean restored = node.equals(restoreTarget);
         restoreTarget = null;
         boolean reload = !sameAsShown && !restored;
+        widenRangeToInclude(node.year());
         scope.show(node);
         switch (node) {
             case YearNode year -> {
@@ -534,6 +556,18 @@ final class MainWindow {
             }
         }
         scope.mayHaveChanged();
+    }
+
+    /**
+     * The default range is the current year to date, which hides every earlier year the user picks in the tree. When
+     * the year has no day inside the active range the range is opened to all dates instead of showing an empty table.
+     */
+    private void widenRangeToInclude(int year) {
+        DateRange range = filter.toDateRange();
+        boolean outside = range.to().getYear() < year || range.from().getYear() > year;
+        if (outside) {
+            filter.select(RangeKind.ALL);
+        }
     }
 
     /** Called with every new navigation: keeps the account choices of the table of the shown year in step. */
