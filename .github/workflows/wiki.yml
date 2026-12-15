@@ -23,6 +23,8 @@ permissions:
 jobs:
   publish:
     name: Publish documentation to the wiki
+    # A manual run from another branch must not overwrite the wiki either: only main publishes.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

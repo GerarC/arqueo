@@ -26,5 +26,8 @@ include(
     "libs:plugin-api",
     "libs:plugin-api-ui",
     "plugins:example",
+    "plugins:theme-forest",
+    "plugins:year-gaps",
+    "plugins:copy-date",
     "tools:fixtures",
 )
