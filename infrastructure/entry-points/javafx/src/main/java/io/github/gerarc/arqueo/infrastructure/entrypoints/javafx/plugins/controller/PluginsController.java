@@ -100,6 +100,9 @@ public final class PluginsController {
             top.getChildren().add(approve);
         }
         if (plugin.approved()) {
+            Button undo = new Button(messages.get("settings.plugins.undo"));
+            undo.setOnAction(event -> confirmUndo(plugin));
+            top.getChildren().add(undo);
             Button revoke = new Button(messages.get("settings.plugins.revoke"));
             revoke.setOnAction(event -> presenters.approval().set(plugin.sha256(), false, this::refresh,
                     this::showError));
@@ -115,6 +118,25 @@ public final class PluginsController {
             box.getChildren().add(wrapped(plugin.reasonText()));
         }
         return box;
+    }
+
+    private void confirmUndo(PluginVm plugin) {
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                messages.get("settings.plugins.undo.confirm", plugin.title()), ButtonType.OK, ButtonType.CANCEL);
+        confirm.initOwner(owner.get());
+        confirm.setHeaderText(null);
+        DialogFrame.undecorate(confirm);
+        if (confirm.showAndWait().filter(button -> button == ButtonType.OK).isEmpty()) {
+            return;
+        }
+        presenters.undo().undo(plugin.fileName(), result -> {
+            Alert done = new Alert(Alert.AlertType.INFORMATION, messages.get("settings.plugins.undo.done",
+                    result.undone(), result.conflicts().size()), ButtonType.OK);
+            done.initOwner(owner.get());
+            done.setHeaderText(null);
+            DialogFrame.undecorate(done);
+            done.showAndWait();
+        }, this::showError);
     }
 
     private void confirmApprove(PluginVm plugin) {
