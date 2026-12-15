@@ -3,7 +3,6 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.
 import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionException;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.model.Reason;
-import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.utils.Sha256;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.utils.WordCollector;
@@ -22,24 +21,29 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extra
 /**
  * Extracts words with coordinates using Apache PDFBox.
  *
- * <p>A file is first opened without a password; if it is protected, the passwords supplied by the
- * {@link PdfPasswordProvider} are tried, then the user is asked (ADR 0011).
+ * <p>Each call opens the file once, with the password it is given or without one. Which passwords to try is decided by
+ * the caller; the password is wiped as soon as it was used and never logged.
  */
 public final class PdfBoxTextExtractor implements PdfTextExtractor {
 
     private final System.Logger log = System.getLogger(PdfBoxTextExtractor.class.getName());
 
     @Override
-    public ExtractedDocument extract(Path file, PdfPasswordProvider passwords) {
+    public ExtractedDocument extract(Path file, Optional<char[]> password) {
         try {
-            return extractDocument(file, passwords);
+            return extractDocument(file, password);
         } catch (PdfExtractionException e) {
-            log.log(System.Logger.Level.WARNING, "PDF extraction failed: {0}", e.reason());
+            // A missing or wrong password is an expected step while the caller tries its passwords.
+            boolean passwordStep = e.reason() == Reason.PASSWORD_REQUIRED || e.reason() == Reason.WRONG_PASSWORD;
+            log.log(passwordStep ? System.Logger.Level.DEBUG : System.Logger.Level.WARNING,
+                    "PDF extraction failed: {0}", e.reason());
             throw e;
+        } finally {
+            password.ifPresent(chars -> Arrays.fill(chars, '\0'));
         }
     }
 
-    private ExtractedDocument extractDocument(Path file, PdfPasswordProvider passwords) {
+    private ExtractedDocument extractDocument(Path file, Optional<char[]> password) {
         String sha256;
         try {
             sha256 = Sha256.of(file);
@@ -48,7 +52,7 @@ public final class PdfBoxTextExtractor implements PdfTextExtractor {
         }
         String sha8 = sha256.substring(0, 8);
         long started = System.nanoTime();
-        try (PDDocument document = open(file, sha8, passwords)) {
+        try (PDDocument document = open(file, sha8, password)) {
             if (!document.getCurrentAccessPermission().canExtractContent()) {
                 log.log(System.Logger.Level.WARNING, "PDF {0} does not allow its content to be extracted", sha8);
                 throw new PdfExtractionException(Reason.EXTRACTION_NOT_PERMITTED, params(file));
@@ -65,58 +69,21 @@ public final class PdfBoxTextExtractor implements PdfTextExtractor {
         }
     }
 
-    private PDDocument open(Path file, String sha8, PdfPasswordProvider passwords) {
+    private PDDocument open(Path file, String sha8, Optional<char[]> password) {
         try {
-            return Loader.loadPDF(file.toFile());
+            if (password.isEmpty()) {
+                return Loader.loadPDF(file.toFile());
+            }
+            // PDFBox only accepts a String: this is the one place the password leaves its char[] form.
+            PDDocument document = Loader.loadPDF(file.toFile(), new String(password.get()));
+            log.log(System.Logger.Level.DEBUG, "PDF {0} opened with a password", sha8);
+            return document;
         } catch (InvalidPasswordException _) {
             log.log(System.Logger.Level.DEBUG, "PDF {0} is password protected", sha8);
+            throw new PdfExtractionException(password.isEmpty() ? Reason.PASSWORD_REQUIRED : Reason.WRONG_PASSWORD,
+                    params(file));
         } catch (IOException e) {
             throw new PdfExtractionException(Reason.UNREADABLE_PDF, params(file), e);
-        }
-
-        int attempts = 0;
-        for (char[] candidate : passwords.candidates()) {
-            attempts++;
-            Optional<PDDocument> opened = tryOpen(file, candidate, passwords);
-            if (opened.isPresent()) {
-                log.log(System.Logger.Level.DEBUG, "PDF {0} opened with a known password (attempt {1})", sha8, attempts);
-                return opened.get();
-            }
-        }
-        int knownTried = attempts;
-        int typed = 0;
-        while (true) {
-            Optional<char[]> asked = passwords.ask(file);
-            if (asked.isEmpty()) {
-                log.log(System.Logger.Level.WARNING,
-                        "PDF {0} not opened: {1} known passwords failed and the user typed {2}", sha8, knownTried,
-                        typed == 0 ? "none" : typed + " that failed");
-                throw new PdfExtractionException(
-                        attempts > 0 ? Reason.WRONG_PASSWORD : Reason.PASSWORD_REQUIRED, params(file));
-            }
-            attempts++;
-            typed++;
-            Optional<PDDocument> opened = tryOpen(file, asked.get(), passwords);
-            if (opened.isPresent()) {
-                log.log(System.Logger.Level.INFO, "PDF {0} opened with the password the user typed (attempt {1})",
-                        sha8, typed);
-                return opened.get();
-            }
-        }
-    }
-
-    private static Optional<PDDocument> tryOpen(Path file, char[] password, PdfPasswordProvider passwords) {
-        try {
-            // PDFBox only accepts a String: this is the one place the password leaves its char[] form.
-            PDDocument document = Loader.loadPDF(file.toFile(), new String(password));
-            passwords.accepted(password);
-            return Optional.of(document);
-        } catch (InvalidPasswordException _) {
-            return Optional.empty();
-        } catch (IOException ioException) {
-            throw new PdfExtractionException(Reason.UNREADABLE_PDF, params(file), ioException);
-        } finally {
-            Arrays.fill(password, '\0');
         }
     }
 

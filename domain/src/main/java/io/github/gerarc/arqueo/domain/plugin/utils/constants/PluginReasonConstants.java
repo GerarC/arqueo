@@ -15,6 +15,12 @@ public final class PluginReasonConstants {
     /** An id the plugin contributes is already in use. */
     public static final String ID_CONFLICT = "plugin.idConflict";
 
+    /** It contributes a kind of extension this version of the application has no place for. */
+    public static final String UNKNOWN_CONTRIBUTION = "plugin.unknownContribution";
+
+    /** It contributes something that needs a permission it did not declare. */
+    public static final String MISSING_PERMISSION = "plugin.missingPermission";
+
     /** The plugin contributes nothing. */
     public static final String NO_CONTRIBUTIONS = "plugin.noContributions";
 

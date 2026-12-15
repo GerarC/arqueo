@@ -15,12 +15,13 @@ import static io.github.gerarc.arqueo.domain.account.utils.constants.AccountCons
  * @param kind        the kind of product
  * @param last4       the last digits of the account number (up to four), for display
  * @param numberHash  lowercase hex SHA-256 of {@code institutionCode:fullNumber}; distinguishes accounts
- *                    that end in the same digits (see ADR 0015 for its limits)
+ *                    that end in the same digits; an account number is short, so the hash can be
+ *                    reversed by brute force and is not a secret
  */
 public record Account(Institution institution, AccountKind kind, String last4, String numberHash) {
 
     /**
-     * Builds the identity of an account from its full number, which is hashed and never kept (ADR 0015).
+     * Builds the identity of an account from its full number, which is hashed and never kept.
      *
      * @param fullNumber the complete account number as printed in the document
      */
@@ -35,7 +36,7 @@ public record Account(Institution institution, AccountKind kind, String last4, S
 
     /**
      * Builds the identity of an account whose statements print no full number, such as a credit card that only
-     * shows its last four digits (ADR 0024): institution, kind and those digits identify it.
+     * shows its last four digits: institution, kind and those digits identify it.
      *
      * @param last4 the last four digits of the physical card
      */

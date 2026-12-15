@@ -4,14 +4,18 @@ import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionExceptio
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 
 import java.nio.file.Path;
+import java.util.Optional;
 
 /** Extracts the words of a PDF together with their coordinates. */
 public interface PdfTextExtractor {
 
     /**
-     * Reads the file. Protected files are opened with the passwords the provider supplies.
+     * Reads the file once. Which passwords to try, and in what order, is decided by the caller.
      *
-     * @throws PdfExtractionException if the file cannot be opened or read
+     * @param password the password to open a protected file with, wiped after this call; empty to open it without one
+     * @throws PdfExtractionException if the file cannot be opened or read: {@code PASSWORD_REQUIRED} when it is
+     *                                protected and no password was given, {@code WRONG_PASSWORD} when the given one
+     *                                does not open it
      */
-    ExtractedDocument extract(Path file, PdfPasswordProvider passwords);
+    ExtractedDocument extract(Path file, Optional<char[]> password);
 }

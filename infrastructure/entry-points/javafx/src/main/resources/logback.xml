@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Logging backend of the application (ADR 0028). The code logs through System.Logger; only this module knows logback.
+<!-- Logging backend of the application. The code logs through System.Logger; only this module knows logback.
      arqueo.log.dir is set by ArqueoLauncher before the first logger exists; ARQUEO_LOG_LEVEL (DEBUG, INFO, WARN) overrides the level.
      Log lines never carry amounts, descriptions, names, file paths or the PDF password. -->
 <!-- Line format: date time, level, [thread], class name (no package, padded so the columns line up) : message. -->

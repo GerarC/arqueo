@@ -19,7 +19,7 @@ import java.util.Optional;
 
 /**
  * Builds the detail of one movement: every line of every live statement that lists it (they come ordered as the
- * primary source is chosen, ADR 0018) plus its type and how the analytics count it.
+ * primary source is chosen) plus its type and how the analytics count it.
  */
 public final class GetMovementDetailUseCase implements GetMovementDetailServicePort {
 

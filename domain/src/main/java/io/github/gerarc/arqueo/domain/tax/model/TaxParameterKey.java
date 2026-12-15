@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.domain.tax.model;
 
 /**
- * The numeric values a taxable year's parameters file can hold (ADR 0009). Amounts are in UVT unless the name
+ * The numeric values a taxable year's parameters file can hold. Amounts are in UVT unless the name
  * says percent. Nothing here carries a value: values live in the per-year file, never in code.
  */
 public enum TaxParameterKey {

@@ -5,7 +5,7 @@ it cannot.
 
 ## What the approval protects
 
-- **Nothing runs until you approve.** At start Arqueo only reads the manifest of each JAR. No class of the plugin is
+- **Nothing runs until you approve.** When it looks at the folder Arqueo only reads the manifest of each JAR. No class of the plugin is
   loaded until you approved that file.
 - **The approval is bound to the exact file.** It stores the SHA-256 of the JAR. Replace the file, rebuild it or
   change a byte and the plugin is *Pending approval* again.
@@ -44,6 +44,10 @@ an executable.
 The approvals are in `approved-plugins.txt` in the plugins folder (a hash and a file name per line). The file is
 local, never part of the database, and never shared. Deleting a line revokes the plugin; so does the **Revoke**
 button in Settings.
+
+The settings a plugin keeps are in `plugins/settings`, one properties file per plugin, also local and outside the
+database. The contract gives each plugin only its own file. A plugin's code runs with the permissions of Arqueo,
+though, so this keeps honest plugins apart; it is not a barrier against a malicious one.
 
 ## The future web version
 

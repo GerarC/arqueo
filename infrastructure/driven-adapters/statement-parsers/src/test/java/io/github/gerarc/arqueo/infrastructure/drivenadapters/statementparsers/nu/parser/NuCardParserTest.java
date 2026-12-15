@@ -242,7 +242,7 @@ class NuCardParserTest {
         assertThat(parser.supports(withoutFooter)).isFalse();
     }
 
-    // ------------------------------------------------------------------ reconciliation failures (ADR 0024)
+    // ------------------------------------------------------------------ reconciliation failures
 
     @Test
     void failsWhenAPurchaseTotalIsNotItsValueOfTheMonthPlusItsInterest() {

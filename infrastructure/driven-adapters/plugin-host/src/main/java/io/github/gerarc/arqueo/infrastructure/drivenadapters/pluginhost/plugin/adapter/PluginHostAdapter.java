@@ -1,81 +1,101 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter;
 
 import io.github.gerarc.arqueo.domain.plugin.model.PluginInfo;
-import io.github.gerarc.arqueo.domain.plugin.model.PluginPermission;
+import io.github.gerarc.arqueo.domain.plugin.model.PluginStatus;
 import io.github.gerarc.arqueo.domain.plugin.spi.PluginCatalogPort;
+import io.github.gerarc.arqueo.domain.plugin.spi.PluginRuntimePort;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.RequiresPermission;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.Found;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.LoadedPlugin;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PluginLoadResult;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PortGrant;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.ApprovalFile;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.ContractPorts;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.FileHashes;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.PluginJarLoader;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.PluginSettingsFile;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginSettings;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedMap;
+import java.util.TreeMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Stream;
 
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.JAR_SUFFIX;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.SETTINGS_FOLDER;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.SETTINGS_SUFFIX;
 
 /**
- * Reads the plugins folder. With no folder (demo mode, tests) there are no plugins and nothing external can run.
- * The folder is looked at once, by {@link #load}; {@link #plugins} reports that result with the approvals as they are
- * now. The ports plugins may receive are registered with {@link #offer} and are looked up when a plugin asks, so they
- * can be added after the plugins were loaded.
+ * Reads the plugins folder and runs the approved plugins. With no folder (demo mode, tests) there are no plugins and
+ * nothing external can run. {@link #load} looks at the folder the first time; after that plugins are started and
+ * stopped one by one ({@link #activate}, {@link #deactivate}) and the folder can be looked at again ({@link #rescan}),
+ * all without a restart. After every change the listeners are told, so the application can take the contributions in
+ * use again from {@link #contributions}. The ports plugins may receive are registered with {@link #offer} and are
+ * looked up when a plugin asks, so they can be added after the plugins were loaded.
  */
-public final class PluginHostAdapter implements PluginCatalogPort {
+public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntimePort {
 
     private final System.Logger log = System.getLogger(PluginHostAdapter.class.getName());
 
     private final Optional<Path> directory;
     private final Map<Class<?>, PortGrant> grants = new HashMap<>();
-    private List<PluginInfo> found = List.of();
+    private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
+    /** What was found, by file name (so the plugins keep the folder order). */
+    private final SortedMap<String, Found> found = new TreeMap<>();
+    private Map<String, Set<String>> reservedIds = Map.of();
 
     public PluginHostAdapter(Optional<Path> directory) {
         this.directory = directory;
     }
 
-    /** Offers a port to the plugins that declare the permission. */
-    public synchronized <T> void offer(Class<T> type, PluginPermission permission, T port) {
-        grants.put(type, new PortGrant(permission, port));
+    /**
+     * Offers a port to the plugins that declare its permission. The port of the contract it serves, and the permission
+     * that port needs, are read from the port itself.
+     *
+     * @throws IllegalArgumentException when the object serves no port of the contract, or more than one
+     */
+    public synchronized void offer(Object port) {
+        Class<?> type = ContractPorts.portOf(port);
+        RequiresPermission required = type.getAnnotation(RequiresPermission.class);
+        grants.put(type, new PortGrant(required.value(), port));
+    }
+
+    /** Called after plugins were started or stopped, on the thread that changed them. */
+    public void addListener(Runnable listener) {
+        listeners.add(Objects.requireNonNull(listener, "listener"));
     }
 
     /**
-     * Looks at the plugins folder once and loads the approved, compatible plugins.
+     * Looks at the plugins folder for the first time and loads the approved, compatible plugins.
      *
-     * @param reservedIds ids a plugin may not use, per kind of contribution (for example the built-in parsers)
+     * @param reservedIds ids a plugin may not use, per kind of contribution (for example the built-in parsers); its
+     *                    keys are the kinds the application has a place for, any other kind makes a plugin fail
      */
-    public synchronized PluginLoadResult load(Map<String, Set<String>> reservedIds) {
-        if (directory.isEmpty() || !Files.isDirectory(directory.get())) {
-            found = List.of();
-            return PluginLoadResult.empty();
+    public PluginLoadResult load(Map<String, Set<String>> reservedIds) {
+        synchronized (this) {
+            this.reservedIds = Map.copyOf(reservedIds);
+            scan();
         }
-        Map<String, String> approved = new ApprovalFile(directory.get()).read();
-        PluginJarLoader loader = new PluginJarLoader(reservedIds, grants);
-        List<Contribution> contributions = new ArrayList<>();
-        List<PluginInfo> infos = new ArrayList<>();
-        for (Path jar : jars(directory.get())) {
-            try {
-                String sha256 = FileHashes.sha256(jar);
-                LoadedPlugin plugin = loader.load(jar, sha256, approved.containsKey(sha256));
-                contributions.addAll(plugin.contributions());
-                infos.add(plugin.info());
-                log.log(System.Logger.Level.INFO, "Plugin {0}: {1}", plugin.info().fileName(), plugin.info().status());
-            } catch (IOException e) {
-                log.log(System.Logger.Level.WARNING, "Plugin {0} could not be read", jar.getFileName());
-            }
-        }
-        found = List.copyOf(infos);
-        return new PluginLoadResult(contributions, infos);
+        changed();
+        return new PluginLoadResult(contributions(), plugins());
+    }
+
+    /** What the running plugins contribute now, in plugin file order. */
+    public synchronized List<Contribution> contributions() {
+        return found.values().stream().flatMap(entry -> entry.plugin().contributions().stream()).toList();
     }
 
     @Override
@@ -84,7 +104,134 @@ public final class PluginHostAdapter implements PluginCatalogPort {
             return List.of();
         }
         Map<String, String> approved = new ApprovalFile(directory.get()).read();
-        return found.stream().map(info -> info.withApproved(approved.containsKey(info.sha256()))).toList();
+        return found.values().stream()
+                .map(entry -> entry.plugin().info().withApproved(approved.containsKey(entry.plugin().info().sha256())))
+                .toList();
+    }
+
+    @Override
+    public void activate(String sha256) {
+        boolean started = false;
+        synchronized (this) {
+            for (Map.Entry<String, Found> entry : List.copyOf(found.entrySet())) {
+                Found plugin = entry.getValue();
+                if (plugin.plugin().info().sha256().equals(sha256) && plugin.plugin().running().isEmpty()) {
+                    LoadedPlugin loaded = new PluginJarLoader(takenIds(), grants, reservedIds.keySet(), this::settingsOf).load(plugin.jar(), sha256, true);
+                    found.put(entry.getKey(), new Found(plugin.jar(), loaded));
+                    logStatus(loaded);
+                    started = true;
+                }
+            }
+        }
+        if (started) {
+            changed();
+        }
+    }
+
+    @Override
+    public void deactivate(String sha256) {
+        boolean stopped = false;
+        synchronized (this) {
+            for (Map.Entry<String, Found> entry : List.copyOf(found.entrySet())) {
+                Found plugin = entry.getValue();
+                if (plugin.plugin().info().sha256().equals(sha256)) {
+                    found.put(entry.getKey(), new Found(plugin.jar(), stopped(plugin.plugin())));
+                    stopped |= plugin.plugin().running().isPresent();
+                }
+            }
+        }
+        if (stopped) {
+            changed();
+        }
+    }
+
+    @Override
+    public void rescan() {
+        synchronized (this) {
+            scan();
+        }
+        changed();
+    }
+
+    /**
+     * Keeps the files that are still there unchanged, stops the ones that went away or changed, and loads the new
+     * ones. With no folder every plugin is stopped.
+     */
+    private void scan() {
+        Map<String, Path> jars = new HashMap<>();
+        Map<String, String> hashes = new HashMap<>();
+        if (directory.isPresent() && Files.isDirectory(directory.get())) {
+            for (Path jar : jars(directory.get())) {
+                try {
+                    String name = jar.getFileName().toString();
+                    hashes.put(name, FileHashes.sha256(jar));
+                    jars.put(name, jar);
+                } catch (IOException e) {
+                    log.log(System.Logger.Level.WARNING, "Plugin {0} could not be read", jar.getFileName());
+                }
+            }
+        }
+        for (String name : List.copyOf(found.keySet())) {
+            Found plugin = found.get(name);
+            if (!plugin.plugin().info().sha256().equals(hashes.get(name))) {
+                stopped(plugin.plugin());
+                found.remove(name);
+            }
+        }
+        Map<String, String> approved = directory.map(folder -> new ApprovalFile(folder).read()).orElse(Map.of());
+        PluginJarLoader loader = new PluginJarLoader(takenIds(), grants, reservedIds.keySet(), this::settingsOf);
+        for (Map.Entry<String, Path> jar : new TreeMap<>(jars).entrySet()) {
+            if (!found.containsKey(jar.getKey())) {
+                String sha256 = hashes.get(jar.getKey());
+                LoadedPlugin loaded = loader.load(jar.getValue(), sha256, approved.containsKey(sha256));
+                found.put(jar.getKey(), new Found(jar.getValue(), loaded));
+                logStatus(loaded);
+            }
+        }
+    }
+
+    /**
+     * The settings of the plugin with that entry class, in the settings folder inside the plugins folder. They are
+     * bound to the entry class, so they survive a new version of the plugin file.
+     */
+    private PluginSettings settingsOf(String entryClass) {
+        String name = entryClass.replaceAll("[^A-Za-z0-9._$-]", "_");
+        return new PluginSettingsFile(directory.orElseThrow().resolve(SETTINGS_FOLDER).resolve(name + SETTINGS_SUFFIX));
+    }
+
+    /** The ids that are taken now: the reserved ones and those of the running plugins. */
+    private Map<String, Set<String>> takenIds() {
+        Map<String, Set<String>> taken = new HashMap<>();
+        reservedIds.forEach((kind, ids) -> taken.put(kind, new HashSet<>(ids)));
+        found.values().forEach(entry -> entry.plugin().contributions().forEach(contribution ->
+                taken.computeIfAbsent(contribution.kind(), kind -> new HashSet<>()).add(contribution.id())));
+        return taken;
+    }
+
+    /** Stops the plugin if it runs; what is left is listed as waiting for approval. */
+    private LoadedPlugin stopped(LoadedPlugin plugin) {
+        if (plugin.running().isEmpty()) {
+            return plugin;
+        }
+        PluginJarLoader.stop(plugin.running().get());
+        PluginInfo info = plugin.info();
+        log.log(System.Logger.Level.INFO, "Plugin {0}: stopped", info.fileName());
+        return new LoadedPlugin(new PluginInfo(info.fileName(), info.sha256(), info.name(), info.version(),
+                PluginStatus.PENDING_APPROVAL, false, info.permissions(), List.of(), Optional.empty()));
+    }
+
+    private void logStatus(LoadedPlugin plugin) {
+        log.log(System.Logger.Level.INFO, "Plugin {0}: {1}", plugin.info().fileName(), plugin.info().status());
+    }
+
+    private void changed() {
+        for (Runnable listener : listeners) {
+            try {
+                listener.run();
+            } catch (RuntimeException e) {
+                log.log(System.Logger.Level.WARNING, "A plugin change listener failed", e);
+            }
+        }
     }
 
     private static List<Path> jars(Path directory) {

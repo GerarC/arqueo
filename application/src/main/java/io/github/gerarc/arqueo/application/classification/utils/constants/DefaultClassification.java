@@ -13,7 +13,7 @@ import java.util.UUID;
  * The categories and rules inserted once as editable defaults. The rules are generic bank texts only (what a bank
  * prints for interest, taxes, fees, payroll and transfers) and a few generic keywords; no merchant and no person is
  * ever listed here, the user adds those. The patterns are the texts the banks print (literals of the source
- * documents, ADR 0016) and are compared after normalisation, so spaces and accents do not matter.
+ * documents) and are compared after normalisation, so spaces and accents do not matter.
  */
 public final class DefaultClassification {
 

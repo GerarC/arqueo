@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.domain.plugin.model;
 
-/** What happened to a plugin JAR when the application started. */
+/** What happened to a plugin JAR the last time it was loaded or stopped. */
 public enum PluginStatus {
     /** Approved and compatible: what it contributes is in use. */
     LOADED,

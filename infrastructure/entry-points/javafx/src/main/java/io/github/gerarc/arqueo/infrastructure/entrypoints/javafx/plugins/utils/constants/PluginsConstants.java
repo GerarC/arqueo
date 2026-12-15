@@ -9,5 +9,8 @@ public final class PluginsConstants {
     /** How many characters of the hash are shown. */
     public static final int SHORT_HASH_LENGTH = 12;
 
+    /** Prefix of the texts of the permissions of the plugin contract (the rest is the name in lower camel case). */
+    public static final String PERMISSION_KEY_PREFIX = "settings.plugins.permission.";
+
     public static final double GAP = 8;
 }

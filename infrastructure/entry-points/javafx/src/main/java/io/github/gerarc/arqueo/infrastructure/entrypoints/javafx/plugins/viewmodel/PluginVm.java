@@ -11,13 +11,11 @@ import io.github.gerarc.arqueo.domain.plugin.model.PluginStatus;
  * @param shortHash     first characters of the hash, for the eyes
  * @param contributions what it contributes, joined, or empty
  * @param permissions   what it declares it needs, translated and joined, or empty
- * @param status        what happened at start
+ * @param status        what happened when it was last loaded or stopped
  * @param reasonText    translated reason, or empty
  * @param approved      whether the user approves this file now
  * @param canApprove    whether approving is possible and not done yet
- * @param restartNeeded whether the approval differs from what was loaded at start
  */
 public record PluginVm(String sha256, String fileName, String title, String shortHash, String contributions,
-        String permissions, PluginStatus status, String reasonText, boolean approved, boolean canApprove,
-        boolean restartNeeded) {
+        String permissions, PluginStatus status, String reasonText, boolean approved, boolean canApprove) {
 }

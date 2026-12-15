@@ -90,35 +90,26 @@ import io.github.gerarc.arqueo.domain.keybinding.api.SetKeybindingServicePort;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.keybinding.adapter.KeybindingCommandAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.keybinding.adapter.KeybindingQueryAdapter;
 import io.github.gerarc.arqueo.application.plugin.usecase.ListPluginsUseCase;
+import io.github.gerarc.arqueo.application.plugin.usecase.RescanPluginsUseCase;
 import io.github.gerarc.arqueo.application.plugin.usecase.SetPluginApprovalUseCase;
 import io.github.gerarc.arqueo.domain.plugin.api.ListPluginsServicePort;
+import io.github.gerarc.arqueo.domain.plugin.api.RescanPluginsServicePort;
 import io.github.gerarc.arqueo.domain.plugin.api.SetPluginApprovalServicePort;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter.PluginApprovalCommandAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter.PluginHostAdapter;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PluginLoadResult;
-import io.github.gerarc.arqueo.domain.keybinding.model.KeybindingAction;
-import io.github.gerarc.arqueo.domain.keybinding.model.Shortcut;
-import io.github.gerarc.arqueo.domain.plugin.model.PluginPermission;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.account.adapter.ListAccountYearsAdapter;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.account.adapter.ReadAccountCoverageAdapter;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.movement.adapter.ReadMovementsAdapter;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.parser.adapter.PluginStatementParser;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.report.adapter.ReadSummaryAdapter;
-import io.github.gerarc.arqueo.pluginapi.domain.account.api.ListAccountYearsServicePort;
-import io.github.gerarc.arqueo.pluginapi.domain.account.api.ReadAccountCoverageServicePort;
-import io.github.gerarc.arqueo.pluginapi.domain.movement.api.ReadMovementsServicePort;
-import io.github.gerarc.arqueo.pluginapi.domain.report.api.ReadSummaryServicePort;
-import io.github.gerarc.arqueo.pluginapi.domain.action.model.ActionContribution;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.plugin.utils.PluginGateway;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.event.adapter.EventBusAdapter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.ActionContributionHandler;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.EventContributionHandler;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.ParserContributionHandler;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.ThemeContributionHandler;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.ViewContributionHandler;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.model.ContributionHandler;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
 import io.github.gerarc.arqueo.pluginapi.infrastructure.entrypoints.javafx.view.model.ViewContribution;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.ViewMode;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants;
 import io.github.gerarc.arqueo.pluginapi.domain.theme.model.ThemeContribution;
-import io.github.gerarc.arqueo.uikit.theme.ThemeManager;
-import io.github.gerarc.arqueo.uikit.theme.ThemeVariant;
-import io.github.gerarc.arqueo.pluginapi.domain.parser.spi.ParserContribution;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.BuiltInActions;
-import io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.parser.AcciValUnifiedParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser.BancolombiaCardParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser.BancolombiaLegacyCardParser;
@@ -179,10 +170,15 @@ public final class ArqueoComposition {
     private final Optional<Path> pluginDirectory;
     private final ListPluginsServicePort listPlugins;
     private final SetPluginApprovalServicePort setPluginApproval;
+    private final RescanPluginsServicePort rescanPlugins;
     private final KeybindingRegistry keybindingRegistry = new KeybindingRegistry();
-    private final Map<String, Runnable> pluginActionHandlers = new java.util.HashMap<>();
-    private final List<ThemeContribution> pluginThemes;
-    private final List<ViewContribution> pluginViews;
+    private final PluginHostAdapter pluginHost;
+    /** One handler per kind of contribution; each takes that kind to the system that owns it. */
+    private final List<ContributionHandler> contributionHandlers;
+    private final ActionContributionHandler pluginActions;
+    private final ViewContributionHandler pluginViews;
+    private final ThemeContributionHandler pluginThemes;
+    private final List<Runnable> pluginListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
     private final ListKeybindingsServicePort listKeybindings;
     private final SetKeybindingServicePort setKeybinding;
     private final ResetKeybindingsServicePort resetKeybindings;
@@ -264,43 +260,22 @@ public final class ArqueoComposition {
         this.queryMovements = new QueryMovementsUseCase(movementQueries);
         AnalyticsQueryAdapter analyticsQueries = new AnalyticsQueryAdapter(database);
         this.summaryReport = new GetSummaryReportUseCase(analyticsQueries);
-        PluginHostAdapter pluginHost = new PluginHostAdapter(pluginDirectory);
-        // What a plugin can reach is the contract's read ports, backed by adapters that translate to the domain.
-        pluginHost.offer(ReadMovementsServicePort.class, PluginPermission.READ_MOVEMENTS,
-                new ReadMovementsAdapter(queryMovements));
-        pluginHost.offer(ListAccountYearsServicePort.class, PluginPermission.READ_ACCOUNTS,
-                new ListAccountYearsAdapter(listYears));
-        pluginHost.offer(ReadAccountCoverageServicePort.class, PluginPermission.READ_ACCOUNTS,
-                new ReadAccountCoverageAdapter(yearOverview));
-        pluginHost.offer(ReadSummaryServicePort.class, PluginPermission.READ_REPORTS,
-                new ReadSummaryAdapter(summaryReport));
-        List<StatementParser> builtInParsers = builtInParsers();
-        // Each kind of contribution has its own handler; the parser one only feeds the parser registry.
+        this.pluginHost = new PluginHostAdapter(pluginDirectory);
+        // What a plugin can reach is the contract's read ports, served by the plugin gateway from the use cases.
+        new PluginGateway(queryMovements, listYears, yearOverview, summaryReport).ports().forEach(pluginHost::offer);
         BuiltInActions.all().forEach(keybindingRegistry::register);
-        PluginLoadResult loadedPlugins = pluginHost.load(Map.of(
-                PluginApiConstants.KIND_PARSER,
-                builtInParsers.stream().map(StatementParser::id).collect(java.util.stream.Collectors.toSet()),
-                PluginApiConstants.KIND_ACTION,
-                keybindingRegistry.actions().stream().map(KeybindingAction::id)
-                        .collect(java.util.stream.Collectors.toSet()),
-                PluginApiConstants.KIND_THEME,
-                ThemeManager.instance().available().stream().map(ThemeVariant::id)
-                        .collect(java.util.stream.Collectors.toSet()),
-                PluginApiConstants.KIND_VIEW,
-                ViewMode.builtIn().stream().map(mode -> mode.name().toLowerCase(java.util.Locale.ROOT))
-                        .collect(java.util.stream.Collectors.toSet())));
-        this.pluginViews = loadedPlugins.contributions().stream().filter(ViewContribution.class::isInstance)
-                .map(ViewContribution.class::cast).toList();
-        this.pluginThemes = loadedPlugins.contributions().stream().filter(ThemeContribution.class::isInstance)
-                .map(ThemeContribution.class::cast).toList();
-        registerPluginActions(loadedPlugins);
-        // Every plugin view can also be opened with a shortcut the user binds; the window gives the action its handler.
-        pluginViews.forEach(view -> keybindingRegistry.register(new KeybindingAction(
-                KeybindingConstants.PLUGIN_VIEW_ACTION_PREFIX + view.id(), Optional.of(view.title()), Optional.empty())));
-        List<StatementParser> allParsers = new java.util.ArrayList<>(builtInParsers);
-        loadedPlugins.contributions().stream().filter(ParserContribution.class::isInstance)
-                .map(contribution -> new PluginStatementParser(((ParserContribution) contribution).parser()))
-                .forEach(allParsers::add);
+        // Each kind of contribution has its own handler; a new kind is one more handler in this list.
+        ParserContributionHandler pluginParsers = new ParserContributionHandler(builtInParsers());
+        this.pluginActions = new ActionContributionHandler(keybindingRegistry);
+        this.pluginViews = new ViewContributionHandler(keybindingRegistry);
+        this.pluginThemes = new ThemeContributionHandler();
+        EventBusAdapter eventBus = new EventBusAdapter();
+        this.contributionHandlers = List.of(pluginParsers, pluginActions, pluginViews, pluginThemes,
+                new EventContributionHandler(eventBus));
+        // Every time a plugin starts or stops, what it contributes is taken again, then the window is told.
+        pluginHost.addListener(this::pluginsChanged);
+        pluginHost.load(contributionHandlers.stream().collect(java.util.stream.Collectors.toMap(
+                ContributionHandler::kind, ContributionHandler::reservedIds)));
         this.listPlugins = new ListPluginsUseCase(pluginHost);
         KeybindingQueryAdapter keybindingQueries = new KeybindingQueryAdapter(database);
         KeybindingCommandAdapter keybindingCommands = new KeybindingCommandAdapter(database);
@@ -309,16 +284,18 @@ public final class ArqueoComposition {
                 ClockPort.system());
         this.resetKeybindings = new ResetKeybindingsUseCase(keybindingCommands, ClockPort.system());
         this.setPluginApproval = new SetPluginApprovalUseCase(pluginHost,
-                new PluginApprovalCommandAdapter(pluginDirectory));
+                new PluginApprovalCommandAdapter(pluginDirectory), pluginHost);
+        this.rescanPlugins = new RescanPluginsUseCase(pluginHost, pluginHost);
         this.importStatements = new ImportStatementsUseCase(
                 new PdfFileSourceAdapter(),
                 new PdfBoxTextExtractor(),
                 passwords,
-                new StatementParserRegistry(allParsers),
+                new StatementParserRegistry(pluginParsers::parsers),
                 documentCommands,
                 ClockPort.system(),
                 detectInternalTransfers,
-                applyClassificationRules);
+                applyClassificationRules,
+                eventBus);
         this.coverage = new GetCoverageReportUseCase(statementQueries, documentQueries);
         this.balanceHistory = new GetBalanceHistoryUseCase(movementQueries, statementQueries);
         this.updateAccountAlias = new UpdateAccountAliasUseCase(accountCommands, accountQueries, ClockPort.system());
@@ -489,36 +466,38 @@ public final class ArqueoComposition {
         return listPlugins;
     }
 
-    /**
-     * Registers the actions plugins contribute. A default shortcut another action already has is dropped, so a plugin
-     * never takes a key from the application or from another plugin.
-     */
-    private void registerPluginActions(PluginLoadResult loaded) {
-        loaded.contributions().stream().filter(ActionContribution.class::isInstance)
-                .map(ActionContribution.class::cast).forEach(action -> {
-                    // The shortcut text was validated when the plugin loaded.
-                    Optional<Shortcut> wanted = action.defaultShortcut().map(Shortcut::parse);
-                    boolean taken = wanted.isPresent() && keybindingRegistry.actions().stream()
-                            .anyMatch(other -> other.defaultShortcut().equals(wanted));
-                    keybindingRegistry.register(new KeybindingAction(action.id(), Optional.of(action.title()),
-                            taken ? Optional.empty() : wanted));
-                    pluginActionHandlers.put(action.id(), action.handler());
-                });
+    /** Hands each handler the contributions of its kind, then tells the listeners (the window). */
+    private synchronized void pluginsChanged() {
+        List<Contribution> contributions = pluginHost.contributions();
+        for (ContributionHandler handler : contributionHandlers) {
+            handler.apply(contributions.stream().filter(contribution -> contribution.kind().equals(handler.kind()))
+                    .toList());
+        }
+        pluginListeners.forEach(Runnable::run);
     }
 
-    /** The views plugins contribute; the window lists them after its own. */
+    /** Runs after plugins started or stopped, on the thread that changed them; the window updates from it. */
+    public void addPluginListener(Runnable listener) {
+        pluginListeners.add(java.util.Objects.requireNonNull(listener, "listener"));
+    }
+
+    /** The views the running plugins contribute; the window lists them after its own. */
     public List<ViewContribution> pluginViews() {
-        return pluginViews;
+        return pluginViews.views();
     }
 
-    /** The themes plugins contribute; the window registers them with the theme manager when it starts. */
+    /** The themes the running plugins contribute; the window registers them with the theme manager. */
     public List<ThemeContribution> pluginThemes() {
-        return pluginThemes;
+        return pluginThemes.themes();
     }
 
-    /** What the plugin actions do, by action id. */
+    /** What the plugin actions do now, by action id (a live view: it follows plugins that start or stop). */
     public Map<String, Runnable> pluginActionHandlers() {
-        return Map.copyOf(pluginActionHandlers);
+        return pluginActions.handlers();
+    }
+
+    public RescanPluginsServicePort rescanPlugins() {
+        return rescanPlugins;
     }
 
     /** The actions the window offers a shortcut for; the window fills it when it starts. */

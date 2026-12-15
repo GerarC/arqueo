@@ -83,7 +83,7 @@ public final class TransferMatchRepository {
                 mapper, from, to);
     }
 
-    /** The live sources of the movement, primary source first (ADR 0018). */
+    /** The live sources of the movement, primary source first. */
     public List<MovementSourceLineRow> findLiveSources(String movementId) {
         return Jdbc.query(connection, LIVE_SOURCE_SELECT,
                 rs -> new MovementSourceLineRow(rs.getString(1), rs.getString(2), rs.getString(3),

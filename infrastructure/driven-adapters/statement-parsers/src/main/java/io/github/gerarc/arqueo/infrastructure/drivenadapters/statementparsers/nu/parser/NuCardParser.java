@@ -28,7 +28,7 @@ import java.util.*;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuCardParserConstants.*;
 
 /**
- * Strategy for the monthly statement of a Nu Colombia credit card (ADR 0012, ADR 0024).
+ * Strategy for the monthly statement of a Nu Colombia credit card.
  *
  * <p>Layout facts it relies on (found with the extraction diagnostic): the first page has a line of dates (due
  * date, cut date, billed period) under their labels, a line with the physical and virtual card (last four digits

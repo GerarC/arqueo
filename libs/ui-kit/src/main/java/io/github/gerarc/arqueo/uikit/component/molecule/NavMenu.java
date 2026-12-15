@@ -16,39 +16,26 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-/** A vertical list of full-width flat items, exactly one selected, each with an optional badge text. */
+/**
+ * A vertical list of full-width flat items, exactly one selected, each with an optional badge text. Items can be added
+ * and removed later; removing the selected one selects the first item.
+ */
 public final class NavMenu<T> extends VBox {
 
     private final ObjectProperty<T> selected = new SimpleObjectProperty<>(this, "selected");
     private final ToggleGroup group = new ToggleGroup();
     private final Map<T, Label> badges = new HashMap<>();
+    private final Map<T, ToggleButton> buttons = new HashMap<>();
+    private final Function<T, String> label;
 
     public NavMenu(List<T> items, Function<T, String> label) {
+        this.label = label;
         getStyleClass().add("uk-nav-menu");
-        for (T item : items) {
-            ToggleButton button = new ToggleButton();
-            button.getStyleClass().add("uk-nav-item");
-            button.setUserData(item);
-            button.setToggleGroup(group);
-            button.setMaxWidth(Double.MAX_VALUE);
-            Label text = new Label(label.apply(item));
-            text.getStyleClass().add("uk-nav-label");
-            Label badge = new Label();
-            badge.getStyleClass().add("uk-nav-badge");
-            badge.setVisible(false);
-            badge.setManaged(false);
-            badges.put(item, badge);
-            Region spacer = new Region();
-            HBox.setHgrow(spacer, Priority.ALWAYS);
-            HBox row = new HBox(8, text, spacer, badge);
-            row.setAlignment(Pos.CENTER_LEFT);
-            button.setGraphic(row);
-            getChildren().add(button);
-        }
+        items.forEach(this::add);
         group.selectedToggleProperty().addListener((observable, previous, current) -> {
             if (current == null) {
-                // Never leave the menu without a selection: put the previous one back.
-                if (previous != null) {
+                // Never leave the menu without a selection: put the previous one back, if it is still listed.
+                if (previous != null && group.getToggles().contains(previous)) {
                     group.selectToggle(previous);
                 }
                 return;
@@ -63,6 +50,49 @@ public final class NavMenu<T> extends VBox {
                 .ifPresent(group::selectToggle));
         if (!items.isEmpty()) {
             selected.set(items.getFirst());
+        }
+    }
+
+    /** Adds an item at the end; nothing when it is listed already. */
+    public void add(T item) {
+        if (buttons.containsKey(item)) {
+            return;
+        }
+        ToggleButton button = new ToggleButton();
+        button.getStyleClass().add("uk-nav-item");
+        button.setUserData(item);
+        button.setToggleGroup(group);
+        button.setMaxWidth(Double.MAX_VALUE);
+        Label text = new Label(label.apply(item));
+        text.getStyleClass().add("uk-nav-label");
+        Label badge = new Label();
+        badge.getStyleClass().add("uk-nav-badge");
+        badge.setVisible(false);
+        badge.setManaged(false);
+        badges.put(item, badge);
+        buttons.put(item, button);
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        HBox row = new HBox(8, text, spacer, badge);
+        row.setAlignment(Pos.CENTER_LEFT);
+        button.setGraphic(row);
+        getChildren().add(button);
+    }
+
+    /** Removes an item; when it was selected, the first item is selected instead. */
+    public void remove(T item) {
+        ToggleButton button = buttons.remove(item);
+        if (button == null) {
+            return;
+        }
+        badges.remove(item);
+        boolean wasSelected = item.equals(selected.get());
+        button.setToggleGroup(null);
+        getChildren().remove(button);
+        if (wasSelected && !group.getToggles().isEmpty()) {
+            @SuppressWarnings("unchecked")
+            T first = (T) group.getToggles().getFirst().getUserData();
+            selected.set(first);
         }
     }
 

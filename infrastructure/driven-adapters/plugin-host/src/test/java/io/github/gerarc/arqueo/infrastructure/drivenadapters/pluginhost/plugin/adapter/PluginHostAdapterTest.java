@@ -1,9 +1,16 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter;
 
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PortGrant;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.PluginRuntimeContext;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.PluginSettingsFile;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginSettings;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.exception.PluginPermissionException;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.PluginPermission;
+
 import io.github.gerarc.arqueo.domain.plugin.model.PluginInfo;
-import io.github.gerarc.arqueo.domain.plugin.model.PluginPermission;
 import io.github.gerarc.arqueo.domain.plugin.model.PluginStatus;
-import io.github.gerarc.arqueo.pluginapi.domain.parser.spi.ParserContribution;
+import io.github.gerarc.arqueo.pluginapi.domain.account.api.ListAccountYearsServicePort;
+import io.github.gerarc.arqueo.pluginapi.domain.parser.model.ParserContribution;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PluginLoadResult;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.support.PluginJars;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.ApprovalFile;
@@ -21,12 +28,21 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
 
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.API_VERSION;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.KIND_ACTION;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.KIND_EVENT;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.KIND_PARSER;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.KIND_THEME;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.KIND_VIEW;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** The plugin folder adapter against small synthetic plugin JARs built on the fly. */
 class PluginHostAdapterTest {
 
-    private static final Map<String, Set<String>> NOTHING_RESERVED = Map.of();
+    /** Every kind of contribution has a place, and no id is taken. */
+    private static final Map<String, Set<String>> NOTHING_RESERVED = Map.of(KIND_PARSER, Set.of(), KIND_ACTION,
+            Set.of(), KIND_THEME, Set.of(), KIND_VIEW, Set.of(), KIND_EVENT, Set.of());
 
     private Path folder;
 
@@ -57,13 +73,19 @@ class PluginHostAdapterTest {
         new ApprovalFile(folder).approve(FileHashes.sha256(jar), jar.getFileName().toString());
     }
 
+    private static Map<String, Set<String>> reserving(String kind, String id) {
+        Map<String, Set<String>> reserved = new java.util.HashMap<>(NOTHING_RESERVED);
+        reserved.put(kind, Set.of(id));
+        return reserved;
+    }
+
     private PluginLoadResult load(PluginHostAdapter host) {
         return host.load(NOTHING_RESERVED);
     }
 
     @Test
     void anApprovedPluginContributesItsParser() throws IOException {
-        Path plugin = jar("good.jar", "synthetic-format", "", manifest("1", ""));
+        Path plugin = jar("good.jar", "synthetic-format", "", manifest(API_VERSION, ""));
         approve(plugin);
 
         PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
@@ -80,23 +102,23 @@ class PluginHostAdapterTest {
     @Test
     void aPluginThatIsNotApprovedRunsNothingAndWaitsForApproval() {
         jar("waiting.jar", "synthetic-format", "if (true) throw new IllegalStateException(\"must not run\");",
-                manifest("1", "READ_MOVEMENTS"));
+                manifest(API_VERSION, "READ_MOVEMENTS"));
 
         PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
 
         assertThat(result.contributions()).isEmpty();
         assertThat(result.plugins()).singleElement().satisfies(info -> {
             assertThat(info.status()).isEqualTo(PluginStatus.PENDING_APPROVAL);
-            assertThat(info.permissions()).containsExactly(PluginPermission.READ_MOVEMENTS);
+            assertThat(info.permissions()).containsExactly("READ_MOVEMENTS");
         });
     }
 
     @Test
     void approvalIsBoundToTheBytesSoAChangedJarIsPendingAgain() throws IOException {
-        Path plugin = jar("changing.jar", "synthetic-format", "", manifest("1", ""));
+        Path plugin = jar("changing.jar", "synthetic-format", "", manifest(API_VERSION, ""));
         approve(plugin);
         Files.delete(plugin);
-        jar("changing.jar", "synthetic-format", "int changed = 1;", manifest("1", ""));
+        jar("changing.jar", "synthetic-format", "int changed = 1;", manifest(API_VERSION, ""));
 
         PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
 
@@ -107,7 +129,8 @@ class PluginHostAdapterTest {
 
     @Test
     void aPluginBuiltForAnotherContractVersionIsIncompatible() throws IOException {
-        approve(jar("old.jar", "synthetic-format", "", manifest("99", "")));
+        // Version 1 had ParserContribution in another package: a plugin built for it cannot load here.
+        approve(jar("old.jar", "synthetic-format", "", manifest("1", "")));
 
         PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
 
@@ -118,10 +141,10 @@ class PluginHostAdapterTest {
 
     @Test
     void anIdAlreadyUsedByTheApplicationRejectsTheWholePlugin() throws IOException {
-        approve(jar("clash.jar", "built-in-format", "", manifest("1", "")));
+        approve(jar("clash.jar", "built-in-format", "", manifest(API_VERSION, "")));
 
         PluginLoadResult result = new PluginHostAdapter(Optional.of(folder))
-                .load(Map.of("parser", Set.of("built-in-format")));
+                .load(reserving(KIND_PARSER, "built-in-format"));
 
         assertThat(result.contributions()).isEmpty();
         assertThat(result.plugins()).singleElement().extracting(PluginInfo::status).isEqualTo(PluginStatus.CONFLICT);
@@ -129,8 +152,8 @@ class PluginHostAdapterTest {
 
     @Test
     void aPluginThatFailsWhileRegisteringIsIsolatedFromTheOthers() throws IOException {
-        approve(jar("a-broken.jar", "broken-format", "if (true) throw new IllegalStateException(\"boom\");", manifest("1", "")));
-        approve(jar("b-good.jar", "good-format", "", manifest("1", "")));
+        approve(jar("a-broken.jar", "broken-format", "if (true) throw new IllegalStateException(\"boom\");", manifest(API_VERSION, "")));
+        approve(jar("b-good.jar", "good-format", "", manifest(API_VERSION, "")));
 
         PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
 
@@ -141,17 +164,125 @@ class PluginHostAdapterTest {
 
     @Test
     void aPortIsOnlyHandedToAPluginThatDeclaredItsPermission() throws IOException {
-        String ask = "String value = ((java.util.function.Supplier<String>) context.port(java.util.function.Supplier.class)).get();";
-        approve(jar("a-denied.jar", "denied-format", ask, manifest("1", "")));
-        approve(jar("b-allowed.jar", "allowed-format", ask, manifest("1", "READ_MOVEMENTS")));
+        String ask = "java.util.List<Integer> years = context.port("
+                + "io.github.gerarc.arqueo.pluginapi.domain.account.api.ListAccountYearsServicePort.class).years();";
+        approve(jar("a-denied.jar", "denied-format", ask, manifest(API_VERSION, "")));
+        approve(jar("b-allowed.jar", "allowed-format", ask, manifest(API_VERSION, "READ_ACCOUNTS")));
         PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
-        Supplier<String> port = () -> "data";
-        host.offer(Supplier.class, PluginPermission.READ_MOVEMENTS, port);
+        ListAccountYearsServicePort port = () -> List.of(2031);
+        host.offer(port);
 
         PluginLoadResult result = load(host);
 
         assertThat(result.plugins()).extracting(PluginInfo::status)
                 .containsExactly(PluginStatus.FAILED, PluginStatus.LOADED);
+    }
+
+    @Test
+    void aPluginStopsAndStartsAgainWithoutARestart() throws IOException {
+        Path plugin = jar("live.jar", "live-format", "", manifest(API_VERSION, ""));
+        approve(plugin);
+        String sha256 = FileHashes.sha256(plugin);
+        PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
+        List<String> changes = new java.util.ArrayList<>();
+        host.addListener(() -> changes.add("changed"));
+        load(host);
+
+        host.deactivate(sha256);
+        assertThat(host.contributions()).isEmpty();
+        assertThat(host.plugins()).extracting(PluginInfo::status).containsExactly(PluginStatus.PENDING_APPROVAL);
+
+        host.activate(sha256);
+        assertThat(host.contributions()).hasSize(1);
+        assertThat(host.plugins()).extracting(PluginInfo::status).containsExactly(PluginStatus.LOADED);
+        assertThat(changes).hasSize(3);
+    }
+
+    @Test
+    void lookingAgainFindsANewJarAndForgetsOneThatWentAway() throws IOException {
+        Path gone = jar("a-gone.jar", "gone-format", "", manifest(API_VERSION, ""));
+        PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
+        load(host);
+        assertThat(host.plugins()).extracting(PluginInfo::fileName).containsExactly("a-gone.jar");
+
+        Files.delete(gone);
+        approve(jar("b-new.jar", "new-format", "", manifest(API_VERSION, "")));
+        host.rescan();
+
+        assertThat(host.plugins()).singleElement().satisfies(info -> {
+            assertThat(info.fileName()).isEqualTo("b-new.jar");
+            assertThat(info.status()).isEqualTo(PluginStatus.LOADED);
+        });
+        assertThat(host.contributions()).hasSize(1);
+    }
+
+    @Test
+    void aPortAPluginKeptRefusesEveryCallOnceThePluginStops() {
+        ListAccountYearsServicePort port = () -> List.of(2031);
+        PluginRuntimeContext context = new PluginRuntimeContext(Set.of(PluginPermission.READ_ACCOUNTS),
+                Map.of(ListAccountYearsServicePort.class, new PortGrant(PluginPermission.READ_ACCOUNTS, port)),
+                new PluginSettingsFile(folder.resolve("settings.properties")));
+        ListAccountYearsServicePort kept = context.port(ListAccountYearsServicePort.class);
+        PluginSettings keptSettings = context.settings();
+        assertThat(kept.years()).containsExactly(2031);
+
+        context.revoke();
+
+        assertThatThrownBy(kept::years).isInstanceOf(PluginPermissionException.class);
+        assertThatThrownBy(() -> keptSettings.get("key")).isInstanceOf(PluginPermissionException.class);
+        assertThatThrownBy(() -> context.port(ListAccountYearsServicePort.class))
+                .isInstanceOf(PluginPermissionException.class);
+    }
+
+    @Test
+    void anObjectThatServesNoPortOfTheContractIsRefused() {
+        PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
+        Supplier<String> notAPort = () -> "data";
+
+        assertThatThrownBy(() -> host.offer(notAPort)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    /** A plugin that contributes only {@code contribution} (Java source of an expression). */
+    private static String contributing(String contribution) {
+        return "package synthetic;\n"
+                + "import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginContext;\n"
+                + "import io.github.gerarc.arqueo.pluginapi.domain.plugin.spi.ArqueoPlugin;\n"
+                + "import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;\n"
+                + "import io.github.gerarc.arqueo.pluginapi.domain.event.model.EventSubscription;\n"
+                + "import io.github.gerarc.arqueo.pluginapi.domain.importing.model.ImportFinished;\n"
+                + "public class Entry implements ArqueoPlugin {\n"
+                + "  public void register(PluginContext context) {\n"
+                + "    context.contribute(" + contribution + ");\n"
+                + "  }\n"
+                + "}\n";
+    }
+
+    @Test
+    void anEventSubscriptionLoadsOnlyWhenThePluginDeclaresThePermissionItsEventNeeds() throws IOException {
+        String listener = "new EventSubscription<>(\"synthetic.listener\", ImportFinished.class, event -> { })";
+        approve(PluginJars.build(folder, "a-undeclared.jar", contributing(listener), manifest(API_VERSION, "")));
+        approve(PluginJars.build(folder, "b-declared.jar", contributing(listener),
+                manifest(API_VERSION, "READ_IMPORTS")));
+
+        PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
+
+        assertThat(result.plugins()).extracting(PluginInfo::status)
+                .containsExactly(PluginStatus.FAILED, PluginStatus.LOADED);
+        assertThat(result.plugins().getFirst().reason()).contains("plugin.missingPermission");
+    }
+
+    @Test
+    void aKindOfContributionTheApplicationHasNoPlaceForFailsThePlugin() throws IOException {
+        String mystery = "new Contribution() { public String kind() { return \"mystery\"; } "
+                + "public String id() { return \"synthetic.mystery\"; } }";
+        approve(PluginJars.build(folder, "mystery.jar", contributing(mystery), manifest(API_VERSION, "")));
+
+        PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
+
+        assertThat(result.plugins()).singleElement().satisfies(info -> {
+            assertThat(info.status()).isEqualTo(PluginStatus.FAILED);
+            assertThat(info.reason()).contains("plugin.unknownContribution");
+        });
     }
 
     private static String actionSource(String id, String shortcut) {
@@ -170,7 +301,7 @@ class PluginHostAdapterTest {
 
     @Test
     void anActionContributionLoadsAndAnIdOfTheApplicationIsAConflict() throws IOException {
-        approve(PluginJars.build(folder, "action.jar", actionSource("plugin.do", "ctrl+alt+KeyJ"), manifest("1", "")));
+        approve(PluginJars.build(folder, "action.jar", actionSource("plugin.do", "ctrl+alt+KeyJ"), manifest(API_VERSION, "")));
 
         PluginLoadResult free = load(new PluginHostAdapter(Optional.of(folder)));
         assertThat(free.plugins()).singleElement().satisfies(info -> {
@@ -179,13 +310,13 @@ class PluginHostAdapterTest {
         });
 
         PluginLoadResult taken = new PluginHostAdapter(Optional.of(folder))
-                .load(Map.of("action", Set.of("plugin.do")));
+                .load(reserving(KIND_ACTION, "plugin.do"));
         assertThat(taken.plugins()).singleElement().extracting(PluginInfo::status).isEqualTo(PluginStatus.CONFLICT);
     }
 
     @Test
     void aMalformedShortcutFailsThePlugin() throws IOException {
-        approve(PluginJars.build(folder, "bad-shortcut.jar", actionSource("plugin.bad", "K"), manifest("1", "")));
+        approve(PluginJars.build(folder, "bad-shortcut.jar", actionSource("plugin.bad", "K"), manifest(API_VERSION, "")));
 
         assertThat(load(new PluginHostAdapter(Optional.of(folder))).plugins()).singleElement()
                 .extracting(PluginInfo::status).isEqualTo(PluginStatus.FAILED);
@@ -199,8 +330,8 @@ class PluginHostAdapterTest {
     void aPluginCannotReachTheDomainOnlyTheContract() throws IOException {
         String reachDomain = load("io.github.gerarc.arqueo.domain.shared.model.Money");
         String reachContract = load("io.github.gerarc.arqueo.pluginapi.domain.parser.model.Position");
-        approve(jar("a-domain.jar", "domain-format", reachDomain, manifest("1", "")));
-        approve(jar("b-contract.jar", "contract-format", reachContract, manifest("1", "")));
+        approve(jar("a-domain.jar", "domain-format", reachDomain, manifest(API_VERSION, "")));
+        approve(jar("b-contract.jar", "contract-format", reachContract, manifest(API_VERSION, "")));
 
         PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
 
@@ -212,8 +343,8 @@ class PluginHostAdapterTest {
     void aPluginCanReachTheWholeContractIncludingTheViewExtension() throws IOException {
         approve(jar("a-view.jar", "view-format",
                 load("io.github.gerarc.arqueo.pluginapi.infrastructure.entrypoints.javafx.view.model.ViewContribution"),
-                manifest("1", "")));
-        approve(jar("b-javafx.jar", "javafx-format", load("javafx.scene.Node"), manifest("1", "")));
+                manifest(API_VERSION, "")));
+        approve(jar("b-javafx.jar", "javafx-format", load("javafx.scene.Node"), manifest(API_VERSION, "")));
 
         PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
 

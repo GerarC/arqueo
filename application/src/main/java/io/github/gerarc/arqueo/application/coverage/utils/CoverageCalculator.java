@@ -13,7 +13,7 @@ import static io.github.gerarc.arqueo.application.coverage.utils.constants.Cover
 import static io.github.gerarc.arqueo.application.coverage.utils.constants.CoverageCalculatorConstants.BY_PERIOD_THEN_HASH;
 
 /**
- * Works out, per ledger (account and currency), which days are covered by stored statements (ADR 0019). Pure.
+ * Works out, per ledger (account and currency), which days are covered by stored statements. Pure.
  * An account with statements in several currencies has one coverage per currency: the covered days, gaps and balance
  * breaks of one currency never depend on another.
  *

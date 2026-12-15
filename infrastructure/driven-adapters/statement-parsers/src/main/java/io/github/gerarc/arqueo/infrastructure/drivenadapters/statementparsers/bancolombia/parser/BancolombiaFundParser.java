@@ -35,7 +35,7 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementpar
  * investor holds units and the balance is units times the unit value; units and the unit value print eight decimals.
  *
  * <p>The left block of the page (holder, address, advisor) is never read. The investment number of the right-hand
- * header identifies the account (ADR 0015) and is never kept. Movement amounts are unsigned: deposits (ADICION,
+ * header identifies the account and is never kept. Movement amounts are unsigned: deposits (ADICION,
  * APERTURA) are positive, withdrawals (RETIRO) and the withholding (RETEFTE, paid by redeeming units) negative. When
  * the period yielded something, one synthetic INTEREST movement dated at the end of the period carries the net yield,
  * so the movements add up to the change of balance.

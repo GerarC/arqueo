@@ -27,7 +27,7 @@ import java.util.stream.Stream;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaSavingsParserConstants.*;
 
 /**
- * Strategy for the quarterly statement of a Bancolombia savings account (ADR 0012).
+ * Strategy for the quarterly statement of a Bancolombia savings account.
  *
  * <p>Layout facts it relies on (found with the extraction diagnostic): US-style amounts; dates as
  * {@code d/MM} without year, resolved against the {@code DESDE/HASTA} period; the value and balance columns

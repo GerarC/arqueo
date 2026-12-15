@@ -12,7 +12,7 @@ tasks.jar {
     archiveFileName = "arqueo-theme-forest.jar"
     manifest {
         attributes(
-            "Arqueo-Plugin-Api" to "1",
+            "Arqueo-Plugin-Api" to "2",
             "Arqueo-Plugin-Class" to "io.github.gerarc.arqueo.plugins.forest.ForestPlugin",
             "Arqueo-Plugin-Name" to "Forest theme",
             "Arqueo-Plugin-Version" to "0.1",

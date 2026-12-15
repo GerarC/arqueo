@@ -1,19 +1,21 @@
 # Plugins
 
 A plugin is a **JAR file** with Java code that adds something to Arqueo. You drop it into the plugins folder,
-approve it in Settings, restart, and it is part of the application.
+approve it in Settings, and it is part of the application at once, without restarting.
 
 ## What a plugin can add
 
-| Kind             | What it does                                                                                       | Platforms                           | Guide                               |
-|------------------|----------------------------------------------------------------------------------------------------|-------------------------------------|-------------------------------------|
-| Statement parser | Teaches Arqueo to read a bank or format it does not know.                                          | desktop, web                        | [Parsers](parsers.md)               |
-| Colour theme     | A palette of named colours, plus optional CSS to restyle any component.                            | palette: desktop, web; CSS: desktop | [Themes](themes.md)                 |
-| Action           | A command with an optional keyboard shortcut the user can rebind.                                  | desktop                             | [Actions](actions-and-shortcuts.md) |
-| View             | A screen in the main area, listed in the views menu, that can read data through the granted ports. | desktop                             | [Views](views.md)                   |
+| Kind               | What it does                                                                                         | Platforms                           | Guide                               |
+|--------------------|------------------------------------------------------------------------------------------------------|-------------------------------------|-------------------------------------|
+| Statement parser   | Teaches Arqueo to read a bank or format it does not know.                                            | desktop, web                        | [Parsers](parsers.md)               |
+| Colour theme       | A palette of named colours, plus optional CSS to restyle any component.                              | palette: desktop, web; CSS: desktop | [Themes](themes.md)                 |
+| Action             | A command with an optional keyboard shortcut the user can rebind.                                    | desktop                             | [Actions](actions-and-shortcuts.md) |
+| View               | A screen in the main area, listed in the views menu, that can read data through the granted ports.   | desktop                             | [Views](views.md)                   |
+| Event subscription | Is told when something happens in Arqueo, such as an import that ends. Needs the event's permission. | desktop, web                        | [Events](api-reference.md#events)   |
 
 More kinds arrive the same way: a new contribution type, handled by the system that owns it.
-One plugin can contribute several things at once, of any kind.
+One plugin can contribute several things at once, of any kind, and keep its own
+[settings](api-reference.md#pluginsettings) between runs.
 
 ### Which guide do I need?
 
@@ -43,10 +45,11 @@ flowchart TD
     E --> F{"Contributions\nvalid?"}
     F -- no --> G["Failed or Conflict\nreported, nothing applied"]
     F -- yes --> H["Each contribution goes to the\nsystem that owns its kind"]
+    H -- "revoked, or file gone\n(no restart)" --> I["unregister(), contributions\nand ports withdrawn"]
 ```
 
-1. **Discovery.** At start, Arqueo lists the `*.jar` files in the plugins folder and reads each manifest. No
-   plugin code runs at this point.
+1. **Discovery.** At start, and whenever you press *Look again* in *Settings → Plugins*, Arqueo lists the `*.jar`
+   files in the plugins folder and reads each manifest. No plugin code runs at this point.
 2. **Approval.** Nothing external runs until you approve that exact file in *Settings → Plugins*. The approval is
    bound to the SHA-256 of the file: change one byte and the plugin is pending again.
 3. **Loading.** An approved plugin gets its own class loader (the application's loader is its parent). Arqueo
@@ -56,7 +59,13 @@ flowchart TD
 5. **Isolation.** A plugin that fails, is incompatible or clashes is reported with a reason and skipped. Its
    contributions are applied **all or none**. A bad plugin never prevents Arqueo from starting.
 
-Changes (a new JAR, an approval, a revocation) apply the next time Arqueo starts.
+6. **Stopping.** Revoking a plugin, or removing or replacing its file and pressing *Look again*, stops it at once:
+   Arqueo calls `unregister()`, withdraws everything it contributed and the ports it was given (a kept reference
+   then refuses every call) and closes its class loader. A view of it that was on screen goes back to the accounts
+   view, and a theme of it that was in use goes back to the default theme.
+
+Approving starts a plugin and revoking stops it while Arqueo runs. A new JAR in the folder appears after *Look
+again*.
 
 ## Where plugins live
 
@@ -74,7 +83,7 @@ The demo mode never loads external plugins.
 ## The architecture of the contract
 
 The plugin contract is a **port** of Arqueo, and it is built like every other part of the project: hexagonal. It has
-its own small model and depends on nothing; an adapter inside Arqueo translates between it and the domain.
+its own small model and depends on nothing; Arqueo translates between it and the domain at its edge.
 
 ```mermaid
 flowchart LR
@@ -83,13 +92,14 @@ flowchart LR
     end
     subgraph contract["plugin-api (the contract)"]
         direction TB
-        SPI["spi: what you implement"]
+        SPI["spi: what you implement<br/>(interfaces only)"]
         API["api: what you call<br/>(read ports)"]
-        MOD["model: plain records"]
+        MOD["model: plain records<br/>(contributions too)"]
     end
     subgraph app["Arqueo"]
         direction TB
-        HOST["plugin-host<br/>adapters and mappers"]
+        HOST["plugin-host<br/>loads plugins, adapts parsers"]
+        GW["plugin-gateway<br/>serves the read ports"]
         CORE["application + domain"]
     end
     P -->|implements| SPI
@@ -97,15 +107,21 @@ flowchart LR
     SPI --> MOD
     API --> MOD
     HOST -->|adapts| SPI
-    HOST -->|implements| API
+    GW -->|implements| API
     HOST --> CORE
+    GW --> CORE
 ```
 
+- **`api` and `spi` hold interfaces only.** In `api` Arqueo implements and your plugin calls; in `spi` your plugin
+  implements and Arqueo calls (`ArqueoPlugin`, `StatementParser`). A plugin uses both because it sits on both sides.
+  Everything you hand over or get back is data and lives in `model`: every contribution (`ParserContribution`,
+  `ThemeContribution`, `ActionContribution`, `ViewContribution`) is a record there.
 - **Your plugin sees the contract and nothing else.** Arqueo loads it with a class loader that shows it the Java
   platform, JavaFX and `pluginapi`. The domain, the application and the adapters are invisible, so a plugin can't
   depend on them even by accident.
-- **The host translates in both directions.** What you return from a parser becomes a statement of the domain (and
-  Arqueo verifies that it reconciles); what you read through a port is the domain data turned into plain records.
+- **Arqueo translates in both directions.** What you return from a parser becomes a statement of the domain (and
+  Arqueo verifies that it reconciles); what you read through a port is the domain data turned into plain records, by
+  the same use cases the screens of Arqueo use.
 - **Arqueo can change inside** without breaking you: the contract is versioned and is the only thing that can.
 - **The contract can be published on its own**, since it has no dependencies.
 

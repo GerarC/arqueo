@@ -32,7 +32,7 @@ certutil -hashfile my-plugin.jar SHA256   # Windows
 ## What users should do
 
 Read [Security](security.md) first, then: download from a source you trust, compare the checksum, install into the
-[plugins folder](README.md#where-plugins-live), approve in Settings and restart. Replace the file to update, and
+[plugins folder](README.md#where-plugins-live), approve in Settings (no restart needed). Replace the file to update, press *Look again* and
 approve the new one.
 
 ## Contributing it to the repository

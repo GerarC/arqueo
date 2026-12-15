@@ -7,7 +7,7 @@ import io.github.gerarc.arqueo.example.theme.ExampleThemes;
 import io.github.gerarc.arqueo.example.view.ExampleViews;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.spi.ArqueoPlugin;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginContext;
-import io.github.gerarc.arqueo.pluginapi.domain.parser.spi.ParserContribution;
+import io.github.gerarc.arqueo.pluginapi.domain.parser.model.ParserContribution;
 
 /**
  * The entry point: one class that contributes one of everything. A real plugin usually does just one of these; they are

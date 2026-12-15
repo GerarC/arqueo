@@ -13,6 +13,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_PALETTE;
 
@@ -22,15 +23,18 @@ import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybindi
  */
 public final class ShortcutBinder {
 
-    private final Map<String, Runnable> handlers;
+    private final Supplier<Map<String, Runnable>> handlers;
     private final ListKeybindingsPresenter list;
     private final Set<KeyCombination> installed = new HashSet<>();
     private final StringProperty paletteHint = new SimpleStringProperty("");
     private Scene scene;
 
-    /** @param handlers what each action does, by action id; an action without a handler is not bound */
-    public ShortcutBinder(Map<String, Runnable> handlers, ListKeybindingsPresenter list) {
-        this.handlers = Map.copyOf(handlers);
+    /**
+     * @param handlers what each action does now, by action id, asked again on every reload (plugins come and go); an
+     *                 action without a handler is not bound
+     */
+    public ShortcutBinder(Supplier<Map<String, Runnable>> handlers, ListKeybindingsPresenter list) {
+        this.handlers = handlers;
         this.list = list;
     }
 
@@ -64,6 +68,7 @@ public final class ShortcutBinder {
         installed.forEach(scene.getAccelerators()::remove);
         installed.clear();
         paletteHint.set("");
+        Map<String, Runnable> handlers = this.handlers.get();
         for (KeybindingEntry entry : entries) {
             String id = entry.action().id();
             if (id.equals(ACTION_PALETTE)) {

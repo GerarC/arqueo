@@ -2,20 +2,18 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo;
 
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
+import io.github.gerarc.arqueo.domain.importing.api.StoreDemoDocumentsServicePort;
+import io.github.gerarc.arqueo.domain.importing.model.DemoDocuments;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentImport;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentRejection;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
 import io.github.gerarc.arqueo.domain.importing.model.ImportedStatement;
-import io.github.gerarc.arqueo.domain.importing.spi.DocumentCommandPort;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
-import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.*;
 import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaSavingsParserConstants;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAccountParserConstants;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.model.Plan;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.model.Row;
 
@@ -27,11 +25,12 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.function.Supplier;
 
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.utils.constants.DemoDataSeederConstants.*;
 
 /**
- * Fills a database with invented data through the real write port, so the demo exercises the same read
+ * Builds invented data and stores it through the same write port as a real import, so the demo exercises the same read
  * path as real data. Everything here is synthetic: institutions' accounts, numbers, amounts and descriptions
  * are made up, and the random generator has a fixed seed so every demo looks the same.
  *
@@ -41,13 +40,15 @@ import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.uti
  */
 public final class DemoDataSeeder {
 
-    private final DocumentCommandPort commands;
-    private final ClockPort clock;
+    private final StoreDemoDocumentsServicePort store;
+    private final Supplier<Instant> clock;
     private final Random random = new Random(SEED);
+    private final List<DocumentImport> imported = new ArrayList<>();
+    private final List<DocumentRejection> rejected = new ArrayList<>();
     private int documentCounter;
 
-    public DemoDataSeeder(DocumentCommandPort commands, ClockPort clock) {
-        this.commands = commands;
+    public DemoDataSeeder(StoreDemoDocumentsServicePort store, Supplier<Instant> clock) {
+        this.store = store;
         this.clock = clock;
     }
 
@@ -85,6 +86,7 @@ public final class DemoDataSeeder {
             seedChain(chain);
         }
         seedRejections();
+        store.storeDemoDocuments(new DemoDocuments(imported, rejected));
     }
 
     private void seedChain(List<Plan> chain) {
@@ -136,10 +138,10 @@ public final class DemoDataSeeder {
         AccountStatement statement = new AccountStatement(
                 sha, plan.account(), new StatementPeriod(plan.from(), plan.to()),
                 figure(sha, opening, 1), figure(sha, running, 2), transactions, summary, plan.reconciliation());
-        commands.saveImported(new DocumentImport(
+        imported.add(new DocumentImport(
                 FactIds.document(sha), sha, plan.parserId(),
                 List.of(new ImportedStatement(0, statement, MovementKeys.of(transactions))), List.of(),
-                clock.now()));
+                clock.get()));
         return running;
     }
 
@@ -200,18 +202,18 @@ public final class DemoDataSeeder {
     }
 
     private void seedRejections() {
-        Instant now = clock.now();
-        commands.saveRejected(new DocumentRejection(
+        Instant now = clock.get();
+        rejected.add(new DocumentRejection(
                 sha256("demo-" + (++documentCounter)), DocumentStatus.FAILED, "import.notReconciled",
                 Map.of("check", "RUNNING_BALANCE"), now));
-        commands.saveRejected(new DocumentRejection(
+        rejected.add(new DocumentRejection(
                 sha256("demo-" + (++documentCounter)), DocumentStatus.UNSUPPORTED, "statement.unsupported",
                 Map.of(), now));
     }
 
     private Plan plan(Account account, String from, String to, boolean withBalances,
             ReconciliationStatus reconciliation, long openingShift) {
-        String parser = account.institution().equals(NU) ? NuAccountParserConstants.ID : BancolombiaSavingsParserConstants.PARSER_ID;
+        String parser = account.institution().equals(NU) ? NU_PARSER_ID : BANCOLOMBIA_SAVINGS_PARSER_ID;
         return new Plan(account, parser, LocalDate.parse(from), LocalDate.parse(to), withBalances, reconciliation,
                 openingShift);
     }

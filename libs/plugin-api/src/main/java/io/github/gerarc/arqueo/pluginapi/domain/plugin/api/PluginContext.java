@@ -21,4 +21,7 @@ public interface PluginContext {
      * @throws PluginPermissionException when the port is not offered or its permission was not declared
      */
     <T> T port(Class<T> type);
+
+    /** The plugin's own settings, kept between runs. It needs no permission: no other plugin can read it. */
+    PluginSettings settings();
 }

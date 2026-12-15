@@ -66,12 +66,18 @@ public final class SidePanels {
             rail.getChildren().add(button);
         }
         Map<PluginViewHost, IconButton> pluginButtons = new LinkedHashMap<>();
-        for (PluginTarget plugin : switcher.plugins()) {
-            IconButton button = new IconButton(ViewModeLabels.icon(ViewMode.PLUGIN), plugin.view().title());
-            button.setOnAction(event -> switcher.select(plugin.view()));
-            pluginButtons.put(plugin.view(), button);
-            rail.getChildren().add(button);
-        }
+        VBox pluginRail = new VBox(4);
+        rail.getChildren().add(pluginRail);
+        Runnable listPlugins = () -> {
+            pluginButtons.clear();
+            for (PluginTarget plugin : switcher.plugins()) {
+                IconButton button = new IconButton(ViewModeLabels.icon(ViewMode.PLUGIN), plugin.view().title());
+                button.setOnAction(event -> switcher.select(plugin.view()));
+                pluginButtons.put(plugin.view(), button);
+            }
+            pluginRail.getChildren().setAll(pluginButtons.values());
+        };
+        listPlugins.run();
         Runnable highlight = () -> {
             ViewTarget selected = switcher.menu().getSelected();
             buttons.forEach((viewMode, button) ->
@@ -80,6 +86,10 @@ public final class SidePanels {
                     button.setActive(selected instanceof PluginTarget plugin && plugin.view() == view));
         };
         switcher.menu().selectedProperty().addListener((observable, previous, chosen) -> highlight.run());
+        switcher.addPluginListener(() -> {
+            listPlugins.run();
+            highlight.run();
+        });
         highlight.run();
         fixWidth(rail);
         return rail;

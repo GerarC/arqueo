@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.domain.statement.model;
 
 /**
- * The summary figures a credit card statement can print (ADR 0024). Each format fills only the ones it prints;
+ * The summary figures a credit card statement can print. Each format fills only the ones it prints;
  * values are kept as printed, with the printed sign.
  */
 public enum CardFigure {

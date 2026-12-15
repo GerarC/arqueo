@@ -28,7 +28,9 @@ class CodeKeyCoverageTest {
             "invalidAmount", "invalidDate", "invalidPeriod", "missingAmount", "missingDescription",
             "movementsNotFound", "orphanSubLine", "periodNotFound", "summaryAmountMissing", "summaryFieldMissing",
             "summaryNotFound", "unexpectedSign", "unexpectedWordInAmountZone", "unexpectedWordInBranchZone",
-            "unknownMonth", "unrecognizedLine", "unsupportedWithdrawalCosts");
+            "unknownMonth", "unrecognizedLine", "unsupportedWithdrawalCosts",
+            // Raised for a parser a plugin contributed.
+            "pluginFormat", "pluginFailure", "pluginNoStatements", "pluginInvalidStatement");
 
     /** Literal codes of the use cases, domain and value objects (the constants are private to their classes). */
     private static final List<String> LITERAL_CODES = List.of(

@@ -15,7 +15,7 @@ tasks.jar {
     archiveFileName = "arqueo-example-plugin.jar"
     manifest {
         attributes(
-            "Arqueo-Plugin-Api" to "1",
+            "Arqueo-Plugin-Api" to "2",
             "Arqueo-Plugin-Class" to "io.github.gerarc.arqueo.example.ExamplePlugin",
             "Arqueo-Plugin-Name" to "Arqueo example plugin",
             "Arqueo-Plugin-Version" to project.version.toString().ifBlank { "0.1" },

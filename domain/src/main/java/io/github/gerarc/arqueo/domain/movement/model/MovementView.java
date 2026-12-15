@@ -19,10 +19,10 @@ import java.util.UUID;
  * @param amount           signed amount
  * @param description      description of the primary source
  * @param balanceAfter     balance after the movement in the primary source, when it prints one
- * @param sources          every place the movement appears, the primary source first (ADR 0018)
+ * @param sources          every place the movement appears, the primary source first
  * @param type             its type ({@code UNCLASSIFIED} until classification exists)
  * @param internalTransfer whether it is one side of an active internal transfer
- * @param anomaly          whether its amount is unusually large for its kind (ADR 0027)
+ * @param anomaly          whether its amount is unusually large for its kind
  * @param categoryId       its effective category, when it has one
  */
 public record MovementView(

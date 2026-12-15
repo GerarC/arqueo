@@ -24,6 +24,11 @@ public final class KeybindingRegistry {
         actions.add(action);
     }
 
+    /** Removes the action with that id (a plugin that was stopped); nothing when there is none. */
+    public synchronized void unregister(String id) {
+        actions.removeIf(action -> action.id().equals(id));
+    }
+
     public synchronized List<KeybindingAction> actions() {
         return List.copyOf(actions);
     }

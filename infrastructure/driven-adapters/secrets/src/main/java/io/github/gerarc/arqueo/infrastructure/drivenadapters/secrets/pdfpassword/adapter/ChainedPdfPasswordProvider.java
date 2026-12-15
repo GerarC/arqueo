@@ -13,7 +13,7 @@ import java.util.function.Supplier;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.utils.constants.ChainedPdfPasswordProviderConstants.ENVIRONMENT_VARIABLE;
 
 /**
- * Resolves PDF passwords in this order (ADR 0011): passwords that already worked in this session,
+ * Resolves PDF passwords in this order: passwords that already worked in this session,
  * the environment variable, and finally the user. The OS keychain is not implemented yet.
  *
  * <p>Nothing is written to disk and nothing is logged. The session cache lives in memory only.
