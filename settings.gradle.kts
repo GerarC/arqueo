@@ -25,5 +25,6 @@ include(
     "libs:ui-kit",
     "libs:plugin-api",
     "libs:plugin-api-ui",
+    "plugins:example",
     "tools:fixtures",
 )

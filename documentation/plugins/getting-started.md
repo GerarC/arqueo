@@ -114,3 +114,9 @@ application log has the details of an exception thrown by your code.
 - **Be defensive in `register`.** If it throws, the plugin is *Failed* and nothing it contributed is applied.
 - **Never test with real data.** Use invented figures and synthetic documents, always.
 - **Rebuild means re-approve.** A new build has a new hash. That is the point of the approval.
+
+## A complete example
+
+The repository contains a working plugin with one of every kind of contribution, built with Gradle and with all of
+its data invented: [`plugins/example`](../../plugins/README.md). Build it with `./gradlew :plugins:example:jar` and
+use its `build.gradle.kts` (the manifest) as a template.
