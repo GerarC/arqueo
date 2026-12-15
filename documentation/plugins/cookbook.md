@@ -4,30 +4,34 @@ Recipes for the things people usually want. Each is complete enough to paste int
 each one explain the details. Ids are always yours: prefix them (`example.` below).
 
 > [!NOTE]
-> Imports are left out to keep the snippets short. Everything is in `io.github.gerarc.arqueo.pluginapi.domain.<feature>.<role>`
-> (`api`, `spi`, `model`, `exception`): see [how the contract is organised](api-reference.md#how-the-contract-is-organised).
+> Imports are left out to keep the snippets short. Everything is in
+`io.github.gerarc.arqueo.pluginapi.domain.<feature>.<role>`
+> (`api`, `spi`, `model`, `exception`):
+> see [how the contract is organised](api-reference.md#how-the-contract-is-organised).
 > Nothing comes from anywhere else.
 
-| I want to... | Recipe |
-|---|---|
-| Change the colours | [1](#1-a-palette-only-theme) |
-| Restyle components, not just colours | [2](#2-a-theme-with-css) |
-| Run something with a shortcut | [3](#3-an-action-with-a-default-shortcut) |
-| Run something with no default shortcut | [4](#4-an-action-the-user-binds-themselves) |
-| Show my own screen | [5](#5-a-view-that-loads-data-in-the-background) |
-| List transactions | [6](#6-read-transactions) |
-| Show totals of a period | [7](#7-read-the-summary-report) |
-| Read a bank Arqueo does not know | [8](#8-a-statement-parser) |
-| Add several things in one plugin | [9](#9-several-contributions-in-one-plugin) |
-| Work with what the user allowed | [10](#10-degrade-gracefully-without-a-permission) |
-| Ship a file (CSS, image) inside the JAR | [11](#11-bundle-a-resource) |
-| Use a third-party library | [12](#12-use-a-library) |
+| I want to...                            | Recipe                                            |
+|-----------------------------------------|---------------------------------------------------|
+| Change the colours                      | [1](#1-a-palette-only-theme)                      |
+| Restyle components, not just colours    | [2](#2-a-theme-with-css)                          |
+| Run something with a shortcut           | [3](#3-an-action-with-a-default-shortcut)         |
+| Run something with no default shortcut  | [4](#4-an-action-the-user-binds-themselves)       |
+| Show my own screen                      | [5](#5-a-view-that-loads-data-in-the-background)  |
+| List transactions                       | [6](#6-read-transactions)                         |
+| Show totals of a period                 | [7](#7-read-the-summary-report)                   |
+| Read a bank Arqueo does not know        | [8](#8-a-statement-parser)                        |
+| Add several things in one plugin        | [9](#9-several-contributions-in-one-plugin)       |
+| Work with what the user allowed         | [10](#10-degrade-gracefully-without-a-permission) |
+| Ship a file (CSS, image) inside the JAR | [11](#11-bundle-a-resource)                       |
+| Use a third-party library               | [12](#12-use-a-library)                           |
 
 ## 1. A palette-only theme
 
 ```java
-context.contribute(new ThemeContribution("example.night", "Night", true, Map.ofEntries(
-        Map.entry("background", "#0f1419"), /* ...the other 12 names... */ Map.entry("danger", "#f07178"))));
+context.contribute(new ThemeContribution("example.night", "Night",true,Map.ofEntries(
+        Map.entry("background", "#0f1419"), /* ...the other 12 names... */ Map.
+
+entry("danger","#f07178"))));
 ```
 
 All 13 names are required; the 6 chart colours are optional. See [Themes](themes.md#the-palette).
@@ -43,7 +47,9 @@ String css = """
         .uk-card              { -fx-background-radius: 14; }
         .label                { -fx-font-family: "Inter"; }
         """;
-context.contribute(new ThemeContribution("example.round", "Round", true, colours, Optional.of(css)));
+context.
+
+contribute(new ThemeContribution("example.round", "Round",true,colours, Optional.of(css)));
 ```
 
 Handy selectors and variables are in [Themes → What you can target](themes.md#what-you-can-target).
@@ -52,10 +58,18 @@ Handy selectors and variables are in [Themes → What you can target](themes.md#
 
 ```java
 context.contribute(new ActionContribution("example.copy-date", "Copy today's date",
-        Optional.of("ctrl+alt+KeyD"), () -> {
-            ClipboardContent content = new ClipboardContent();
-            content.putString(LocalDate.now().toString());
-            Clipboard.getSystemClipboard().setContent(content);
+                   Optional.of("ctrl+alt+KeyD"), ()->{
+ClipboardContent content = new ClipboardContent();
+            content.
+
+putString(LocalDate.now().
+
+toString());
+        Clipboard.
+
+getSystemClipboard().
+
+setContent(content);
         }));
 ```
 
@@ -65,7 +79,7 @@ See [Actions and shortcuts](actions-and-shortcuts.md).
 ## 4. An action the user binds themselves
 
 ```java
-context.contribute(new ActionContribution("example.tidy", "Tidy my notes", Optional.empty(), this::tidy));
+context.contribute(new ActionContribution("example.tidy", "Tidy my notes",Optional.empty(), this::tidy));
 ```
 
 It appears in *Settings → Shortcuts* with no key. The user decides.
@@ -77,14 +91,24 @@ Never block the UI thread: load off it, update on it.
 ```java
 ListAccountYearsServicePort years = context.port(ListAccountYearsServicePort.class);   // needs READ_ACCOUNTS
 
-context.contribute(new ViewContribution("example.years", "Years", () -> {
-    Label info = new Label("Loading...");
-    Thread.startVirtualThread(() -> {
-        int count = years.years().size();                                     // off the UI thread
-        Platform.runLater(() -> info.setText("Years with data: " + count));   // back on it
-    });
-    return new VBox(12, new Label("Hello from a plugin"), info);
-}));
+context.
+
+contribute(new ViewContribution("example.years", "Years",() ->{
+Label info = new Label("Loading...");
+    Thread.
+
+startVirtualThread(() ->{
+int count = years.years().size();                                     // off the UI thread
+        Platform.
+
+runLater(() ->info.
+
+setText("Years with data: "+count));   // back on it
+        });
+        return new
+
+VBox(12,new Label("Hello from a plugin"),info);
+        }));
 ```
 
 A refresh button is the same code behind `button.setOnAction(...)`. See [Views](views.md).
@@ -99,10 +123,15 @@ ReadMovementsServicePort movements = context.port(ReadMovementsServicePort.class
 // later, off the UI thread:
 MovementPage page = movements.movements(new MovementRequest(
         LocalDate.of(2031, 1, 1), LocalDate.of(2031, 12, 31), Optional.of("coffee")));   // text is optional
-for (MovementInfo row : page.rows()) {
-    // row.date(), row.amount() (BigDecimal), row.currency(), row.description(), row.internalTransfer()
-}
-if (page.truncated()) { /* more rows exist than were returned */ }
+for(
+MovementInfo row :page.
+
+rows()){
+        // row.date(), row.amount() (BigDecimal), row.currency(), row.description(), row.internalTransfer()
+        }
+        if(page.
+
+truncated()){ /* more rows exist than were returned */ }
 ```
 
 `amount` is signed (negative leaves the account). Internal transfers are flagged: skip them when you sum income and
@@ -116,10 +145,15 @@ Needs `READ_REPORTS`.
 ReadSummaryServicePort summary = context.port(ReadSummaryServicePort.class);
 
 SummaryInfo report = summary.summary("USD", LocalDate.of(2031, 1, 1), LocalDate.of(2031, 12, 31));
-report.income();                                    // BigDecimal; also expense() (negative) and net()
-for (MonthInfo month : report.monthly()) {          // month by month
-    // month.month() (YearMonth), month.income(), month.expense(), month.net()
-}
+report.
+
+income();                                    // BigDecimal; also expense() (negative) and net()
+for(
+MonthInfo month :report.
+
+monthly()){          // month by month
+        // month.month() (YearMonth), month.income(), month.expense(), month.net()
+        }
 ```
 
 ## 8. A statement parser
@@ -129,13 +163,16 @@ context.contribute(new ParserContribution(new MyBankSavingsParser()));
 ```
 
 `MyBankSavingsParser implements StatementParser`: `supports` recognises the content, `parse` returns what it read
-(Arqueo verifies that it adds up) or throws a `StatementFormatException`. A complete, tested one for an invented format is in
-[`plugins/example`](../../plugins/example/src/main/java/io/github/gerarc/arqueo/example/parser/ExampleStatementParser.java).
+(Arqueo verifies that it adds up) or throws a `StatementFormatException`. A complete, tested one for an invented format
+is in
+[
+`plugins/example`](../../plugins/example/src/main/java/io/github/gerarc/arqueo/example/parser/ExampleStatementParser.java).
 Read [Parsers](parsers.md) before writing your own.
 
 ## 9. Several contributions in one plugin
 
 ```java
+
 @Override
 public void register(PluginContext context) {
     context.contribute(new ThemeContribution(...));
@@ -152,12 +189,14 @@ applied.
 The user sees the permissions you declare, but you can still be defensive:
 
 ```java
-if (context.granted().contains(PluginPermission.READ_REPORTS)) {
-    ReadSummaryServicePort summary = context.port(ReadSummaryServicePort.class);
-    // contribute the view that needs it
-} else {
-    // contribute a simpler one, or nothing
-}
+if(context.granted().
+
+contains(PluginPermission.READ_REPORTS)){
+ReadSummaryServicePort summary = context.port(ReadSummaryServicePort.class);
+// contribute the view that needs it
+}else{
+        // contribute a simpler one, or nothing
+        }
 ```
 
 `context.port(...)` throws `PluginPermissionException` for a port you did not declare, which would make the plugin
@@ -168,8 +207,8 @@ if (context.granted().contains(PluginPermission.READ_REPORTS)) {
 Anything in `src/main/resources` ends up in the JAR. Read it with your own class, not the context class loader:
 
 ```java
-try (InputStream in = MyPlugin.class.getResourceAsStream("/my-theme.css")) {
-    String css = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+try(InputStream in = MyPlugin.class.getResourceAsStream("/my-theme.css")){
+String css = new String(in.readAllBytes(), StandardCharsets.UTF_8);
 }
 ```
 

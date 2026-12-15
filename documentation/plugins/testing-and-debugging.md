@@ -36,7 +36,8 @@ private static DocumentText document(String... texts) {
 ```
 
 Cover at least: the happy path, one or two layout failures and `supports` (including a document of another bank,
-which must return `false`). Reconciliation is checked by Arqueo, not by you. More in [Parsers](parsers.md#testing-without-real-data).
+which must return `false`). Reconciliation is checked by Arqueo, not by you. More
+in [Parsers](parsers.md#testing-without-real-data).
 
 > [!CAUTION]
 > Never put a real statement, a real amount or a real description in a test, a comment or a fixture. Real figures are
@@ -84,11 +85,11 @@ Only do this in a test folder: in real use the approval is the user's decision.
 
 Anything your code throws, and the reason a plugin is *Failed* or *Conflict*, is in the log:
 
-| System | File |
-|---|---|
-| Windows | `%LOCALAPPDATA%\Arqueo\logs\arqueo.log` |
-| macOS | `~/Library/Logs/Arqueo/arqueo.log` |
-| Linux | `$XDG_STATE_HOME/arqueo/arqueo.log` (usually `~/.local/state/arqueo/arqueo.log`) |
+| System  | File                                                                             |
+|---------|----------------------------------------------------------------------------------|
+| Windows | `%LOCALAPPDATA%\Arqueo\logs\arqueo.log`                                          |
+| macOS   | `~/Library/Logs/Arqueo/arqueo.log`                                               |
+| Linux   | `$XDG_STATE_HOME/arqueo/arqueo.log` (usually `~/.local/state/arqueo/arqueo.log`) |
 
 Look for lines from `PluginHostAdapter`: one per JAR, with its final status and the reason. A view that throws while
 being built is also logged, with its stack trace.

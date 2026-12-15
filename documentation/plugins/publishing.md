@@ -13,14 +13,14 @@ what it does.
 
 ## What to publish
 
-| Item | Why |
-|---|---|
-| The JAR | The thing users install. |
-| The **SHA-256** of the JAR | Users compare it with the short hash Settings shows before approving. |
-| The source | So anyone can read what they are approving. |
-| A short description | What it adds, which permissions it asks for and why, and whether it uses the network. |
-| The Arqueo version and contract version it was built for | `Arqueo-Plugin-Api` and the application release. |
-| A licence | Plugins are your work, so choose one. Arqueo itself is AGPL-3.0: check what that means for code that links against its types. |
+| Item                                                     | Why                                                                                                                           |
+|----------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
+| The JAR                                                  | The thing users install.                                                                                                      |
+| The **SHA-256** of the JAR                               | Users compare it with the short hash Settings shows before approving.                                                         |
+| The source                                               | So anyone can read what they are approving.                                                                                   |
+| A short description                                      | What it adds, which permissions it asks for and why, and whether it uses the network.                                         |
+| The Arqueo version and contract version it was built for | `Arqueo-Plugin-Api` and the application release.                                                                              |
+| A licence                                                | Plugins are your work, so choose one. Arqueo itself is AGPL-3.0: check what that means for code that links against its types. |
 
 Compute the checksum:
 

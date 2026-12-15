@@ -10,11 +10,11 @@ A theme has two layers, and you choose how far to go:
 
 ```java
 context.contribute(new ThemeContribution(
-        "example.night",            // id: unique, yours
+                           "example.night",            // id: unique, yours
         "Night (example)",          // label shown in the theme list
-        true,                       // dark: light text on a dark background
-        colours,                    // the palette
-        Optional.of(css)));         // optional desktop CSS; the 4-argument constructor leaves it out
+                           true,                       // dark: light text on a dark background
+                   colours,                    // the palette
+                   Optional.of(css)));         // optional desktop CSS; the 4-argument constructor leaves it out
 ```
 
 The theme appears in *Settings → General → Colour theme* and in the command palette, next to the built-in

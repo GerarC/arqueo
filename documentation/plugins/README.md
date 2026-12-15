@@ -131,12 +131,12 @@ flowchart LR
 
 ## Continue with
 
-| I want to | Page |
-|---|---|
-| Build and install my first plugin | [Getting started](getting-started.md) |
-| Copy a snippet that does what I need | [Cookbook](cookbook.md) |
-| Read a complete, working plugin | [Examples](examples.md) |
-| Test and debug it | [Testing and debugging](testing-and-debugging.md) |
-| Understand an error | [Troubleshooting](troubleshooting.md) |
-| Look up an exact type | [API reference](api-reference.md) |
-| Share it safely | [Publishing](publishing.md) and [Security](security.md) |
+| I want to                            | Page                                                    |
+|--------------------------------------|---------------------------------------------------------|
+| Build and install my first plugin    | [Getting started](getting-started.md)                   |
+| Copy a snippet that does what I need | [Cookbook](cookbook.md)                                 |
+| Read a complete, working plugin      | [Examples](examples.md)                                 |
+| Test and debug it                    | [Testing and debugging](testing-and-debugging.md)       |
+| Understand an error                  | [Troubleshooting](troubleshooting.md)                   |
+| Look up an exact type                | [API reference](api-reference.md)                       |
+| Share it safely                      | [Publishing](publishing.md) and [Security](security.md) |

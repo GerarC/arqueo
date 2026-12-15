@@ -146,7 +146,7 @@ language, and each parser defines its own locale: there is no global locale.
 | `infrastructure/driven-adapters/secrets`            | Secret storage.                                       |
 | `infrastructure/driven-adapters/tax-parameters`     | Per-year tax parameter templates.                     |
 | `infrastructure/driven-adapters/export`             | CSV / XLSX export.                                    |
-| `infrastructure/entry-points/javafx`             | The desktop UI and the composition root.              |
+| `infrastructure/entry-points/javafx`                | The desktop UI and the composition root.              |
 | `libs/ui-kit`                                       | Shared JavaFX look and feel, charts, themes.          |
 | `libs/plugin-api`                                   | The contract between the application and its plugins. |
 | `tools/fixtures`                                    | Test tooling for anonymised fixtures (not shipped).   |

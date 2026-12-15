@@ -103,9 +103,9 @@ domain  <-  application  <-  infrastructure/*
 | `infrastructure/driven-adapters/secrets`            | Secret storage (OS keychain, or ask the user).                                                                                                 |
 | `infrastructure/driven-adapters/tax-parameters`     | Tax parameter templates per year, with a status per value (confirmed, unconfirmed or empty).                                                   |
 | `infrastructure/driven-adapters/export`             | CSV / XLSX table export.                                                                                                                       |
-| `infrastructure/entry-points/javafx`             | JavaFX desktop UI and composition root (`main`).                                                                                               |
+| `infrastructure/entry-points/javafx`                | JavaFX desktop UI and composition root (`main`).                                                                                               |
 | `libs/ui-kit`                                       | Shared JavaFX look and feel, charts, themes and async helpers.                                                                                 |
-| `libs/plugin-api`                                   | The contract between the application and its plugins: its own model and ports, no dependency on `domain`.                                     |
+| `libs/plugin-api`                                   | The contract between the application and its plugins: its own model and ports, no dependency on `domain`.                                      |
 | `tools/fixtures`                                    | Test tooling: fixture anonymization and generation (not shipped).                                                                              |
 
 The module table is summarised from the [architecture guide](documentation/architecture.md), which has the diagrams and
