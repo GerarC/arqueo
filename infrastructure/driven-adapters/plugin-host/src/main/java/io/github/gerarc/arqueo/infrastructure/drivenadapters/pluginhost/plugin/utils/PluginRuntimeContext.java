@@ -2,7 +2,10 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.
 
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PortGrant;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.ScopedPortGrant;
+import io.github.gerarc.arqueo.pluginapi.domain.data.api.QueryDataServicePort;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginContext;
+import io.github.gerarc.arqueo.pluginapi.domain.widget.model.BoundWidget;
+import io.github.gerarc.arqueo.pluginapi.domain.widget.model.WidgetContribution;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginSettings;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.exception.PluginPermissionException;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
@@ -99,7 +102,9 @@ public final class PluginRuntimeContext implements PluginContext {
     /** Ends the registration: the collected contributions, and no more can be added. */
     public List<Contribution> close() {
         open = false;
-        return List.copyOf(contributions);
+        // A widget is handed to the host with the data port of this plugin, so its query runs with this plugin's scopes.
+        return contributions.stream().map(contribution -> contribution instanceof WidgetContribution widget
+                ? (Contribution) new BoundWidget(widget, port(QueryDataServicePort.class)::query) : contribution).toList();
     }
 
     /** Withdraws every port handed out: later calls through them, and later requests, fail. */

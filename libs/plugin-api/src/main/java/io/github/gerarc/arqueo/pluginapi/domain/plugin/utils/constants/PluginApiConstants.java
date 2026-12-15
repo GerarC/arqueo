@@ -44,6 +44,9 @@ public final class PluginApiConstants {
     /** Kind of a contribution that adds an action with an optional keyboard shortcut. */
     public static final String KIND_ACTION = "action";
 
+    /** Kind of a contribution that adds a widget described by a spec. */
+    public static final String KIND_WIDGET = "widget";
+
     /** Kind of a contribution that adds a colour theme. */
     public static final String KIND_THEME = "theme";
 

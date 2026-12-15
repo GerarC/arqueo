@@ -117,6 +117,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.con
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.ParserContributionHandler;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.ThemeContributionHandler;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.ViewContributionHandler;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.WidgetContributionHandler;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.model.ContributionHandler;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
 import io.github.gerarc.arqueo.pluginapi.infrastructure.entrypoints.javafx.view.model.ViewContribution;
@@ -191,6 +192,7 @@ public final class ArqueoComposition {
     private final List<ContributionHandler> contributionHandlers;
     private final ActionContributionHandler pluginActions;
     private final ViewContributionHandler pluginViews;
+    private final WidgetContributionHandler pluginWidgets;
     private final ThemeContributionHandler pluginThemes;
     private final List<Runnable> pluginListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
     private final ListKeybindingsServicePort listKeybindings;
@@ -292,9 +294,10 @@ public final class ArqueoComposition {
         ParserContributionHandler pluginParsers = new ParserContributionHandler(builtInParsers());
         this.pluginActions = new ActionContributionHandler(keybindingRegistry);
         this.pluginViews = new ViewContributionHandler(keybindingRegistry);
+        this.pluginWidgets = new WidgetContributionHandler();
         this.pluginThemes = new ThemeContributionHandler();
         EventBusAdapter eventBus = new EventBusAdapter();
-        this.contributionHandlers = List.of(pluginParsers, pluginActions, pluginViews, pluginThemes,
+        this.contributionHandlers = List.of(pluginParsers, pluginActions, pluginViews, pluginWidgets, pluginThemes,
                 new EventContributionHandler(eventBus));
         // Every time a plugin starts or stops, what it contributes is taken again, then the window is told.
         pluginHost.addListener(this::pluginsChanged);
@@ -507,7 +510,7 @@ public final class ArqueoComposition {
 
     /** The views the running plugins contribute; the window lists them after its own. */
     public List<ViewContribution> pluginViews() {
-        return pluginViews.views();
+        return java.util.stream.Stream.concat(pluginViews.views().stream(), pluginWidgets.views().stream()).toList();
     }
 
     /** The themes the running plugins contribute; the window registers them with the theme manager. */

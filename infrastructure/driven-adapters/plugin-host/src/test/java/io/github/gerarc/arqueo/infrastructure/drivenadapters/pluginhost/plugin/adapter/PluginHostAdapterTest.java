@@ -42,7 +42,7 @@ class PluginHostAdapterTest {
 
     /** Every kind of contribution has a place, and no id is taken. */
     private static final Map<String, Set<String>> NOTHING_RESERVED = Map.of(KIND_PARSER, Set.of(), KIND_ACTION,
-            Set.of(), KIND_THEME, Set.of(), KIND_VIEW, Set.of(), KIND_EVENT, Set.of());
+            Set.of(), KIND_THEME, Set.of(), KIND_VIEW, Set.of(), KIND_EVENT, Set.of(), "widget", Set.of());
 
     private Path folder;
 
@@ -295,6 +295,38 @@ class PluginHostAdapterTest {
                 + "    context.contribute(" + contribution + ");\n"
                 + "  }\n"
                 + "}\n";
+    }
+
+    @Test
+    void aWidgetIsBoundToTheDataPortOfItsPluginAndNeedsADataScope() throws IOException {
+        String widget = "new io.github.gerarc.arqueo.pluginapi.domain.widget.model.WidgetContribution(\"w\", \"W\","
+                + " io.github.gerarc.arqueo.pluginapi.domain.widget.model.WidgetSize.SMALL,"
+                + " new io.github.gerarc.arqueo.pluginapi.domain.widget.model.KpiSpec("
+                + " io.github.gerarc.arqueo.pluginapi.domain.data.model.DataQuery.all(\"movement\"), \"n\", \"N\","
+                + " io.github.gerarc.arqueo.pluginapi.domain.widget.model.ValueFormat.NUMBER))";
+        approve(PluginJars.build(folder, "a-without.jar", contributing(widget), manifest(API_VERSION, "")));
+        Map<String, String> scoped = new java.util.HashMap<>(manifest(API_VERSION, ""));
+        scoped.put("Arqueo-Plugin-Scopes", "data:movement:read");
+        approve(PluginJars.build(folder, "b-with.jar", contributing(widget), scoped));
+        PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
+        host.offerScoped(io.github.gerarc.arqueo.pluginapi.domain.data.api.QueryDataServicePort.class, "data:",
+                scopes -> new io.github.gerarc.arqueo.pluginapi.domain.data.api.QueryDataServicePort() {
+                    public List<io.github.gerarc.arqueo.pluginapi.domain.data.model.EntityInfo> entities() {
+                        return List.of();
+                    }
+
+                    public io.github.gerarc.arqueo.pluginapi.domain.data.model.DataRows query(
+                            io.github.gerarc.arqueo.pluginapi.domain.data.model.DataQuery query) {
+                        return new io.github.gerarc.arqueo.pluginapi.domain.data.model.DataRows(List.of(), false);
+                    }
+                });
+
+        PluginLoadResult result = load(host);
+
+        assertThat(result.plugins()).extracting(PluginInfo::status)
+                .containsExactly(PluginStatus.FAILED, PluginStatus.LOADED);
+        assertThat(result.contributions()).singleElement().isInstanceOf(
+                io.github.gerarc.arqueo.pluginapi.domain.widget.model.BoundWidget.class);
     }
 
     @Test
