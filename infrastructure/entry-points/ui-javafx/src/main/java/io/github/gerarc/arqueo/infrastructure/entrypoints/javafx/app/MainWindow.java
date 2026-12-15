@@ -488,6 +488,13 @@ final class MainWindow {
         for (ViewMode view : ViewMode.values()) {
             handlers.put(VIEW_ACTION_PREFIX + view.name().toLowerCase(Locale.ROOT), () -> switcher.select(view));
         }
+        presenters.keybindings().pluginHandlers().forEach((id, handler) -> handlers.put(id, () -> {
+            try {
+                handler.run();
+            } catch (RuntimeException | LinkageError e) {
+                toasts.show(messages.get("plugin.action.failed", id), Tone.WARNING);
+            }
+        }));
         return handlers;
     }
 

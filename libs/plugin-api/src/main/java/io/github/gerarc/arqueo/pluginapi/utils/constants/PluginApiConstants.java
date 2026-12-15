@@ -28,4 +28,7 @@ public final class PluginApiConstants {
 
     /** Kind of a contribution that adds a statement parser. */
     public static final String KIND_PARSER = "parser";
+
+    /** Kind of a contribution that adds an action with an optional keyboard shortcut. */
+    public static final String KIND_ACTION = "action";
 }

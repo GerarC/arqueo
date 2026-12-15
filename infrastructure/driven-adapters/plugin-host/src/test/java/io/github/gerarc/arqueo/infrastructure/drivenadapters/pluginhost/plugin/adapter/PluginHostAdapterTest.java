@@ -154,6 +154,35 @@ class PluginHostAdapterTest {
                 .containsExactly(PluginStatus.FAILED, PluginStatus.LOADED);
     }
 
+    private static String actionSource(String id) {
+        return "package synthetic;\n"
+                + "import io.github.gerarc.arqueo.pluginapi.*;\n"
+                + "import io.github.gerarc.arqueo.pluginapi.contribution.ActionContribution;\n"
+                + "import io.github.gerarc.arqueo.domain.keybinding.model.Shortcut;\n"
+                + "import java.util.Optional;\n"
+                + "public class Entry implements ArqueoPlugin {\n"
+                + "  public void register(PluginContext context) {\n"
+                + "    context.contribute(new ActionContribution(\"" + id + "\", \"Do it\", "
+                + "Optional.of(Shortcut.parse(\"ctrl+alt+KeyJ\")), () -> { }));\n"
+                + "  }\n"
+                + "}\n";
+    }
+
+    @Test
+    void anActionContributionLoadsAndAnIdOfTheApplicationIsAConflict() throws IOException {
+        approve(PluginJars.build(folder, "action.jar", actionSource("plugin.do"), manifest("1", "")));
+
+        PluginLoadResult free = load(new PluginHostAdapter(Optional.of(folder)));
+        assertThat(free.plugins()).singleElement().satisfies(info -> {
+            assertThat(info.status()).isEqualTo(PluginStatus.LOADED);
+            assertThat(info.contributions()).containsExactly("action:plugin.do");
+        });
+
+        PluginLoadResult taken = new PluginHostAdapter(Optional.of(folder))
+                .load(Map.of("action", Set.of("plugin.do")));
+        assertThat(taken.plugins()).singleElement().extracting(PluginInfo::status).isEqualTo(PluginStatus.CONFLICT);
+    }
+
     @Test
     void aGarbledApprovalFileApprovesNothing() throws IOException {
         Files.writeString(folder.resolve("approved-plugins.txt"), "not a hash\n\u0000\u0001 garbage\n");

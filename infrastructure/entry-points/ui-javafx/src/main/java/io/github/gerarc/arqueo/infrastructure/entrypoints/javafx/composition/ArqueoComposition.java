@@ -97,7 +97,10 @@ import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter.PluginApprovalCommandAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter.PluginHostAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PluginLoadResult;
+import io.github.gerarc.arqueo.domain.keybinding.model.KeybindingAction;
+import io.github.gerarc.arqueo.pluginapi.contribution.ActionContribution;
 import io.github.gerarc.arqueo.pluginapi.contribution.ParserContribution;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.BuiltInActions;
 import io.github.gerarc.arqueo.pluginapi.utils.constants.PluginApiConstants;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.parser.AcciValUnifiedParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser.BancolombiaCardParser;
@@ -160,6 +163,7 @@ public final class ArqueoComposition {
     private final ListPluginsServicePort listPlugins;
     private final SetPluginApprovalServicePort setPluginApproval;
     private final KeybindingRegistry keybindingRegistry = new KeybindingRegistry();
+    private final Map<String, Runnable> pluginActionHandlers = new java.util.HashMap<>();
     private final ListKeybindingsServicePort listKeybindings;
     private final SetKeybindingServicePort setKeybinding;
     private final ResetKeybindingsServicePort resetKeybindings;
@@ -238,8 +242,14 @@ public final class ArqueoComposition {
         PluginHostAdapter pluginHost = new PluginHostAdapter(pluginDirectory);
         List<StatementParser> builtInParsers = builtInParsers();
         // Each kind of contribution has its own handler; the parser one only feeds the parser registry.
-        PluginLoadResult loadedPlugins = pluginHost.load(Map.of(PluginApiConstants.KIND_PARSER,
-                builtInParsers.stream().map(StatementParser::id).collect(java.util.stream.Collectors.toSet())));
+        BuiltInActions.all().forEach(keybindingRegistry::register);
+        PluginLoadResult loadedPlugins = pluginHost.load(Map.of(
+                PluginApiConstants.KIND_PARSER,
+                builtInParsers.stream().map(StatementParser::id).collect(java.util.stream.Collectors.toSet()),
+                PluginApiConstants.KIND_ACTION,
+                keybindingRegistry.actions().stream().map(KeybindingAction::id)
+                        .collect(java.util.stream.Collectors.toSet())));
+        registerPluginActions(loadedPlugins);
         List<StatementParser> allParsers = new java.util.ArrayList<>(builtInParsers);
         loadedPlugins.contributions().stream().filter(ParserContribution.class::isInstance)
                 .map(contribution -> ((ParserContribution) contribution).parser()).forEach(allParsers::add);
@@ -434,6 +444,26 @@ public final class ArqueoComposition {
 
     public ListPluginsServicePort listPlugins() {
         return listPlugins;
+    }
+
+    /**
+     * Registers the actions plugins contribute. A default shortcut another action already has is dropped, so a plugin
+     * never takes a key from the application or from another plugin.
+     */
+    private void registerPluginActions(PluginLoadResult loaded) {
+        loaded.contributions().stream().filter(ActionContribution.class::isInstance)
+                .map(ActionContribution.class::cast).forEach(action -> {
+                    boolean taken = action.defaultShortcut().isPresent() && keybindingRegistry.actions().stream()
+                            .anyMatch(other -> other.defaultShortcut().equals(action.defaultShortcut()));
+                    keybindingRegistry.register(new KeybindingAction(action.id(), Optional.of(action.title()),
+                            taken ? Optional.empty() : action.defaultShortcut()));
+                    pluginActionHandlers.put(action.id(), action.handler());
+                });
+    }
+
+    /** What the plugin actions do, by action id. */
+    public Map<String, Runnable> pluginActionHandlers() {
+        return Map.copyOf(pluginActionHandlers);
     }
 
     /** The actions the window offers a shortcut for; the window fills it when it starts. */
