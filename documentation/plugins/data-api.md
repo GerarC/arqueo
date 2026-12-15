@@ -48,7 +48,7 @@ DataRows rows = data.query(new DataQuery("movement",
 
 A sum of an amount is always split by its currency field, which is added to the group keys. Text comparisons ignore
 case; dates and decimals can be given as text (`2025-01-31`, `12.50`). The answer is `DataRows(rows, truncated)`; each
-row maps a field (or aggregate alias) to a `String`, `Long`, `BigDecimal`, `LocalDate` or `Boolean`. A query that
+row maps a field (or aggregate alias) to a `String`, `Long`, `BigDecimal`, `LocalDate` or `Boolean`. A plugin may run 600 queries a minute (`data.rateLimited`). A query that
 names an unknown entity, field or aggregate throws `DataQueryFailedException` with a code (`data.unknownField`,
 `data.badValue`, ...); a scope you lack throws `PluginPermissionException`.
 

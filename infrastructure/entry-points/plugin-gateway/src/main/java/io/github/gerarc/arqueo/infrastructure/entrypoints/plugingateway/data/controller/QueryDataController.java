@@ -14,6 +14,7 @@ import io.github.gerarc.arqueo.pluginapi.domain.data.model.DataRows;
 import io.github.gerarc.arqueo.pluginapi.domain.data.model.EntityInfo;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.exception.PluginPermissionException;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.data.utils.CallLimiter;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -29,7 +30,16 @@ public final class QueryDataController implements QueryDataServicePort {
     private final QueryEntitiesServicePort query;
     private final Set<String> scopes;
 
+    private final CallLimiter limiter;
+
     public QueryDataController(DescribeEntitiesServicePort describe, QueryEntitiesServicePort query, Set<String> scopes) {
+        this(describe, query, scopes, new CallLimiter(Integer.MAX_VALUE));
+    }
+
+    /** @param limiter shared by every port of the same plugin, so asking for a new port does not reset the limit */
+    public QueryDataController(DescribeEntitiesServicePort describe, QueryEntitiesServicePort query, Set<String> scopes,
+            CallLimiter limiter) {
+        this.limiter = limiter;
         this.describe = describe;
         this.query = query;
         this.scopes = Set.copyOf(scopes);
@@ -43,6 +53,9 @@ public final class QueryDataController implements QueryDataServicePort {
 
     @Override
     public DataRows query(DataQuery request) {
+        if (!limiter.tryAcquire()) {
+            throw new DataQueryFailedException("data.rateLimited", "too many queries");
+        }
         EntityDescriptor entity = describe.describeEntities().stream()
                 .filter(candidate -> candidate.name().equals(request.entity())).findFirst()
                 .orElseThrow(() -> new DataQueryFailedException("data.unknownEntity", request.entity()));

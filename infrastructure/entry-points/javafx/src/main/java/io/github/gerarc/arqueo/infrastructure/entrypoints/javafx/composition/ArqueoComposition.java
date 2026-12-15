@@ -28,6 +28,7 @@ import io.github.gerarc.arqueo.domain.data.api.UndoActorChangesServicePort;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.data.adapter.ChangeLogCommandAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.data.adapter.ChangeLogQueryAdapter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.data.controller.SaveDataController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.data.utils.CallLimiter;
 import io.github.gerarc.arqueo.pluginapi.domain.data.api.SaveDataServicePort;
 import io.github.gerarc.arqueo.application.data.usecase.DescribeEntitiesUseCase;
 import io.github.gerarc.arqueo.application.data.usecase.QueryEntitiesUseCase;
@@ -322,8 +323,11 @@ public final class ArqueoComposition {
                         new ListTaxEntriesUseCase(new TaxEntryQueryAdapter(database))));
         DescribeEntitiesServicePort describeEntities = new DescribeEntitiesUseCase(catalog);
         QueryEntitiesServicePort queryEntities = new QueryEntitiesUseCase(catalog);
+        // One limit of 600 queries a minute per plugin, however many ports it asks for.
+        java.util.Map<String, CallLimiter> queryLimiters = new java.util.concurrent.ConcurrentHashMap<>();
         pluginHost.offerScoped(QueryDataServicePort.class, SCOPE_DATA_PREFIX,
-                (id, scopes) -> new QueryDataController(describeEntities, queryEntities, scopes));
+                (id, scopes) -> new QueryDataController(describeEntities, queryEntities, scopes,
+                        queryLimiters.computeIfAbsent(id, key -> new CallLimiter(600))));
         // Writes go through the use cases that own the rules, are logged per plugin and can be undone per plugin.
         ChangeLogCommandAdapter changeLogCommands = new ChangeLogCommandAdapter(database);
         ChangeLogQueryAdapter changeLogQueries = new ChangeLogQueryAdapter(database);
