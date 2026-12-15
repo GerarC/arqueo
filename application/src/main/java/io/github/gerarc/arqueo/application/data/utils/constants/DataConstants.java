@@ -1,0 +1,25 @@
+package io.github.gerarc.arqueo.application.data.utils.constants;
+
+import java.time.LocalDate;
+
+/** Constants of the data catalog use cases. */
+public final class DataConstants {
+
+    private DataConstants() {
+    }
+
+    /** The most rows one query returns, whatever its limit says. */
+    public static final int MAX_ROWS = 5_000;
+
+    /** Name of the movement entity. */
+    public static final String ENTITY_MOVEMENT = "movement";
+
+    /** Name of the category entity. */
+    public static final String ENTITY_CATEGORY = "category";
+
+    /** First day of the range that stands for "every movement". */
+    public static final LocalDate EARLIEST_DAY = LocalDate.of(1900, 1, 1);
+
+    /** Last day of the range that stands for "every movement". */
+    public static final LocalDate LATEST_DAY = LocalDate.of(2999, 12, 31);
+}

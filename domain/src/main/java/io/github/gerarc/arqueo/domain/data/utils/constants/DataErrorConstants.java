@@ -1,0 +1,13 @@
+package io.github.gerarc.arqueo.domain.data.utils.constants;
+
+/** Error codes of the data catalog; the entry points translate them. */
+public final class DataErrorConstants {
+
+    private DataErrorConstants() {
+    }
+
+    public static final String UNKNOWN_ENTITY = "data.unknownEntity";
+    public static final String UNKNOWN_FIELD = "data.unknownField";
+    public static final String BAD_VALUE = "data.badValue";
+    public static final String BAD_AGGREGATE = "data.badAggregate";
+}
