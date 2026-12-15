@@ -36,7 +36,7 @@ plugins {
 }
 
 dependencies {
-    compileOnly(project(":libs:plugin-api-ui"))   // brings plugin-api and the domain; add JavaFX for views
+    compileOnly(project(":libs:plugin-api-ui"))   // brings plugin-api; it is all a plugin needs to compile
 }
 
 tasks.jar {
@@ -58,11 +58,12 @@ ends up in the installer, it is a separate JAR the user installs.
 
 ### Route B: a project of your own
 
-Build the contract JARs once from a checkout of the repository:
+Build the two contract JARs once from a checkout of the repository (they depend on nothing, not even on each other's
+internals):
 
 ```bash
-./gradlew :libs:plugin-api:jar :libs:plugin-api-ui:jar :domain:jar
-# libs/plugin-api/build/libs/   libs/plugin-api-ui/build/libs/   domain/build/libs/
+./gradlew :libs:plugin-api:jar :libs:plugin-api-ui:jar
+# libs/plugin-api/build/libs/   libs/plugin-api-ui/build/libs/
 ```
 
 Copy them into a `lib/` folder of your project and compile **against** them, never bundling them: Arqueo provides
@@ -76,7 +77,7 @@ java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
 repositories { mavenCentral() }
 
 dependencies {
-    compileOnly(files("lib/arqueo-plugin-api.jar", "lib/arqueo-plugin-api-ui.jar", "lib/arqueo-domain.jar"))
+    compileOnly(files("lib/arqueo-plugin-api.jar", "lib/arqueo-plugin-api-ui.jar"))
     // Only for views and actions that touch JavaFX types; the application provides JavaFX at run time.
     compileOnly("org.openjfx:javafx-controls:<version>")
 }
@@ -116,9 +117,9 @@ One public class with a public no-argument constructor, implementing `ArqueoPlug
 ```java
 package example;
 
-import io.github.gerarc.arqueo.pluginapi.ArqueoPlugin;
-import io.github.gerarc.arqueo.pluginapi.PluginContext;
-import io.github.gerarc.arqueo.pluginapi.contribution.ThemeContribution;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.spi.ArqueoPlugin;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginContext;
+import io.github.gerarc.arqueo.pluginapi.domain.theme.model.ThemeContribution;
 
 import java.util.Map;
 

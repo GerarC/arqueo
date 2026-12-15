@@ -4,9 +4,9 @@ Recipes for the things people usually want. Each is complete enough to paste int
 each one explain the details. Ids are always yours: prefix them (`example.` below).
 
 > [!NOTE]
-> Imports are left out to keep the snippets short. Contributions are in `io.github.gerarc.arqueo.pluginapi.contribution`
-> (`ViewContribution` in `...pluginapi.ui`), ports and models in `io.github.gerarc.arqueo.domain.<feature>.api` and
-> `.model` (see the [ports table](api-reference.md#ports)), `PluginPermission` in `...domain.plugin.model`.
+> Imports are left out to keep the snippets short. Everything is in `io.github.gerarc.arqueo.pluginapi.domain.<feature>.<role>`
+> (`api`, `spi`, `model`, `exception`): see [how the contract is organised](api-reference.md#how-the-contract-is-organised).
+> Nothing comes from anywhere else.
 
 | I want to... | Recipe |
 |---|---|
@@ -52,7 +52,7 @@ Handy selectors and variables are in [Themes → What you can target](themes.md#
 
 ```java
 context.contribute(new ActionContribution("example.copy-date", "Copy today's date",
-        Optional.of(Shortcut.parse("ctrl+alt+KeyD")), () -> {
+        Optional.of("ctrl+alt+KeyD"), () -> {
             ClipboardContent content = new ClipboardContent();
             content.putString(LocalDate.now().toString());
             Clipboard.getSystemClipboard().setContent(content);
@@ -75,12 +75,12 @@ It appears in *Settings → Shortcuts* with no key. The user decides.
 Never block the UI thread: load off it, update on it.
 
 ```java
-ListYearsServicePort years = context.port(ListYearsServicePort.class);       // needs READ_ACCOUNTS
+ListAccountYearsServicePort years = context.port(ListAccountYearsServicePort.class);   // needs READ_ACCOUNTS
 
 context.contribute(new ViewContribution("example.years", "Years", () -> {
     Label info = new Label("Loading...");
     Thread.startVirtualThread(() -> {
-        int count = years.listYears().size();                                 // off the UI thread
+        int count = years.years().size();                                     // off the UI thread
         Platform.runLater(() -> info.setText("Years with data: " + count));   // back on it
     });
     return new VBox(12, new Label("Hello from a plugin"), info);
@@ -94,17 +94,15 @@ A refresh button is the same code behind `button.setOnAction(...)`. See [Views](
 Needs `READ_MOVEMENTS`.
 
 ```java
-QueryMovementsServicePort movements = context.port(QueryMovementsServicePort.class);
+ReadMovementsServicePort movements = context.port(ReadMovementsServicePort.class);
 
 // later, off the UI thread:
-MovementQuery query = new MovementQuery(Optional.empty(),                       // all accounts
-        new DateRange(LocalDate.of(2031, 1, 1), LocalDate.of(2031, 12, 31)),
-        MovementFilter.none());
-MovementList result = movements.queryMovements(query);
-for (MovementView row : result.rows()) {
-    // row.date(), row.amount() (Money: BigDecimal + currency), row.description(), row.type(), row.internalTransfer()
+MovementPage page = movements.movements(new MovementRequest(
+        LocalDate.of(2031, 1, 1), LocalDate.of(2031, 12, 31), Optional.of("coffee")));   // text is optional
+for (MovementInfo row : page.rows()) {
+    // row.date(), row.amount() (BigDecimal), row.currency(), row.description(), row.internalTransfer()
 }
-if (result.truncated()) { /* more rows exist than were returned */ }
+if (page.truncated()) { /* more rows exist than were returned */ }
 ```
 
 `amount` is signed (negative leaves the account). Internal transfers are flagged: skip them when you sum income and
@@ -115,14 +113,13 @@ expense.
 Needs `READ_REPORTS`.
 
 ```java
-GetSummaryReportServicePort summary = context.port(GetSummaryReportServicePort.class);
+ReadSummaryServicePort summary = context.port(ReadSummaryServicePort.class);
 
-SummaryReport report = summary.getSummaryReport(new SummaryQuery(Currency.getInstance("USD"),
-        new DateRange(LocalDate.of(2031, 1, 1), LocalDate.of(2031, 12, 31))));
-Money net = report.totals().net();                  // also income(), expense()
-report.monthly();                                   // month by month
-report.topOutflows();                               // the largest expenses
-report.savingsRate();                               // Optional<BigDecimal>
+SummaryInfo report = summary.summary("USD", LocalDate.of(2031, 1, 1), LocalDate.of(2031, 12, 31));
+report.income();                                    // BigDecimal; also expense() (negative) and net()
+for (MonthInfo month : report.monthly()) {          // month by month
+    // month.month() (YearMonth), month.income(), month.expense(), month.net()
+}
 ```
 
 ## 8. A statement parser
@@ -131,8 +128,8 @@ report.savingsRate();                               // Optional<BigDecimal>
 context.contribute(new ParserContribution(new MyBankSavingsParser()));
 ```
 
-`MyBankSavingsParser implements StatementParser`: `supports` recognises the content, `parse` returns reconciled
-statements or throws. A complete, tested one for an invented format is in
+`MyBankSavingsParser implements StatementParser`: `supports` recognises the content, `parse` returns what it read
+(Arqueo verifies that it adds up) or throws a `StatementFormatException`. A complete, tested one for an invented format is in
 [`plugins/example`](../../plugins/example/src/main/java/io/github/gerarc/arqueo/example/parser/ExampleStatementParser.java).
 Read [Parsers](parsers.md) before writing your own.
 
@@ -156,7 +153,7 @@ The user sees the permissions you declare, but you can still be defensive:
 
 ```java
 if (context.granted().contains(PluginPermission.READ_REPORTS)) {
-    GetSummaryReportServicePort summary = context.port(GetSummaryReportServicePort.class);
+    ReadSummaryServicePort summary = context.port(ReadSummaryServicePort.class);
     // contribute the view that needs it
 } else {
     // contribute a simpler one, or nothing

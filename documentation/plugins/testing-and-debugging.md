@@ -15,28 +15,28 @@ dependencies {
 
 ### A parser
 
-Build a **small synthetic document** by hand: a few lines with invented amounts, each word with a position. The
+Build a **small synthetic `DocumentText`** by hand: a few lines with invented amounts. The
 [example's test](../../plugins/example/src/test/java/io/github/gerarc/arqueo/example/ExampleStatementParserTest.java)
 does it in a dozen lines:
 
 ```java
-private static ExtractedDocument document(String... lines) {
-    List<TextWord> words = new ArrayList<>();
-    double y = 50;
-    for (String line : lines) {
+private static DocumentText document(String... texts) {
+    List<LineText> lines = new ArrayList<>();
+    for (int i = 0; i < texts.length; i++) {
+        List<WordText> words = new ArrayList<>();
         double x = 20;
-        for (String token : line.split(" ")) {
-            words.add(new TextWord(token, x, y, token.length() * 6, 10));
+        for (String token : texts[i].split(" ")) {
+            words.add(new WordText(token, x, 50 + 20 * i, token.length() * 6, 10));
             x += token.length() * 6 + 4;
         }
-        y += 20;
+        lines.add(new LineText(i + 1, words));
     }
-    return new ExtractedDocument("a".repeat(64), List.of(new PageContent(1, 600, 800, words)));
+    return new DocumentText("a".repeat(64), List.of(new PageText(1, lines)));
 }
 ```
 
-Cover at least: the happy path, a reconciliation failure for each kind of check, one or two layout failures and
-`supports` (including a document of another bank, which must return `false`). More in [Parsers](parsers.md#testing-without-real-data).
+Cover at least: the happy path, one or two layout failures and `supports` (including a document of another bank,
+which must return `false`). Reconciliation is checked by Arqueo, not by you. More in [Parsers](parsers.md#testing-without-real-data).
 
 > [!CAUTION]
 > Never put a real statement, a real amount or a real description in a test, a comment or a fixture. Real figures are

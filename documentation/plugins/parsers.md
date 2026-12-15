@@ -10,62 +10,87 @@ context.contribute(new ParserContribution(new MyBankSavingsParser()));
 
 The contribution id is the parser id. Ids of the built-in parsers are reserved.
 
-## The `StatementParser` contract
+## The contract
 
 ```java
 public interface StatementParser {
-    String id();                                        // stable, e.g. "mybank-savings"
+    String id();                                          // stable, e.g. "mybank-savings"
 
-    boolean supports(ExtractedDocument document);       // cheap, no side effects
+    boolean supports(DocumentText document);              // cheap, no side effects
 
-    List<Statement> parse(ExtractedDocument document);  // reconciled statements, or an exception
+    List<ParsedStatement> parse(DocumentText document);   // what you read, or a StatementFormatException
 }
 ```
 
 - **`supports` looks at the content, never at the file name.** Look for the text that identifies the format
-  (a title, a product name) in the first page. It runs for every parser on every document, so keep it cheap.
+  (a title, a product name) in the first page. It runs for every parser on every document, so keep it cheap. If it
+  throws, Arqueo treats it as "not mine".
 - **`parse` returns one statement per currency section** (most formats have exactly one), never an empty list.
-  The order of the list is the ordinal of each statement inside the document.
-- **Reconciliation is mandatory.** Before returning, the parser verifies that the figures add up (opening balance
-  plus movements equals closing balance, card totals, credit lines...). If they do not, throw a
-  `StatementReconciliationException`. A statement that does not reconcile is never imported silently.
-- **Unexpected layout** is a `StatementParseException`, with a code and the page and line where it was found.
-- **Every figure carries a `SourceRef`** (file hash, page, line), so the user can trace it back to the document.
+- **You report, Arqueo verifies.** A `ParsedStatement` carries the opening and closing balances and the movements.
+  Arqueo checks that *opening balance + movements = closing balance* and refuses to import anything that does not
+  add up. You cannot mark a statement as reconciled: the decision is not yours, which is what makes imported data
+  trustworthy.
+- **Unexpected layout** is a `StatementFormatException(reason, page, line)`: the user is told which page and line.
+- **Every figure carries a `Position`** (page and line), so it can be traced back to the document.
 
-## What you receive: `ExtractedDocument`
+## What you receive: `DocumentText`
 
-Arqueo extracts the text of the PDF **with coordinates**. A document has pages, a page has lines, a line has words,
-and each word knows its position. Do not rely on a flat text dump: group by the vertical position and assign
-columns by the horizontal position relative to the header of the table. That is how every built-in parser works and
-it is far more robust to layout changes.
+Arqueo extracts the text of the PDF **with coordinates** and groups it for you: a document has pages, a page has
+lines, a line has words, and each word knows its position (`x`, `y`, `width`, `height`, in PDF points from the
+top-left corner).
+
+```java
+for (PageText page : document.pages()) {
+    for (LineText line : page.lines()) {
+        String text = line.text();                       // the words joined with spaces
+        Position at = new Position(page.number(), line.number());
+    }
+}
+```
+
+Do not rely on a flat text dump for tables: assign columns by the horizontal position (`WordText.x()`) relative to the
+header of the table. That is how every built-in parser works and it is far more robust to layout changes.
+
+## What you return: `ParsedStatement`
+
+| Field | Meaning |
+|---|---|
+| `institution`, `accountNumber` | Together they identify the account. Only the last digits are kept in the clear. |
+| `from`, `to` | The period the statement covers. |
+| `currency` | ISO 4217 code, for example `USD`. |
+| `openingBalance`, `openingAt`, `closingBalance`, `closingAt` | The balances and where you read them. |
+| `transactions` | `ParsedTransaction(date, amount, description, kind, at)`; the amount is signed (negative leaves the account). |
+
+`MovementKind` says what a movement is so Arqueo counts it right: `INCOME`, `EXPENSE`, `INTERNAL_TRANSFER` (between
+the user's own accounts: neither income nor expense), `FEE` and `INTEREST`. A transaction built without a kind is
+income when positive and expense otherwise.
 
 ## Rules your parser must follow
 
 These are the same rules the built-in parsers follow; a plugin parser that breaks them produces wrong data.
 
-- **Money is `BigDecimal` with a currency**, never a floating-point number.
+- **Money is `BigDecimal`**, never a floating-point number.
 - **No global locale.** Define the numeric and date `Locale` your format uses and parse with it explicitly
   (a bank may write `1.234,56` and another `1,234.56`).
 - **The date comes from the document.** Resolve years from the statement period, not from the file name.
-- **Internal transfers** (between your own accounts, card payments, transfers to funds) should be classified so
-  they count neither as income nor as expense. Use the transaction types of the domain model.
-- **No user-visible text.** Errors carry a code and parameters; Arqueo translates them.
+- **Classify internal transfers** (between your own accounts, card payments, transfers to funds) with
+  `INTERNAL_TRANSFER`, so they count neither as income nor as expense.
+- **No user-visible text.** Reasons are short camelCase codes; Arqueo reports them to the user.
 - **Literals that must match the source document** (such as a bank's "previous balance" label) belong in named
   constants with a comment saying which document they come from.
 
 ## Where to look
 
-The built-in parsers (module `infrastructure/driven-adapters/statement-parsers`, grouped by institution) are the best
-reference: each has a `parser` package with the strategies and a `utils` package with the amount, row, section and
-month helpers.
+[`plugins/example`](../../plugins/example/src/main/java/io/github/gerarc/arqueo/example/parser/ExampleStatementParser.java)
+is a complete, tested parser for an invented format, written against this contract and nothing else.
 
 ## Testing without real data
 
 Never use a real statement, not even as an example in a test or in a comment. Real figures are personal data.
-Build a **small synthetic document** with invented amounts (one section, a few rows), as the project's own tests do,
-and cover at least: the happy path, a reconciliation failure for each kind of check, one or two layout failures,
-and `supports`. The project's fixture tool serialises extraction output to JSON with personal data replaced by
-fictitious values; that is the recommended way to keep fixtures.
+Build a **small synthetic `DocumentText`** with invented amounts (one section, a few rows) and cover at least: the
+happy path, one or two layout failures and `supports` (including a document of another bank, which must be refused).
+The reconciliation itself is Arqueo's job, so you do not need a test for it. See
+[Testing and debugging](testing-and-debugging.md#a-parser).
 
 ## Platforms
 

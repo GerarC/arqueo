@@ -16,7 +16,7 @@
 | **Pending approval** | Normal. Approve it. If it was approved before, you rebuilt it: a new file has a new hash. |
 | **Incompatible** | `Arqueo-Plugin-Api` is not `1`, or `Arqueo-Plugin-Permissions` has a name this version does not know (check the spelling, they are upper case with underscores). |
 | **Conflict** | One of your ids is taken, by Arqueo or by another plugin. Prefix your ids. A conflict applies **none** of the plugin. |
-| **Failed** | The log says why: the class named in the manifest does not exist (a typo, or it is not public with a public no-argument constructor), `register` threw, you called `context.port(...)` without declaring the permission, an argument was invalid (a colour that is not `#rrggbb`), or you contributed nothing. |
+| **Failed** | The log says why: the class named in the manifest does not exist (a typo, or it is not public with a public no-argument constructor), `register` threw, you called `context.port(...)` without declaring the permission, an argument was invalid (a colour that is not `#rrggbb`, a shortcut such as `K`), you used a class that is not part of the contract (a `NoClassDefFoundError`: only the Java platform, JavaFX and `pluginapi` are visible to a plugin), or you contributed nothing. |
 
 All the details are in the [log](testing-and-debugging.md#read-the-log), lines of `PluginHostAdapter`.
 

@@ -14,12 +14,12 @@ public class HelloPlugin implements ArqueoPlugin {
     @Override
     public void register(PluginContext context) {
         // Declare READ_ACCOUNTS in the manifest to be allowed to ask for this port.
-        ListYearsServicePort years = context.port(ListYearsServicePort.class);
+        ListAccountYearsServicePort years = context.port(ListAccountYearsServicePort.class);
 
         context.contribute(new ViewContribution("example.hello", "Hello view", () -> {
             Label info = new Label("Loading...");
             Thread.startVirtualThread(() -> {
-                int count = years.listYears().size();               // off the UI thread
+                int count = years.years().size();                    // off the UI thread
                 Platform.runLater(() -> info.setText("Years with data: " + count));
             });
             return new VBox(12, new Label("Hello from a plugin"), info);

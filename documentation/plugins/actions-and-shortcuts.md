@@ -7,7 +7,7 @@ Shortcuts*, next to Arqueo's own actions, and the choice is stored in the databa
 context.contribute(new ActionContribution(
         "example.export-notes",                         // id: unique, yours
         "Export my notes",                              // title shown in the Shortcuts list
-        Optional.of(Shortcut.parse("ctrl+alt+KeyN")),   // default shortcut, or Optional.empty()
+        Optional.of("ctrl+alt+KeyN"),                    // default shortcut as text, or Optional.empty()
         () -> exportNotes()));                          // what it does
 ```
 
@@ -34,8 +34,8 @@ named as the browser's `KeyboardEvent.code` names it:
 | `alt+ArrowUp`     | Alt + Up arrow   |
 | `F5`              | F5               |
 
-`Shortcut.parse` reads modifiers in any order and case and returns the canonical form; it throws
-`InvalidKeybindingException` for a malformed text. `ctrl` is the primary modifier: a frontend may show it as Cmd.
+Arqueo reads modifiers in any order and case. A malformed text (for example a lone `K`) is a bug in the plugin: the
+plugin is *Failed* and nothing it adds is applied. `ctrl` is the primary modifier: a frontend may show it as Cmd.
 
 Rules, so a shortcut never steals the keys people type with:
 

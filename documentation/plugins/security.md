@@ -10,6 +10,8 @@ it cannot.
 - **The approval is bound to the exact file.** It stores the SHA-256 of the JAR. Replace the file, rebuild it or
   change a byte and the plugin is *Pending approval* again.
 - **You see what you approve**: name, version, short hash and the permissions it declares.
+- **A plugin only sees the contract.** Its class loader hides the domain, the application and the adapters, so it
+  cannot call internals by accident. This is about stability and a narrow API, not a sandbox (see below).
 - **Isolation of failures.** One broken plugin never stops Arqueo from starting and never affects the others; its
   contributions are applied all or none.
 - **No silent network or storage access through the API.** The ports a plugin can ask for are read-only ports of the

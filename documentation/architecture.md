@@ -112,7 +112,10 @@ exists with a disabled implementation. Nothing leaves the machine today.
 ## The plugin host
 
 Plugins are a driven adapter like any other: `plugin-host` implements the `PluginCatalogPort` and the approval
-port from `domain`, and the contract plugins compile against lives in `libs/plugin-api`. The composition root
+port from `domain`. The contract plugins compile against, `libs/plugin-api`, is a port of its own with its own model
+and **no dependency on the domain**: the host translates between the two (what a plugin parser returns becomes a
+domain statement that is verified for reconciliation; what a plugin reads is the domain turned into plain records),
+and each plugin is loaded with a class loader that shows it nothing but the contract. The composition root
 loads the approved plugins at start and routes each kind of contribution to the system that owns it (parsers to
 the parser registry, themes to the theme manager, actions to the shortcut registry), so the systems stay
 independent. See [Plugins](plugins/README.md).
