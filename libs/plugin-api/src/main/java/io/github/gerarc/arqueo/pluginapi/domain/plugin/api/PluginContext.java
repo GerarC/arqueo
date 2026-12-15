@@ -1,0 +1,24 @@
+package io.github.gerarc.arqueo.pluginapi.domain.plugin.api;
+
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.exception.PluginPermissionException;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.PluginPermission;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.spi.ArqueoPlugin;
+import java.util.Set;
+
+/** What the application gives a plugin when it registers: a way to contribute and to reach the granted ports. */
+public interface PluginContext {
+
+    /** Adds something to the application. Only valid while {@link ArqueoPlugin#register} runs. */
+    void contribute(Contribution contribution);
+
+    /** The permissions the plugin declared and the user approved. */
+    Set<PluginPermission> granted();
+
+    /**
+     * A read-only port of the application.
+     *
+     * @throws PluginPermissionException when the port is not offered or its permission was not declared
+     */
+    <T> T port(Class<T> type);
+}

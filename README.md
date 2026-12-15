@@ -1,22 +1,65 @@
+<div align="center">
+
 # Arqueo
 
-Arqueo is a standalone desktop application that reads the bank statements (PDF) your
-financial institutions send you and turns them into something you can trust:
+**Know what your money really did.**
 
-1. **Validated history.** Every transaction and balance across time, each one traceable to the
-   file (hash), page and line it came from, and each statement reconciled (it adds up, it does not
-   add up, or it cannot be verified). A coverage report shows which periods you have and which are
-   missing.
-2. **Income tax report** (natural person, Colombia, DIAN) per taxable year: a working report for you
-   or your accountant. It is *not* tax advice and *not* an official form. Tax rules live in
-   per-year configuration files, never in code.
-3. **Financial profile and summary**, computed deterministically and explained: income, spending by
-   category, savings rate, net worth over time, liquidity, debt and financial costs. No AI involved.
+A local-first desktop app that reads the bank statements your institutions send you and turns them into a
+validated history, a working income-tax report and a financial profile, with every number traceable to the page it
+came from.
+
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+![Java 25](https://img.shields.io/badge/Java-25-orange.svg)
+![Offline first](https://img.shields.io/badge/runs-100%25%20offline-success.svg)
+![No telemetry](https://img.shields.io/badge/telemetry-none-success.svg)
+
+[Documentation](documentation/README.md) ·
+[Philosophy](documentation/philosophy.md) ·
+[Architecture](documentation/architecture.md) ·
+[Write a plugin](documentation/plugins/README.md) ·
+[Contributing](CONTRIBUTING.md)
+
+</div>
+
+---
+
+## What it does
+
+|                                  |                                                                                                                                                                                                                                                                       |
+|----------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **A validated history**          | Every transaction and balance across time, each one traceable to the file (hash), page and line it came from. Every statement is reconciled: it adds up, it does not, or it cannot be verified. A coverage report shows which periods you have and which are missing. |
+| **An income-tax working report** | For natural persons in Colombia (DIAN), per taxable year, ready for you or your accountant. It is *not* tax advice and *not* an official form. Tax rules live in per-year configuration files, never in code.                                                         |
+| **A financial profile**          | Income, spending by category, savings rate, net worth over time, liquidity, debt and financial costs. Computed deterministically and explained. No AI involved.                                                                                                       |
+| **Budgets and planning**         | Monthly caps per category, period comparisons and a flow diagram of where the money goes.                                                                                                                                                                             |
+| **Yours to extend**              | Plugins add statement parsers, colour themes, screens and keyboard-shortcut actions, and every shortcut is rebindable. Nothing external runs until you approve that exact file.                                                                                       |
 
 > **Status:** active development, not released yet. The desktop app already imports and reconciles
 > statements from Bancolombia (savings, cards and funds), Nu (account and card) and Acciones y Valores;
 > it shows a dashboard, a financial profile and a working income-tax report with CSV/XLSX export.
 > Form 220 income certificates are partially supported (parser, storage and payroll cross-check).
+
+## Why you can trust it
+
+- **Everything stays on your machine.** It works fully offline. No telemetry, no analytics, no account.
+- **Nothing is imported silently wrong.** A statement that does not reconcile is marked failed.
+- **Deterministic.** The same input always gives the same output.
+- **Free software.** AGPL-3.0, and the desktop app is complete and free.
+
+Read the full [philosophy](documentation/philosophy.md).
+
+## Documentation
+
+All of it lives in [`documentation/`](documentation/README.md) and is also published to the repository wiki.
+
+|                                                                                                                                                                                            |                                                              |
+|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------|
+| [Philosophy](documentation/philosophy.md)                                                                                                                                                  | What Arqueo is for and the principles behind every decision. |
+| [Architecture](documentation/architecture.md)                                                                                                                                              | The hexagonal layout, the modules and how data flows.        |
+| [Plugins](documentation/plugins/README.md)                                                                                                                                                 | What a plugin can add and how it is loaded.                  |
+| [Getting started with plugins](documentation/plugins/getting-started.md)                                                                                                                   | Build, install and approve your first plugin.                |
+| [Plugin API reference](documentation/plugins/api-reference.md)                                                                                                                             | Every type of the plugin contract.                           |
+| [Parsers](documentation/plugins/parsers.md), [Themes](documentation/plugins/themes.md), [Actions](documentation/plugins/actions-and-shortcuts.md), [Views](documentation/plugins/views.md) | One guide per kind of contribution.                          |
+| [Security and approval](documentation/plugins/security.md)                                                                                                                                 | What the approval protects, and what it cannot.              |
 
 ## Privacy
 
@@ -49,21 +92,28 @@ Strict hexagonal architecture, enforced by ArchUnit tests that fail the build:
 domain  <-  application  <-  infrastructure/*
 ```
 
-| Module | Role |
-|---|---|
-| `domain` | Canonical model, input ports (`api`), output ports (`spi`), domain exceptions, pure utilities. Depends on nothing. |
-| `application` | Use case implementations for every feature (import, queries, classification, analytics, tax, profile, certificates). Depends only on `domain`. |
-| `infrastructure/driven-adapters/pdf-pdfbox` | PDF text extraction with coordinates (Apache PDFBox). |
-| `infrastructure/driven-adapters/statement-parsers` | One parser per statement format, plus the Form 220 certificate parser. |
-| `infrastructure/driven-adapters/persistence-sqlite` | Repositories on SQLite. |
-| `infrastructure/driven-adapters/secrets` | Secret storage (OS keychain, or ask the user). |
-| `infrastructure/driven-adapters/tax-parameters` | Tax parameter templates per year, with a status per value (confirmed, unconfirmed or empty). |
-| `infrastructure/driven-adapters/export` | CSV / XLSX table export. |
-| `infrastructure/entry-points/ui-javafx` | JavaFX desktop UI and composition root (`main`). |
-| `libs/ui-kit` | Shared JavaFX look and feel, charts and async helpers. |
-| `tools/fixtures` | Test tooling: fixture anonymization and generation (not shipped). |
+| Module                                              | Role                                                                                                                                           |
+|-----------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| `domain`                                            | Canonical model, input ports (`api`), output ports (`spi`), domain exceptions, pure utilities. Depends on nothing.                             |
+| `application`                                       | Use case implementations for every feature (import, queries, classification, analytics, tax, profile, certificates). Depends only on `domain`. |
+| `infrastructure/driven-adapters/pdf-pdfbox`         | PDF text extraction with coordinates (Apache PDFBox).                                                                                          |
+| `infrastructure/driven-adapters/statement-parsers`  | One parser per statement format, plus the Form 220 certificate parser.                                                                         |
+| `infrastructure/driven-adapters/persistence-sqlite` | Repositories on SQLite.                                                                                                                        |
+| `infrastructure/driven-adapters/plugin-host`        | Loads approved plugin JARs, each in its own class loader, and isolates their failures.                                                         |
+| `infrastructure/driven-adapters/secrets`            | Secret storage (OS keychain, or ask the user).                                                                                                 |
+| `infrastructure/driven-adapters/tax-parameters`     | Tax parameter templates per year, with a status per value (confirmed, unconfirmed or empty).                                                   |
+| `infrastructure/driven-adapters/export`             | CSV / XLSX table export.                                                                                                                       |
+| `infrastructure/entry-points/javafx`                | JavaFX desktop UI and composition root (`main`).                                                                                               |
+| `libs/ui-kit`                                       | Shared JavaFX look and feel, charts, themes and async helpers.                                                                                 |
+| `libs/plugin-api`                                   | The contract between the application and its plugins: its own model and ports, no dependency on `domain`.                                      |
+| `tools/fixtures`                                    | Test tooling: fixture anonymization and generation (not shipped).                                                                              |
 
-Adapters are split into driven adapters (implement the output ports of `domain`) and entry points (drive the use cases). Adapters never depend on each other; the wiring happens only in `ui-javafx`.
+The module table is summarised from the [architecture guide](documentation/architecture.md), which has the diagrams and
+the
+details.
+
+Adapters are split into driven adapters (implement the output ports of `domain`) and entry points (drive the use cases).
+Adapters never depend on each other; the wiring happens only in `javafx`.
 
 ## Internationalization
 
@@ -94,8 +144,8 @@ Requirements:
 - **JDK 25** (for example [Eclipse Temurin](https://adoptium.net/)). The build uses Gradle
   toolchains (`languageVersion = 25`), so the JDK on your `PATH` does not have to be 25, but a JDK 25
   must be installed where Gradle can find it. Gradle itself needs a JDK (17+) to start.
-  - Windows: `winget install EclipseAdoptium.Temurin.25.JDK`
-  - Linux: `sdk install java 25-tem` (SDKMAN) or your distribution's package manager
+    - Windows: `winget install EclipseAdoptium.Temurin.25.JDK`
+    - Linux: `sdk install java 25-tem` (SDKMAN) or your distribution's package manager
 - Git. No separate Gradle installation is needed: use the wrapper.
 
 ```bash
@@ -106,8 +156,8 @@ gradlew.bat build      # Windows
 Self-contained builds (jpackage only builds for the OS it runs on):
 
 ```bash
-./gradlew :infrastructure:entry-points:ui-javafx:jpackageImage      # app folder
-./gradlew :infrastructure:entry-points:ui-javafx:jpackageInstaller  # Windows .exe (needs WiX 3)
+./gradlew :infrastructure:entry-points:javafx:jpackageImage      # app folder
+./gradlew :infrastructure:entry-points:javafx:jpackageInstaller  # Windows .exe (needs WiX 3)
 ```
 
 ## Contributing

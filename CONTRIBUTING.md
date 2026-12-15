@@ -36,7 +36,7 @@ Respect the dependency rule `domain <- application <- infrastructure`:
 - `domain` depends on nothing (no PDFBox, JavaFX, JDBC, POI).
 - `application` depends only on `domain`.
 - Infrastructure adapters depend on `domain` and never on each other; wiring happens in
-  `ui-javafx`.
+  `javafx`.
 
 ArchUnit tests fail the build when the rule is broken.
 
@@ -48,6 +48,13 @@ ArchUnit tests fail the build when the rule is broken.
 
 JDK 25 is required (see the README). Work in small, verifiable steps and keep tax rules out of the
 code: they belong in per-year configuration.
+
+## Documentation
+
+The guides live in [`documentation/`](documentation/README.md) and are the single source: a workflow publishes them
+to the repository wiki on every change to `main` (the wiki needs to be enabled and to have a first page, once).
+Edit the pages in the repository, never in the wiki. Keep them in English, with relative links, and update them in
+the same pull request as the change they describe (plugin API, architecture, behaviour users see).
 
 ## Reporting security or privacy issues
 

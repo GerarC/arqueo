@@ -1,0 +1,42 @@
+package io.github.gerarc.arqueo.pluginapi;
+
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.core.importer.ImportOption;
+import org.junit.jupiter.api.Test;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+
+/**
+ * The plugin contract has the same shape as the rest of the project: feature first, then {@code api} (what a plugin
+ * calls), {@code spi} (what a plugin implements), {@code model} (data) and {@code exception}. It depends on nothing
+ * but the Java platform, so it can be published and used on its own.
+ */
+class PluginApiArchitectureTest {
+
+    private static final JavaClasses CLASSES = new ClassFileImporter()
+            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+            .importPackages("io.github.gerarc.arqueo.pluginapi");
+
+    @Test
+    void theContractDependsOnlyOnThePlatformAndItself() {
+        classes().that().resideInAPackage("io.github.gerarc.arqueo.pluginapi..")
+                .should().onlyDependOnClassesThat().resideInAnyPackage("io.github.gerarc.arqueo.pluginapi..", "java..")
+                .check(CLASSES);
+    }
+
+    @Test
+    void thePortsAPluginCallsAreInterfacesInApiPackages() {
+        classes().that().haveSimpleNameEndingWith("ServicePort")
+                .should().beInterfaces().andShould().resideInAPackage("..api..")
+                .check(CLASSES);
+    }
+
+    @Test
+    void dataTypesDoNotDependOnPortsOrOnWhatAPluginImplements() {
+        noClasses().that().resideInAPackage("..model..")
+                .should().dependOnClassesThat().resideInAnyPackage("..api..", "..spi..")
+                .check(CLASSES);
+    }
+}

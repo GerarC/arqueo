@@ -1,0 +1,52 @@
+name: Wiki
+
+# Publishes the documentation/ folder to the repository wiki. The folder is the single source: edit the pages there,
+# never in the wiki, because every run replaces the wiki pages.
+# One-time setup: enable the wiki in the repository settings and create its first page from the web interface (a wiki
+# only exists as a git repository after its first page).
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'documentation/**'
+      - '.github/scripts/sync_wiki.py'
+      - '.github/workflows/wiki.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: wiki
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Publish documentation to the wiki
+    # A manual run from another branch must not overwrite the wiki either: only main publishes.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Clone the wiki
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! git clone "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki; then
+            echo "::error::The wiki repository does not exist yet. Enable the wiki and create its first page, then run this workflow again."
+            exit 1
+          fi
+      - name: Build the pages
+        run: python3 .github/scripts/sync_wiki.py documentation wiki "${GITHUB_REPOSITORY}" "${GITHUB_REF_NAME}"
+      - name: Push the changes
+        working-directory: wiki
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The wiki is already up to date."
+            exit 0
+          fi
+          git commit -m "Update the documentation from ${GITHUB_SHA::7}"
+          git push

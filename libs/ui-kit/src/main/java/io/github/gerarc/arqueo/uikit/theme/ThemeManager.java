@@ -5,10 +5,16 @@ import atlantafx.base.theme.PrimerLight;
 import javafx.application.Application;
 import javafx.scene.Scene;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.lang.ref.WeakReference;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.ThemeManagerConstants.TOKENS;
@@ -19,6 +25,8 @@ public final class ThemeManager {
 
     private final List<WeakReference<Scene>> scenes = new ArrayList<>();
     private final List<Consumer<ThemeVariant>> listeners = new ArrayList<>();
+    private final List<ThemeVariant> themes = new ArrayList<>(
+            List.of(ThemeVariant.ROSE_PINE, ThemeVariant.ROSE_PINE_MOON, ThemeVariant.ROSE_PINE_DAWN));
     private ThemeVariant current = ThemeVariant.ROSE_PINE;
 
     private ThemeManager() {
@@ -31,6 +39,54 @@ public final class ThemeManager {
 
     public ThemeVariant current() {
         return current;
+    }
+
+    /** Every theme that can be selected: the built-in ones first, then the registered ones in order. */
+    public List<ThemeVariant> available() {
+        return List.copyOf(themes);
+    }
+
+    /** The theme with that id, if there is one. */
+    public Optional<ThemeVariant> find(String id) {
+        return themes.stream().filter(theme -> theme.id().equals(id)).findFirst();
+    }
+
+    /**
+     * Adds a theme built from a palette. Its stylesheet is written to a temporary file that is removed when the
+     * application ends.
+     *
+     * @throws IllegalArgumentException when a theme with that id exists
+     */
+    public ThemeVariant registerTheme(String id, String label, boolean dark, ThemePalette palette) {
+        return registerTheme(id, label, dark, palette, Optional.empty());
+    }
+
+    /**
+     * Adds a theme built from a palette plus extra stylesheet text that is appended after the generated colours, so it
+     * can restyle any component.
+     *
+     * @throws IllegalArgumentException when a theme with that id exists
+     */
+    public ThemeVariant registerTheme(String id, String label, boolean dark, ThemePalette palette,
+            Optional<String> extraCss) {
+        Objects.requireNonNull(label, "label");
+        Objects.requireNonNull(extraCss, "extraCss");
+        Objects.requireNonNull(palette, "palette");
+        if (find(id).isPresent()) {
+            throw new IllegalArgumentException("Two themes share the id " + id);
+        }
+        try {
+            Path file = Files.createTempFile("arqueo-theme-", ".css");
+            file.toFile().deleteOnExit();
+            Files.writeString(file, ThemeStylesheet.generate(palette, dark) + extraCss.map(css -> "\n" + css).orElse(""),
+                    StandardCharsets.UTF_8);
+            String url = file.toUri().toString();
+            ThemeVariant theme = new ThemeVariant(id, dark, Optional.of(label), () -> url);
+            themes.add(theme);
+            return theme;
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     /** Adds the kit stylesheets of the current theme to the scene and keeps it updated on later changes. */
@@ -59,7 +115,7 @@ public final class ThemeManager {
                 install(scene, previous, variant);
             }
         }
-        if (previous != variant) {
+        if (!previous.equals(variant)) {
             List.copyOf(listeners).forEach(listener -> listener.accept(variant));
         }
     }
@@ -83,18 +139,18 @@ public final class ThemeManager {
     private static void install(Scene scene, ThemeVariant previous, ThemeVariant variant) {
         List<String> sheets = scene.getStylesheets();
         if (previous != null) {
-            sheets.remove(url(previous.stylesheet()));
+            sheets.remove(previous.stylesheetUrl());
         }
-        for (ThemeVariant other : ThemeVariant.values()) {
-            if (other != variant) {
-                sheets.remove(url(other.stylesheet()));
+        for (ThemeVariant other : INSTANCE.themes) {
+            if (!other.equals(variant)) {
+                sheets.remove(other.stylesheetUrl());
             }
         }
         String tokens = url(TOKENS);
         if (!sheets.contains(tokens)) {
             sheets.add(tokens);
         }
-        String sheet = url(variant.stylesheet());
+        String sheet = variant.stylesheetUrl();
         if (!sheets.contains(sheet)) {
             sheets.add(sheets.indexOf(tokens) + 1, sheet);
         }
