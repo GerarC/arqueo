@@ -200,6 +200,7 @@ public final class ArqueoComposition {
     private final ListAllMovementsServicePort listAllMovements;
     private final ExportTableServicePort exportTable;
     private final io.github.gerarc.arqueo.domain.shared.spi.EventPublisherPort events;
+    private final io.github.gerarc.arqueo.domain.plugin.api.NotifyViewOpenedServicePort notifyViewOpened;
     private final GetTaxReportServicePort taxReport;
     private final GetTaxParametersServicePort taxParameters;
     private final SetTaxParameterServicePort setTaxParameter;
@@ -286,9 +287,23 @@ public final class ArqueoComposition {
                 new MovementClassificationCommandAdapter(database);
 
         EventBusAdapter eventBus = new EventBusAdapter();
-        this.events = eventBus;
+        // Every event goes through the budget watch, which passes it to the plugins and adds BudgetExceeded after the
+        // ones that can change what was spent.
+        io.github.gerarc.arqueo.domain.shared.spi.EventPublisherPort publisher =
+                new io.github.gerarc.arqueo.application.planning.utils.BudgetExceededWatch(eventBus,
+                        new ListBudgetProgressUseCase(new BudgetQueryAdapter(database), new AnalyticsQueryAdapter(database)),
+                        () -> new GetCoverageReportUseCase(statementQueries, documentQueries).getCoverageReport()
+                                .accounts().stream()
+                                .map(io.github.gerarc.arqueo.domain.coverage.model.AccountCoverage::currency)
+                                .collect(java.util.stream.Collectors.toSet()), ClockPort.system(),
+                        java.util.concurrent.Executors.newSingleThreadExecutor(runnable -> {
+                            Thread thread = new Thread(runnable, "arqueo-budget-watch");
+                            thread.setDaemon(true);
+                            return thread;
+                        }));
+        this.events = publisher;
         this.applyClassificationRules = new ApplyClassificationRulesUseCase(ruleQueries, classificationQueries,
-                classificationCommands, ClockPort.system(), eventBus);
+                classificationCommands, ClockPort.system(), publisher);
         this.classifyMovement = new ClassifyMovementUseCase(classificationCommands, classificationQueries,
                 categoryQueries, applyClassificationRules, ClockPort.system());
         this.createCategory = new CreateCategoryUseCase(categoryCommands, ClockPort.system());
@@ -351,12 +366,13 @@ public final class ArqueoComposition {
                 new AccountAliasWriter(aliasWriter, accountQueries));
         DatabaseBackupAdapter backups = new DatabaseBackupAdapter(database,
                 databaseFile.toAbsolutePath().getParent().resolve("backups"));
-        SaveEntityServicePort saveEntity = new SaveEntityUseCase(writers, changeLogCommands, ClockPort.system(), eventBus,
+        SaveEntityServicePort saveEntity = new SaveEntityUseCase(writers, changeLogCommands, ClockPort.system(), publisher,
                 changeLogQueries, backups);
         DeleteEntityServicePort deleteEntity = new DeleteEntityUseCase(writers, changeLogCommands, ClockPort.system(),
-                eventBus, changeLogQueries, backups);
+                publisher, changeLogQueries, backups);
         SaveEntitiesServicePort saveEntities = new SaveEntitiesUseCase(writers, changeLogCommands, ClockPort.system(),
-                eventBus, changeLogQueries, backups);
+                publisher, changeLogQueries, backups);
+        this.notifyViewOpened = new io.github.gerarc.arqueo.application.plugin.usecase.NotifyViewOpenedUseCase(publisher);
         this.undoActorChanges = new UndoActorChangesUseCase(writers, changeLogQueries, changeLogCommands,
                 ClockPort.system());
         this.listChanges = new ListChangesUseCase(changeLogQueries);
@@ -415,10 +431,10 @@ public final class ArqueoComposition {
                 ClockPort.system(),
                 detectInternalTransfers,
                 applyClassificationRules,
-                eventBus);
+                publisher);
         this.importFile = new io.github.gerarc.arqueo.application.importing.usecase.ImportFileUseCase(
                 pluginImporters::importers, documentCommands, ClockPort.system(), detectInternalTransfers,
-                applyClassificationRules, eventBus);
+                applyClassificationRules, publisher);
         this.coverage = new GetCoverageReportUseCase(statementQueries, documentQueries);
         this.balanceHistory = new GetBalanceHistoryUseCase(movementQueries, statementQueries);
         this.updateAccountAlias = new UpdateAccountAliasUseCase(accountCommands, accountQueries, ClockPort.system());
@@ -730,6 +746,10 @@ public final class ArqueoComposition {
 
     public ListBudgetProgressServicePort budgetProgress() {
         return budgetProgress;
+    }
+
+    public io.github.gerarc.arqueo.domain.plugin.api.NotifyViewOpenedServicePort notifyViewOpened() {
+        return notifyViewOpened;
     }
 
     public SaveBudgetServicePort saveBudget() {

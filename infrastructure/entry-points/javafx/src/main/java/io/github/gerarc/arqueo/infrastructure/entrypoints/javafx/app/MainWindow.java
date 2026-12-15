@@ -396,6 +396,9 @@ final class MainWindow {
 
     private void updateScopeLabel() {
         scope.updateLabel();
+        // Plugins that listen are told which view the user opened (only its id).
+        presenters.plugins().viewOpened().accept(switcher.plugin().map(PluginViewHost::id)
+                .orElse(switcher.mode().name().toLowerCase(java.util.Locale.ROOT)));
     }
 
     /**

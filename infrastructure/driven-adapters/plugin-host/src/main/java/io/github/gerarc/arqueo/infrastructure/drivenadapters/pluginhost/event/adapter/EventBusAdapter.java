@@ -3,6 +3,7 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.event.a
 import io.github.gerarc.arqueo.domain.shared.model.DomainEvent;
 import io.github.gerarc.arqueo.domain.shared.spi.EventPublisherPort;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.event.mapper.PluginEventMapper;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.event.utils.EventChain;
 import io.github.gerarc.arqueo.pluginapi.domain.event.model.ArqueoEvent;
 import io.github.gerarc.arqueo.pluginapi.domain.event.model.EventSubscription;
 
@@ -31,12 +32,20 @@ public final class EventBusAdapter implements EventPublisherPort {
         if (contractEvent.isEmpty()) {
             return;
         }
-        for (EventSubscription<?> subscription : subscriptions) {
-            try {
-                subscription.deliver(contractEvent.get());
-            } catch (Throwable e) {
-                log.log(System.Logger.Level.WARNING, "A plugin event listener failed: " + subscription.id(), e);
-            }
+        int depth = EventChain.depthOfPublished();
+        if (!EventChain.deliverable(depth)) {
+            log.log(System.Logger.Level.WARNING, "An event caused by plugins reacting to each other was dropped at depth {0}: {1}",
+                    depth, contractEvent.get().getClass().getSimpleName());
+            return;
         }
+        EventChain.delivering(depth, () -> {
+            for (EventSubscription<?> subscription : subscriptions) {
+                try {
+                    subscription.deliver(contractEvent.get());
+                } catch (Throwable e) {
+                    log.log(System.Logger.Level.WARNING, "A plugin event listener failed: " + subscription.id(), e);
+                }
+            }
+        });
     }
 }

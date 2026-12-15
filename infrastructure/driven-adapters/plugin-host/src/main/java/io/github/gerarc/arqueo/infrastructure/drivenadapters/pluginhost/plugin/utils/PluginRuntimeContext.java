@@ -3,6 +3,7 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.Dependencies;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PortGrant;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.ScopedPortGrant;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.event.utils.EventChain;
 import io.github.gerarc.arqueo.pluginapi.domain.data.model.EntityChanged;
 import io.github.gerarc.arqueo.pluginapi.domain.event.model.ArqueoEvent;
 import io.github.gerarc.arqueo.pluginapi.domain.event.model.EventSubscription;
@@ -263,7 +264,8 @@ public final class PluginRuntimeContext implements PluginContext {
             if (event instanceof EntityChanged changed && changed.actor().equals(pluginId)) {
                 return;
             }
-            guarded(() -> subscription.listener().on(event));
+            int depth = EventChain.deliveringDepth();
+            guarded(() -> EventChain.running(depth, () -> subscription.listener().on(event)));
         });
     }
 

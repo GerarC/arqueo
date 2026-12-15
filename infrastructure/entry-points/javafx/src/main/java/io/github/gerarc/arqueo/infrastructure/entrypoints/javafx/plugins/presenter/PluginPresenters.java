@@ -24,13 +24,14 @@ import java.util.function.Supplier;
  * @param directory the plugins folder; empty when external plugins are off
  * @param views     the views the running plugins contribute now
  * @param onChange  registers what runs after plugins started or stopped (on any thread)
+ * @param viewOpened tells the plugins that listen which view the user opened
  */
 public record PluginPresenters(ListPluginsPresenter list, SetPluginApprovalPresenter approval,
         RescanPluginsPresenter rescan, UndoPluginChangesPresenter undo, ImportPluginFilePresenter importFile,
         Supplier<List<io.github.gerarc.arqueo.domain.importing.model.ImporterInfo>> importers,
         Supplier<List<io.github.gerarc.arqueo.pluginapi.domain.export.model.ExporterContribution>> exporters, java.util.function.Consumer<java.util.function.Consumer<io.github.gerarc.arqueo.domain.plugin.model.PluginNotice>> onNotice,
         Optional<Path> directory, Supplier<List<ViewContribution>> views,
-        Consumer<Runnable> onChange) {
+        Consumer<Runnable> onChange, Consumer<String> viewOpened) {
 
     public static PluginPresenters create(ArqueoComposition composition, Executor background, Executor ui) {
         return new PluginPresenters(
@@ -40,6 +41,7 @@ public record PluginPresenters(ListPluginsPresenter list, SetPluginApprovalPrese
                 new UndoPluginChangesPresenter(composition.undoActorChanges(), background, ui),
                 new ImportPluginFilePresenter(composition.importFile(), background, ui),
                 composition::pluginImporters, composition::pluginExporters,
-                composition::onPluginNotice, composition.pluginDirectory(), composition::pluginViews, composition::addPluginListener);
+                composition::onPluginNotice, composition.pluginDirectory(), composition::pluginViews, composition::addPluginListener,
+                composition.notifyViewOpened()::notifyViewOpened);
     }
 }
