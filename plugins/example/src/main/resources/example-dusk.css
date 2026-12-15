@@ -1,0 +1,21 @@
+/* The extra stylesheet of the example theme. It is appended after the palette, so these rules win. */
+.button, .menu-button {
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+}
+
+.text-field {
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+}
+
+.uk-card {
+    -fx-background-radius: 14;
+    -fx-border-radius: 14;
+}
+
+/* A coloured line under the selected tab */
+.tab-pane > .tab-header-area > .headers-region > .tab:selected {
+    -fx-border-color: transparent transparent -color-accent-fg transparent;
+    -fx-border-width: 0 0 3 0;
+}

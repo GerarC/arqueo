@@ -1,0 +1,154 @@
+# API reference
+
+Everything a plugin may use is in the package `io.github.gerarc.arqueo.pluginapi.domain` (modules `libs/plugin-api` and,
+for screens,
+`libs/plugin-api-ui`). **The contract depends on nothing but the Java platform**: no domain type of Arqueo appears in
+it, so a plugin compiles against these two small modules alone. The contract version is `1`
+(`PluginApiConstants.API_VERSION`); it goes up whenever a change could break a plugin built for the previous one.
+
+## How the contract is organised
+
+The contract follows the same layout as Arqueo itself: **feature first, then role**. Everything lives under
+`pluginapi.domain`:
+it is the *domain* of the plugin port (its model and its ports), and the adapters that connect it to Arqueo live outside
+it, in the plugin host.
+
+```text
+io.github.gerarc.arqueo.pluginapi.domain.<feature>.api         what a plugin CALLS            (interfaces named <Verb><Noun>ServicePort)
+io.github.gerarc.arqueo.pluginapi.domain.<feature>.spi         what a plugin IMPLEMENTS       (StatementParser, ArqueoPlugin)
+io.github.gerarc.arqueo.pluginapi.domain.<feature>.model       data both sides exchange       (records and enums)
+io.github.gerarc.arqueo.pluginapi.domain.<feature>.exception   what can go wrong
+```
+
+| Feature                                                  | `api` (you call)                                                | `spi` (you implement)                   | `model`                                                                                                                |
+|----------------------------------------------------------|-----------------------------------------------------------------|-----------------------------------------|------------------------------------------------------------------------------------------------------------------------|
+| `plugin`                                                 | `PluginContext`                                                 | `ArqueoPlugin`                          | `Contribution`, `Platform`, `PluginPermission`                                                                         |
+| `parser`                                                 |                                                                 | `StatementParser`, `ParserContribution` | `DocumentText`, `PageText`, `LineText`, `WordText`, `ParsedStatement`, `ParsedTransaction`, `MovementKind`, `Position` |
+| `movement`                                               | `ReadMovementsServicePort`                                      |                                         | `MovementRequest`, `MovementPage`, `MovementInfo`                                                                      |
+| `account`                                                | `ListAccountYearsServicePort`, `ReadAccountCoverageServicePort` |                                         | `AccountCoverageInfo`, `PeriodInfo`                                                                                    |
+| `report`                                                 | `ReadSummaryServicePort`                                        |                                         | `SummaryInfo`, `MonthInfo`                                                                                             |
+| `theme`                                                  |                                                                 |                                         | `ThemeContribution`                                                                                                    |
+| `action`                                                 |                                                                 |                                         | `ActionContribution`                                                                                                   |
+| `infrastructure.entrypoints.javafx.view` (plugin-api-ui) |                                                                 |                                         | `ViewContribution`                                                                                                     |
+
+JavaFX is infrastructure, so a type that needs it cannot be part of the `domain` of the contract. The screens live in
+a separate module, `plugin-api-ui`, under `pluginapi.infrastructure.entrypoints.javafx`: the extension point of the
+JavaFX frontend. It depends on `domain` and never the other way round, and a frontend that is not JavaFX simply does
+not offer it.
+
+Arqueo has its own, richer model inside. Between the two sits an **adapter** that translates, so what you see never
+changes when Arqueo's internals do. See [the architecture of the contract](README.md#the-architecture-of-the-contract).
+
+## `ArqueoPlugin`
+
+```java
+public interface ArqueoPlugin {
+    void register(PluginContext context);
+}
+```
+
+The entry point. The manifest names the implementing class; it needs a public constructor without parameters.
+Arqueo creates it and calls `register` exactly once.
+
+## `PluginContext`
+
+```java
+public interface PluginContext {
+    void contribute(Contribution contribution);
+
+    Set<PluginPermission> granted();
+
+    <T> T port(Class<T> type);
+}
+```
+
+| Method       | Meaning                                                                                                                                  |
+|--------------|------------------------------------------------------------------------------------------------------------------------------------------|
+| `contribute` | Adds something to the application. Valid only while `register` runs.                                                                     |
+| `granted`    | The permissions you declared and the user approved.                                                                                      |
+| `port`       | A read-only port of the application. Throws `PluginPermissionException` when the port is not offered or its permission was not declared. |
+
+### Ports
+
+A port is handed out only for a permission you declared. They are read-only, and everything they return is a plain
+record of the contract (`BigDecimal` amounts, ISO currency codes, `LocalDate`):
+
+| Permission       | Port (`io.github.gerarc.arqueo.pluginapi.domain...api`) | What it gives                                        |
+|------------------|---------------------------------------------------------|------------------------------------------------------|
+| `READ_MOVEMENTS` | `movement.ReadMovementsServicePort`                     | Transactions of a date range, optionally by text.    |
+| `READ_ACCOUNTS`  | `account.ListAccountYearsServicePort`                   | The years with data.                                 |
+| `READ_ACCOUNTS`  | `account.ReadAccountCoverageServicePort`                | Per account and year: covered periods and gaps.      |
+| `READ_REPORTS`   | `report.ReadSummaryServicePort`                         | Income, expense and net of a period, month by month. |
+
+Ask for ports **while `register` runs** and keep the reference; calls may take a moment, so make them off the UI
+thread in a view (see [Views](views.md)). More ports will be added over time, always read-only and always behind a
+permission.
+
+## `Contribution`
+
+```java
+public interface Contribution {
+    String kind();                  // "parser", "theme", "action", "view"
+
+    String id();                    // unique among contributions of the same kind
+
+    default Set<Platform> platforms() {
+        return Set.of(Platform.DESKTOP, Platform.WEB);
+    }
+}
+```
+
+The application handles the kinds it knows. The desktop skips a contribution whose `platforms()` does not include
+`DESKTOP`. Ids are unique **per kind**: ids the application itself uses are reserved, and two plugins cannot share one.
+
+## Contributions
+
+| Type                                                                                                                | Kind     | Platforms    | Page                                |
+|---------------------------------------------------------------------------------------------------------------------|----------|--------------|-------------------------------------|
+| `ParserContribution(StatementParser parser)`                                                                        | `parser` | desktop, web | [Parsers](parsers.md)               |
+| `ThemeContribution(String id, String label, boolean dark, Map<String,String> colours, Optional<String> desktopCss)` | `theme`  | desktop, web | [Themes](themes.md)                 |
+| `ActionContribution(String id, String title, Optional<String> defaultShortcut, Runnable handler)`                   | `action` | desktop      | [Actions](actions-and-shortcuts.md) |
+| `ViewContribution(String id, String title, Supplier<Node> factory)` (module `plugin-api-ui`)                        | `view`   | desktop      | [Views](views.md)                   |
+
+## `PluginPermission`
+
+A declaration of what the plugin needs. It is what the user reads before approving.
+
+| Permission       | Meaning                                               |
+|------------------|-------------------------------------------------------|
+| `READ_MOVEMENTS` | Read transactions.                                    |
+| `READ_ACCOUNTS`  | Read accounts and the periods their statements cover. |
+| `READ_REPORTS`   | Read computed reports (the summary).                  |
+
+## `Platform`
+
+`DESKTOP` and `WEB`. A frontend runs only the contributions that list it.
+
+## Manifest attributes
+
+See [Getting started](getting-started.md#the-manifest). The constants are in `PluginApiConstants`.
+
+## Errors and statuses
+
+| You did                                                        | Result                                        |
+|----------------------------------------------------------------|-----------------------------------------------|
+| Built for another contract version                             | Incompatible                                  |
+| Declared an unknown permission                                 | Incompatible (it cannot be approved)          |
+| Entry class not found, or `register` threw                     | Failed                                        |
+| Contributed nothing                                            | Failed                                        |
+| Used a malformed shortcut text, or a malformed colour          | Failed                                        |
+| Referred to a class of Arqueo that is not part of the contract | Failed (the class is not visible to a plugin) |
+| Used an id already taken for that kind                         | Conflict (nothing of the plugin is applied)   |
+
+`Error`s such as a linkage error while loading your classes are caught too: a plugin cannot take Arqueo down.
+
+## Compatibility
+
+A plugin sees **only** the Java platform, JavaFX and this contract: Arqueo loads each plugin with a class loader that
+hides everything else. That makes the promise simple and checkable. Within one contract version the types of the
+contract stay source- and binary-compatible, whatever happens inside Arqueo. A change that cannot be compatible raises
+the contract version, and plugins built for the old one are listed as *Incompatible* instead of failing in strange ways.
+
+## Next
+
+[Cookbook](cookbook.md) · [Troubleshooting](troubleshooting.md) · [Publishing](publishing.md)

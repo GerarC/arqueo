@@ -1,0 +1,187 @@
+package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils;
+
+import io.github.gerarc.arqueo.domain.plugin.model.PluginInfo;
+import io.github.gerarc.arqueo.domain.plugin.model.PluginPermission;
+import io.github.gerarc.arqueo.domain.plugin.model.PluginStatus;
+import io.github.gerarc.arqueo.domain.keybinding.model.Shortcut;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.spi.ArqueoPlugin;
+import io.github.gerarc.arqueo.pluginapi.domain.action.model.ActionContribution;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Platform;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.LoadedPlugin;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PortGrant;
+
+import java.io.IOException;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.jar.Attributes;
+import java.util.jar.JarFile;
+import java.util.jar.Manifest;
+
+import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.ID_CONFLICT;
+import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.INCOMPATIBLE_API;
+import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.LOAD_ERROR;
+import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.NO_CONTRIBUTIONS;
+import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.UNKNOWN_PERMISSION;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.API_VERSION;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_API;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_CLASS;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_NAME;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_PERMISSIONS;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_VERSION;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.CONTRIBUTION_SEPARATOR;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.PERMISSION_SEPARATOR;
+
+/**
+ * Looks at one plugin JAR. Only the manifest is read until the user has approved the file; after that the JAR gets its
+ * own class loader (parent: the application's), its entry class is created and registers. A plugin that cannot be
+ * used is reported with a reason, its class loader is closed and none of its contributions is kept; nothing here
+ * throws for a bad plugin.
+ */
+public final class PluginJarLoader {
+
+    /** The ids already in use, per kind of contribution; grows with every plugin that is loaded. */
+    private final Map<String, Set<String>> takenIds = new HashMap<>();
+    private final Map<Class<?>, PortGrant> grants;
+
+    public PluginJarLoader(Map<String, Set<String>> reservedIds, Map<Class<?>, PortGrant> grants) {
+        reservedIds.forEach((kind, ids) -> takenIds.put(kind, new HashSet<>(ids)));
+        this.grants = grants;
+    }
+
+    public LoadedPlugin load(Path jar, String sha256, boolean approved) {
+        String fileName = jar.getFileName().toString();
+        Attributes manifest;
+        try {
+            manifest = manifestOf(jar);
+        } catch (IOException | RuntimeException _) {
+            return rejected(fileName, sha256, fileName, "", List.of(), approved, PluginStatus.FAILED, LOAD_ERROR);
+        }
+        String name = Optional.ofNullable(manifest.getValue(ATTRIBUTE_NAME)).filter(text -> !text.isBlank())
+                .orElse(fileName);
+        String version = Optional.ofNullable(manifest.getValue(ATTRIBUTE_VERSION)).orElse("");
+        if (!API_VERSION.equals(manifest.getValue(ATTRIBUTE_API))) {
+            return rejected(fileName, sha256, name, version, List.of(), approved, PluginStatus.INCOMPATIBLE_API,
+                    INCOMPATIBLE_API);
+        }
+        Optional<List<PluginPermission>> permissions = permissionsOf(manifest.getValue(ATTRIBUTE_PERMISSIONS));
+        if (permissions.isEmpty()) {
+            return rejected(fileName, sha256, name, version, List.of(), approved, PluginStatus.INCOMPATIBLE_API,
+                    UNKNOWN_PERMISSION);
+        }
+        String entry = manifest.getValue(ATTRIBUTE_CLASS);
+        if (entry == null || entry.isBlank()) {
+            return rejected(fileName, sha256, name, version, permissions.get(), approved, PluginStatus.FAILED,
+                    LOAD_ERROR);
+        }
+        if (!approved) {
+            return new LoadedPlugin(new PluginInfo(fileName, sha256, name, version, PluginStatus.PENDING_APPROVAL,
+                    false, permissions.get(), List.of(), Optional.empty()), List.of());
+        }
+        return instantiate(jar, fileName, sha256, name, version, entry.strip(), permissions.get());
+    }
+
+    private LoadedPlugin instantiate(Path jar, String fileName, String sha256, String name, String version,
+            String entry, List<PluginPermission> permissions) {
+        URLClassLoader loader = null;
+        try {
+            // The parent shows the plugin only the contract and the platform, never the domain.
+            loader = new URLClassLoader(new URL[] {jar.toUri().toURL()},
+                    new ContractClassLoader(ArqueoPlugin.class.getClassLoader()));
+            Class<?> type = Class.forName(entry, true, loader);
+            ArqueoPlugin plugin = (ArqueoPlugin) type.getDeclaredConstructor().newInstance();
+            PluginRuntimeContext context = new PluginRuntimeContext(new LinkedHashSet<>(permissions), grants);
+            plugin.register(context);
+            List<Contribution> contributions = context.close().stream()
+                    .filter(contribution -> contribution.platforms().contains(Platform.DESKTOP))
+                    .toList();
+            // A malformed shortcut is a bug of the plugin: it fails as a whole (this throws and is caught below).
+            contributions.stream().filter(ActionContribution.class::isInstance).map(ActionContribution.class::cast)
+                    .forEach(action -> action.defaultShortcut().ifPresent(Shortcut::parse));
+            if (contributions.isEmpty()) {
+                close(loader);
+                return rejected(fileName, sha256, name, version, permissions, true, PluginStatus.FAILED,
+                        NO_CONTRIBUTIONS);
+            }
+            if (conflicts(contributions)) {
+                close(loader);
+                return rejected(fileName, sha256, name, version, permissions, true, PluginStatus.CONFLICT,
+                        ID_CONFLICT);
+            }
+            contributions.forEach(contribution ->
+                    takenIds.computeIfAbsent(contribution.kind(), kind -> new HashSet<>()).add(contribution.id()));
+            List<String> shown = contributions.stream()
+                    .map(contribution -> contribution.kind() + CONTRIBUTION_SEPARATOR + contribution.id()).toList();
+            return new LoadedPlugin(new PluginInfo(fileName, sha256, name, version, PluginStatus.LOADED, true,
+                    permissions, shown, Optional.empty()), contributions);
+        } catch (Exception | LinkageError _) {
+            close(loader);
+            return rejected(fileName, sha256, name, version, permissions, true, PluginStatus.FAILED, LOAD_ERROR);
+        }
+    }
+
+    /** An id that is already taken, or one the plugin repeats, or a contribution without kind or id. */
+    private boolean conflicts(List<Contribution> contributions) {
+        Set<String> seen = new HashSet<>();
+        for (Contribution contribution : contributions) {
+            String kind = contribution.kind();
+            String id = contribution.id();
+            if (kind == null || kind.isBlank() || id == null || id.isBlank()
+                    || !seen.add(kind + CONTRIBUTION_SEPARATOR + id)
+                    || takenIds.getOrDefault(kind, Set.of()).contains(id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Attributes manifestOf(Path jar) throws IOException {
+        try (JarFile file = new JarFile(jar.toFile())) {
+            Manifest manifest = file.getManifest();
+            return manifest == null ? new Attributes() : manifest.getMainAttributes();
+        }
+    }
+
+    /** The declared permissions; empty when one of them is not known to this version. */
+    private static Optional<List<PluginPermission>> permissionsOf(String declared) {
+        List<PluginPermission> permissions = new ArrayList<>();
+        if (declared != null && !declared.isBlank()) {
+            for (String text : declared.split(PERMISSION_SEPARATOR)) {
+                if (text.isBlank()) {
+                    continue;
+                }
+                Optional<PluginPermission> permission = PluginPermission.parse(text);
+                if (permission.isEmpty()) {
+                    return Optional.empty();
+                }
+                permissions.add(permission.get());
+            }
+        }
+        return Optional.of(permissions);
+    }
+
+    private static LoadedPlugin rejected(String fileName, String sha256, String name, String version,
+            List<PluginPermission> permissions, boolean approved, PluginStatus status, String reason) {
+        return new LoadedPlugin(new PluginInfo(fileName, sha256, name, version, status, approved, permissions,
+                List.of(), Optional.of(reason)), List.of());
+    }
+
+    private static void close(URLClassLoader loader) {
+        if (loader != null) {
+            try {
+                loader.close();
+            } catch (IOException _) {
+                // nothing else to do: the loader is dropped
+            }
+        }
+    }
+}
