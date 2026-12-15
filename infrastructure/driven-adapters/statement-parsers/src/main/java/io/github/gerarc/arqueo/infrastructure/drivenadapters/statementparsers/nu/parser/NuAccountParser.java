@@ -25,7 +25,7 @@ import java.util.*;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAccountParserConstants.*;
 
 /**
- * Strategy for the monthly statement of a Nu Colombia savings account (ADR 0012).
+ * Strategy for the monthly statement of a Nu Colombia savings account.
  *
  * <p>Layout facts it relies on (found with the extraction diagnostic): a summary box on the first page
  * whose labels are in the right half; a period printed as {@code 01 - 31 OCT 2026} (always one calendar

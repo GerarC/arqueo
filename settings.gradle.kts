@@ -31,4 +31,5 @@ include(
     "plugins:year-gaps",
     "plugins:copy-date",
     "tools:fixtures",
+    "tools:diagnostics",
 )

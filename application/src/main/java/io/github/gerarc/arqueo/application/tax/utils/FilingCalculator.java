@@ -16,7 +16,7 @@ import static io.github.gerarc.arqueo.application.tax.utils.constants.FilingCalc
 import static io.github.gerarc.arqueo.application.tax.utils.constants.FilingCalculatorConstants.NOT_A_PURCHASE;
 
 /**
- * Evaluates the conditions of art. 592 ET (ADR 0009). Every figure is a lower bound: it only sees what the
+ * Evaluates the conditions of art. 592 ET. Every figure is a lower bound: it only sees what the
  * statements show. Foreign flows are converted at the TRM of 31 December. Pure.
  *
  * <ul>

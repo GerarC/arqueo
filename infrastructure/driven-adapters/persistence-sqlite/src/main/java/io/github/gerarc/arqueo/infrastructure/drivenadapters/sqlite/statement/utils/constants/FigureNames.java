@@ -12,7 +12,7 @@ public final class FigureNames {
     public static final String FINANCIAL_TRANSACTION_TAX = "FINANCIAL_TRANSACTION_TAX";
     public static final String WITHDRAWAL_COSTS = "WITHDRAWAL_COSTS";
 
-    /** Card statement figures are stored as {@code CARD_<FIGURE>} (ADR 0024). */
+    /** Card statement figures are stored as {@code CARD_<FIGURE>}. */
     public static final String CARD_PREFIX = "CARD_";
 
     /** Fund statement figures are stored as {@code FUND_<NAME>}: the four {@code FundFigure}s and the fund extras. */

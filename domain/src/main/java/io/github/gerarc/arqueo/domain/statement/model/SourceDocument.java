@@ -4,7 +4,7 @@ import io.github.gerarc.arqueo.domain.account.model.Institution;
 
 /**
  * Anything the application reads figures from. Statements are the MVP; payslips and tax certificates
- * join the hierarchy later (ADR 0006).
+ * join the hierarchy later.
  */
 public sealed interface SourceDocument permits Statement {
 

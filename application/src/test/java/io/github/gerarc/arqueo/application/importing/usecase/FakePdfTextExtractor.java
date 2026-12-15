@@ -2,12 +2,12 @@ package io.github.gerarc.arqueo.application.importing.usecase;
 
 import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionException;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
-import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
 
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Returns, per file, the prepared document or throws the prepared exception. Counts the calls, so tests
@@ -33,7 +33,7 @@ final class FakePdfTextExtractor implements PdfTextExtractor {
     }
 
     @Override
-    public ExtractedDocument extract(Path file, PdfPasswordProvider passwords) {
+    public ExtractedDocument extract(Path file, Optional<char[]> password) {
         calls++;
         Object outcome = outcomes.get(file);
         if (outcome == null) {

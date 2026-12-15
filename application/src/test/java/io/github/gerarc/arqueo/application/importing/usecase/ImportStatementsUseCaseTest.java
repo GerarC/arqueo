@@ -384,7 +384,7 @@ class ImportStatementsUseCaseTest {
                 imported -> assertThat(imported.issues()).isEmpty());
     }
 
-    // ------------------------------------------------------------------ credit card statements (ADR 0024)
+    // ------------------------------------------------------------------ credit card statements
 
     private static final Account CARD =
             Account.identifyByLast4(new Institution("example-bank"), AccountKind.CREDIT_CARD, "4321");

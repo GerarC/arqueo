@@ -108,6 +108,7 @@ domain  <-  application  <-  infrastructure/*
 | `libs/ui-kit`                                       | Shared JavaFX look and feel, charts, themes and async helpers.                                                                                 |
 | `libs/plugin-api`                                   | The contract between the application and its plugins: its own model and ports, no dependency on `domain`.                                      |
 | `tools/fixtures`                                    | Test tooling: fixture anonymization and generation (not shipped).                                                                              |
+| `tools/diagnostics`                                 | Developer diagnostics for PDF extraction, parsing and import (not shipped).                                                                    |
 
 The module table is summarised from the [architecture guide](documentation/architecture.md), which has the diagrams and
 the

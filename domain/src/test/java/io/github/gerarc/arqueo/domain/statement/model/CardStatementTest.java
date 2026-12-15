@@ -14,7 +14,7 @@ import java.util.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** Invented data: a made-up bank, card digits and amounts. Signs follow ADR 0024 (the user's side). */
+/** Invented data: a made-up bank, card digits and amounts. Signs are seen from the user's side. */
 class CardStatementTest {
 
     private static final String SHA = "c".repeat(64);

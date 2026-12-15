@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Picks the parser strategy that recognizes a document (ADR 0012). The strategies are handed in by the
+ * Picks the parser strategy that recognizes a document. The strategies are handed in by the
  * composition root, so adding a format never changes this class.
  */
 public final class StatementParserRegistry {

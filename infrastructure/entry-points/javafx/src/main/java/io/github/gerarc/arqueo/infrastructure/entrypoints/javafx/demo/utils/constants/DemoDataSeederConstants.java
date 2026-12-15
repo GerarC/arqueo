@@ -18,6 +18,11 @@ public final class DemoDataSeederConstants {
 
     public static final Institution NU = new Institution("nu");
 
+    /** Ids of the built-in parsers the demo documents pretend to come from (as the statement parsers name them). */
+    public static final String BANCOLOMBIA_SAVINGS_PARSER_ID = "bancolombia-savings";
+
+    public static final String NU_PARSER_ID = "nu-account";
+
     public static final int ROWS_PER_PAGE = 35;
 
     public static final int FIRST_ROW_LINE = 8;

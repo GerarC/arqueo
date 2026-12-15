@@ -19,7 +19,7 @@ import java.util.function.Consumer;
 
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.ThemeManagerConstants.TOKENS;
 
-/** Keeps the registered scenes and switches the colour theme live (ADR 0026). Use from the JavaFX thread. */
+/** Keeps the registered scenes and switches the colour theme live. Use from the JavaFX thread. */
 public final class ThemeManager {
     private static final ThemeManager INSTANCE = new ThemeManager();
 

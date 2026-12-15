@@ -11,7 +11,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Everything known about one movement, including every place it appears (ADR 0018: the primary source first).
+ * Everything known about one movement, including every place it appears (the primary source first).
  *
  * @param movementId       the movement
  * @param accountId        its account

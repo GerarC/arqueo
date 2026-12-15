@@ -219,7 +219,7 @@ class CoverageCalculatorTest {
         assertThat(report.accounts().get(0).gaps()).containsExactly(new DateRange(d(2026, 2, 1), d(2026, 2, 1)));
     }
 
-    /** Each currency is its own ledger (ADR 0024 and the per-currency decision): a USD statement never breaks a COP one. */
+    /** Each currency is its own ledger: a USD statement never breaks a COP one. */
     @Test
     void aStatementInAnotherCurrencyIsAnotherLedgerAndNeverABreakOfThisOne() {
         CoverageReport report = CoverageCalculator.calculate(List.of(

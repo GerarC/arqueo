@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.application.importing.usecase;
 
 import io.github.gerarc.arqueo.application.importing.utils.OverlapCheck;
+import io.github.gerarc.arqueo.application.importing.utils.ProtectedPdfOpener;
 import io.github.gerarc.arqueo.application.statement.utils.StatementParserRegistry;
 import io.github.gerarc.arqueo.domain.classification.api.ApplyClassificationRulesServicePort;
 import io.github.gerarc.arqueo.domain.classification.model.ApplyResult;
@@ -29,7 +30,7 @@ import java.util.*;
 import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.*;
 
 /**
- * Imports statement PDFs one file at a time and idempotently by file hash (ADR 0018).
+ * Imports statement PDFs one file at a time and idempotently by file hash.
  *
  * <p>It never touches the file system (the {@link DocumentFileSource} does) and never prints or logs
  * anything: what happened to each file travels in the report as codes and parameters.
@@ -210,7 +211,7 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
 
         ExtractedDocument extracted;
         try {
-            extracted = extractor.extract(file.path(), passwords);
+            extracted = ProtectedPdfOpener.extract(extractor, passwords, file.path());
         } catch (PdfExtractionException e) {
             return failed(STAGE_EXTRACT, NO_PARSER, sha, e.code(), FailureParams.sanitize(e.params()));
         } catch (RuntimeException e) {

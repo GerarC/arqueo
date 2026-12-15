@@ -1,4 +1,4 @@
-/* Rose Pine theme (ADR 0026): official palette mapped onto the AtlantaFX and kit colour variables. Palette: base #191724, surface #1f1d2e, overlay #26233a, muted #6e6a86, subtle #908caa, text #e0def4, love #eb6f92, gold #f6c177, rose #ebbcba, pine #31748f, foam #9ccfd8, iris #c4a7e7, highlight #21202e/#403d52/#524f67. */
+/* Rose Pine theme: official palette mapped onto the AtlantaFX and kit colour variables. Palette: base #191724, surface #1f1d2e, overlay #26233a, muted #6e6a86, subtle #908caa, text #e0def4, love #eb6f92, gold #f6c177, rose #ebbcba, pine #31748f, foam #9ccfd8, iris #c4a7e7, highlight #21202e/#403d52/#524f67. */
 .root {
     /* Neutral scale: 0 strongest text ... 9 window background */
     -color-base-0: #e0def4; -color-base-1: #e0def4; -color-base-2: #908caa; -color-base-3: #908caa; -color-base-4: #6e6a86;

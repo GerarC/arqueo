@@ -27,7 +27,7 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementpar
  * Reads the movements pages of one currency section of a Bancolombia credit card statement. A row is one physical
  * line anchored by its {@code DD/MM/YYYY} date (the authorization number before it has several shapes and is never
  * read); the description runs up to the first amount; the first amount is the movement value, the installments cell,
- * the instalment and balance amounts and the interest rates after it are only checked for shape (ADR 0024).
+ * the instalment and balance amounts and the interest rates after it are only checked for shape.
  * Lines that are not anchored by a date are headings and boilerplate and are skipped: a movement lost that way would
  * make the section fail reconciliation.
  */

@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Supplies the passwords used to open protected PDFs (see ADR 0011).
+ * Supplies the passwords used to open protected PDFs.
  *
  * <p>Passwords are {@code char[]} so they can be wiped. Implementations must return fresh copies and
  * copy what they keep, because callers overwrite the arrays after use. A password is never logged,

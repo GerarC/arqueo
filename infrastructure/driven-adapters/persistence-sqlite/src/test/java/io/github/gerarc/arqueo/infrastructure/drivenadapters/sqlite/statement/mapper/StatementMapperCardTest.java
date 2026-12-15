@@ -25,7 +25,7 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.suppo
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** Invented data: a made-up bank, card digits and amounts. Card figures are stored as CARD_&lt;FIGURE&gt; (ADR 0024). */
+/** Invented data: a made-up bank, card digits and amounts. Card figures are stored as CARD_&lt;FIGURE&gt;. */
 class StatementMapperCardTest {
 
     private static final String SHA = sha256Of("synthetic card statement for the mapper");

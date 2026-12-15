@@ -13,7 +13,7 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.analy
 /**
  * Reads the live movements for the analytics. A movement is live when it is not soft-deleted and has a
  * live source (same filters as the movement list); its description is the one of the primary source, chosen
- * in the order of ADR 0018 (earliest statement period start, file hash, row).
+ * by earliest statement period start, then file hash, then row.
  */
 public final class AnalyticsReader {
 

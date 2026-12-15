@@ -16,7 +16,7 @@ import java.util.*;
 
 /**
  * Turns the sections of a Bancolombia credit card statement, however its layout reads them, into statements: the
- * exact debt, the reconciliation of every section against its printed totals and the statement itself (ADR 0025).
+ * exact debt, the reconciliation of every section against its printed totals and the statement itself.
  * Every layout of the statement shares this logic, so a layout only has to read its figures and rows.
  */
 public final class BancolombiaCardStatements {

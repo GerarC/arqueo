@@ -1,6 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.source.adapter;
 
-import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.importing.model.SourceFile;
 import io.github.gerarc.arqueo.domain.importing.model.SourceFileKind;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.adapter.PdfBoxTextExtractor;
@@ -24,6 +23,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -263,7 +263,7 @@ class PdfFileSourceAdapterTest {
     void textExtractorReportsTheSameShaAsTheSourceAdapter() throws IOException {
         Path pdf = createPdfWithPdfBox(tempDir.resolve("same-sha.pdf"));
 
-        String fromExtractor = new PdfBoxTextExtractor().extract(pdf, PdfPasswordProvider.none()).sha256();
+        String fromExtractor = new PdfBoxTextExtractor().extract(pdf, Optional.empty()).sha256();
         String fromSource = adapter.list(List.of(pdf)).get(0).sha256().orElseThrow();
 
         assertThat(fromExtractor).isEqualTo(fromSource).isEqualTo(Sha256.of(pdf));

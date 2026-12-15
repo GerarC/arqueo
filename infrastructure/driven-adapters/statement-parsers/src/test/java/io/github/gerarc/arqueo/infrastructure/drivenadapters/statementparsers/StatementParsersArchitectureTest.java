@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
-/** Parsers depend only on the domain and know nothing about each other (ADR 0012). */
+/** Parsers depend only on the domain and know nothing about each other. */
 class StatementParsersArchitectureTest {
 
     private static final String PARSERS = "io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers..";

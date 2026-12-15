@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * Strategy that turns the extracted content of one document format into the canonical model
- * (ADR 0012). There is one implementation per format; none knows about the others.
+ *. There is one implementation per format; none knows about the others.
  */
 public interface StatementParser {
 

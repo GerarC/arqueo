@@ -122,7 +122,7 @@ class AccountTest {
         assertThat(account.numberHash()).isEqualTo(validHash());
     }
 
-    // ------------------------------------------------------------------ identifyByLast4 (cards, ADR 0024)
+    // ------------------------------------------------------------------ identifyByLast4 (cards)
 
     @Test
     void identifyByLast4KeepsTheFourDigitsAndHashesInstitutionKindAndDigits() throws NoSuchAlgorithmException {

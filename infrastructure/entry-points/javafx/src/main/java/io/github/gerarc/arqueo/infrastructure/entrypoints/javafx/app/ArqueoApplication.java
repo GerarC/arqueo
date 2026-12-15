@@ -7,7 +7,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.FxP
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.AppDataDirectory;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.PluginThemes;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.ThemePreference;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.DemoDatabase;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.DemoDatabase;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.DashboardFilter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
@@ -77,7 +77,7 @@ public final class ArqueoApplication extends Application {
             Path database = options.demo()
                     ? DemoDatabase.createSeeded()
                     : options.database().orElseGet(AppDataDirectory::forCurrentSystem);
-            // The chain remembers passwords that worked during this session (ADR 0011) and asks in a dialog.
+            // The chain remembers passwords that worked during this session and asks in a dialog.
             PdfPasswordProvider passwords = ChainedPdfPasswordProvider.fromEnvironment(
                     new FxPasswordPrompter(() -> stage, () -> new Messages(language)));
             composition = new ArqueoComposition(database, passwords, !options.demo());
