@@ -43,7 +43,7 @@ tasks.jar {
     archiveFileName = "arqueo-my-plugin.jar"
     manifest {
         attributes(
-            "Arqueo-Plugin-Api" to "1",
+            "Arqueo-Plugin-Api" to "2",
             "Arqueo-Plugin-Class" to "io.github.you.myplugin.MyPlugin",
             "Arqueo-Plugin-Name" to "My plugin",
             "Arqueo-Plugin-Version" to "0.1",
@@ -85,7 +85,7 @@ dependencies {
 tasks.jar {
     manifest {
         attributes(
-            "Arqueo-Plugin-Api" to "1",
+            "Arqueo-Plugin-Api" to "2",
             "Arqueo-Plugin-Class" to "example.NightPlugin",
             "Arqueo-Plugin-Name" to "Night",
             "Arqueo-Plugin-Version" to "1.0",
@@ -103,7 +103,7 @@ tasks.jar {
 
 | Attribute                   | Required | Meaning                                                                                                                          |
 |-----------------------------|----------|----------------------------------------------------------------------------------------------------------------------------------|
-| `Arqueo-Plugin-Api`         | yes      | Version of the plugin contract you built against. Today `1`. A different value makes the plugin *Incompatible*.                  |
+| `Arqueo-Plugin-Api`         | yes      | Version of the plugin contract you built against. Today `2`. A different value makes the plugin *Incompatible*.                  |
 | `Arqueo-Plugin-Class`       | yes      | Fully qualified name of your entry class.                                                                                        |
 | `Arqueo-Plugin-Name`        | no       | Display name (the file name is used when missing).                                                                               |
 | `Arqueo-Plugin-Version`     | no       | Your version, shown in Settings.                                                                                                 |

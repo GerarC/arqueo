@@ -26,6 +26,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
 
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.API_VERSION;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -69,7 +70,7 @@ class PluginHostAdapterTest {
 
     @Test
     void anApprovedPluginContributesItsParser() throws IOException {
-        Path plugin = jar("good.jar", "synthetic-format", "", manifest("1", ""));
+        Path plugin = jar("good.jar", "synthetic-format", "", manifest(API_VERSION, ""));
         approve(plugin);
 
         PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
@@ -86,7 +87,7 @@ class PluginHostAdapterTest {
     @Test
     void aPluginThatIsNotApprovedRunsNothingAndWaitsForApproval() {
         jar("waiting.jar", "synthetic-format", "if (true) throw new IllegalStateException(\"must not run\");",
-                manifest("1", "READ_MOVEMENTS"));
+                manifest(API_VERSION, "READ_MOVEMENTS"));
 
         PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
 
@@ -99,10 +100,10 @@ class PluginHostAdapterTest {
 
     @Test
     void approvalIsBoundToTheBytesSoAChangedJarIsPendingAgain() throws IOException {
-        Path plugin = jar("changing.jar", "synthetic-format", "", manifest("1", ""));
+        Path plugin = jar("changing.jar", "synthetic-format", "", manifest(API_VERSION, ""));
         approve(plugin);
         Files.delete(plugin);
-        jar("changing.jar", "synthetic-format", "int changed = 1;", manifest("1", ""));
+        jar("changing.jar", "synthetic-format", "int changed = 1;", manifest(API_VERSION, ""));
 
         PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
 
@@ -113,7 +114,8 @@ class PluginHostAdapterTest {
 
     @Test
     void aPluginBuiltForAnotherContractVersionIsIncompatible() throws IOException {
-        approve(jar("old.jar", "synthetic-format", "", manifest("99", "")));
+        // Version 1 had ParserContribution in another package: a plugin built for it cannot load here.
+        approve(jar("old.jar", "synthetic-format", "", manifest("1", "")));
 
         PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
 
@@ -124,7 +126,7 @@ class PluginHostAdapterTest {
 
     @Test
     void anIdAlreadyUsedByTheApplicationRejectsTheWholePlugin() throws IOException {
-        approve(jar("clash.jar", "built-in-format", "", manifest("1", "")));
+        approve(jar("clash.jar", "built-in-format", "", manifest(API_VERSION, "")));
 
         PluginLoadResult result = new PluginHostAdapter(Optional.of(folder))
                 .load(Map.of("parser", Set.of("built-in-format")));
@@ -135,8 +137,8 @@ class PluginHostAdapterTest {
 
     @Test
     void aPluginThatFailsWhileRegisteringIsIsolatedFromTheOthers() throws IOException {
-        approve(jar("a-broken.jar", "broken-format", "if (true) throw new IllegalStateException(\"boom\");", manifest("1", "")));
-        approve(jar("b-good.jar", "good-format", "", manifest("1", "")));
+        approve(jar("a-broken.jar", "broken-format", "if (true) throw new IllegalStateException(\"boom\");", manifest(API_VERSION, "")));
+        approve(jar("b-good.jar", "good-format", "", manifest(API_VERSION, "")));
 
         PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
 
@@ -149,8 +151,8 @@ class PluginHostAdapterTest {
     void aPortIsOnlyHandedToAPluginThatDeclaredItsPermission() throws IOException {
         String ask = "java.util.List<Integer> years = context.port("
                 + "io.github.gerarc.arqueo.pluginapi.domain.account.api.ListAccountYearsServicePort.class).years();";
-        approve(jar("a-denied.jar", "denied-format", ask, manifest("1", "")));
-        approve(jar("b-allowed.jar", "allowed-format", ask, manifest("1", "READ_ACCOUNTS")));
+        approve(jar("a-denied.jar", "denied-format", ask, manifest(API_VERSION, "")));
+        approve(jar("b-allowed.jar", "allowed-format", ask, manifest(API_VERSION, "READ_ACCOUNTS")));
         PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
         ListAccountYearsServicePort port = () -> List.of(2031);
         host.offer(port);
@@ -163,7 +165,7 @@ class PluginHostAdapterTest {
 
     @Test
     void aPluginStopsAndStartsAgainWithoutARestart() throws IOException {
-        Path plugin = jar("live.jar", "live-format", "", manifest("1", ""));
+        Path plugin = jar("live.jar", "live-format", "", manifest(API_VERSION, ""));
         approve(plugin);
         String sha256 = FileHashes.sha256(plugin);
         PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
@@ -183,13 +185,13 @@ class PluginHostAdapterTest {
 
     @Test
     void lookingAgainFindsANewJarAndForgetsOneThatWentAway() throws IOException {
-        Path gone = jar("a-gone.jar", "gone-format", "", manifest("1", ""));
+        Path gone = jar("a-gone.jar", "gone-format", "", manifest(API_VERSION, ""));
         PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
         load(host);
         assertThat(host.plugins()).extracting(PluginInfo::fileName).containsExactly("a-gone.jar");
 
         Files.delete(gone);
-        approve(jar("b-new.jar", "new-format", "", manifest("1", "")));
+        approve(jar("b-new.jar", "new-format", "", manifest(API_VERSION, "")));
         host.rescan();
 
         assertThat(host.plugins()).singleElement().satisfies(info -> {
@@ -238,7 +240,7 @@ class PluginHostAdapterTest {
 
     @Test
     void anActionContributionLoadsAndAnIdOfTheApplicationIsAConflict() throws IOException {
-        approve(PluginJars.build(folder, "action.jar", actionSource("plugin.do", "ctrl+alt+KeyJ"), manifest("1", "")));
+        approve(PluginJars.build(folder, "action.jar", actionSource("plugin.do", "ctrl+alt+KeyJ"), manifest(API_VERSION, "")));
 
         PluginLoadResult free = load(new PluginHostAdapter(Optional.of(folder)));
         assertThat(free.plugins()).singleElement().satisfies(info -> {
@@ -253,7 +255,7 @@ class PluginHostAdapterTest {
 
     @Test
     void aMalformedShortcutFailsThePlugin() throws IOException {
-        approve(PluginJars.build(folder, "bad-shortcut.jar", actionSource("plugin.bad", "K"), manifest("1", "")));
+        approve(PluginJars.build(folder, "bad-shortcut.jar", actionSource("plugin.bad", "K"), manifest(API_VERSION, "")));
 
         assertThat(load(new PluginHostAdapter(Optional.of(folder))).plugins()).singleElement()
                 .extracting(PluginInfo::status).isEqualTo(PluginStatus.FAILED);
@@ -267,8 +269,8 @@ class PluginHostAdapterTest {
     void aPluginCannotReachTheDomainOnlyTheContract() throws IOException {
         String reachDomain = load("io.github.gerarc.arqueo.domain.shared.model.Money");
         String reachContract = load("io.github.gerarc.arqueo.pluginapi.domain.parser.model.Position");
-        approve(jar("a-domain.jar", "domain-format", reachDomain, manifest("1", "")));
-        approve(jar("b-contract.jar", "contract-format", reachContract, manifest("1", "")));
+        approve(jar("a-domain.jar", "domain-format", reachDomain, manifest(API_VERSION, "")));
+        approve(jar("b-contract.jar", "contract-format", reachContract, manifest(API_VERSION, "")));
 
         PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
 
@@ -280,8 +282,8 @@ class PluginHostAdapterTest {
     void aPluginCanReachTheWholeContractIncludingTheViewExtension() throws IOException {
         approve(jar("a-view.jar", "view-format",
                 load("io.github.gerarc.arqueo.pluginapi.infrastructure.entrypoints.javafx.view.model.ViewContribution"),
-                manifest("1", "")));
-        approve(jar("b-javafx.jar", "javafx-format", load("javafx.scene.Node"), manifest("1", "")));
+                manifest(API_VERSION, "")));
+        approve(jar("b-javafx.jar", "javafx-format", load("javafx.scene.Node"), manifest(API_VERSION, "")));
 
         PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
 

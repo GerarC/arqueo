@@ -3,8 +3,10 @@
 Everything a plugin may use is in the package `io.github.gerarc.arqueo.pluginapi.domain` (modules `libs/plugin-api` and,
 for screens,
 `libs/plugin-api-ui`). **The contract depends on nothing but the Java platform**: no domain type of Arqueo appears in
-it, so a plugin compiles against these two small modules alone. The contract version is `1`
+it, so a plugin compiles against these two small modules alone. The contract version is `2`
 (`PluginApiConstants.API_VERSION`); it goes up whenever a change could break a plugin built for the previous one.
+Version `2` moved `ParserContribution` from `parser.spi` to `parser.model` and added `ArqueoPlugin.unregister()`:
+rebuild a plugin made for `1` against the new contract and set `Arqueo-Plugin-Api` to `2`.
 
 ## How the contract is organised
 

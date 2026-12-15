@@ -9,7 +9,7 @@ public final class PluginApiConstants {
     /**
      * Version of the plugin contract. It goes up whenever a change could break a plugin built for the previous one.
      */
-    public static final String API_VERSION = "1";
+    public static final String API_VERSION = "2";
 
     /** Manifest attribute with the version of the contract the plugin was built for. */
     public static final String ATTRIBUTE_API = "Arqueo-Plugin-Api";
