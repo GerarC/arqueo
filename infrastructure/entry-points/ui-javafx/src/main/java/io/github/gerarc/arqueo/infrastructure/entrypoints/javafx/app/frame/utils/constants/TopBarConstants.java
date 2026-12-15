@@ -13,5 +13,4 @@ public final class TopBarConstants {
     public static final double SEARCH_PREF_WIDTH = 320;
     public static final double SEARCH_MAX_WIDTH = 420;
     /** The key combination that opens the command palette (it is registered in PanelLayout). */
-    public static final String SEARCH_SHORTCUT = "Ctrl+K";
 }

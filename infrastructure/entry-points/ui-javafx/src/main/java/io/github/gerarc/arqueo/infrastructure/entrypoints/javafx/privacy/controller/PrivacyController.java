@@ -11,9 +11,6 @@ import javafx.scene.Parent;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.Tooltip;
 import javafx.scene.effect.GaussianBlur;
-import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyCodeCombination;
-import javafx.scene.input.KeyCombination;
 
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.utils.constants.PrivacyControllerConstants.*;
 
@@ -41,16 +38,9 @@ public final class PrivacyController {
         enabled.addListener((observable, previous, on) -> changed(on));
     }
 
-    /** Chooses the node whose descendants are blurred and installs the shortcut (Ctrl+Shift+P) on its scene. */
+    /** Chooses the node whose descendants are blurred. */
     public void attach(Parent protectedRoot) {
         this.root = protectedRoot;
-        protectedRoot.sceneProperty().addListener((observable, previous, scene) -> {
-            if (scene != null) {
-                scene.getAccelerators().put(
-                        new KeyCodeCombination(KeyCode.P, KeyCombination.CONTROL_DOWN, KeyCombination.SHIFT_DOWN),
-                        () -> enabled.set(!enabled.get()));
-            }
-        });
     }
 
     /** The toggle button for the top bar. */

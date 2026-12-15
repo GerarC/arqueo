@@ -13,7 +13,8 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmod
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.CrossFilter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.PaletteCommands;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.PanelLayout;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.ViewShortcuts;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.controller.KeybindingsController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.controller.ShortcutBinder;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.SidePanels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.TopBar;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.ViewScope;
@@ -121,6 +122,12 @@ import javafx.stage.Window;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDate;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_LEFT_PANEL;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_PALETTE;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_PRIVACY;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_RIGHT_PANEL;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.VIEW_ACTION_PREFIX;
+
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -147,6 +154,8 @@ final class MainWindow {
     private final MovementFiltersController movementFilters;
     private final SettingsController settingsView;
     private final PluginsController pluginsView;
+    private final ShortcutBinder shortcuts;
+    private final KeybindingsController keybindingsView;
     private final PanelLayout panels = new PanelLayout();
     private final ViewSwitcher switcher;
     private final ViewScope scope;
@@ -251,8 +260,10 @@ final class MainWindow {
         importBar = new ImportBarController(messages, presenters.importing(), this::ownerWindow);
         privacy = new PrivacyController(messages);
         pluginsView = new PluginsController(messages, presenters.plugins(), this::ownerWindow);
+        shortcuts = new ShortcutBinder(shortcutHandlers(), presenters.keybindings().list());
+        keybindingsView = new KeybindingsController(messages, presenters.keybindings(), shortcuts::reload);
         settingsView = new SettingsController(messages, labels, current, onLanguageChosen, privacy.enabledProperty(),
-                classificationWindow::open, pluginsView.root());
+                classificationWindow::open, pluginsView.root(), keybindingsView.root());
         movementFilters = new MovementFiltersController(messages, labels, filter);
         filterPanel = new FilterPanelController(messages, filter, () -> panels.right(false),
                 this::clearAllFilters, movementFilters.root());
@@ -286,7 +297,7 @@ final class MainWindow {
                 crossFilter.toMovements(filter.toDateRange().from(), filter.toDateRange().to(), kind);
             }
         });
-        Region bar = TopBar.build(messages, windowTitle(demo), healthPill, privacy, importBar, this::openPalette,
+        Region bar = TopBar.build(messages, windowTitle(demo), healthPill, privacy, importBar, shortcuts.paletteHint(), this::openPalette,
                 transfersWindow::open, classificationWindow::open, taxWindow::open, stage);
         AppShell shell = new AppShell(bar, SidePanels.navigationPanel(messages, switcher, navigation, panels),
                 SidePanels.leftRail(messages, switcher, panels), center(), filterPanel.root(),
@@ -304,8 +315,8 @@ final class MainWindow {
         paletteCommands = new PaletteCommands(messages, toasts, switcher, privacy, panels, importBar,
                 activeFilters, transfersWindow::open, classificationWindow::open, taxWindow::open, this::printView,
                 this::suggestAliases, this::movementsExport);
-        panels.install(shell, stack, this::openPalette);
-        ViewShortcuts.install(stack, switcher::select);
+        panels.install(shell, stack);
+        shortcuts.attach(stack);
 
         combinedMovements.start();
         accountMovements.start();
@@ -466,6 +477,19 @@ final class MainWindow {
     }
 
     // ------------------------------------------------------------------------ startup check
+
+    /** What each shortcut action does in this window; the actions themselves are registered with the presenters. */
+    private Map<String, Runnable> shortcutHandlers() {
+        Map<String, Runnable> handlers = new HashMap<>();
+        handlers.put(ACTION_PALETTE, this::openPalette);
+        handlers.put(ACTION_LEFT_PANEL, panels::toggleLeft);
+        handlers.put(ACTION_RIGHT_PANEL, panels::toggleRight);
+        handlers.put(ACTION_PRIVACY, () -> privacy.enabledProperty().set(!privacy.enabledProperty().get()));
+        for (ViewMode view : ViewMode.values()) {
+            handlers.put(VIEW_ACTION_PREFIX + view.name().toLowerCase(Locale.ROOT), () -> switcher.select(view));
+        }
+        return handlers;
+    }
 
     private void openPalette() {
         palette.open(paletteCommands.commands());

@@ -80,6 +80,15 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.tax.adapter.
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.tax.adapter.TaxEntryQueryAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.adapter.TransferMatchCommandAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.adapter.TransferMatchQueryAdapter;
+import io.github.gerarc.arqueo.application.keybinding.usecase.ListKeybindingsUseCase;
+import io.github.gerarc.arqueo.application.keybinding.usecase.ResetKeybindingsUseCase;
+import io.github.gerarc.arqueo.application.keybinding.usecase.SetKeybindingUseCase;
+import io.github.gerarc.arqueo.application.keybinding.utils.KeybindingRegistry;
+import io.github.gerarc.arqueo.domain.keybinding.api.ListKeybindingsServicePort;
+import io.github.gerarc.arqueo.domain.keybinding.api.ResetKeybindingsServicePort;
+import io.github.gerarc.arqueo.domain.keybinding.api.SetKeybindingServicePort;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.keybinding.adapter.KeybindingCommandAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.keybinding.adapter.KeybindingQueryAdapter;
 import io.github.gerarc.arqueo.application.plugin.usecase.ListPluginsUseCase;
 import io.github.gerarc.arqueo.application.plugin.usecase.SetPluginApprovalUseCase;
 import io.github.gerarc.arqueo.domain.plugin.api.ListPluginsServicePort;
@@ -150,6 +159,10 @@ public final class ArqueoComposition {
     private final Optional<Path> pluginDirectory;
     private final ListPluginsServicePort listPlugins;
     private final SetPluginApprovalServicePort setPluginApproval;
+    private final KeybindingRegistry keybindingRegistry = new KeybindingRegistry();
+    private final ListKeybindingsServicePort listKeybindings;
+    private final SetKeybindingServicePort setKeybinding;
+    private final ResetKeybindingsServicePort resetKeybindings;
     private final ApplyClassificationRulesServicePort applyClassificationRules;
     private final System.Logger log = System.getLogger(ArqueoComposition.class.getName());
     private final ClassifyMovementServicePort classifyMovement;
@@ -231,6 +244,12 @@ public final class ArqueoComposition {
         loadedPlugins.contributions().stream().filter(ParserContribution.class::isInstance)
                 .map(contribution -> ((ParserContribution) contribution).parser()).forEach(allParsers::add);
         this.listPlugins = new ListPluginsUseCase(pluginHost);
+        KeybindingQueryAdapter keybindingQueries = new KeybindingQueryAdapter(database);
+        KeybindingCommandAdapter keybindingCommands = new KeybindingCommandAdapter(database);
+        this.listKeybindings = new ListKeybindingsUseCase(keybindingRegistry, keybindingQueries);
+        this.setKeybinding = new SetKeybindingUseCase(keybindingRegistry, keybindingQueries, keybindingCommands,
+                ClockPort.system());
+        this.resetKeybindings = new ResetKeybindingsUseCase(keybindingCommands, ClockPort.system());
         this.setPluginApproval = new SetPluginApprovalUseCase(pluginHost,
                 new PluginApprovalCommandAdapter(pluginDirectory));
         this.importStatements = new ImportStatementsUseCase(
@@ -415,6 +434,23 @@ public final class ArqueoComposition {
 
     public ListPluginsServicePort listPlugins() {
         return listPlugins;
+    }
+
+    /** The actions the window offers a shortcut for; the window fills it when it starts. */
+    public KeybindingRegistry keybindingRegistry() {
+        return keybindingRegistry;
+    }
+
+    public ListKeybindingsServicePort listKeybindings() {
+        return listKeybindings;
+    }
+
+    public SetKeybindingServicePort setKeybinding() {
+        return setKeybinding;
+    }
+
+    public ResetKeybindingsServicePort resetKeybindings() {
+        return resetKeybindings;
     }
 
     public SetPluginApprovalServicePort setPluginApproval() {

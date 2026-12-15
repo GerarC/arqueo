@@ -4,9 +4,6 @@ import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.util
 
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.LayoutPreference;
 import io.github.gerarc.arqueo.uikit.component.template.AppShell;
-import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyCodeCombination;
-import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.StackPane;
 
 /**
@@ -21,8 +18,8 @@ public final class PanelLayout {
     /** True when the filters panel is folded because the window is narrow, not because the user chose it. */
     private boolean autoCollapsedRight;
 
-    /** Connects to the shell and the window root; openPalette runs on Ctrl+K. */
-    public void install(AppShell shell, StackPane stack, Runnable openPalette) {
+    /** Connects to the shell and the window root. */
+    public void install(AppShell shell, StackPane stack) {
         this.shell = shell;
         shell.leftExpandedProperty().set(layout.leftExpanded().orElse(true));
         shell.rightExpandedProperty().set(layout.rightExpanded().orElse(true));
@@ -30,17 +27,6 @@ public final class PanelLayout {
         layout.rightWidth().ifPresent(shell.rightWidthProperty()::set);
         shell.leftWidthProperty().addListener((_, _, width) -> layout.saveLeftWidth(width.doubleValue()));
         shell.rightWidthProperty().addListener((_, _, width) -> layout.saveRightWidth(width.doubleValue()));
-        stack.sceneProperty().addListener((observable, previous, scene) -> {
-            if (scene != null) {
-                scene.getAccelerators().put(new KeyCodeCombination(KeyCode.K, KeyCombination.CONTROL_DOWN),
-                        openPalette);
-                scene.getAccelerators().put(new KeyCodeCombination(KeyCode.B, KeyCombination.CONTROL_DOWN),
-                        this::toggleLeft);
-                scene.getAccelerators().put(
-                        new KeyCodeCombination(KeyCode.B, KeyCombination.CONTROL_DOWN, KeyCombination.SHIFT_DOWN),
-                        this::toggleRight);
-            }
-        });
         stack.widthProperty().addListener((observable, previous, width) -> {
             double now = width.doubleValue();
             if (now <= 0) {

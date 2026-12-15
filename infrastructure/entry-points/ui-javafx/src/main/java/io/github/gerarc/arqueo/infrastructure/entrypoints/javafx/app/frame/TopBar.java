@@ -12,6 +12,7 @@ import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.beans.value.ObservableValue;
 import javafx.scene.layout.Region;
 import javafx.stage.Stage;
 
@@ -29,13 +30,13 @@ public final class TopBar {
     }
 
     public static Region build(Messages messages, String windowTitle, Region healthPill, PrivacyController privacy,
-            ImportBarController importBar, Runnable openPalette, Runnable openTransfers,
+            ImportBarController importBar, ObservableValue<String> searchHint, Runnable openPalette, Runnable openTransfers,
             Runnable openClassification, Runnable openTax, Stage stage) {
         Label title = new Label(windowTitle);
         title.getStyleClass().add("uk-app-title");
         title.setMinWidth(TITLE_MIN_WIDTH);
 
-        SearchLauncher search = new SearchLauncher(messages.get("toolbar.search"), SEARCH_SHORTCUT, openPalette);
+        SearchLauncher search = new SearchLauncher(messages.get("toolbar.search"), searchHint, openPalette);
         search.setMinWidth(SEARCH_MIN_WIDTH);
         search.setPrefWidth(SEARCH_PREF_WIDTH);
         search.setMaxWidth(SEARCH_MAX_WIDTH);

@@ -19,7 +19,7 @@ import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.utils.constants.SettingsControllerConstants.GAP;
 
 /**
- * The Settings view: the colour theme, the language of the window, the privacy mode and the list of keyboard shortcuts.
+ * The Settings view: the colour theme, the language of the window, the privacy mode, the plugins and the keyboard shortcuts.
  * They used to live in the top bar. A language change rebuilds the window, so this view only reports the choice.
  */
 public final class SettingsController {
@@ -33,7 +33,7 @@ public final class SettingsController {
      */
     public SettingsController(Messages messages, EnumLabels labels, SupportedLanguage current,
             Consumer<SupportedLanguage> onLanguageChosen, BooleanProperty privacyEnabled,
-            Runnable openClassification, Node plugins) {
+            Runnable openClassification, Node plugins, Node keybindings) {
         ComboBox<ThemeVariant> theme = new ComboBox<>();
         theme.getItems().setAll(ThemeVariant.values());
         theme.setConverter(new StringConverter<>() {
@@ -81,8 +81,6 @@ public final class SettingsController {
         privacy.selectedProperty().bindBidirectional(privacyEnabled);
         Label privacyNote = wrapped(messages.get("settings.privacy.note"));
 
-        Label shortcuts = wrapped(messages.get("settings.shortcuts.list"));
-
         Button classification = new Button(messages.get("classification.action.open"));
         classification.setOnAction(event -> openClassification.run());
         Label classificationNote = wrapped(messages.get("settings.classification.note"));
@@ -94,7 +92,7 @@ public final class SettingsController {
                 new Card(messages.get("settings.classification.title"),
                         new VBox(8, classification, classificationNote)),
                 new Card(messages.get("settings.plugins.title"), plugins),
-                new Card(messages.get("settings.shortcuts.title"), shortcuts));
+                new Card(messages.get("settings.shortcuts.title"), keybindings));
         column.getStyleClass().add("arqueo-summary-content");
         root = new ScrollPane(column);
         root.setFitToWidth(true);
