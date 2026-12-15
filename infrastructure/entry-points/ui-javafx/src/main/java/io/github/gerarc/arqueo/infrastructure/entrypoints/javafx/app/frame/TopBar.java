@@ -31,7 +31,7 @@ public final class TopBar {
 
     public static Region build(Messages messages, String windowTitle, Region healthPill, PrivacyController privacy,
             ImportBarController importBar, ObservableValue<String> searchHint, Runnable openPalette, Runnable openTransfers,
-            Runnable openClassification, Runnable openTax, Stage stage) {
+            Runnable openClassification, Runnable openTax, Runnable openSettings, Stage stage) {
         Label title = new Label(windowTitle);
         title.getStyleClass().add("uk-app-title");
         title.setMinWidth(TITLE_MIN_WIDTH);
@@ -43,7 +43,7 @@ public final class TopBar {
 
         Node importMenu = importBar.toolbarMenu();
         importMenu.getStyleClass().add("accent");
-        MenuButton tools = tools(messages, openTransfers, openClassification, openTax);
+        MenuButton tools = tools(messages, openTransfers, openClassification, openTax, openSettings);
         WindowControls controls = new WindowControls(stage, messages.get("window.minimize"),
                 messages.get("window.maximize"), messages.get("window.restore"), messages.get("window.close"));
         // Only the title and the search shrink in a narrow window; the actions always show their whole text.
@@ -58,14 +58,16 @@ public final class TopBar {
 
     /** The three work windows share one menu instead of three buttons that would not fit a narrow window. */
     private static MenuButton tools(Messages messages, Runnable openTransfers, Runnable openClassification,
-            Runnable openTax) {
+            Runnable openTax, Runnable openSettings) {
         MenuItem transfers = new MenuItem(messages.get("transfers.action.open"));
         transfers.setOnAction(event -> openTransfers.run());
         MenuItem classification = new MenuItem(messages.get("classification.action.open"));
         classification.setOnAction(event -> openClassification.run());
         MenuItem tax = new MenuItem(messages.get("tax.action.open"));
         tax.setOnAction(event -> openTax.run());
-        return new MenuButton(messages.get("toolbar.tools"), null, transfers, classification, tax);
+        MenuItem settings = new MenuItem(messages.get("settings.action.open"));
+        settings.setOnAction(event -> openSettings.run());
+        return new MenuButton(messages.get("toolbar.tools"), null, transfers, classification, tax, settings);
     }
 
     private static void keepWidth(Region... nodes) {

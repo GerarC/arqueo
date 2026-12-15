@@ -126,6 +126,7 @@ import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybindi
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_PALETTE;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_PRIVACY;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_RIGHT_PANEL;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_SETTINGS;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.VIEW_ACTION_PREFIX;
 
 import java.util.*;
@@ -263,7 +264,7 @@ final class MainWindow {
         shortcuts = new ShortcutBinder(shortcutHandlers(), presenters.keybindings().list());
         keybindingsView = new KeybindingsController(messages, presenters.keybindings(), shortcuts::reload);
         settingsView = new SettingsController(messages, labels, current, onLanguageChosen, privacy.enabledProperty(),
-                classificationWindow::open, pluginsView.root(), keybindingsView.root());
+                classificationWindow::open, pluginsView.root(), keybindingsView.root(), this::ownerWindow);
         movementFilters = new MovementFiltersController(messages, labels, filter);
         filterPanel = new FilterPanelController(messages, filter, () -> panels.right(false),
                 this::clearAllFilters, movementFilters.root());
@@ -298,7 +299,7 @@ final class MainWindow {
             }
         });
         Region bar = TopBar.build(messages, windowTitle(demo), healthPill, privacy, importBar, shortcuts.paletteHint(), this::openPalette,
-                transfersWindow::open, classificationWindow::open, taxWindow::open, stage);
+                transfersWindow::open, classificationWindow::open, taxWindow::open, settingsView::open, stage);
         AppShell shell = new AppShell(bar, SidePanels.navigationPanel(messages, switcher, navigation, panels),
                 SidePanels.leftRail(messages, switcher, panels), center(), filterPanel.root(),
                 SidePanels.rightRail(messages, panels, activeFilters), importBar.root());
@@ -313,7 +314,8 @@ final class MainWindow {
         root = stack;
         privacy.attach(stack);
         paletteCommands = new PaletteCommands(messages, toasts, switcher, privacy, panels, importBar,
-                activeFilters, transfersWindow::open, classificationWindow::open, taxWindow::open, this::printView,
+                activeFilters, transfersWindow::open, classificationWindow::open, taxWindow::open, settingsView::open,
+                this::printView,
                 this::suggestAliases, this::movementsExport);
         panels.install(shell, stack);
         shortcuts.attach(stack);
@@ -471,7 +473,6 @@ final class MainWindow {
             case DOCUMENTS -> auditViews.documentsRoot();
             case RECONCILIATION -> auditViews.reconciliationRoot();
             case AUDIT -> auditViews.auditRoot();
-            case SETTINGS -> settingsView.root();
             case ACCOUNTS -> throw new IllegalArgumentException("the accounts content is not a filter view");
         };
     }
@@ -484,6 +485,7 @@ final class MainWindow {
         handlers.put(ACTION_PALETTE, this::openPalette);
         handlers.put(ACTION_LEFT_PANEL, panels::toggleLeft);
         handlers.put(ACTION_RIGHT_PANEL, panels::toggleRight);
+        handlers.put(ACTION_SETTINGS, () -> settingsView.open());
         handlers.put(ACTION_PRIVACY, () -> privacy.enabledProperty().set(!privacy.enabledProperty().get()));
         for (ViewMode view : ViewMode.values()) {
             handlers.put(VIEW_ACTION_PREFIX + view.name().toLowerCase(Locale.ROOT), () -> switcher.select(view));
@@ -505,6 +507,12 @@ final class MainWindow {
     /** Shows one of the views in the centre, as if the user had chosen it in the menu. */
     void selectView(ViewMode viewMode) {
         switcher.select(viewMode);
+    }
+
+    /** Developer screenshots: opens the Settings window and returns its stage. */
+    javafx.stage.Stage openSettingsForScreenshot() {
+        settingsView.open();
+        return settingsView.window().stage();
     }
 
     /** Developer screenshots: opens the inspector on the first movement of the account in view. */

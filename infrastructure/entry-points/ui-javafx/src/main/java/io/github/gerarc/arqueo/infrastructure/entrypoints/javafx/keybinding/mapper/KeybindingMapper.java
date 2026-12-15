@@ -16,6 +16,7 @@ import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybindi
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_PALETTE;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_PRIVACY;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_RIGHT_PANEL;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_SETTINGS;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.VIEW_ACTION_PREFIX;
 
 /** Turns the actions with their shortcuts into what the shortcuts card shows. */
@@ -40,6 +41,7 @@ public final class KeybindingMapper {
             case ACTION_LEFT_PANEL -> messages.get("palette.panel.left");
             case ACTION_RIGHT_PANEL -> messages.get("palette.panel.right");
             case ACTION_PRIVACY -> messages.get("palette.privacy");
+            case ACTION_SETTINGS -> messages.get("settings.action.open");
             default -> viewLabel(actionId).orElseGet(() -> action.title().orElse(actionId));
         };
     }

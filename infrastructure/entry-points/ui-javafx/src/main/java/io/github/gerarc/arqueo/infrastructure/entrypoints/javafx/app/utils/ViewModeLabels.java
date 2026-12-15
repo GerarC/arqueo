@@ -22,7 +22,6 @@ public final class ViewModeLabels {
             case DOCUMENTS -> "view.mode.documents";
             case RECONCILIATION -> "view.mode.reconciliation";
             case AUDIT -> "view.mode.audit";
-            case SETTINGS -> "view.mode.settings";
         });
     }
 
@@ -45,7 +44,6 @@ public final class ViewModeLabels {
             case DOCUMENTS -> Icon.DOCUMENTS;
             case RECONCILIATION -> Icon.RECONCILIATION;
             case AUDIT -> Icon.AUDIT;
-            case SETTINGS -> Icon.SETTINGS;
         };
     }
 }

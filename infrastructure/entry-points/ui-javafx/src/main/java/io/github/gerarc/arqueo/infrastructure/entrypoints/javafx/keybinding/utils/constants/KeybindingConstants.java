@@ -19,6 +19,7 @@ public final class KeybindingConstants {
     public static final String ACTION_LEFT_PANEL = "panel.left.toggle";
     public static final String ACTION_RIGHT_PANEL = "panel.right.toggle";
     public static final String ACTION_PRIVACY = "privacy.toggle";
+    public static final String ACTION_SETTINGS = "settings.open";
     public static final String VIEW_ACTION_PREFIX = "view.";
 
     /** Punctuation and special keys, named as the DOM {@code KeyboardEvent.code} names them. */

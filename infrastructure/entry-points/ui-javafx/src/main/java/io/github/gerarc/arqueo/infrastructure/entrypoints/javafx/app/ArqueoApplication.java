@@ -54,6 +54,7 @@ public final class ArqueoApplication extends Application {
 
     private LaunchOptions options;
     private Optional<ScreenshotRequest> screenshot = Optional.empty();
+    private Stage settingsStage;
     private ArqueoComposition composition;
     private Stage stage;
     private SupportedLanguage language;
@@ -159,6 +160,9 @@ public final class ArqueoApplication extends Application {
                     if (System.getenv("ARQUEO_INSPECT") != null) {
                         window.selectFirstMovement();
                     }
+                    if ("settings".equalsIgnoreCase(System.getenv("ARQUEO_WINDOW"))) {
+                        settingsStage = window.openSettingsForScreenshot();
+                    }
                 }, executors.ui())
                 .thenRunAsync(() -> { }, settled)
                 .thenRunAsync(() -> saveScreenshot(request), executors.ui())
@@ -185,7 +189,7 @@ public final class ArqueoApplication extends Application {
 
     private void saveScreenshot(ScreenshotRequest request) {
         try {
-            SceneSnapshots.save(stage.getScene(), request.file());
+            SceneSnapshots.save((settingsStage != null ? settingsStage : stage).getScene(), request.file());
             System.out.println("Screenshot saved.");
         } catch (IOException e) {
             throw new UncheckedIOException(e);

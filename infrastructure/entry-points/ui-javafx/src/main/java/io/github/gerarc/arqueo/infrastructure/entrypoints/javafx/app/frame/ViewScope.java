@@ -76,7 +76,7 @@ public final class ViewScope {
             case AccountNode account -> messages.get("filters.chip.account", account.label());
         };
         ViewMode current = mode.get();
-        activeFilters.setScope(current == ViewMode.ACCOUNTS || current == ViewMode.SETTINGS ? null : text);
+        activeFilters.setScope(current == ViewMode.ACCOUNTS ? null : text);
         // The movement filters only mean something while a movements table can be on screen.
         boolean movementsPossible = current == ViewMode.ACCOUNTS;
         movementFilters.root().setVisible(movementsPossible);
