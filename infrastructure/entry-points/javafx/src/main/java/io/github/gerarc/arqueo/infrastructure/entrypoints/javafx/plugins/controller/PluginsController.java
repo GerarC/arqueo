@@ -57,7 +57,7 @@ public final class PluginsController {
         TextField folder = new TextField(presenters.directory().get().toString());
         folder.setEditable(false);
         Button refresh = new Button(messages.get("settings.plugins.refresh"));
-        refresh.setOnAction(event -> refresh());
+        refresh.setOnAction(event -> presenters.rescan().rescan(this::show, this::showError));
         HBox folderRow = new HBox(GAP, new Label(messages.get("settings.plugins.folder")), folder, refresh);
         folderRow.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(folder, Priority.ALWAYS);
@@ -113,9 +113,6 @@ public final class PluginsController {
                 plugin.permissions().isEmpty() ? messages.get("settings.plugins.permissions.none") : plugin.permissions())));
         if (!plugin.reasonText().isEmpty()) {
             box.getChildren().add(wrapped(plugin.reasonText()));
-        }
-        if (plugin.restartNeeded()) {
-            box.getChildren().add(wrapped(messages.get("settings.plugins.restart")));
         }
         return box;
     }

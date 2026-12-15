@@ -1,5 +1,10 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter;
 
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PortGrant;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.PluginRuntimeContext;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.exception.PluginPermissionException;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.PluginPermission;
+
 import io.github.gerarc.arqueo.domain.plugin.model.PluginInfo;
 import io.github.gerarc.arqueo.domain.plugin.model.PluginStatus;
 import io.github.gerarc.arqueo.pluginapi.domain.account.api.ListAccountYearsServicePort;
@@ -154,6 +159,59 @@ class PluginHostAdapterTest {
 
         assertThat(result.plugins()).extracting(PluginInfo::status)
                 .containsExactly(PluginStatus.FAILED, PluginStatus.LOADED);
+    }
+
+    @Test
+    void aPluginStopsAndStartsAgainWithoutARestart() throws IOException {
+        Path plugin = jar("live.jar", "live-format", "", manifest("1", ""));
+        approve(plugin);
+        String sha256 = FileHashes.sha256(plugin);
+        PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
+        List<String> changes = new java.util.ArrayList<>();
+        host.addListener(() -> changes.add("changed"));
+        load(host);
+
+        host.deactivate(sha256);
+        assertThat(host.contributions()).isEmpty();
+        assertThat(host.plugins()).extracting(PluginInfo::status).containsExactly(PluginStatus.PENDING_APPROVAL);
+
+        host.activate(sha256);
+        assertThat(host.contributions()).hasSize(1);
+        assertThat(host.plugins()).extracting(PluginInfo::status).containsExactly(PluginStatus.LOADED);
+        assertThat(changes).hasSize(3);
+    }
+
+    @Test
+    void lookingAgainFindsANewJarAndForgetsOneThatWentAway() throws IOException {
+        Path gone = jar("a-gone.jar", "gone-format", "", manifest("1", ""));
+        PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
+        load(host);
+        assertThat(host.plugins()).extracting(PluginInfo::fileName).containsExactly("a-gone.jar");
+
+        Files.delete(gone);
+        approve(jar("b-new.jar", "new-format", "", manifest("1", "")));
+        host.rescan();
+
+        assertThat(host.plugins()).singleElement().satisfies(info -> {
+            assertThat(info.fileName()).isEqualTo("b-new.jar");
+            assertThat(info.status()).isEqualTo(PluginStatus.LOADED);
+        });
+        assertThat(host.contributions()).hasSize(1);
+    }
+
+    @Test
+    void aPortAPluginKeptRefusesEveryCallOnceThePluginStops() {
+        ListAccountYearsServicePort port = () -> List.of(2031);
+        PluginRuntimeContext context = new PluginRuntimeContext(Set.of(PluginPermission.READ_ACCOUNTS),
+                Map.of(ListAccountYearsServicePort.class, new PortGrant(PluginPermission.READ_ACCOUNTS, port)));
+        ListAccountYearsServicePort kept = context.port(ListAccountYearsServicePort.class);
+        assertThat(kept.years()).containsExactly(2031);
+
+        context.revoke();
+
+        assertThatThrownBy(kept::years).isInstanceOf(PluginPermissionException.class);
+        assertThatThrownBy(() -> context.port(ListAccountYearsServicePort.class))
+                .isInstanceOf(PluginPermissionException.class);
     }
 
     @Test

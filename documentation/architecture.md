@@ -141,7 +141,10 @@ the names a plugin declared as plain text, and the UI translates them.
 
 The composition root loads the approved plugins at start and routes each kind of contribution to the system that owns
 it (parsers to the parser registry, themes to the theme manager, actions to the shortcut registry), so the systems stay
-independent. See [Plugins](plugins/README.md).
+independent. Plugins also start and stop while the application runs: approving or revoking one goes through
+`SetPluginApprovalUseCase` to the host's `PluginRuntimePort`, and `RescanPluginsUseCase` looks at the folder again.
+After every change the host tells the composition root, which takes the contributions in use again (the parser
+registry reads a live list) and tells the window, which updates the views, themes and shortcuts. See [Plugins](plugins/README.md).
 
 ## Frontend-neutral on purpose
 

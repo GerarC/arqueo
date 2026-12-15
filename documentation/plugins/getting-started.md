@@ -12,7 +12,7 @@ flowchart LR
     B --> C["3. Build the JAR"]
     C --> D["4. Drop it in<br/>the plugins folder"]
     D --> E["5. Approve it<br/>in Settings"]
-    E --> F["6. Restart"]
+    E --> F["6. Use it"]
 ```
 
 ## 1. Set up the project
@@ -158,9 +158,10 @@ Copy the JAR into the [plugins folder](README.md#where-plugins-live) (*Settings 
 2. Your plugin is listed as *Pending approval* with its file name, a short hash and the permissions it declares.
 3. Press **Approve**, read the confirmation, confirm.
 
-## 6. Restart
+## 6. Use it
 
-Restart Arqueo. The plugin is *Loaded*. A theme appears in *Settings → General → Colour theme* and in the command
+The plugin starts as soon as you approve it: it is *Loaded*, no restart needed. (A JAR copied while Arqueo
+runs shows up after *Look again* in *Settings → Plugins*.) A theme appears in *Settings → General → Colour theme* and in the command
 palette (`Ctrl+K`); a view in the views menu; an action in *Settings → Shortcuts*; a parser starts recognising
 documents on the next import.
 

@@ -89,6 +89,22 @@ public final class ThemeManager {
         }
     }
 
+    /**
+     * Removes a theme that was added with {@link #registerTheme}; the built-in ones stay. When it is the current theme,
+     * every scene goes back to the default theme.
+     */
+    public void unregisterTheme(String id) {
+        Optional<ThemeVariant> theme = find(id);
+        // Only an added theme carries its own label; the built-in ones are translated by the application.
+        if (theme.isEmpty() || theme.get().label().isEmpty()) {
+            return;
+        }
+        if (current.equals(theme.get())) {
+            select(ThemeVariant.ROSE_PINE);
+        }
+        themes.remove(theme.get());
+    }
+
     /** Adds the kit stylesheets of the current theme to the scene and keeps it updated on later changes. */
     public void register(Scene scene) {
         Objects.requireNonNull(scene, "scene");

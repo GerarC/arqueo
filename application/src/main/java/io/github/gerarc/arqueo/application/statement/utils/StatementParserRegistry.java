@@ -9,25 +9,38 @@ import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /**
  * Picks the parser strategy that recognizes a document. The strategies are handed in by the
- * composition root, so adding a format never changes this class.
+ * composition root, so adding a format never changes this class. They can be a live list: plugins started or
+ * stopped while the application runs are seen by the next document.
  */
 public final class StatementParserRegistry {
 
     private final System.Logger log = System.getLogger(StatementParserRegistry.class.getName());
 
-    private final List<StatementParser> parsers;
+    private final Supplier<List<StatementParser>> parsers;
 
+    /** @throws IllegalArgumentException when two parsers share an id */
     public StatementParserRegistry(List<StatementParser> parsers) {
+        List<StatementParser> fixed = distinct(List.copyOf(parsers));
+        this.parsers = () -> fixed;
+    }
+
+    /** The parsers are asked for every document; two with the same id make that document fail. */
+    public StatementParserRegistry(Supplier<List<StatementParser>> parsers) {
+        this.parsers = parsers;
+    }
+
+    private static List<StatementParser> distinct(List<StatementParser> parsers) {
         Set<String> ids = new HashSet<>();
         for (StatementParser parser : parsers) {
             if (!ids.add(parser.id())) {
                 throw new IllegalArgumentException("Two parsers share the id " + parser.id());
             }
         }
-        this.parsers = List.copyOf(parsers);
+        return parsers;
     }
 
     /**
@@ -35,7 +48,7 @@ public final class StatementParserRegistry {
      * @throws AmbiguousStatementException   if more than one does (none is picked silently)
      */
     public StatementParser select(ExtractedDocument document) {
-        List<StatementParser> matches = parsers.stream().filter(parser -> parser.supports(document)).toList();
+        List<StatementParser> matches = distinct(parsers.get()).stream().filter(parser -> parser.supports(document)).toList();
         if (matches.isEmpty()) {
             log.log(System.Logger.Level.WARNING, "No parser recognizes the document");
             throw new UnsupportedStatementException();

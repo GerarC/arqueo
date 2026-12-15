@@ -1,7 +1,7 @@
 # Plugins
 
 A plugin is a **JAR file** with Java code that adds something to Arqueo. You drop it into the plugins folder,
-approve it in Settings, restart, and it is part of the application.
+approve it in Settings, and it is part of the application at once, without restarting.
 
 ## What a plugin can add
 
@@ -43,10 +43,11 @@ flowchart TD
     E --> F{"Contributions\nvalid?"}
     F -- no --> G["Failed or Conflict\nreported, nothing applied"]
     F -- yes --> H["Each contribution goes to the\nsystem that owns its kind"]
+    H -- "revoked, or file gone\n(no restart)" --> I["unregister(), contributions\nand ports withdrawn"]
 ```
 
-1. **Discovery.** At start, Arqueo lists the `*.jar` files in the plugins folder and reads each manifest. No
-   plugin code runs at this point.
+1. **Discovery.** At start, and whenever you press *Look again* in *Settings → Plugins*, Arqueo lists the `*.jar`
+   files in the plugins folder and reads each manifest. No plugin code runs at this point.
 2. **Approval.** Nothing external runs until you approve that exact file in *Settings → Plugins*. The approval is
    bound to the SHA-256 of the file: change one byte and the plugin is pending again.
 3. **Loading.** An approved plugin gets its own class loader (the application's loader is its parent). Arqueo
@@ -56,7 +57,13 @@ flowchart TD
 5. **Isolation.** A plugin that fails, is incompatible or clashes is reported with a reason and skipped. Its
    contributions are applied **all or none**. A bad plugin never prevents Arqueo from starting.
 
-Changes (a new JAR, an approval, a revocation) apply the next time Arqueo starts.
+6. **Stopping.** Revoking a plugin, or removing or replacing its file and pressing *Look again*, stops it at once:
+   Arqueo calls `unregister()`, withdraws everything it contributed and the ports it was given (a kept reference
+   then refuses every call) and closes its class loader. A view of it that was on screen goes back to the accounts
+   view, and a theme of it that was in use goes back to the default theme.
+
+Approving starts a plugin and revoking stops it while Arqueo runs. A new JAR in the folder appears after *Look
+again*.
 
 ## Where plugins live
 

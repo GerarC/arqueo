@@ -55,7 +55,6 @@ public final class PluginsMapper {
                 plugin.permissions().stream().map(this::permissionLabel)
                         .collect(Collectors.joining(", ")),
                 plugin.status(), plugin.reason().map(reason -> codes.describe(reason, Map.of())).orElse(""),
-                plugin.approved(), !plugin.approved() && plugin.status() != PluginStatus.INCOMPATIBLE_API,
-                plugin.approved() != (plugin.status() == PluginStatus.LOADED));
+                plugin.approved(), !plugin.approved() && plugin.status() != PluginStatus.INCOMPATIBLE_API);
     }
 }

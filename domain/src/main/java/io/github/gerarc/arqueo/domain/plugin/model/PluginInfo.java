@@ -12,7 +12,7 @@ import java.util.Optional;
  * @param name          name the plugin declares (the file name when it declares none)
  * @param version       version the plugin declares, or empty
  * @param status        what happened to it when the application started
- * @param approved      whether the user approves this exact file now (a change applies at the next start)
+ * @param approved      whether the user approves this exact file now
  * @param permissions   what it declares it needs: the names of the permissions of the plugin contract
  * @param contributions what it contributes, as {@code kind:id} (empty when it was not loaded)
  * @param reason        code of the reason for INCOMPATIBLE_API, CONFLICT or FAILED, if any

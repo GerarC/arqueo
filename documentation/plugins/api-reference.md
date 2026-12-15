@@ -44,11 +44,17 @@ when Arqueo's internals do. See [the architecture of the contract](README.md#the
 ```java
 public interface ArqueoPlugin {
     void register(PluginContext context);
+
+    default void unregister() {
+    }
 }
 ```
 
 The entry point. The manifest names the implementing class; it needs a public constructor without parameters.
-Arqueo creates it and calls `register` exactly once.
+Arqueo creates it and calls `register` exactly once. When the user revokes the plugin, or its file goes away, Arqueo
+calls `unregister` once and stops using what the plugin contributed; release there what you hold outside your
+contributions (threads, open files). A plugin that only contributes does not need to override it. Starting the plugin
+again creates a new instance.
 
 ## `PluginContext`
 
@@ -82,7 +88,8 @@ ISO currency codes, `LocalDate`):
 | `READ_ACCOUNTS`  | `account.ReadAccountCoverageServicePort`                | Per account and year: covered periods and gaps.      |
 | `READ_REPORTS`   | `report.ReadSummaryServicePort`                         | Income, expense and net of a period, month by month. |
 
-Ask for ports **while `register` runs** and keep the reference; calls may take a moment, so make them off the UI
+Ask for ports **while `register` runs** and keep the reference; once the plugin is stopped, every call through it
+throws `PluginPermissionException`. Calls may take a moment, so make them off the UI
 thread in a view (see [Views](views.md)). More ports will be added over time, always read-only and always behind a
 permission.
 

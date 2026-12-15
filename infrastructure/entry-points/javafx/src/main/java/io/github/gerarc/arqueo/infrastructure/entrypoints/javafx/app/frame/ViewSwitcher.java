@@ -29,7 +29,8 @@ public final class ViewSwitcher {
     private final Runnable reloadViews;
     private final NavMenu<ViewTarget> menu;
     private final Map<ViewMode, BuiltInTarget> builtIns = new EnumMap<>(ViewMode.class);
-    private final List<PluginTarget> plugins;
+    private final List<PluginTarget> plugins = new ArrayList<>();
+    private final List<Runnable> pluginListeners = new ArrayList<>();
     private ViewTarget target;
     private ViewMode mode = ViewMode.ACCOUNTS;
     private List<Node> accountsCenter = List.of();
@@ -52,7 +53,7 @@ public final class ViewSwitcher {
             builtIns.put(viewMode, built);
             items.add(built);
         }
-        this.plugins = pluginViews.stream().map(PluginTarget::new).toList();
+        pluginViews.stream().map(PluginTarget::new).forEach(plugins::add);
         items.addAll(plugins);
         this.target = builtIns.get(ViewMode.ACCOUNTS);
         this.menu = new NavMenu<>(items, item -> switch (item) {
@@ -68,7 +69,33 @@ public final class ViewSwitcher {
 
     /** The views plugins contributed. */
     public List<PluginTarget> plugins() {
-        return plugins;
+        return List.copyOf(plugins);
+    }
+
+    /**
+     * Lists exactly these plugin views: the ones that went away leave the menu (when one is on screen the accounts
+     * view comes back) and the new ones are added at the end. Then the plugin listeners run.
+     */
+    public void setPlugins(List<PluginViewHost> views) {
+        for (PluginTarget plugin : List.copyOf(plugins)) {
+            if (views.stream().noneMatch(view -> view == plugin.view())) {
+                plugins.remove(plugin);
+                menu.remove(plugin);
+            }
+        }
+        for (PluginViewHost view : views) {
+            if (plugins.stream().noneMatch(plugin -> plugin.view() == view)) {
+                PluginTarget plugin = new PluginTarget(view);
+                plugins.add(plugin);
+                menu.add(plugin);
+            }
+        }
+        pluginListeners.forEach(Runnable::run);
+    }
+
+    /** Runs after the plugin views changed. */
+    public void addPluginListener(Runnable listener) {
+        pluginListeners.add(listener);
     }
 
     /** The plugin view on screen, if the mode is {@link ViewMode#PLUGIN}. */

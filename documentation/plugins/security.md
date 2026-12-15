@@ -5,7 +5,7 @@ it cannot.
 
 ## What the approval protects
 
-- **Nothing runs until you approve.** At start Arqueo only reads the manifest of each JAR. No class of the plugin is
+- **Nothing runs until you approve.** When it looks at the folder Arqueo only reads the manifest of each JAR. No class of the plugin is
   loaded until you approved that file.
 - **The approval is bound to the exact file.** It stores the SHA-256 of the JAR. Replace the file, rebuild it or
   change a byte and the plugin is *Pending approval* again.

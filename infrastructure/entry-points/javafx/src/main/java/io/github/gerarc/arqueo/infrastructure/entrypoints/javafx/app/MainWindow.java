@@ -158,7 +158,9 @@ final class MainWindow {
     private final SettingsController settingsView;
     private final PluginsController pluginsView;
     private final ShortcutBinder shortcuts;
-    private final List<PluginViewHost> pluginViewHosts;
+    /** One host per view contribution, kept while the plugin runs so its view keeps its state. */
+    private final Map<io.github.gerarc.arqueo.pluginapi.infrastructure.entrypoints.javafx.view.model.ViewContribution,
+            PluginViewHost> pluginViewHosts = new LinkedHashMap<>();
     private final KeybindingsController keybindingsView;
     private final PanelLayout panels = new PanelLayout();
     private final ViewSwitcher switcher;
@@ -264,8 +266,8 @@ final class MainWindow {
         importBar = new ImportBarController(messages, presenters.importing(), this::ownerWindow);
         privacy = new PrivacyController(messages);
         pluginsView = new PluginsController(messages, presenters.plugins(), this::ownerWindow);
-        pluginViewHosts = presenters.plugins().views().stream().map(view -> new PluginViewHost(view, messages)).toList();
-        shortcuts = new ShortcutBinder(shortcutHandlers(), presenters.keybindings().list());
+        presenters.plugins().views().get().forEach(view -> pluginViewHosts.put(view, new PluginViewHost(view, messages)));
+        shortcuts = new ShortcutBinder(this::shortcutHandlers, presenters.keybindings().list());
         keybindingsView = new KeybindingsController(messages, presenters.keybindings(), shortcuts::reload);
         settingsView = new SettingsController(messages, labels, current, onLanguageChosen, privacy.enabledProperty(),
                 classificationWindow::open, pluginsView.root(), keybindingsView.root(), this::ownerWindow);
@@ -283,7 +285,8 @@ final class MainWindow {
 
         centerHost.getChildren().add(new EmptyState(messages.get("center.selectHint")));
         switcher = new ViewSwitcher(messages, centerHost, this::viewRoot, this::updateScopeLabel, this::reloadSummary,
-                pluginViewHosts);
+                List.copyOf(pluginViewHosts.values()));
+        presenters.plugins().onChange().accept(() -> javafx.application.Platform.runLater(this::pluginsChanged));
         scope = new ViewScope(messages, navigation, activeFilters, movementFilters, switcher::mode, accounts -> {
             presenters.audit().load(filter.toDateRange(), accounts);
             reloadSummary();
@@ -495,7 +498,7 @@ final class MainWindow {
         for (ViewMode view : ViewMode.builtIn()) {
             handlers.put(VIEW_ACTION_PREFIX + view.name().toLowerCase(Locale.ROOT), () -> switcher.select(view));
         }
-        for (PluginViewHost view : pluginViewHosts) {
+        for (PluginViewHost view : pluginViewHosts.values()) {
             handlers.put(PLUGIN_VIEW_ACTION_PREFIX + view.id(), () -> switcher.select(view));
         }
         presenters.keybindings().pluginHandlers().forEach((id, handler) -> handlers.put(id, () -> {
@@ -519,7 +522,19 @@ final class MainWindow {
 
     /** Developer screenshots: shows the plugin view with that id. */
     void selectPluginView(String id) {
-        pluginViewHosts.stream().filter(view -> view.id().equals(id)).findFirst().ifPresent(switcher::select);
+        pluginViewHosts.values().stream().filter(view -> view.id().equals(id)).findFirst().ifPresent(switcher::select);
+    }
+
+    /**
+     * Plugins started or stopped: the views of the stopped ones leave the menu (if one was on screen the accounts view
+     * comes back), the new ones are listed, and the shortcuts are bound again.
+     */
+    private void pluginsChanged() {
+        var views = presenters.plugins().views().get();
+        pluginViewHosts.keySet().removeIf(view -> !views.contains(view));
+        views.forEach(view -> pluginViewHosts.computeIfAbsent(view, added -> new PluginViewHost(added, messages)));
+        switcher.setPlugins(List.copyOf(pluginViewHosts.values()));
+        shortcuts.reload();
     }
 
     /** Developer screenshots: opens the Settings window and returns its stage. */

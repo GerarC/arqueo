@@ -82,7 +82,10 @@ public final class ArqueoApplication extends Application {
                     new FxPasswordPrompter(() -> stage, () -> new Messages(language)));
             composition = new ArqueoComposition(database, passwords, !options.demo());
             presenters = Presenters.create(composition, executors.background(), executors.ui());
-            PluginThemes.register(composition.pluginThemes());
+            PluginThemes.sync(composition.pluginThemes());
+            ArqueoComposition started = composition;
+            started.addPluginListener(() -> javafx.application.Platform.runLater(
+                    () -> PluginThemes.sync(started.pluginThemes())));
 
             screenshot = ScreenshotRequest.fromEnvironment();
             ThemeManager.instance().select(
