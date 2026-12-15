@@ -1,0 +1,79 @@
+# Plugins
+
+A plugin is a **JAR file** with Java code that adds something to Arqueo. You drop it into the plugins folder,
+approve it in Settings, restart, and it is part of the application.
+
+## What a plugin can add
+
+| Kind | What it does | Platforms | Guide |
+|---|---|---|---|
+| Statement parser | Teaches Arqueo to read a bank or format it does not know. | desktop, web | [Parsers](parsers.md) |
+| Colour theme | A palette of named colours, plus optional CSS to restyle any component. | palette: desktop, web; CSS: desktop | [Themes](themes.md) |
+| Action | A command with an optional keyboard shortcut the user can rebind. | desktop | [Actions](actions-and-shortcuts.md) |
+
+More kinds (views, for example) arrive the same way: a new contribution type, handled by the system that owns it.
+One plugin can contribute several things at once, of any kind.
+
+## How it works
+
+```mermaid
+flowchart TD
+    A["Plugins folder\n*.jar + approved-plugins.txt"] --> B["Read the manifest only\n(no plugin code runs)"]
+    B --> C{"Approved?\n(SHA-256 of the file)"}
+    C -- no --> D["Pending approval\nlisted in Settings"]
+    C -- yes --> E["Own class loader\ncreate entry class, call register()"]
+    E --> F{"Contributions\nvalid?"}
+    F -- no --> G["Failed or Conflict\nreported, nothing applied"]
+    F -- yes --> H["Each contribution goes to the\nsystem that owns its kind"]
+```
+
+1. **Discovery.** At start, Arqueo lists the `*.jar` files in the plugins folder and reads each manifest. No
+   plugin code runs at this point.
+2. **Approval.** Nothing external runs until you approve that exact file in *Settings → Plugins*. The approval is
+   bound to the SHA-256 of the file: change one byte and the plugin is pending again.
+3. **Loading.** An approved plugin gets its own class loader (the application's loader is its parent). Arqueo
+   creates the entry class and calls `register(context)` once; the plugin calls `context.contribute(...)`.
+4. **Routing.** Each contribution goes to the system that handles its kind (the parser registry, the theme
+   manager, the shortcut registry). The systems do not know about each other, so they cannot interfere.
+5. **Isolation.** A plugin that fails, is incompatible or clashes is reported with a reason and skipped. Its
+   contributions are applied **all or none**. A bad plugin never prevents Arqueo from starting.
+
+Changes (a new JAR, an approval, a revocation) apply the next time Arqueo starts.
+
+## Where plugins live
+
+A folder called `plugins` next to the database:
+
+| System | Folder |
+|---|---|
+| Windows | `%LOCALAPPDATA%\Arqueo\plugins` |
+| Linux | `$XDG_DATA_HOME/arqueo/plugins` (usually `~/.local/share/arqueo/plugins`) |
+
+*Settings → Plugins* shows the exact path. The file `approved-plugins.txt` next to the JARs records your
+approvals (a hash and the file name per line); it is local to the machine and is never shared.
+The demo mode never loads external plugins.
+
+## The philosophy of the API
+
+- **Plugins talk to an API, never to storage.** A plugin can ask the application for read-only ports; it never
+  receives a database connection or a file handle of the application. The same ports are what a future web version
+  exposes as its REST API, so a plugin written for the desktop does not depend on how data is stored.
+- **Declared permissions.** A plugin declares what it needs (`READ_MOVEMENTS`, `READ_ACCOUNTS`,
+  `READ_REPORTS`) in its manifest. You see the list before approving, and the application only hands over the
+  ports that match what was declared. Read [Security](security.md) to understand the limits of this.
+- **Platform-aware.** Every contribution says where it can run. The desktop skips what does not list it.
+
+## Statuses
+
+| Status | Meaning |
+|---|---|
+| Loaded | Approved and registered. |
+| Pending approval | Found, but you have not approved this exact file. Nothing ran. |
+| Incompatible | Built for another version of the plugin contract, or asks for a permission this version does not know. It cannot be approved. |
+| Conflict | Something it adds uses an id that is already taken (by Arqueo or by another plugin). |
+| Failed | The manifest is unreadable, the entry class is missing, `register` threw an exception, or it added nothing. |
+
+## Continue with
+
+- [Getting started](getting-started.md) to build and install a plugin.
+- [API reference](api-reference.md) for the exact types.
