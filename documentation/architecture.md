@@ -13,6 +13,7 @@ code and not a wish.
 flowchart LR
     subgraph entry["Entry points"]
         UI["javafx\n(composition root)"]
+        GW["plugin-gateway\n(what plugins read)"]
     end
     subgraph app["application"]
         UC["Use cases\n(*UseCase)"]
@@ -30,6 +31,7 @@ flowchart LR
         OTHER["secrets, export,\ntax-parameters"]
     end
     UI --> API
+    GW --> API
     UC -- implements --> API
     UC --> SPI
     PDF -- implements --> SPI
@@ -41,12 +43,12 @@ flowchart LR
 
 ## The layers
 
-| Layer                              | Contains                                                                                                                    | May depend on           |
-|------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|-------------------------|
-| `domain`                           | The canonical model, the input ports (`api`), the output ports (`spi`), domain exceptions, pure helpers. No framework.      | nothing                 |
-| `application`                      | One use case per operation, implementing an `api` port using only `spi` ports. The tax and profile calculations live here.  | `domain`                |
-| `infrastructure/driven-adapters/*` | Implementations of `spi` ports: PDF extraction, parsers, SQLite, secrets, export, tax-parameter templates, the plugin host. | `domain`                |
-| `infrastructure/entry-points/*`    | Things that drive the use cases through `api` ports. Today: the JavaFX desktop UI.                                          | `domain`, `application` |
+| Layer                              | Contains                                                                                                                          | May depend on           |
+|------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|-------------------------|
+| `domain`                           | The canonical model, the input ports (`api`), the output ports (`spi`), domain exceptions, pure helpers. No framework.            | nothing                 |
+| `application`                      | One use case per operation, implementing an `api` port using only `spi` ports. The tax and profile calculations live here.        | `domain`                |
+| `infrastructure/driven-adapters/*` | Implementations of `spi` ports: PDF extraction, parsers, SQLite, secrets, export, tax-parameter templates, the plugin host.       | `domain`                |
+| `infrastructure/entry-points/*`    | Things that drive the use cases through `api` ports: the JavaFX desktop UI, and the plugin gateway that serves what plugins read. | `domain`, `application` |
 
 Adapters never depend on each other. The only place where everything meets is the composition root in
 `javafx`, which wires the objects by hand with constructor injection.
@@ -109,15 +111,27 @@ The database is designed so a future sync service needs no migration of the mode
 `createdAt` / `updatedAt` / `version` on every entity, soft deletes, and an outbox table. A `RemoteSyncPort`
 exists with a disabled implementation. Nothing leaves the machine today.
 
-## The plugin host
+## Plugins
 
-Plugins are a driven adapter like any other: `plugin-host` implements the `PluginCatalogPort` and the approval
-port from `domain`. The contract plugins compile against, `libs/plugin-api`, is a port of its own with its own model
-and **no dependency on the domain**: the host translates between the two (what a plugin parser returns becomes a
-domain statement that is verified for reconciliation; what a plugin reads is the domain turned into plain records),
-and each plugin is loaded with a class loader that shows it nothing but the contract. The composition root
-loads the approved plugins at start and routes each kind of contribution to the system that owns it (parsers to
-the parser registry, themes to the theme manager, actions to the shortcut registry), so the systems stay
+The contract plugins compile against, `libs/plugin-api`, has its own model and **no dependency on the domain**.
+Two modules stand between it and the rest of the application, one on each side of the hexagon:
+
+- **`plugin-host` is a driven adapter.** It implements the `PluginCatalogPort` and the approval port from `domain`,
+  loads each approved plugin with a class loader that shows it nothing but the contract, and adapts what plugins
+  implement: a plugin parser becomes a domain `StatementParser`, and what it returns is verified for reconciliation
+  like any other statement. It never reads data.
+- **`plugin-gateway` is an entry point.** A plugin that reads data drives the application the same way the UI does, so
+  the read ports of the contract are served here, by controllers that call the application's own `api` ports and
+  turn the result into the contract's plain records. No use case exists for plugins alone.
+
+Every read port of the contract names the permission it needs with `@RequiresPermission`. `PluginGateway.ports()`
+lists one controller per port, and the composition root hands them all to the host, which reads the port and its
+permission from the object itself. Adding a read port therefore takes three things: the interface and its records in
+`libs/plugin-api`, a controller and its mapper in `plugin-gateway`, and its entry in `ports()`. A test fails the
+build when a port of the contract has no controller.
+
+The composition root loads the approved plugins at start and routes each kind of contribution to the system that owns
+it (parsers to the parser registry, themes to the theme manager, actions to the shortcut registry), so the systems stay
 independent. See [Plugins](plugins/README.md).
 
 ## Frontend-neutral on purpose
@@ -135,18 +149,19 @@ language, and each parser defines its own locale: there is no global locale.
 
 ## Module map
 
-| Module                                              | Role                                                  |
-|-----------------------------------------------------|-------------------------------------------------------|
-| `domain`                                            | Model, ports, exceptions.                             |
-| `application`                                       | Use cases.                                            |
-| `infrastructure/driven-adapters/pdf-pdfbox`         | PDF text extraction with coordinates.                 |
-| `infrastructure/driven-adapters/statement-parsers`  | One parser per statement format; the Form 220 parser. |
-| `infrastructure/driven-adapters/persistence-sqlite` | Repositories and versioned migrations on SQLite.      |
-| `infrastructure/driven-adapters/plugin-host`        | Loads and isolates approved plugin JARs.              |
-| `infrastructure/driven-adapters/secrets`            | Secret storage.                                       |
-| `infrastructure/driven-adapters/tax-parameters`     | Per-year tax parameter templates.                     |
-| `infrastructure/driven-adapters/export`             | CSV / XLSX export.                                    |
-| `infrastructure/entry-points/javafx`                | The desktop UI and the composition root.              |
-| `libs/ui-kit`                                       | Shared JavaFX look and feel, charts, themes.          |
-| `libs/plugin-api`                                   | The contract between the application and its plugins. |
-| `tools/fixtures`                                    | Test tooling for anonymised fixtures (not shipped).   |
+| Module                                              | Role                                                    |
+|-----------------------------------------------------|---------------------------------------------------------|
+| `domain`                                            | Model, ports, exceptions.                               |
+| `application`                                       | Use cases.                                              |
+| `infrastructure/driven-adapters/pdf-pdfbox`         | PDF text extraction with coordinates.                   |
+| `infrastructure/driven-adapters/statement-parsers`  | One parser per statement format; the Form 220 parser.   |
+| `infrastructure/driven-adapters/persistence-sqlite` | Repositories and versioned migrations on SQLite.        |
+| `infrastructure/driven-adapters/plugin-host`        | Loads and isolates approved plugin JARs.                |
+| `infrastructure/driven-adapters/secrets`            | Secret storage.                                         |
+| `infrastructure/driven-adapters/tax-parameters`     | Per-year tax parameter templates.                       |
+| `infrastructure/driven-adapters/export`             | CSV / XLSX export.                                      |
+| `infrastructure/entry-points/javafx`                | The desktop UI and the composition root.                |
+| `infrastructure/entry-points/plugin-gateway`        | The read ports plugins call, served from the use cases. |
+| `libs/ui-kit`                                       | Shared JavaFX look and feel, charts, themes.            |
+| `libs/plugin-api`                                   | The contract between the application and its plugins.   |
+| `tools/fixtures`                                    | Test tooling for anonymised fixtures (not shipped).     |

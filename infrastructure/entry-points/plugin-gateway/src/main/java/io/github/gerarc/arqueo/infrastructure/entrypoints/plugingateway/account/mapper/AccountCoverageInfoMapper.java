@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.account.mapper;
+package io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.account.mapper;
 
 import io.github.gerarc.arqueo.domain.coverage.model.AccountYear;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;

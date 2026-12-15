@@ -14,6 +14,7 @@ dependencies {
     implementation(project(":infrastructure:driven-adapters:tax-parameters"))
     implementation(project(":infrastructure:driven-adapters:statement-parsers"))
     implementation(project(":infrastructure:driven-adapters:plugin-host"))
+    implementation(project(":infrastructure:entry-points:plugin-gateway"))
     implementation(project(":libs:plugin-api"))
     implementation(project(":libs:plugin-api-ui"))
     implementation(project(":libs:ui-kit"))

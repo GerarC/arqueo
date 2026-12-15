@@ -74,7 +74,7 @@ The demo mode never loads external plugins.
 ## The architecture of the contract
 
 The plugin contract is a **port** of Arqueo, and it is built like every other part of the project: hexagonal. It has
-its own small model and depends on nothing; an adapter inside Arqueo translates between it and the domain.
+its own small model and depends on nothing; Arqueo translates between it and the domain at its edge.
 
 ```mermaid
 flowchart LR
@@ -89,7 +89,8 @@ flowchart LR
     end
     subgraph app["Arqueo"]
         direction TB
-        HOST["plugin-host<br/>adapters and mappers"]
+        HOST["plugin-host<br/>loads plugins, adapts parsers"]
+        GW["plugin-gateway<br/>serves the read ports"]
         CORE["application + domain"]
     end
     P -->|implements| SPI
@@ -97,15 +98,17 @@ flowchart LR
     SPI --> MOD
     API --> MOD
     HOST -->|adapts| SPI
-    HOST -->|implements| API
+    GW -->|implements| API
     HOST --> CORE
+    GW --> CORE
 ```
 
 - **Your plugin sees the contract and nothing else.** Arqueo loads it with a class loader that shows it the Java
   platform, JavaFX and `pluginapi`. The domain, the application and the adapters are invisible, so a plugin can't
   depend on them even by accident.
-- **The host translates in both directions.** What you return from a parser becomes a statement of the domain (and
-  Arqueo verifies that it reconciles); what you read through a port is the domain data turned into plain records.
+- **Arqueo translates in both directions.** What you return from a parser becomes a statement of the domain (and
+  Arqueo verifies that it reconciles); what you read through a port is the domain data turned into plain records, by
+  the same use cases the screens of Arqueo use.
 - **Arqueo can change inside** without breaking you: the contract is versioned and is the only thing that can.
 - **The contract can be published on its own**, since it has no dependencies.
 

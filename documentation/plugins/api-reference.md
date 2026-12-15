@@ -22,7 +22,7 @@ io.github.gerarc.arqueo.pluginapi.domain.<feature>.exception   what can go wrong
 
 | Feature                                                  | `api` (you call)                                                | `spi` (you implement)                   | `model`                                                                                                                |
 |----------------------------------------------------------|-----------------------------------------------------------------|-----------------------------------------|------------------------------------------------------------------------------------------------------------------------|
-| `plugin`                                                 | `PluginContext`                                                 | `ArqueoPlugin`                          | `Contribution`, `Platform`, `PluginPermission`                                                                         |
+| `plugin`                                                 | `PluginContext`                                                 | `ArqueoPlugin`                          | `Contribution`, `Platform`, `PluginPermission`, `RequiresPermission`                                                   |
 | `parser`                                                 |                                                                 | `StatementParser`, `ParserContribution` | `DocumentText`, `PageText`, `LineText`, `WordText`, `ParsedStatement`, `ParsedTransaction`, `MovementKind`, `Position` |
 | `movement`                                               | `ReadMovementsServicePort`                                      |                                         | `MovementRequest`, `MovementPage`, `MovementInfo`                                                                      |
 | `account`                                                | `ListAccountYearsServicePort`, `ReadAccountCoverageServicePort` |                                         | `AccountCoverageInfo`, `PeriodInfo`                                                                                    |
@@ -36,8 +36,8 @@ a separate module, `plugin-api-ui`, under `pluginapi.infrastructure.entrypoints.
 JavaFX frontend. It depends on `domain` and never the other way round, and a frontend that is not JavaFX simply does
 not offer it.
 
-Arqueo has its own, richer model inside. Between the two sits an **adapter** that translates, so what you see never
-changes when Arqueo's internals do. See [the architecture of the contract](README.md#the-architecture-of-the-contract).
+Arqueo has its own, richer model inside. It translates between the two at its edge, so what you see never changes
+when Arqueo's internals do. See [the architecture of the contract](README.md#the-architecture-of-the-contract).
 
 ## `ArqueoPlugin`
 
@@ -70,8 +70,10 @@ public interface PluginContext {
 
 ### Ports
 
-A port is handed out only for a permission you declared. They are read-only, and everything they return is a plain
-record of the contract (`BigDecimal` amounts, ISO currency codes, `LocalDate`):
+A port is handed out only for a permission you declared. Each port names that permission itself with
+`@RequiresPermission`, so its Javadoc tells you what to put in the manifest. They are read-only, they return the same
+data the screens of Arqueo show, and everything they return is a plain record of the contract (`BigDecimal` amounts,
+ISO currency codes, `LocalDate`):
 
 | Permission       | Port (`io.github.gerarc.arqueo.pluginapi.domain...api`) | What it gives                                        |
 |------------------|---------------------------------------------------------|------------------------------------------------------|

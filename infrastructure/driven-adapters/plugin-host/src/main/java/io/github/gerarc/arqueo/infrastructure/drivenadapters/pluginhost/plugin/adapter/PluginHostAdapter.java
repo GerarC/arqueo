@@ -4,10 +4,12 @@ import io.github.gerarc.arqueo.domain.plugin.model.PluginInfo;
 import io.github.gerarc.arqueo.domain.plugin.model.PluginPermission;
 import io.github.gerarc.arqueo.domain.plugin.spi.PluginCatalogPort;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.RequiresPermission;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.LoadedPlugin;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PluginLoadResult;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PortGrant;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.ApprovalFile;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.ContractPorts;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.FileHashes;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.PluginJarLoader;
 
@@ -44,9 +46,16 @@ public final class PluginHostAdapter implements PluginCatalogPort {
         this.directory = directory;
     }
 
-    /** Offers a port to the plugins that declare the permission. */
-    public synchronized <T> void offer(Class<T> type, PluginPermission permission, T port) {
-        grants.put(type, new PortGrant(permission, port));
+    /**
+     * Offers a port to the plugins that declare its permission. The port of the contract it serves, and the permission
+     * that port needs, are read from the port itself.
+     *
+     * @throws IllegalArgumentException when the object serves no port of the contract, or more than one
+     */
+    public synchronized void offer(Object port) {
+        Class<?> type = ContractPorts.portOf(port);
+        RequiresPermission required = type.getAnnotation(RequiresPermission.class);
+        grants.put(type, new PortGrant(PluginPermission.valueOf(required.value().name()), port));
     }
 
     /**

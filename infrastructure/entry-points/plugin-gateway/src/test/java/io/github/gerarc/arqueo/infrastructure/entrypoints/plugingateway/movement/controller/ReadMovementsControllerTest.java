@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.movement.adapter;
+package io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.movement.controller;
 
 import io.github.gerarc.arqueo.domain.movement.api.QueryMovementsServicePort;
 import io.github.gerarc.arqueo.domain.movement.model.MovementList;
@@ -16,7 +16,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class ReadMovementsAdapterTest {
+class ReadMovementsControllerTest {
 
     @Test
     void aPluginGetsTheMovementsInTheContractModelAndTheTextFilterIsPassedOn() {
@@ -28,7 +28,7 @@ class ReadMovementsAdapterTest {
             return new MovementList(List.of(row), true);
         };
 
-        MovementPage page = new ReadMovementsAdapter(port).movements(new MovementRequest(LocalDate.of(2031, 2, 1),
+        MovementPage page = new ReadMovementsController(port).movements(new MovementRequest(LocalDate.of(2031, 2, 1),
                 LocalDate.of(2031, 2, 28), Optional.of("shop")));
 
         assertThat(page.truncated()).isTrue();

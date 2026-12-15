@@ -3,6 +3,7 @@ package io.github.gerarc.arqueo.pluginapi;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.RequiresPermission;
 import org.junit.jupiter.api.Test;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
@@ -30,6 +31,13 @@ class PluginApiArchitectureTest {
     void thePortsAPluginCallsAreInterfacesInApiPackages() {
         classes().that().haveSimpleNameEndingWith("ServicePort")
                 .should().beInterfaces().andShould().resideInAPackage("..api..")
+                .check(CLASSES);
+    }
+
+    @Test
+    void everyPortAPluginCallsNamesThePermissionItNeeds() {
+        classes().that().haveSimpleNameEndingWith("ServicePort")
+                .should().beAnnotatedWith(RequiresPermission.class)
                 .check(CLASSES);
     }
 

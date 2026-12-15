@@ -99,16 +99,8 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.a
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PluginLoadResult;
 import io.github.gerarc.arqueo.domain.keybinding.model.KeybindingAction;
 import io.github.gerarc.arqueo.domain.keybinding.model.Shortcut;
-import io.github.gerarc.arqueo.domain.plugin.model.PluginPermission;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.account.adapter.ListAccountYearsAdapter;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.account.adapter.ReadAccountCoverageAdapter;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.movement.adapter.ReadMovementsAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.parser.adapter.PluginStatementParser;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.report.adapter.ReadSummaryAdapter;
-import io.github.gerarc.arqueo.pluginapi.domain.account.api.ListAccountYearsServicePort;
-import io.github.gerarc.arqueo.pluginapi.domain.account.api.ReadAccountCoverageServicePort;
-import io.github.gerarc.arqueo.pluginapi.domain.movement.api.ReadMovementsServicePort;
-import io.github.gerarc.arqueo.pluginapi.domain.report.api.ReadSummaryServicePort;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.plugin.utils.PluginGateway;
 import io.github.gerarc.arqueo.pluginapi.domain.action.model.ActionContribution;
 import io.github.gerarc.arqueo.pluginapi.infrastructure.entrypoints.javafx.view.model.ViewContribution;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.ViewMode;
@@ -265,15 +257,8 @@ public final class ArqueoComposition {
         AnalyticsQueryAdapter analyticsQueries = new AnalyticsQueryAdapter(database);
         this.summaryReport = new GetSummaryReportUseCase(analyticsQueries);
         PluginHostAdapter pluginHost = new PluginHostAdapter(pluginDirectory);
-        // What a plugin can reach is the contract's read ports, backed by adapters that translate to the domain.
-        pluginHost.offer(ReadMovementsServicePort.class, PluginPermission.READ_MOVEMENTS,
-                new ReadMovementsAdapter(queryMovements));
-        pluginHost.offer(ListAccountYearsServicePort.class, PluginPermission.READ_ACCOUNTS,
-                new ListAccountYearsAdapter(listYears));
-        pluginHost.offer(ReadAccountCoverageServicePort.class, PluginPermission.READ_ACCOUNTS,
-                new ReadAccountCoverageAdapter(yearOverview));
-        pluginHost.offer(ReadSummaryServicePort.class, PluginPermission.READ_REPORTS,
-                new ReadSummaryAdapter(summaryReport));
+        // What a plugin can reach is the contract's read ports, served by the plugin gateway from the use cases.
+        new PluginGateway(queryMovements, listYears, yearOverview, summaryReport).ports().forEach(pluginHost::offer);
         List<StatementParser> builtInParsers = builtInParsers();
         // Each kind of contribution has its own handler; the parser one only feeds the parser registry.
         BuiltInActions.all().forEach(keybindingRegistry::register);

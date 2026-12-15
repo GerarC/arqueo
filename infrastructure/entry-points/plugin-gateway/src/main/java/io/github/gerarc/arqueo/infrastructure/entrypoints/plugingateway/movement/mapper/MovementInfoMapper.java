@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.movement.mapper;
+package io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.movement.mapper;
 
 import io.github.gerarc.arqueo.domain.movement.model.MovementView;
 import io.github.gerarc.arqueo.pluginapi.domain.movement.model.MovementInfo;

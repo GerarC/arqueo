@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.report.mapper;
+package io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.report.mapper;
 
 import io.github.gerarc.arqueo.domain.analytics.model.FlowTotals;
 import io.github.gerarc.arqueo.domain.analytics.model.MonthlyFlow;

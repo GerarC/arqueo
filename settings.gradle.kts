@@ -22,6 +22,7 @@ include(
     "infrastructure:driven-adapters:tax-parameters",
     "infrastructure:driven-adapters:export",
     "infrastructure:entry-points:javafx",
+    "infrastructure:entry-points:plugin-gateway",
     "libs:ui-kit",
     "libs:plugin-api",
     "libs:plugin-api-ui",

@@ -1,6 +1,5 @@
-package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.movement.adapter;
+package io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.movement.controller;
 
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.movement.adapter.ReadMovementsAdapter;
 import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.api.QueryMovementsServicePort;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
@@ -10,16 +9,16 @@ import io.github.gerarc.arqueo.domain.movement.model.MovementQuery;
 import io.github.gerarc.arqueo.pluginapi.domain.movement.model.MovementPage;
 import io.github.gerarc.arqueo.pluginapi.domain.movement.model.MovementRequest;
 import io.github.gerarc.arqueo.pluginapi.domain.movement.api.ReadMovementsServicePort;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.movement.mapper.MovementInfoMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.movement.mapper.MovementInfoMapper;
 
 import java.util.Optional;
 
 /** What a plugin sees of the movements: the read port of the application, in the contract's model. */
-public final class ReadMovementsAdapter implements ReadMovementsServicePort {
+public final class ReadMovementsController implements ReadMovementsServicePort {
 
     private final QueryMovementsServicePort movements;
 
-    public ReadMovementsAdapter(QueryMovementsServicePort movements) {
+    public ReadMovementsController(QueryMovementsServicePort movements) {
         this.movements = movements;
     }
 

@@ -3,6 +3,7 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.
 import io.github.gerarc.arqueo.domain.plugin.model.PluginInfo;
 import io.github.gerarc.arqueo.domain.plugin.model.PluginPermission;
 import io.github.gerarc.arqueo.domain.plugin.model.PluginStatus;
+import io.github.gerarc.arqueo.pluginapi.domain.account.api.ListAccountYearsServicePort;
 import io.github.gerarc.arqueo.pluginapi.domain.parser.spi.ParserContribution;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PluginLoadResult;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.support.PluginJars;
@@ -22,6 +23,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** The plugin folder adapter against small synthetic plugin JARs built on the fly. */
 class PluginHostAdapterTest {
@@ -141,17 +143,26 @@ class PluginHostAdapterTest {
 
     @Test
     void aPortIsOnlyHandedToAPluginThatDeclaredItsPermission() throws IOException {
-        String ask = "String value = ((java.util.function.Supplier<String>) context.port(java.util.function.Supplier.class)).get();";
+        String ask = "java.util.List<Integer> years = context.port("
+                + "io.github.gerarc.arqueo.pluginapi.domain.account.api.ListAccountYearsServicePort.class).years();";
         approve(jar("a-denied.jar", "denied-format", ask, manifest("1", "")));
-        approve(jar("b-allowed.jar", "allowed-format", ask, manifest("1", "READ_MOVEMENTS")));
+        approve(jar("b-allowed.jar", "allowed-format", ask, manifest("1", "READ_ACCOUNTS")));
         PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
-        Supplier<String> port = () -> "data";
-        host.offer(Supplier.class, PluginPermission.READ_MOVEMENTS, port);
+        ListAccountYearsServicePort port = () -> List.of(2031);
+        host.offer(port);
 
         PluginLoadResult result = load(host);
 
         assertThat(result.plugins()).extracting(PluginInfo::status)
                 .containsExactly(PluginStatus.FAILED, PluginStatus.LOADED);
+    }
+
+    @Test
+    void anObjectThatServesNoPortOfTheContractIsRefused() {
+        PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
+        Supplier<String> notAPort = () -> "data";
+
+        assertThatThrownBy(() -> host.offer(notAPort)).isInstanceOf(IllegalArgumentException.class);
     }
 
     private static String actionSource(String id, String shortcut) {
