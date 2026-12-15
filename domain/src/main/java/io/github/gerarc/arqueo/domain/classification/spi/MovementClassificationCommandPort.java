@@ -21,4 +21,12 @@ public interface MovementClassificationCommandPort {
 
     /** Removes the classification the user gave to a movement. */
     void clearManual(UUID movementId, Instant at);
+
+    /**
+     * Stores the classification a plugin gave to a movement, replacing a rule one; one the user set by hand is kept.
+     */
+    void savePlugin(MovementClassification classification, Instant at);
+
+    /** Removes the classification a plugin gave to a movement. */
+    void clearPlugin(UUID movementId, Instant at);
 }

@@ -59,6 +59,15 @@ public final class MovementClassificationQueryAdapter implements MovementClassif
     }
 
     @Override
+    public java.util.Optional<MovementClassification> findPlugin(UUID movementId) {
+        try (Connection connection = database.connect()) {
+            return new MovementClassificationRepository(connection).findPlugin(movementId);
+        } catch (SQLException e) {
+            throw Jdbc.failure(e);
+        }
+    }
+
+    @Override
     public boolean movementExists(UUID movementId) {
         try (Connection connection = database.connect()) {
             return new MovementClassificationRepository(connection).movementExists(movementId);

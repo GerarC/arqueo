@@ -51,6 +51,30 @@ public final class MovementClassificationRepository {
                 now, now, movementId);
     }
 
+    /** Writes a plugin classification over a rule one; a live manual classification is never overwritten. */
+    public void upsertPlugin(MovementClassification classification, Instant at) {
+        String now = at.toString();
+        Jdbc.execute(connection,
+                "INSERT INTO movement_classification (movement_id, transaction_type, category_id, origin, rule_id,"
+                        + " created_at, updated_at, version) VALUES (?, ?, ?, 'PLUGIN', NULL, ?, ?, 1)"
+                        + " ON CONFLICT (movement_id) DO UPDATE SET transaction_type = excluded.transaction_type,"
+                        + " category_id = excluded.category_id, rule_id = NULL, origin = 'PLUGIN',"
+                        + " updated_at = excluded.updated_at, version = movement_classification.version + 1,"
+                        + " deleted_at = NULL WHERE movement_classification.origin <> 'MANUAL'"
+                        + " OR movement_classification.deleted_at IS NOT NULL",
+                classification.movementId(), classification.type().orElse(null),
+                classification.categoryId().orElse(null), now, now);
+    }
+
+    /** Soft-deletes the plugin classification of the movement. */
+    public void clearPlugin(UUID movementId, Instant at) {
+        String now = at.toString();
+        Jdbc.execute(connection,
+                "UPDATE movement_classification SET deleted_at = ?, updated_at = ?, version = version + 1"
+                        + " WHERE movement_id = ? AND origin = 'PLUGIN' AND deleted_at IS NULL",
+                now, now, movementId);
+    }
+
     /** Writes the manual classification, replacing whatever the movement had. */
     public void upsertManual(MovementClassification classification, Instant at) {
         String now = at.toString();
@@ -82,7 +106,7 @@ public final class MovementClassificationRepository {
                         + " AND s.deleted_at IS NULL), m.description_key) FROM movement m"
                         + " JOIN account a ON a.id = m.account_id"
                         + " LEFT JOIN movement_classification mc ON mc.movement_id = m.id AND mc.deleted_at IS NULL"
-                        + " WHERE m.deleted_at IS NULL AND (mc.movement_id IS NULL OR mc.origin <> 'MANUAL')"
+                        + " WHERE m.deleted_at IS NULL AND (mc.movement_id IS NULL OR mc.origin = 'RULE')"
                         + " ORDER BY m.id",
                 rs -> new CandidateRow(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
                         rs.getString(5), rs.getString(6), rs.getString(7)));
@@ -107,6 +131,21 @@ public final class MovementClassificationRepository {
                                 .map(io.github.gerarc.arqueo.domain.statement.model.TransactionType::valueOf),
                         java.util.Optional.ofNullable(rs.getString(2)).map(UUID::fromString),
                         io.github.gerarc.arqueo.domain.classification.model.ClassificationOrigin.MANUAL,
+                        java.util.Optional.empty()),
+                movementId.toString()).stream().findFirst();
+    }
+
+    /** The live plugin classification of a movement, when it has one. */
+    public java.util.Optional<io.github.gerarc.arqueo.domain.classification.model.MovementClassification> findPlugin(
+            UUID movementId) {
+        return Jdbc.query(connection,
+                "SELECT transaction_type, category_id FROM movement_classification"
+                        + " WHERE movement_id = ? AND origin = 'PLUGIN' AND deleted_at IS NULL",
+                rs -> new io.github.gerarc.arqueo.domain.classification.model.MovementClassification(movementId,
+                        java.util.Optional.ofNullable(rs.getString(1))
+                                .map(io.github.gerarc.arqueo.domain.statement.model.TransactionType::valueOf),
+                        java.util.Optional.ofNullable(rs.getString(2)).map(UUID::fromString),
+                        io.github.gerarc.arqueo.domain.classification.model.ClassificationOrigin.PLUGIN,
                         java.util.Optional.empty()),
                 movementId.toString()).stream().findFirst();
     }

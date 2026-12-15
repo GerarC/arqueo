@@ -18,7 +18,18 @@ import io.github.gerarc.arqueo.application.movement.usecase.GetBalanceHistoryUse
 import io.github.gerarc.arqueo.application.movement.usecase.GetMovementDetailUseCase;
 import io.github.gerarc.arqueo.application.movement.usecase.ListAllMovementsUseCase;
 import io.github.gerarc.arqueo.application.data.usecase.ListChangesUseCase;
+import io.github.gerarc.arqueo.application.data.usecase.DeleteEntityUseCase;
+import io.github.gerarc.arqueo.application.data.usecase.SaveEntitiesUseCase;
 import io.github.gerarc.arqueo.application.data.usecase.SaveEntityUseCase;
+import io.github.gerarc.arqueo.application.data.utils.AccountAliasWriter;
+import io.github.gerarc.arqueo.application.data.utils.CategoryWriter;
+import io.github.gerarc.arqueo.application.data.utils.RuleWriter;
+import io.github.gerarc.arqueo.domain.data.api.DeleteEntityServicePort;
+import io.github.gerarc.arqueo.domain.data.api.SaveEntitiesServicePort;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.data.controller.DeleteDataController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.data.controller.SaveAllDataController;
+import io.github.gerarc.arqueo.pluginapi.domain.data.api.DeleteDataServicePort;
+import io.github.gerarc.arqueo.pluginapi.domain.data.api.SaveAllDataServicePort;
 import io.github.gerarc.arqueo.application.data.usecase.UndoActorChangesUseCase;
 import io.github.gerarc.arqueo.application.data.utils.EntityWriter;
 import io.github.gerarc.arqueo.application.data.utils.MovementWriter;
@@ -331,14 +342,30 @@ public final class ArqueoComposition {
         // Writes go through the use cases that own the rules, are logged per plugin and can be undone per plugin.
         ChangeLogCommandAdapter changeLogCommands = new ChangeLogCommandAdapter(database);
         ChangeLogQueryAdapter changeLogQueries = new ChangeLogQueryAdapter(database);
-        List<EntityWriter> writers = List.of(new MovementWriter(classifyMovement, classificationQueries));
+        UpdateAccountAliasServicePort aliasWriter = new UpdateAccountAliasUseCase(accountCommands, accountQueries,
+                ClockPort.system());
+        List<EntityWriter> writers = List.of(new MovementWriter(classifyMovement, classificationQueries),
+                new CategoryWriter(createCategory, listCategories),
+                new RuleWriter(createClassificationRule, updateClassificationRule, deleteClassificationRule,
+                        listClassificationRules),
+                new AccountAliasWriter(aliasWriter, accountQueries));
+        DatabaseBackupAdapter backups = new DatabaseBackupAdapter(database,
+                databaseFile.toAbsolutePath().getParent().resolve("backups"));
         SaveEntityServicePort saveEntity = new SaveEntityUseCase(writers, changeLogCommands, ClockPort.system(), eventBus,
-                changeLogQueries, new DatabaseBackupAdapter(database, databaseFile.toAbsolutePath().getParent().resolve("backups")));
+                changeLogQueries, backups);
+        DeleteEntityServicePort deleteEntity = new DeleteEntityUseCase(writers, changeLogCommands, ClockPort.system(),
+                eventBus, changeLogQueries, backups);
+        SaveEntitiesServicePort saveEntities = new SaveEntitiesUseCase(writers, changeLogCommands, ClockPort.system(),
+                eventBus, changeLogQueries, backups);
         this.undoActorChanges = new UndoActorChangesUseCase(writers, changeLogQueries, changeLogCommands,
                 ClockPort.system());
         this.listChanges = new ListChangesUseCase(changeLogQueries);
         pluginHost.offerScoped(SaveDataServicePort.class, SCOPE_DATA_PREFIX,
                 (id, scopes) -> new SaveDataController(saveEntity, id, scopes));
+        pluginHost.offerScoped(DeleteDataServicePort.class, SCOPE_DATA_PREFIX,
+                (id, scopes) -> new DeleteDataController(deleteEntity, id, scopes));
+        pluginHost.offerScoped(SaveAllDataServicePort.class, SCOPE_DATA_PREFIX,
+                (id, scopes) -> new SaveAllDataController(saveEntities, id, scopes));
         // The data a plugin keeps for itself, in its own collections of the database.
         io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.data.adapter.PluginRecordAdapter pluginRecords =
                 new io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.data.adapter.PluginRecordAdapter(database);

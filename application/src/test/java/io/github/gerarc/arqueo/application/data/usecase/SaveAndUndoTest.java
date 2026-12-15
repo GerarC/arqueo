@@ -48,6 +48,29 @@ class SaveAndUndoTest {
     };
     private final ChangeLogQueryPort queries = actor -> log.stream().filter(c -> c.actor().equals(actor)).toList();
 
+    private final Map<String, Map<String, String>> notes = new HashMap<>();
+    private int noteCounter;
+
+    /** An entity whose rows can be created and deleted; a note with the text "bad" is refused. */
+    private final EntityWriter noteWriter = new EntityWriter() {
+        public String entity() { return "note"; }
+        public Set<String> editableFields() { return Set.of("text"); }
+        public boolean exists(String id) { return notes.containsKey(id); }
+        public Map<String, String> current(String id) { return notes.getOrDefault(id, Map.of()); }
+        public void apply(String id, Map<String, String> values) { notes.put(id, Map.copyOf(values)); }
+        public boolean creatable() { return true; }
+        public String create(Map<String, String> values) {
+            if ("bad".equals(values.get("text"))) {
+                throw new DataQueryException("data.badValue", "note", "text");
+            }
+            String id = "n" + (++noteCounter);
+            notes.put(id, Map.copyOf(values));
+            return id;
+        }
+        public boolean deletable() { return true; }
+        public void delete(String id) { notes.remove(id); }
+    };
+
     private final SaveEntityUseCase save = new SaveEntityUseCase(List.of(writer), commands, clock, published::add, queries, () -> backups.incrementAndGet());
     private final UndoActorChangesUseCase undo = new UndoActorChangesUseCase(List.of(writer), queries, commands, clock);
 
@@ -102,5 +125,62 @@ class SaveAndUndoTest {
         assertThat(rows.get("m1")).isEmpty();
         assertThat(rows.get("m2")).containsEntry("categoryId", "chosen-by-the-user");
         assertThat(undo.undoChangesOf("plugin-a").undone()).isZero();
+    }
+
+    private final List<EntityWriter> all = List.of(writer, noteWriter);
+    private final SaveEntitiesUseCase saveAll = new SaveEntitiesUseCase(all, commands, clock, published::add, queries,
+            () -> backups.incrementAndGet());
+    private final DeleteEntityUseCase delete = new DeleteEntityUseCase(all, commands, clock, published::add, queries,
+            () -> backups.incrementAndGet());
+    private final UndoActorChangesUseCase undoAll = new UndoActorChangesUseCase(all, queries, commands, clock);
+
+    @Test
+    void aCreationIsUndoneByDeletingAndADeletionByCreatingAgain() {
+        String id = new SaveEntityUseCase(all, commands, clock, published::add, queries, () -> { })
+                .saveEntity(new SaveEntityCommand("note", Optional.empty(), Map.of("text", "hi"), "plugin-a"));
+
+        assertThat(notes).containsKey(id);
+        assertThat(undoAll.undoChangesOf("plugin-a").undone()).isEqualTo(1);
+        assertThat(notes).isEmpty();
+
+        notes.put("old", Map.of("text", "kept"));
+        delete.deleteEntity(new io.github.gerarc.arqueo.domain.data.model.DeleteEntityCommand("note", "old", "plugin-b"));
+        assertThat(notes).isEmpty();
+
+        var result = undoAll.undoChangesOf("plugin-b");
+
+        assertThat(result.conflicts()).isEmpty();
+        assertThat(notes.values()).containsExactly(Map.of("text", "kept"));
+    }
+
+    @Test
+    void aBatchIsOneLogEntryAndIsUndoneAsAWhole() {
+        saveAll.saveEntities(new io.github.gerarc.arqueo.domain.data.model.SaveEntitiesCommand("plugin-a", List.of(
+                new SaveEntityCommand("note", Optional.empty(), Map.of("text", "one"), "plugin-a"),
+                new SaveEntityCommand("movement", Optional.of("m1"), Map.of("categoryId", "food"), "plugin-a")),
+                List.of()));
+
+        assertThat(log).hasSize(1);
+        assertThat(log.getFirst().operation()).isEqualTo(io.github.gerarc.arqueo.domain.data.model.ChangeOperation.BATCH);
+        assertThat(notes).hasSize(1);
+        assertThat(rows.get("m1")).containsEntry("categoryId", "food");
+
+        assertThat(undoAll.undoChangesOf("plugin-a").undone()).isEqualTo(1);
+
+        assertThat(notes).isEmpty();
+        assertThat(rows.get("m1")).isEmpty();
+    }
+
+    @Test
+    void aBatchWithAnInvalidChangeLeavesNothingBehind() {
+        assertThatThrownBy(() -> saveAll.saveEntities(new io.github.gerarc.arqueo.domain.data.model.SaveEntitiesCommand(
+                "plugin-a", List.of(
+                        new SaveEntityCommand("movement", Optional.of("m1"), Map.of("categoryId", "food"), "plugin-a"),
+                        new SaveEntityCommand("note", Optional.empty(), Map.of("text", "bad"), "plugin-a")),
+                List.of()))).isInstanceOf(DataQueryException.class);
+
+        assertThat(rows.get("m1")).isEmpty();
+        assertThat(log).isEmpty();
+        assertThat(published).isEmpty();
     }
 }

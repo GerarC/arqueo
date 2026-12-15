@@ -59,8 +59,18 @@ SaveDataServicePort save = context.port(SaveDataServicePort.class);
 save.save(SaveRequest.of("movement", movementId, Map.of("categoryId", categoryId)));
 ```
 
-- Only the editable fields of an entity can be written (today a movement's `type` and `categoryId`, stored as the
-  user's manual classification: rules never overwrite it).
+- Only the editable fields of an entity can be written:
+
+  | Entity | Editable fields | Create | Delete |
+  |---|---|---|---|
+  | `movement` | `type`, `categoryId` | no | no |
+  | `category` | `name`, `kind` | yes | no |
+  | `rule` | `matchMode`, `pattern`, `sign`, `enabled`, `type`, `categoryId`, `accountKind`, `institution`, `minAmount`, `maxAmount`, `dayOfMonth` | yes (`matchMode` and `pattern` required) | yes |
+  | `account` | `alias` | no | no |
+
+- A movement classification written by a plugin has the origin `PLUGIN`: it wins over the rules (which never overwrite
+  it) and loses to a classification the user set by hand. Writing over one the user set fails with `data.conflict`.
+- Leave `id` empty in a `SaveRequest` to create a row (the entities marked above).
 - The write goes through the use case that owns the rules, never SQL.
 - Every change is logged in `change_log` with your plugin id as the actor (the editable fields before and after, never
   text of the documents). *Settings → Plugins → Undo changes* reverts all of them, newest first, and leaves the rows
@@ -70,8 +80,22 @@ save.save(SaveRequest.of("movement", movementId, Map.of("categoryId", categoryId
 
 Before the first write of a plugin ever, Arqueo copies the database to a `backups` folder next to it (the latest five are kept), and a plugin may make at most 600 writes a minute (`data.rateLimited`).
 
-Not built yet: bulk-write confirmation above a threshold, plugin-owned data
-(collections and namespaced fields), deleting rows.
+### Deleting and batches
+
+```java
+context.port(DeleteDataServicePort.class).delete(new DeleteRequest("rule", ruleId));
+context.port(SaveAllDataServicePort.class).saveAll(new SaveAllRequest(saves, deletes));
+```
+
+- A batch applies the saves in order, then the deletes. If one fails, the ones already applied are put back and none
+  stays. A row may appear only once in a batch (`data.conflict`), at most 1 000 changes.
+- A batch is one entry of the change log (so *Undo changes* reverts all of it as one step) and its events are sent once
+  the whole batch is in. Writes in a batch count towards the 600 a minute.
+- Undo of a deleted rule creates it again, with a new id at the end of the order. Undo of a created category is listed
+  as a conflict (categories cannot be deleted).
+- Isolated plugins (`"isolation":"process"`) can only `save`; delete and batches are for in-process plugins.
+
+Not built yet: bulk-write confirmation above a threshold.
 
 ## Data of your own
 

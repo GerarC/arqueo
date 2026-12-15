@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.application.data.utils;
 
 import io.github.gerarc.arqueo.domain.classification.api.ClassifyMovementServicePort;
+import io.github.gerarc.arqueo.domain.classification.model.ClassificationOrigin;
 import io.github.gerarc.arqueo.domain.classification.model.ClassifyMovementCommand;
 import io.github.gerarc.arqueo.domain.classification.model.MovementClassification;
 import io.github.gerarc.arqueo.domain.classification.spi.MovementClassificationQueryPort;
@@ -16,10 +17,12 @@ import java.util.UUID;
 
 import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.ENTITY_MOVEMENT;
 import static io.github.gerarc.arqueo.domain.data.utils.constants.DataErrorConstants.BAD_VALUE;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataErrorConstants.CONFLICT;
 
 /**
- * The editable part of a movement: its type and category, set as a manual classification through the use case of the
- * application (so rules never overwrite it, and clearing it lets the rules decide again).
+ * The editable part of a movement: its type and category, set as a plugin classification through the use case of the
+ * application. Rules never overwrite it and clearing it lets the rules decide again; a classification the user set by
+ * hand wins, so writing over one is a conflict.
  */
 public final class MovementWriter implements EntityWriter {
 
@@ -52,7 +55,7 @@ public final class MovementWriter implements EntityWriter {
     @Override
     public Map<String, String> current(String id) {
         Map<String, String> state = new HashMap<>();
-        queries.findManual(uuid(id, "id")).ifPresent((MovementClassification manual) -> {
+        queries.findPlugin(uuid(id, "id")).ifPresent((MovementClassification manual) -> {
             manual.type().ifPresent(type -> state.put(TYPE, type.name()));
             manual.categoryId().ifPresent(category -> state.put(CATEGORY, category.toString()));
         });
@@ -63,7 +66,11 @@ public final class MovementWriter implements EntityWriter {
     public void apply(String id, Map<String, String> values) {
         Optional<TransactionType> type = Optional.ofNullable(values.get(TYPE)).map(MovementWriter::type);
         Optional<UUID> category = Optional.ofNullable(values.get(CATEGORY)).map(text -> uuid(text, CATEGORY));
-        classify.classifyMovement(new ClassifyMovementCommand(uuid(id, "id"), type, category));
+        UUID movement = uuid(id, "id");
+        if (queries.findManual(movement).isPresent()) {
+            throw new DataQueryException(CONFLICT, ENTITY_MOVEMENT, id);
+        }
+        classify.classifyMovement(new ClassifyMovementCommand(movement, type, category, ClassificationOrigin.PLUGIN));
     }
 
     private static TransactionType type(String text) {

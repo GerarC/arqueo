@@ -1,7 +1,10 @@
 package io.github.gerarc.arqueo.plugintestkit;
 
 import io.github.gerarc.arqueo.pluginapi.domain.data.api.QueryDataServicePort;
+import io.github.gerarc.arqueo.pluginapi.domain.data.api.DeleteDataServicePort;
+import io.github.gerarc.arqueo.pluginapi.domain.data.api.SaveAllDataServicePort;
 import io.github.gerarc.arqueo.pluginapi.domain.data.api.SaveDataServicePort;
+import io.github.gerarc.arqueo.pluginapi.domain.data.model.DeleteRequest;
 import io.github.gerarc.arqueo.pluginapi.domain.data.model.DataQuery;
 import io.github.gerarc.arqueo.pluginapi.domain.data.model.DataRows;
 import io.github.gerarc.arqueo.pluginapi.domain.data.model.EntityInfo;
@@ -49,6 +52,7 @@ public final class FakePluginContext implements PluginContext {
     private final Map<String, String> texts = new HashMap<>();
     private final Map<String, String> settingsValues = new HashMap<>();
     private final List<SaveRequest> saves = new ArrayList<>();
+    private final List<DeleteRequest> deletes = new ArrayList<>();
     private Function<DataQuery, DataRows> queries = query -> new DataRows(List.of(), false);
 
     public FakePluginContext withPermissions(PluginPermission... granted) {
@@ -98,6 +102,11 @@ public final class FakePluginContext implements PluginContext {
         return List.copyOf(saves);
     }
 
+    /** The deletions the plugin asked for (alone or in a batch). */
+    public List<DeleteRequest> deletes() {
+        return List.copyOf(deletes);
+    }
+
     /** Registers the plugin and returns what it contributed. */
     public List<Contribution> register(ArqueoPlugin plugin) {
         plugin.register(this);
@@ -144,6 +153,16 @@ public final class FakePluginContext implements PluginContext {
             return (T) (SaveDataServicePort) request -> {
                 saves.add(request);
                 return request.id().orElse("new-id");
+            };
+        }
+        if (type == DeleteDataServicePort.class && scopes.stream().anyMatch(scope -> scope.endsWith(":write"))) {
+            return (T) (DeleteDataServicePort) deletes::add;
+        }
+        if (type == SaveAllDataServicePort.class && scopes.stream().anyMatch(scope -> scope.endsWith(":write"))) {
+            return (T) (SaveAllDataServicePort) request -> {
+                saves.addAll(request.saves());
+                deletes.addAll(request.deletes());
+                return request.saves().stream().map(save -> save.id().orElse("new-id")).toList();
             };
         }
         throw new PluginPermissionException(type.getName() + " is not available to this test plugin");

@@ -74,6 +74,11 @@ class ApplyClassificationRulesUseCaseTest {
         }
 
         @Override
+        public Optional<MovementClassification> findPlugin(UUID movementId) {
+            return Optional.empty();
+        }
+
+        @Override
         public List<UnclassifiedMovement> findUnclassified(DateRange range) {
             return List.of();
         }
@@ -99,6 +104,16 @@ class ApplyClassificationRulesUseCaseTest {
 
         @Override
         public void clearManual(UUID movementId, Instant at) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void savePlugin(MovementClassification classification, Instant at) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void clearPlugin(UUID movementId, Instant at) {
             throw new UnsupportedOperationException();
         }
     };

@@ -14,4 +14,6 @@ public final class DataErrorConstants {
     public static final String RATE_LIMITED = "data.rateLimited";
     public static final String QUOTA_EXCEEDED = "data.quotaExceeded";
     public static final String NOT_FOUND = "data.notFound";
+    /** The row has been changed by the user (or by the rules of the user) and the write would override it. */
+    public static final String CONFLICT = "data.conflict";
 }

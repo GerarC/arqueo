@@ -47,6 +47,16 @@ public final class DataConstants {
     /** Name of the classification rule entity. */
     public static final String ENTITY_RULE = "rule";
 
+    /** Name of the entity of a change log entry that groups a batch. */
+    public static final String ENTITY_BATCH = "batch";
+    /** The most changes one batch holds. */
+    public static final int MAX_BATCH_SIZE = 1_000;
+    /** Separates the ordinal of a change from the name of a field in the log entry of a batch. */
+    public static final String BATCH_FIELD_SEPARATOR = "/";
+    /** Separates the ordinal of a change from the name of its entity, id or operation in the log entry of a batch. */
+    public static final String BATCH_META_SEPARATOR = "#";
+    /** Name of the account entity's editable field. */
+    public static final String FIELD_ALIAS = "alias";
     /** First day of the range that stands for "every movement". */
     public static final LocalDate EARLIEST_DAY = LocalDate.of(1900, 1, 1);
 
