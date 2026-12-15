@@ -17,7 +17,7 @@ public enum PluginPermission {
     READ_REPORTS,
     /**
      * Be told when an import of statements ends, with its counts
-     * ({@link io.github.gerarc.arqueo.pluginapi.domain.importing.model.ImportListenerContribution}).
+     * ({@link io.github.gerarc.arqueo.pluginapi.domain.importing.model.ImportFinished}).
      */
     READ_IMPORTS
 }

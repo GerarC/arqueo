@@ -12,7 +12,7 @@ import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
 import io.github.gerarc.arqueo.domain.importing.api.ImportStatementsServicePort;
 import io.github.gerarc.arqueo.domain.importing.model.*;
 import io.github.gerarc.arqueo.domain.importing.spi.DocumentCommandPort;
-import io.github.gerarc.arqueo.domain.importing.spi.ImportEventPort;
+import io.github.gerarc.arqueo.domain.shared.spi.EventPublisherPort;
 import io.github.gerarc.arqueo.domain.importing.spi.DocumentFileSource;
 import io.github.gerarc.arqueo.domain.importing.utils.FailureParams;
 import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
@@ -48,7 +48,7 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
     private final ClockPort clock;
     private final DetectInternalTransfersServicePort transferDetection;
     private final ApplyClassificationRulesServicePort classification;
-    private final ImportEventPort events;
+    private final EventPublisherPort events;
 
     /** Without classification rules: nothing is classified after the batch. */
     public ImportStatementsUseCase(
@@ -73,7 +73,7 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
             DetectInternalTransfersServicePort transferDetection,
             ApplyClassificationRulesServicePort classification) {
         this(files, extractor, passwords, registry, documents, clock, transferDetection, classification,
-                ImportEventPort.none());
+                EventPublisherPort.none());
     }
 
     /** @param events told once per import, at the end; a failure there never fails the import */
@@ -86,7 +86,7 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
             ClockPort clock,
             DetectInternalTransfersServicePort transferDetection,
             ApplyClassificationRulesServicePort classification,
-            ImportEventPort events) {
+            EventPublisherPort events) {
         this.files = files;
         this.extractor = extractor;
         this.passwords = passwords;
@@ -130,7 +130,7 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
         logSummary(results, millisSince(batchStart));
         ImportReport report = new ImportReport(results);
         try {
-            events.importFinished(report);
+            events.publish(new ImportEnded(report));
         } catch (RuntimeException e) {
             log.log(System.Logger.Level.WARNING, "An import listener failed", e);
         }

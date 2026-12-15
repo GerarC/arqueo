@@ -4,6 +4,8 @@ import io.github.gerarc.arqueo.domain.plugin.model.PluginInfo;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.PluginPermission;
 import io.github.gerarc.arqueo.domain.plugin.model.PluginStatus;
 import io.github.gerarc.arqueo.domain.keybinding.model.Shortcut;
+import io.github.gerarc.arqueo.pluginapi.domain.event.model.ArqueoEvent;
+import io.github.gerarc.arqueo.pluginapi.domain.event.model.EventSubscription;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginSettings;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.spi.ArqueoPlugin;
 import io.github.gerarc.arqueo.pluginapi.domain.action.model.ActionContribution;
@@ -162,9 +164,23 @@ public final class PluginJarLoader {
     }
 
     /** A contribution whose type names a permission (see {@link RequiresPermission}) needs it declared. */
+    /**
+     * Whether the plugin declared the permission the contribution needs: the one its type names, or for an event
+     * subscription the one its event type names. A subscription to a type that is not an event of the contract (every
+     * event of the contract names its permission) is never allowed.
+     */
     private static boolean allowed(Contribution contribution, List<PluginPermission> declared) {
+        if (contribution instanceof EventSubscription<?> subscription) {
+            RequiresPermission required = subscription.type().getAnnotation(RequiresPermission.class);
+            return required != null && contractType(subscription.type()) && declared.contains(required.value());
+        }
         RequiresPermission required = contribution.getClass().getAnnotation(RequiresPermission.class);
         return required == null || declared.contains(required.value());
+    }
+
+    /** A type of the contract is loaded by the contract's class loader, never by the plugin's own. */
+    private static boolean contractType(Class<?> type) {
+        return type.getClassLoader() == ArqueoEvent.class.getClassLoader();
     }
 
     /** An id that is already taken, or one the plugin repeats, or a contribution without kind or id. */

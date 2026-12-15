@@ -238,7 +238,7 @@ tasks.jar {
 Declare `READ_IMPORTS` in the manifest, then:
 
 ```java
-context.contribute(new ImportListenerContribution("myplugin.imports", event -> {
+context.contribute(new EventSubscription<>("myplugin.imports", ImportFinished.class, event -> {
     // Called on the import thread, never on the JavaFX thread: return quickly.
     if (event.imported() > 0) {
         refreshMyCache();
@@ -247,7 +247,8 @@ context.contribute(new ImportListenerContribution("myplugin.imports", event -> {
 ```
 
 The event carries only counts (`imported`, `alreadyImported`, `failed`, `unsupported`). Without the permission the
-plugin fails to load, so the user always sees it in the list of permissions before approving.
+plugin fails to load, so the user always sees it in the list of permissions before approving. Other events work the
+same way: see [Events](api-reference.md#events).
 
 ## 14. Remember a preference
 

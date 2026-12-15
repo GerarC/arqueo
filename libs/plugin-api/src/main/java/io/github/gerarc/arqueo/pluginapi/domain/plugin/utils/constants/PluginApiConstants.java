@@ -50,6 +50,6 @@ public final class PluginApiConstants {
     /** What a settings key may contain. */
     public static final String SETTINGS_KEY_PATTERN = "[A-Za-z0-9._-]+";
 
-    /** Kind of a contribution that is told when an import of statements ends. */
-    public static final String KIND_IMPORT_LISTENER = "importListener";
+    /** Kind of a contribution that subscribes to one type of event. */
+    public static final String KIND_EVENT = "event";
 }

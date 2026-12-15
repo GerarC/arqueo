@@ -30,7 +30,8 @@ io.github.gerarc.arqueo.pluginapi.domain.<feature>.exception   what can go wrong
 | `account`                                                | `ListAccountYearsServicePort`, `ReadAccountCoverageServicePort` |                       | `AccountCoverageInfo`, `PeriodInfo`                                                                                                          |
 | `report`                                                 | `ReadSummaryServicePort`                                        |                       | `SummaryInfo`, `MonthInfo`                                                                                                                   |
 | `theme`                                                  |                                                                 |                       | `ThemeContribution`                                                                                                                          |
-| `importing`                                              |                                                                 | `ImportListener`      | `ImportFinished`, `ImportListenerContribution`                                                                                               |
+| `event`                                                  |                                                                 | `EventListener`       | `ArqueoEvent`, `EventSubscription`                                                                                                           |
+| `importing`                                              |                                                                 |                       | `ImportFinished`                                                                                                                             |
 | `action`                                                 |                                                                 |                       | `ActionContribution`                                                                                                                         |
 | `infrastructure.entrypoints.javafx.view` (plugin-api-ui) |                                                                 |                       | `ViewContribution`                                                                                                                           |
 
@@ -120,11 +121,31 @@ other plugin reads it through the contract. Keys are 1 to 100 letters, digits, `
 `IllegalArgumentException`. Once the plugin is stopped every call throws `PluginPermissionException`. Do not keep
 personal data in it.
 
+## Events
+
+A plugin subscribes to one type of event with an `EventSubscription`; a plugin can contribute several. Every event is
+a record of the contract in its feature's `model` package that implements `ArqueoEvent` and names, with
+`@RequiresPermission`, the permission you must declare to subscribe to it. Events carry facts only: never file names,
+paths or statement content.
+
+```java
+context.contribute(new EventSubscription<>("myplugin.imports", ImportFinished.class, event -> refreshMyCache()));
+```
+
+| Event (`io.github.gerarc.arqueo.pluginapi.domain...model`)                 | Permission     | When                                                               |
+|----------------------------------------------------------------------------|----------------|--------------------------------------------------------------------|
+| `importing.ImportFinished(imported, alreadyImported, failed, unsupported)` | `READ_IMPORTS` | An import of statements ended and its data is stored. Counts only. |
+
+The listener runs on the thread where the event happened, never on the JavaFX thread: return quickly. One that throws
+is logged and never affects Arqueo or the other listeners. A subscription whose permission you did not declare, or to
+a type that is not an event of the contract, makes the plugin fail to load. More events will be added over time, the
+same way.
+
 ## `Contribution`
 
 ```java
 public interface Contribution {
-    String kind();                  // "parser", "theme", "action", "view", "importListener"
+    String kind();                  // "parser", "theme", "action", "view", "event"
 
     String id();                    // unique among contributions of the same kind
 
@@ -141,13 +162,13 @@ declaring that permission fails to load. Ids are unique **per kind**: ids the ap
 
 ## Contributions
 
-| Type                                                                                                                | Kind             | Platforms    | Page                                                 |
-|---------------------------------------------------------------------------------------------------------------------|------------------|--------------|------------------------------------------------------|
-| `ParserContribution(StatementParser parser)`                                                                        | `parser`         | desktop, web | [Parsers](parsers.md)                                |
-| `ThemeContribution(String id, String label, boolean dark, Map<String,String> colours, Optional<String> desktopCss)` | `theme`          | desktop, web | [Themes](themes.md)                                  |
-| `ActionContribution(String id, String title, Optional<String> defaultShortcut, Runnable handler)`                   | `action`         | desktop      | [Actions](actions-and-shortcuts.md)                  |
-| `ViewContribution(String id, String title, Supplier<Node> factory)` (module `plugin-api-ui`)                        | `view`           | desktop      | [Views](views.md)                                    |
-| `ImportListenerContribution(String id, ImportListener listener)`, needs `READ_IMPORTS`                              | `importListener` | desktop, web | [Cookbook](cookbook.md#13-react-when-an-import-ends) |
+| Type                                                                                                                | Kind     | Platforms    | Page                                |
+|---------------------------------------------------------------------------------------------------------------------|----------|--------------|-------------------------------------|
+| `ParserContribution(StatementParser parser)`                                                                        | `parser` | desktop, web | [Parsers](parsers.md)               |
+| `ThemeContribution(String id, String label, boolean dark, Map<String,String> colours, Optional<String> desktopCss)` | `theme`  | desktop, web | [Themes](themes.md)                 |
+| `ActionContribution(String id, String title, Optional<String> defaultShortcut, Runnable handler)`                   | `action` | desktop      | [Actions](actions-and-shortcuts.md) |
+| `ViewContribution(String id, String title, Supplier<Node> factory)` (module `plugin-api-ui`)                        | `view`   | desktop      | [Views](views.md)                   |
+| `EventSubscription(String id, Class<E> type, EventListener<E> listener)`, needs the permission of the event         | `event`  | desktop, web | [Events](#events)                   |
 
 ## `PluginPermission`
 

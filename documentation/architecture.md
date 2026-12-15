@@ -141,15 +141,19 @@ the names a plugin declared as plain text, and the UI translates them.
 
 The composition root loads the approved plugins at start and routes each kind of contribution to the system that owns
 it through one `ContributionHandler` per kind (parsers to the parser registry, themes to the theme manager, actions to
-the shortcut registry, import listeners to the import events), so the systems stay independent and a new kind is one
+the shortcut registry, event subscriptions to the event bus), so the systems stay independent and a new kind is one
 more handler. The host refuses a kind no handler takes, and a contribution whose type names a permission
 (`@RequiresPermission`) the plugin did not declare.
 
-Plugins can also be told about what happens: `ImportStatementsUseCase` calls the domain port `ImportEventPort` when an
-import ends, and the host's `ImportEventAdapter` turns the report into the contract's `ImportFinished` (counts only) for
-the listeners of the running plugins; a listener that fails is logged and never fails the import. Each plugin also has
-its own settings (`PluginContext.settings()`), a properties file per entry class in `plugins/settings`, outside the
-database, behind the same revocable proxy as the ports. Plugins also start and stop while the application runs: approving or revoking one goes through
+Plugins can also be told about what happens through one event bus. A use case publishes a `DomainEvent` (such as
+`ImportEnded`) to the domain port `EventPublisherPort`; the host's `EventBusAdapter` turns it, in one mapper, into the
+contract's event (such as `ImportFinished`, counts only) and gives it to the subscriptions of that type. A listener that
+fails is logged and never fails the work that published. A new event is a contract record, a domain record, one case
+in the mapper and the call that publishes it. Each plugin also has its own settings (`PluginContext.settings()`), a
+properties file per entry class in `plugins/settings`, outside the database, behind the same revocable proxy as the
+ports.
+
+Plugins also start and stop while the application runs: approving or revoking one goes through
 `SetPluginApprovalUseCase` to the host's `PluginRuntimePort`, and `RescanPluginsUseCase` looks at the folder again.
 After every change the host tells the composition root, which takes the contributions in use again (the parser
 registry reads a live list) and tells the window, which updates the views, themes and shortcuts. See [Plugins](plugins/README.md).

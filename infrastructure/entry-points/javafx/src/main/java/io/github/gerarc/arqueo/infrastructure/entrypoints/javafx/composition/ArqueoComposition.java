@@ -99,9 +99,9 @@ import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter.PluginApprovalCommandAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter.PluginHostAdapter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.plugin.utils.PluginGateway;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.importing.adapter.ImportEventAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.event.adapter.EventBusAdapter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.ActionContributionHandler;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.ImportListenerContributionHandler;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.EventContributionHandler;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.ParserContributionHandler;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.ThemeContributionHandler;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.ViewContributionHandler;
@@ -269,9 +269,9 @@ public final class ArqueoComposition {
         this.pluginActions = new ActionContributionHandler(keybindingRegistry);
         this.pluginViews = new ViewContributionHandler(keybindingRegistry);
         this.pluginThemes = new ThemeContributionHandler();
-        ImportEventAdapter importEvents = new ImportEventAdapter();
+        EventBusAdapter eventBus = new EventBusAdapter();
         this.contributionHandlers = List.of(pluginParsers, pluginActions, pluginViews, pluginThemes,
-                new ImportListenerContributionHandler(importEvents));
+                new EventContributionHandler(eventBus));
         // Every time a plugin starts or stops, what it contributes is taken again, then the window is told.
         pluginHost.addListener(this::pluginsChanged);
         pluginHost.load(contributionHandlers.stream().collect(java.util.stream.Collectors.toMap(
@@ -295,7 +295,7 @@ public final class ArqueoComposition {
                 ClockPort.system(),
                 detectInternalTransfers,
                 applyClassificationRules,
-                importEvents);
+                eventBus);
         this.coverage = new GetCoverageReportUseCase(statementQueries, documentQueries);
         this.balanceHistory = new GetBalanceHistoryUseCase(movementQueries, statementQueries);
         this.updateAccountAlias = new UpdateAccountAliasUseCase(accountCommands, accountQueries, ClockPort.system());

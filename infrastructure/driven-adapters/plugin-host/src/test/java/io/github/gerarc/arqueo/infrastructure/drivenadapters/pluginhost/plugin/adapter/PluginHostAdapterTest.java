@@ -30,7 +30,7 @@ import java.util.function.Supplier;
 
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.API_VERSION;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.KIND_ACTION;
-import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.KIND_IMPORT_LISTENER;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.KIND_EVENT;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.KIND_PARSER;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.KIND_THEME;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.KIND_VIEW;
@@ -42,7 +42,7 @@ class PluginHostAdapterTest {
 
     /** Every kind of contribution has a place, and no id is taken. */
     private static final Map<String, Set<String>> NOTHING_RESERVED = Map.of(KIND_PARSER, Set.of(), KIND_ACTION,
-            Set.of(), KIND_THEME, Set.of(), KIND_VIEW, Set.of(), KIND_IMPORT_LISTENER, Set.of());
+            Set.of(), KIND_THEME, Set.of(), KIND_VIEW, Set.of(), KIND_EVENT, Set.of());
 
     private Path folder;
 
@@ -248,7 +248,8 @@ class PluginHostAdapterTest {
                 + "import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginContext;\n"
                 + "import io.github.gerarc.arqueo.pluginapi.domain.plugin.spi.ArqueoPlugin;\n"
                 + "import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;\n"
-                + "import io.github.gerarc.arqueo.pluginapi.domain.importing.model.ImportListenerContribution;\n"
+                + "import io.github.gerarc.arqueo.pluginapi.domain.event.model.EventSubscription;\n"
+                + "import io.github.gerarc.arqueo.pluginapi.domain.importing.model.ImportFinished;\n"
                 + "public class Entry implements ArqueoPlugin {\n"
                 + "  public void register(PluginContext context) {\n"
                 + "    context.contribute(" + contribution + ");\n"
@@ -257,8 +258,8 @@ class PluginHostAdapterTest {
     }
 
     @Test
-    void aContributionThatNeedsAPermissionLoadsOnlyWhenThePluginDeclaresIt() throws IOException {
-        String listener = "new ImportListenerContribution(\"synthetic.listener\", event -> { })";
+    void anEventSubscriptionLoadsOnlyWhenThePluginDeclaresThePermissionItsEventNeeds() throws IOException {
+        String listener = "new EventSubscription<>(\"synthetic.listener\", ImportFinished.class, event -> { })";
         approve(PluginJars.build(folder, "a-undeclared.jar", contributing(listener), manifest(API_VERSION, "")));
         approve(PluginJars.build(folder, "b-declared.jar", contributing(listener),
                 manifest(API_VERSION, "READ_IMPORTS")));

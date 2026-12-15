@@ -3,6 +3,7 @@ package io.github.gerarc.arqueo.pluginapi;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
+import io.github.gerarc.arqueo.pluginapi.domain.event.model.ArqueoEvent;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.RequiresPermission;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
 import org.junit.jupiter.api.Test;
@@ -38,6 +39,13 @@ class PluginApiArchitectureTest {
     @Test
     void everyPortAPluginCallsNamesThePermissionItNeeds() {
         classes().that().haveSimpleNameEndingWith("ServicePort")
+                .should().beAnnotatedWith(RequiresPermission.class)
+                .check(CLASSES);
+    }
+
+    @Test
+    void everyEventNamesThePermissionItNeeds() {
+        classes().that().implement(ArqueoEvent.class)
                 .should().beAnnotatedWith(RequiresPermission.class)
                 .check(CLASSES);
     }

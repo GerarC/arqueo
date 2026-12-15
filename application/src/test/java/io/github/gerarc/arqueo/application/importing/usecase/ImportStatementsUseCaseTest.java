@@ -141,8 +141,8 @@ class ImportStatementsUseCaseTest {
         ImportStatementsUseCase useCase = new ImportStatementsUseCase(files, extractor, PdfPasswordProvider.none(),
                 new StatementParserRegistry(List.of(parserReturning("example-parser", twoMovements()))), store,
                 new FakeClock(NOW), () -> new TransferDetectionResult(0, 0), () -> new ApplyResult(0, 0, 0),
-                report -> {
-                    told.add(report);
+                event -> {
+                    told.add(((ImportEnded) event).report());
                     throw new IllegalStateException("a listener that fails");
                 });
 
