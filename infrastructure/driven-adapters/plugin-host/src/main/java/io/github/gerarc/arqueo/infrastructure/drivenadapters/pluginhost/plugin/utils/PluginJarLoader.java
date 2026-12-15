@@ -147,7 +147,7 @@ public final class PluginJarLoader {
                     new ContractClassLoader(ArqueoPlugin.class.getClassLoader()));
             Class<?> type = Class.forName(entry, true, loader);
             plugin = (ArqueoPlugin) type.getDeclaredConstructor().newInstance();
-            context = new PluginRuntimeContext(new LinkedHashSet<>(permissions), new LinkedHashSet<>(scopes), grants,
+            context = new PluginRuntimeContext(new LinkedHashSet<>(permissions), fileName, new LinkedHashSet<>(scopes), grants,
                     scopedGrants, settings.apply(fileName));
             plugin.register(context);
             List<Contribution> contributions = context.close().stream()

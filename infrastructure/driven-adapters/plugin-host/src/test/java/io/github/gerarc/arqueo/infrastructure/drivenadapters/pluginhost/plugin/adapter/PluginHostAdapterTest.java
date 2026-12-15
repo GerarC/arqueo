@@ -247,10 +247,10 @@ class PluginHostAdapterTest {
         var grants = Map.<Class<?>, io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.ScopedPortGrant>of(
                 ListAccountYearsServicePort.class,
                 new io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.ScopedPortGrant(
-                        "data:", scopes -> (ListAccountYearsServicePort) () -> List.of(scopes.size())));
+                        "data:", (id, scopes) -> (ListAccountYearsServicePort) () -> List.of(scopes.size())));
         PluginSettingsFile settings = new PluginSettingsFile(folder.resolve("scoped.properties"));
-        PluginRuntimeContext without = new PluginRuntimeContext(Set.of(), Set.of(), Map.of(), grants, settings);
-        PluginRuntimeContext with = new PluginRuntimeContext(Set.of(), Set.of("data:movement:read", "data:category:read"),
+        PluginRuntimeContext without = new PluginRuntimeContext(Set.of(), "plugin-a", Set.of(), Map.of(), grants, settings);
+        PluginRuntimeContext with = new PluginRuntimeContext(Set.of(), "plugin-a", Set.of("data:movement:read", "data:category:read"),
                 Map.of(), grants, settings);
 
         assertThatThrownBy(() -> without.port(ListAccountYearsServicePort.class))
@@ -263,7 +263,7 @@ class PluginHostAdapterTest {
     void aManifestWithADataScopeOfAnUnknownShapeIsIncompatible() throws IOException {
         Path plugin = PluginJars.build(folder, "scopes.jar", PluginJars.entrySource("synthetic-format", ""),
                 java.util.stream.Stream.concat(manifest(API_VERSION, "").entrySet().stream(),
-                        Map.of("Arqueo-Plugin-Scopes", "data:movement:write").entrySet().stream())
+                        Map.of("Arqueo-Plugin-Scopes", "data:movement:delete").entrySet().stream())
                         .collect(java.util.stream.Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
         approve(plugin);
         PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
@@ -310,7 +310,7 @@ class PluginHostAdapterTest {
         approve(PluginJars.build(folder, "b-with.jar", contributing(widget), scoped));
         PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
         host.offerScoped(io.github.gerarc.arqueo.pluginapi.domain.data.api.QueryDataServicePort.class, "data:",
-                scopes -> new io.github.gerarc.arqueo.pluginapi.domain.data.api.QueryDataServicePort() {
+                (id, scopes) -> new io.github.gerarc.arqueo.pluginapi.domain.data.api.QueryDataServicePort() {
                     public List<io.github.gerarc.arqueo.pluginapi.domain.data.model.EntityInfo> entities() {
                         return List.of();
                     }

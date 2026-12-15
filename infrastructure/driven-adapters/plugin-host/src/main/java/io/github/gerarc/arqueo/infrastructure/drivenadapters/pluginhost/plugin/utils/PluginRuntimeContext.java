@@ -29,6 +29,7 @@ import java.util.Set;
 public final class PluginRuntimeContext implements PluginContext {
 
     private final Set<PluginPermission> declared;
+    private final String pluginId;
     private final Set<String> scopes;
     private final Map<Class<?>, PortGrant> grants;
     private final Map<Class<?>, ScopedPortGrant> scopedGrants;
@@ -39,12 +40,14 @@ public final class PluginRuntimeContext implements PluginContext {
 
     public PluginRuntimeContext(Set<PluginPermission> declared, Map<Class<?>, PortGrant> grants,
             PluginSettings settings) {
-        this(declared, Set.of(), grants, Map.of(), settings);
+        this(declared, "plugin", Set.of(), grants, Map.of(), settings);
     }
 
-    public PluginRuntimeContext(Set<PluginPermission> declared, Set<String> scopes, Map<Class<?>, PortGrant> grants,
+    public PluginRuntimeContext(Set<PluginPermission> declared, String pluginId, Set<String> scopes,
+            Map<Class<?>, PortGrant> grants,
             Map<Class<?>, ScopedPortGrant> scopedGrants, PluginSettings settings) {
         this.declared = Set.copyOf(declared);
+        this.pluginId = pluginId;
         this.scopes = Set.copyOf(scopes);
         this.grants = grants;
         this.scopedGrants = scopedGrants;
@@ -79,7 +82,7 @@ public final class PluginRuntimeContext implements PluginContext {
             if (scopes.stream().noneMatch(scope -> scope.startsWith(scoped.scopePrefix()))) {
                 throw new PluginPermissionException(type.getName() + " needs a scope starting with " + scoped.scopePrefix());
             }
-            return revocable(type, scoped.factory().apply(scopes));
+            return revocable(type, scoped.factory().apply(pluginId, scopes));
         }
         PortGrant grant = grants.get(type);
         if (grant == null) {

@@ -32,7 +32,7 @@ import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.function.Function;
+import java.util.function.BiFunction;
 import java.util.stream.Stream;
 
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.DATA_FOLDER;
@@ -76,10 +76,11 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
 
     /**
      * Offers a port whose answers depend on the scopes of the plugin that asks: every plugin that declared a scope
-     * starting with the prefix gets its own instance, built by the factory from the scopes it declared.
+     * starting with the prefix gets its own instance, built by the factory from its id and the scopes it declared.
      */
-    public synchronized <T> void offerScoped(Class<T> type, String scopePrefix, Function<Set<String>, T> factory) {
-        scopedGrants.put(type, new ScopedPortGrant(scopePrefix, scopes -> factory.apply(scopes)));
+    public synchronized <T> void offerScoped(Class<T> type, String scopePrefix,
+            BiFunction<String, Set<String>, T> factory) {
+        scopedGrants.put(type, new ScopedPortGrant(scopePrefix, factory::apply));
     }
 
     /** Called after plugins were started or stopped, on the thread that changed them. */

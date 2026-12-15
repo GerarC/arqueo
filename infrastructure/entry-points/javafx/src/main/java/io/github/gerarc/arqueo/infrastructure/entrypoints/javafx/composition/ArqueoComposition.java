@@ -17,6 +17,18 @@ import io.github.gerarc.arqueo.application.importing.usecase.ImportStatementsUse
 import io.github.gerarc.arqueo.application.movement.usecase.GetBalanceHistoryUseCase;
 import io.github.gerarc.arqueo.application.movement.usecase.GetMovementDetailUseCase;
 import io.github.gerarc.arqueo.application.movement.usecase.ListAllMovementsUseCase;
+import io.github.gerarc.arqueo.application.data.usecase.ListChangesUseCase;
+import io.github.gerarc.arqueo.application.data.usecase.SaveEntityUseCase;
+import io.github.gerarc.arqueo.application.data.usecase.UndoActorChangesUseCase;
+import io.github.gerarc.arqueo.application.data.utils.EntityWriter;
+import io.github.gerarc.arqueo.application.data.utils.MovementWriter;
+import io.github.gerarc.arqueo.domain.data.api.ListChangesServicePort;
+import io.github.gerarc.arqueo.domain.data.api.SaveEntityServicePort;
+import io.github.gerarc.arqueo.domain.data.api.UndoActorChangesServicePort;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.data.adapter.ChangeLogCommandAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.data.adapter.ChangeLogQueryAdapter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.data.controller.SaveDataController;
+import io.github.gerarc.arqueo.pluginapi.domain.data.api.SaveDataServicePort;
 import io.github.gerarc.arqueo.application.data.usecase.DescribeEntitiesUseCase;
 import io.github.gerarc.arqueo.application.data.usecase.QueryEntitiesUseCase;
 import io.github.gerarc.arqueo.application.data.utils.AccountEntitySource;
@@ -191,6 +203,8 @@ public final class ArqueoComposition {
     /** One handler per kind of contribution; each takes that kind to the system that owns it. */
     private final List<ContributionHandler> contributionHandlers;
     private final ActionContributionHandler pluginActions;
+    private final UndoActorChangesServicePort undoActorChanges;
+    private final ListChangesServicePort listChanges;
     private final ViewContributionHandler pluginViews;
     private final WidgetContributionHandler pluginWidgets;
     private final ThemeContributionHandler pluginThemes;
@@ -288,7 +302,17 @@ public final class ArqueoComposition {
         DescribeEntitiesServicePort describeEntities = new DescribeEntitiesUseCase(catalog);
         QueryEntitiesServicePort queryEntities = new QueryEntitiesUseCase(catalog);
         pluginHost.offerScoped(QueryDataServicePort.class, SCOPE_DATA_PREFIX,
-                scopes -> new QueryDataController(describeEntities, queryEntities, scopes));
+                (id, scopes) -> new QueryDataController(describeEntities, queryEntities, scopes));
+        // Writes go through the use cases that own the rules, are logged per plugin and can be undone per plugin.
+        ChangeLogCommandAdapter changeLogCommands = new ChangeLogCommandAdapter(database);
+        ChangeLogQueryAdapter changeLogQueries = new ChangeLogQueryAdapter(database);
+        List<EntityWriter> writers = List.of(new MovementWriter(classifyMovement, classificationQueries));
+        SaveEntityServicePort saveEntity = new SaveEntityUseCase(writers, changeLogCommands, ClockPort.system());
+        this.undoActorChanges = new UndoActorChangesUseCase(writers, changeLogQueries, changeLogCommands,
+                ClockPort.system());
+        this.listChanges = new ListChangesUseCase(changeLogQueries);
+        pluginHost.offerScoped(SaveDataServicePort.class, SCOPE_DATA_PREFIX,
+                (id, scopes) -> new SaveDataController(saveEntity, id, scopes));
         BuiltInActions.all().forEach(keybindingRegistry::register);
         // Each kind of contribution has its own handler; a new kind is one more handler in this list.
         ParserContributionHandler pluginParsers = new ParserContributionHandler(builtInParsers());
@@ -506,6 +530,16 @@ public final class ArqueoComposition {
     /** Runs after plugins started or stopped, on the thread that changed them; the window updates from it. */
     public void addPluginListener(Runnable listener) {
         pluginListeners.add(java.util.Objects.requireNonNull(listener, "listener"));
+    }
+
+    /** Reverts the changes one plugin made through the data layer. */
+    public UndoActorChangesServicePort undoActorChanges() {
+        return undoActorChanges;
+    }
+
+    /** What one plugin changed through the data layer. */
+    public ListChangesServicePort listChanges() {
+        return listChanges;
     }
 
     /** The views the running plugins contribute; the window lists them after its own. */
