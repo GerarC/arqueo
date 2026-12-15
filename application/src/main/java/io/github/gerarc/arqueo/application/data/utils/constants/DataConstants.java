@@ -17,6 +17,15 @@ public final class DataConstants {
     /** Name of the category entity. */
     public static final String ENTITY_CATEGORY = "category";
 
+    /** Name of the account entity. */
+    public static final String ENTITY_ACCOUNT = "account";
+
+    /** Name of the statement entity. */
+    public static final String ENTITY_STATEMENT = "statement";
+
+    /** Name of the classification rule entity. */
+    public static final String ENTITY_RULE = "rule";
+
     /** First day of the range that stands for "every movement". */
     public static final LocalDate EARLIEST_DAY = LocalDate.of(1900, 1, 1);
 

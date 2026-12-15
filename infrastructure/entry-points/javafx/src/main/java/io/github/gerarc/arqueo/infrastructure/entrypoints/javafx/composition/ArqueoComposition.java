@@ -19,7 +19,10 @@ import io.github.gerarc.arqueo.application.movement.usecase.GetMovementDetailUse
 import io.github.gerarc.arqueo.application.movement.usecase.ListAllMovementsUseCase;
 import io.github.gerarc.arqueo.application.data.usecase.DescribeEntitiesUseCase;
 import io.github.gerarc.arqueo.application.data.usecase.QueryEntitiesUseCase;
+import io.github.gerarc.arqueo.application.data.utils.AccountEntitySource;
 import io.github.gerarc.arqueo.application.data.utils.CategoryEntitySource;
+import io.github.gerarc.arqueo.application.data.utils.RuleEntitySource;
+import io.github.gerarc.arqueo.application.data.utils.StatementEntitySource;
 import io.github.gerarc.arqueo.application.data.utils.EntitySource;
 import io.github.gerarc.arqueo.application.data.utils.MovementEntitySource;
 import io.github.gerarc.arqueo.domain.data.api.DescribeEntitiesServicePort;
@@ -276,7 +279,10 @@ public final class ArqueoComposition {
         new PluginGateway(queryMovements, listYears, yearOverview, summaryReport).ports().forEach(pluginHost::offer);
         // The data catalog: one instance per plugin, built from the scopes it declared and checked on every call.
         List<EntitySource> catalog = List.of(new MovementEntitySource(new ListAllMovementsUseCase(movementQueries)),
-                new CategoryEntitySource(listCategories));
+                new CategoryEntitySource(listCategories),
+                new AccountEntitySource(new GetCoverageReportUseCase(statementQueries, documentQueries)),
+                new StatementEntitySource(new GetCoverageReportUseCase(statementQueries, documentQueries)),
+                new RuleEntitySource(listClassificationRules));
         DescribeEntitiesServicePort describeEntities = new DescribeEntitiesUseCase(catalog);
         QueryEntitiesServicePort queryEntities = new QueryEntitiesUseCase(catalog);
         pluginHost.offerScoped(QueryDataServicePort.class, SCOPE_DATA_PREFIX,
