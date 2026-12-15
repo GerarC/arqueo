@@ -58,6 +58,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.mapp
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.AccountNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.InstitutionNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.NavNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.RangeKind;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.YearNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.SelectionState;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavigationVm;
@@ -527,6 +528,7 @@ final class MainWindow {
         boolean restored = node.equals(restoreTarget);
         restoreTarget = null;
         boolean reload = !sameAsShown && !restored;
+        widenRangeToInclude(node.year());
         scope.show(node);
         switch (node) {
             case YearNode year -> {
@@ -554,6 +556,18 @@ final class MainWindow {
             }
         }
         scope.mayHaveChanged();
+    }
+
+    /**
+     * The default range is the current year to date, which hides every earlier year the user picks in the tree. When
+     * the year has no day inside the active range the range is opened to all dates instead of showing an empty table.
+     */
+    private void widenRangeToInclude(int year) {
+        DateRange range = filter.toDateRange();
+        boolean outside = range.to().getYear() < year || range.from().getYear() > year;
+        if (outside) {
+            filter.select(RangeKind.ALL);
+        }
     }
 
     /** Called with every new navigation: keeps the account choices of the table of the shown year in step. */
