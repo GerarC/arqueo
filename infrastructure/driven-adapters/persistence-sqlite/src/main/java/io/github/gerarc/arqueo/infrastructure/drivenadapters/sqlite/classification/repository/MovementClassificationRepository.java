@@ -96,6 +96,21 @@ public final class MovementClassificationRepository {
                         rs.getString(4)));
     }
 
+    /** The live manual classification of a movement, when it has one. */
+    public java.util.Optional<io.github.gerarc.arqueo.domain.classification.model.MovementClassification> findManual(
+            UUID movementId) {
+        return Jdbc.query(connection,
+                "SELECT transaction_type, category_id FROM movement_classification"
+                        + " WHERE movement_id = ? AND origin = 'MANUAL' AND deleted_at IS NULL",
+                rs -> new io.github.gerarc.arqueo.domain.classification.model.MovementClassification(movementId,
+                        java.util.Optional.ofNullable(rs.getString(1))
+                                .map(io.github.gerarc.arqueo.domain.statement.model.TransactionType::valueOf),
+                        java.util.Optional.ofNullable(rs.getString(2)).map(UUID::fromString),
+                        io.github.gerarc.arqueo.domain.classification.model.ClassificationOrigin.MANUAL,
+                        java.util.Optional.empty()),
+                movementId.toString()).stream().findFirst();
+    }
+
     public boolean movementExists(UUID movementId) {
         return !Jdbc.query(connection, "SELECT 1 FROM movement WHERE id = ? AND deleted_at IS NULL",
                 rs -> rs.getInt(1), movementId.toString()).isEmpty();

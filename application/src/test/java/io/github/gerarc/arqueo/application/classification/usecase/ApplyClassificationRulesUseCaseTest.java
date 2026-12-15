@@ -69,6 +69,11 @@ class ApplyClassificationRulesUseCaseTest {
         }
 
         @Override
+        public Optional<MovementClassification> findManual(UUID movementId) {
+            return Optional.empty();
+        }
+
+        @Override
         public List<UnclassifiedMovement> findUnclassified(DateRange range) {
             return List.of();
         }
