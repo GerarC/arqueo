@@ -17,15 +17,19 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.p
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.SHA256_HEX_LENGTH;
 
 /**
- * The approved plugin hashes, one {@code hash<TAB>file name} per line in a UTF-8 file of the plugins folder. A missing,
+ * The approved plugin hashes, one {@code hash<TAB>file name} per line in a UTF-8 file next to the plugins folder. A missing,
  * unreadable or garbled file means that nothing is approved: the safe answer.
  */
 public final class ApprovalFile {
 
     private final Path file;
 
+    /**
+     * @param pluginDirectory the plugins folder; the approvals live next to it, never inside it, so a copied or
+     *                        synced plugins folder cannot bring approvals along
+     */
     public ApprovalFile(Path pluginDirectory) {
-        this.file = pluginDirectory.resolve(APPROVAL_FILE_NAME);
+        this.file = pluginDirectory.toAbsolutePath().getParent().resolve(APPROVAL_FILE_NAME);
     }
 
     /** Approved hashes with the file name they were approved under. */

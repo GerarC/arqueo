@@ -20,6 +20,7 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.m
 import java.io.IOException;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -29,12 +30,13 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Comparator;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import java.util.jar.Attributes;
-import java.util.jar.JarFile;
-import java.util.jar.Manifest;
 
 import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.ID_CONFLICT;
 import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.INCOMPATIBLE_API;
@@ -45,6 +47,7 @@ import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReason
 import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.UNKNOWN_PERMISSION;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.API_VERSION;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_API;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_ID;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_CLASS;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_NAME;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_PERMISSIONS;
@@ -52,7 +55,9 @@ import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.Pl
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.SCOPE_DATA_PATTERN;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_VERSION;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.CONTRIBUTION_SEPARATOR;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.ID_PATTERN;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.JAR_SUFFIX;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.MANIFEST_FILE;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.PERMISSION_SEPARATOR;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.PRIVATE_COPY_PREFIX;
 
@@ -87,12 +92,17 @@ public final class PluginJarLoader {
     }
 
     public LoadedPlugin load(Path jar, String sha256, boolean approved) {
+        // "jar" is the plugin folder: plugin.json, the JAR and whatever else the plugin ships.
         String fileName = jar.getFileName().toString();
         Attributes manifest;
         try {
             manifest = manifestOf(jar);
         } catch (IOException | RuntimeException _) {
             return rejected(fileName, sha256, fileName, "", List.of(), List.of(), approved, PluginStatus.FAILED, LOAD_ERROR);
+        }
+        if (!fileName.equals(manifest.getValue(ATTRIBUTE_ID)) || !fileName.matches(ID_PATTERN)) {
+            return rejected(fileName, sha256, fileName, "", List.of(), List.of(), approved, PluginStatus.FAILED,
+                    LOAD_ERROR);
         }
         String name = Optional.ofNullable(manifest.getValue(ATTRIBUTE_NAME)).filter(text -> !text.isBlank())
                 .orElse(fileName);
@@ -133,12 +143,12 @@ public final class PluginJarLoader {
             // The bytes that were hashed are the bytes that run: a private copy is verified, then loaded.
             copy = privateCopy(jar, sha256);
             // The parent shows the plugin only the contract and the platform, never the domain.
-            loader = new URLClassLoader(new URL[] {copy.toUri().toURL()},
+            loader = new URLClassLoader(new URL[] {jarOf(copy).toUri().toURL()},
                     new ContractClassLoader(ArqueoPlugin.class.getClassLoader()));
             Class<?> type = Class.forName(entry, true, loader);
             plugin = (ArqueoPlugin) type.getDeclaredConstructor().newInstance();
             context = new PluginRuntimeContext(new LinkedHashSet<>(permissions), new LinkedHashSet<>(scopes), grants,
-                    scopedGrants, settings.apply(entry));
+                    scopedGrants, settings.apply(fileName));
             plugin.register(context);
             List<Contribution> contributions = context.close().stream()
                     .filter(contribution -> contribution.platforms().contains(Platform.DESKTOP))
@@ -217,10 +227,41 @@ public final class PluginJarLoader {
         return false;
     }
 
-    private static Attributes manifestOf(Path jar) throws IOException {
-        try (JarFile file = new JarFile(jar.toFile())) {
-            Manifest manifest = file.getManifest();
-            return manifest == null ? new Attributes() : manifest.getMainAttributes();
+    /** The manifest of the plugin folder, as the attributes the rest of the loader reads. */
+    private static Attributes manifestOf(Path folder) throws IOException {
+        Object parsed = MiniJson.parse(Files.readString(folder.resolve(MANIFEST_FILE), StandardCharsets.UTF_8));
+        if (!(parsed instanceof Map<?, ?> json)) {
+            throw new IOException("plugin.json is not an object");
+        }
+        Attributes attributes = new Attributes();
+        put(attributes, ATTRIBUTE_ID, json.get("id"));
+        put(attributes, ATTRIBUTE_NAME, json.get("name"));
+        put(attributes, ATTRIBUTE_VERSION, json.get("version"));
+        put(attributes, ATTRIBUTE_CLASS, json.get("class"));
+        put(attributes, ATTRIBUTE_API, json.get("api"));
+        put(attributes, ATTRIBUTE_PERMISSIONS, json.get("permissions"));
+        put(attributes, ATTRIBUTE_SCOPES, json.get("scopes"));
+        return attributes;
+    }
+
+    private static void put(Attributes attributes, String name, Object value) {
+        if (value instanceof List<?> list) {
+            attributes.putValue(name, String.join(PERMISSION_SEPARATOR, list.stream().map(String::valueOf).toList()));
+        } else if (value instanceof Double number) {
+            attributes.putValue(name, number == Math.rint(number) ? String.valueOf(number.longValue()) : number.toString());
+        } else if (value != null) {
+            attributes.putValue(name, value.toString());
+        }
+    }
+
+    /** The only JAR of the plugin folder. */
+    private static Path jarOf(Path folder) throws IOException {
+        try (Stream<Path> files = Files.list(folder)) {
+            List<Path> jars = files.filter(file -> file.getFileName().toString().endsWith(JAR_SUFFIX)).toList();
+            if (jars.size() != 1) {
+                throw new IOException("A plugin folder holds exactly one JAR");
+            }
+            return jars.get(0);
         }
     }
 
@@ -304,17 +345,27 @@ public final class PluginJarLoader {
     }
 
     /**
-     * Copies the JAR to a private file and checks the copy against the hash the user approved, so a file swapped after
-     * it was hashed never runs.
+     * Copies the plugin folder to a private folder and checks the copy against the hash the user approved, so a file
+     * swapped after it was hashed never runs.
      *
+     * @return the private copy of the folder
      * @throws IOException when the copy cannot be made or its hash is not the approved one
      */
-    private static Path privateCopy(Path jar, String sha256) throws IOException {
-        Path copy = Files.createTempFile(PRIVATE_COPY_PREFIX, JAR_SUFFIX);
+    private static Path privateCopy(Path folder, String sha256) throws IOException {
+        Path copy = Files.createTempDirectory(PRIVATE_COPY_PREFIX);
         try {
-            Files.copy(jar, copy, StandardCopyOption.REPLACE_EXISTING);
+            try (Stream<Path> files = Files.walk(folder)) {
+                for (Path source : files.toList()) {
+                    Path target = copy.resolve(folder.relativize(source).toString());
+                    if (Files.isDirectory(source)) {
+                        Files.createDirectories(target);
+                    } else {
+                        Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
+                    }
+                }
+            }
             if (!FileHashes.sha256(copy).equals(sha256)) {
-                throw new IOException("The plugin file changed after it was approved");
+                throw new IOException("The plugin folder changed after it was approved");
             }
             copy.toFile().deleteOnExit();
             return copy;
@@ -324,12 +375,12 @@ public final class PluginJarLoader {
         }
     }
 
-    private static void delete(Path file) {
-        if (file != null) {
-            try {
-                Files.deleteIfExists(file);
-            } catch (IOException _) {
-                // still open on some systems: it is removed when the application exits
+    private static void delete(Path folder) {
+        if (folder != null) {
+            try (Stream<Path> files = Files.walk(folder)) {
+                files.sorted(Comparator.reverseOrder()).forEach(file -> file.toFile().delete());
+            } catch (IOException | RuntimeException _) {
+                // a JAR still open on some systems: it is removed when the application exits
             }
         }
     }

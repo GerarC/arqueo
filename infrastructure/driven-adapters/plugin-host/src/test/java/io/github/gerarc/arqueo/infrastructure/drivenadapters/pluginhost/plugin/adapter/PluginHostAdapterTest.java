@@ -48,13 +48,20 @@ class PluginHostAdapterTest {
 
     @BeforeEach
     void createFolder() throws IOException {
-        folder = Files.createTempDirectory("arqueo-plugin-host-test");
+        // The approvals live next to the plugins folder, so each test gets its own parent.
+        folder = Files.createDirectories(Files.createTempDirectory("arqueo-plugin-host-test").resolve("plugins"));
     }
 
     /** Best effort: on Windows a JAR that a class loader still holds open cannot be deleted. */
     @AfterEach
     void removeFolder() throws IOException {
-        try (var files = Files.walk(folder)) {
+        try (var files = Files.walk(folder.getParent())) {
+            files.sorted(java.util.Comparator.reverseOrder()).forEach(file -> file.toFile().delete());
+        }
+    }
+
+    private static void deleteTree(Path root) throws IOException {
+        try (var files = Files.walk(root)) {
             files.sorted(java.util.Comparator.reverseOrder()).forEach(file -> file.toFile().delete());
         }
     }
@@ -117,7 +124,7 @@ class PluginHostAdapterTest {
     void approvalIsBoundToTheBytesSoAChangedJarIsPendingAgain() throws IOException {
         Path plugin = jar("changing.jar", "synthetic-format", "", manifest(API_VERSION, ""));
         approve(plugin);
-        Files.delete(plugin);
+        deleteTree(plugin);
         jar("changing.jar", "synthetic-format", "int changed = 1;", manifest(API_VERSION, ""));
 
         PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
@@ -203,14 +210,14 @@ class PluginHostAdapterTest {
         Path gone = jar("a-gone.jar", "gone-format", "", manifest(API_VERSION, ""));
         PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
         load(host);
-        assertThat(host.plugins()).extracting(PluginInfo::fileName).containsExactly("a-gone.jar");
+        assertThat(host.plugins()).extracting(PluginInfo::fileName).containsExactly("a-gone");
 
-        Files.delete(gone);
+        deleteTree(gone);
         approve(jar("b-new.jar", "new-format", "", manifest(API_VERSION, "")));
         host.rescan();
 
         assertThat(host.plugins()).singleElement().satisfies(info -> {
-            assertThat(info.fileName()).isEqualTo("b-new.jar");
+            assertThat(info.fileName()).isEqualTo("b-new");
             assertThat(info.status()).isEqualTo(PluginStatus.LOADED);
         });
         assertThat(host.contributions()).hasSize(1);
@@ -387,7 +394,7 @@ class PluginHostAdapterTest {
 
     @Test
     void aGarbledApprovalFileApprovesNothing() throws IOException {
-        Files.writeString(folder.resolve("approved-plugins.txt"), "not a hash\n\u0000\u0001 garbage\n");
+        Files.writeString(folder.getParent().resolve("approved-plugins.txt"), "not a hash\n\u0000\u0001 garbage\n");
 
         assertThat(new ApprovalFile(folder).read()).isEmpty();
     }

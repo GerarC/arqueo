@@ -6,7 +6,7 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.u
 import java.nio.file.Path;
 import java.util.Optional;
 
-/** Keeps the approvals in a small file of the plugins folder. Without a folder it remembers nothing. */
+/** Keeps the approvals in a small file next to the plugins folder. Without a folder it remembers nothing. */
 public final class PluginApprovalCommandAdapter implements PluginApprovalCommandPort {
 
     private final Optional<ApprovalFile> file;

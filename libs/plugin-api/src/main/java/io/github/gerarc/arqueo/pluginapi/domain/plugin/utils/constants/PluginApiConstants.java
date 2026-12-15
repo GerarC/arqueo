@@ -11,6 +11,9 @@ public final class PluginApiConstants {
      */
     public static final String API_VERSION = "3";
 
+    /** Manifest attribute with the id of the plugin (also the name of its folder). */
+    public static final String ATTRIBUTE_ID = "Arqueo-Plugin-Id";
+
     /** Manifest attribute with the version of the contract the plugin was built for. */
     public static final String ATTRIBUTE_API = "Arqueo-Plugin-Api";
 

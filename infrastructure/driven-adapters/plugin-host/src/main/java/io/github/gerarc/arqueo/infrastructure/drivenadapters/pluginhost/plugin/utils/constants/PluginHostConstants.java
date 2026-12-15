@@ -21,11 +21,17 @@ public final class PluginHostConstants {
     /** Length of a SHA-256 in hex. */
     public static final int SHA256_HEX_LENGTH = 64;
 
-    /** Folder, inside the plugins folder, with one settings file per plugin. */
-    public static final String SETTINGS_FOLDER = "settings";
+    /** Folder, next to the plugins folder, that belongs to Arqueo: one folder per plugin id inside. */
+    public static final String DATA_FOLDER = "plugin-data";
 
-    /** Suffix of a plugin settings file, after the name of the plugin's entry class. */
-    public static final String SETTINGS_SUFFIX = ".properties";
+    /** The settings file of a plugin inside its data folder. */
+    public static final String SETTINGS_FILE = "settings.properties";
+
+    /** The manifest of a plugin, in its folder. */
+    public static final String MANIFEST_FILE = "plugin.json";
+
+    /** What a plugin id looks like (also the name of its folder). */
+    public static final String ID_PATTERN = "[a-z0-9][a-z0-9-]{1,48}[a-z0-9]";
 
     /** Separates the permissions in the manifest. */
     public static final String PERMISSION_SEPARATOR = ",";

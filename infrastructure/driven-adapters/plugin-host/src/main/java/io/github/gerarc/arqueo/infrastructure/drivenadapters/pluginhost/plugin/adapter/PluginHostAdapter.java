@@ -25,7 +25,6 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -36,9 +35,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.JAR_SUFFIX;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.SETTINGS_FOLDER;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.SETTINGS_SUFFIX;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.DATA_FOLDER;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.SETTINGS_FILE;
 
 /**
  * Reads the plugins folder and runs the approved plugins. With no folder (demo mode, tests) there are no plugins and
@@ -172,7 +170,7 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
         Map<String, Path> jars = new HashMap<>();
         Map<String, String> hashes = new HashMap<>();
         if (directory.isPresent() && Files.isDirectory(directory.get())) {
-            for (Path jar : jars(directory.get())) {
+            for (Path jar : folders(directory.get())) {
                 try {
                     String name = jar.getFileName().toString();
                     hashes.put(name, FileHashes.sha256(jar));
@@ -202,12 +200,12 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
     }
 
     /**
-     * The settings of the plugin with that entry class, in the settings folder inside the plugins folder. They are
-     * bound to the entry class, so they survive a new version of the plugin file.
+     * The settings of the plugin with that id, in its own folder of the data folder next to the plugins folder, so two
+     * plugins can never share them. They survive a new version of the plugin.
      */
-    private PluginSettings settingsOf(String entryClass) {
-        String name = entryClass.replaceAll("[^A-Za-z0-9._$-]", "_");
-        return new PluginSettingsFile(directory.orElseThrow().resolve(SETTINGS_FOLDER).resolve(name + SETTINGS_SUFFIX));
+    private PluginSettings settingsOf(String id) {
+        return new PluginSettingsFile(directory.orElseThrow().toAbsolutePath().getParent().resolve(DATA_FOLDER)
+                .resolve(id).resolve(SETTINGS_FILE));
     }
 
     /** The ids that are taken now: the reserved ones and those of the running plugins. */
@@ -245,10 +243,10 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
         }
     }
 
-    private static List<Path> jars(Path directory) {
+    /** The plugin folders: every folder directly inside the plugins folder. */
+    private static List<Path> folders(Path directory) {
         try (Stream<Path> files = Files.list(directory)) {
-            return files.filter(Files::isRegularFile)
-                    .filter(file -> file.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(JAR_SUFFIX))
+            return files.filter(Files::isDirectory)
                     .sorted(Comparator.comparing(file -> file.getFileName().toString()))
                     .toList();
         } catch (IOException _) {

@@ -21,6 +21,20 @@ tasks.jar {
     }
 }
 
+// The folder a user drops into the plugins folder: plugin.json (the manifest) next to the JAR.
+//   ./gradlew :plugins:year-gaps:pluginFolder   ->   plugins/year-gaps/build/plugin/arqueo-year-gaps/
+tasks.register<Sync>("pluginFolder") {
+    dependsOn(tasks.jar)
+    from(tasks.jar)
+    into(layout.buildDirectory.dir("plugin/arqueo-year-gaps"))
+    val version = "0.1"
+    doLast {
+        destinationDir.resolve("plugin.json").writeText(
+            "{\"id\":\"arqueo-year-gaps\",\"name\":\"Year gaps view\",\"version\":\"$version\",\"api\":\"3\"," +
+                "\"class\":\"io.github.gerarc.arqueo.plugins.yeargaps.YearGapsPlugin\",\"permissions\":[\"READ_ACCOUNTS\"],\"scopes\":[]}")
+    }
+}
+
 // Left out of the coverage numbers (see the root build): no agent and no report for this module.
 tasks.withType<JacocoReport>().configureEach { enabled = false }
 tasks.withType<Test>().configureEach { extensions.configure<JacocoTaskExtension> { isEnabled = false } }
