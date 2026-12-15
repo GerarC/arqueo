@@ -1,0 +1,31 @@
+package io.github.gerarc.arqueo.pluginapi.utils.constants;
+
+/** The contract between the application and its plugins. */
+public final class PluginApiConstants {
+
+    private PluginApiConstants() {
+    }
+
+    /**
+     * Version of the plugin contract. It goes up whenever a change could break a plugin built for the previous one.
+     */
+    public static final String API_VERSION = "1";
+
+    /** Manifest attribute with the version of the contract the plugin was built for. */
+    public static final String ATTRIBUTE_API = "Arqueo-Plugin-Api";
+
+    /** Manifest attribute with the name of the entry class (it implements {@code ArqueoPlugin}). */
+    public static final String ATTRIBUTE_CLASS = "Arqueo-Plugin-Class";
+
+    /** Manifest attribute with the display name of the plugin. */
+    public static final String ATTRIBUTE_NAME = "Arqueo-Plugin-Name";
+
+    /** Manifest attribute with the version of the plugin. */
+    public static final String ATTRIBUTE_VERSION = "Arqueo-Plugin-Version";
+
+    /** Manifest attribute with the permissions the plugin needs, separated by commas. */
+    public static final String ATTRIBUTE_PERMISSIONS = "Arqueo-Plugin-Permissions";
+
+    /** Kind of a contribution that adds a statement parser. */
+    public static final String KIND_PARSER = "parser";
+}

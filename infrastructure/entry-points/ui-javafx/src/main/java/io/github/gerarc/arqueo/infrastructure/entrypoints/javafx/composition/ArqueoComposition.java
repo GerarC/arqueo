@@ -80,6 +80,16 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.tax.adapter.
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.tax.adapter.TaxEntryQueryAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.adapter.TransferMatchCommandAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.adapter.TransferMatchQueryAdapter;
+import io.github.gerarc.arqueo.application.plugin.usecase.ListPluginsUseCase;
+import io.github.gerarc.arqueo.application.plugin.usecase.SetPluginApprovalUseCase;
+import io.github.gerarc.arqueo.domain.plugin.api.ListPluginsServicePort;
+import io.github.gerarc.arqueo.domain.plugin.api.SetPluginApprovalServicePort;
+import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter.PluginApprovalCommandAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter.PluginHostAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PluginLoadResult;
+import io.github.gerarc.arqueo.pluginapi.contribution.ParserContribution;
+import io.github.gerarc.arqueo.pluginapi.utils.constants.PluginApiConstants;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.parser.AcciValUnifiedParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser.BancolombiaCardParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser.BancolombiaLegacyCardParser;
@@ -92,6 +102,8 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.taxparameters.param
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Locale;
 
 /**
@@ -135,6 +147,9 @@ public final class ArqueoComposition {
     private final LoadSuggestedTaxBracketsServicePort loadSuggestedBrackets;
     private final RemoveTaxEntryServicePort removeTaxEntry;
     private final Path taxDirectory;
+    private final Optional<Path> pluginDirectory;
+    private final ListPluginsServicePort listPlugins;
+    private final SetPluginApprovalServicePort setPluginApproval;
     private final ApplyClassificationRulesServicePort applyClassificationRules;
     private final System.Logger log = System.getLogger(ArqueoComposition.class.getName());
     private final ClassifyMovementServicePort classifyMovement;
@@ -156,6 +171,14 @@ public final class ArqueoComposition {
      * @param passwords    where PDF passwords come from
      */
     public ArqueoComposition(Path databaseFile, PdfPasswordProvider passwords) {
+        this(databaseFile, passwords, false);
+    }
+
+    /**
+     * Like the constructor without the flag; when {@code externalPlugins} is true the approved parser plugins found
+     * in the {@code plugins} folder next to the database are loaded too.
+     */
+    public ArqueoComposition(Path databaseFile, PdfPasswordProvider passwords, boolean externalPlugins) {
         SqliteDatabase database = SqliteDatabase.open(databaseFile);
         DocumentCommandAdapter documentCommands = new DocumentCommandAdapter(database);
         DocumentQueryAdapter documentQueries = new DocumentQueryAdapter(database);
@@ -197,11 +220,24 @@ public final class ArqueoComposition {
         seedDefaultClassification.seedDefaultClassification();
         this.detectInternalTransfers =
                 new DetectInternalTransfersUseCase(transferCommands, transferQueries, ClockPort.system());
+        this.pluginDirectory = externalPlugins
+                ? Optional.of(databaseFile.toAbsolutePath().getParent().resolve("plugins")) : Optional.empty();
+        PluginHostAdapter pluginHost = new PluginHostAdapter(pluginDirectory);
+        List<StatementParser> builtInParsers = builtInParsers();
+        // Each kind of contribution has its own handler; the parser one only feeds the parser registry.
+        PluginLoadResult loadedPlugins = pluginHost.load(Map.of(PluginApiConstants.KIND_PARSER,
+                builtInParsers.stream().map(StatementParser::id).collect(java.util.stream.Collectors.toSet())));
+        List<StatementParser> allParsers = new java.util.ArrayList<>(builtInParsers);
+        loadedPlugins.contributions().stream().filter(ParserContribution.class::isInstance)
+                .map(contribution -> ((ParserContribution) contribution).parser()).forEach(allParsers::add);
+        this.listPlugins = new ListPluginsUseCase(pluginHost);
+        this.setPluginApproval = new SetPluginApprovalUseCase(pluginHost,
+                new PluginApprovalCommandAdapter(pluginDirectory));
         this.importStatements = new ImportStatementsUseCase(
                 new PdfFileSourceAdapter(),
                 new PdfBoxTextExtractor(),
                 passwords,
-                parserRegistry(),
+                new StatementParserRegistry(allParsers),
                 documentCommands,
                 ClockPort.system(),
                 detectInternalTransfers,
@@ -269,11 +305,15 @@ public final class ArqueoComposition {
         log.log(System.Logger.Level.INFO, "Wiring done");
     }
 
-    /** The statement strategies are listed here and nowhere else (ADR 0012). */
+    /** The parsers that come with the application. */
     public static StatementParserRegistry parserRegistry() {
-        return new StatementParserRegistry(List.of(new BancolombiaSavingsParser(), new NuAccountParser(), NuAccountParser.legacy(),
+        return new StatementParserRegistry(builtInParsers());
+    }
+
+    private static List<StatementParser> builtInParsers() {
+        return List.of(new BancolombiaSavingsParser(), new NuAccountParser(), NuAccountParser.legacy(),
                 new NuCardParser(), new BancolombiaCardParser(), new BancolombiaLegacyCardParser(), new BancolombiaFundParser(),
-                new AcciValUnifiedParser()));
+                new AcciValUnifiedParser());
     }
 
     public ImportStatementsServicePort importStatements() {
@@ -366,6 +406,19 @@ public final class ArqueoComposition {
 
     public LoadSuggestedTaxBracketsServicePort loadSuggestedBrackets() {
         return loadSuggestedBrackets;
+    }
+
+    /** The folder external parser plugins are read from; empty when external plugins are off. */
+    public Optional<Path> pluginDirectory() {
+        return pluginDirectory;
+    }
+
+    public ListPluginsServicePort listPlugins() {
+        return listPlugins;
+    }
+
+    public SetPluginApprovalServicePort setPluginApproval() {
+        return setPluginApproval;
     }
 
     /** The folder with the per-year tax parameter files, for the user to edit what the window cannot. */

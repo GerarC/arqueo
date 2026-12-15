@@ -6,6 +6,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.presenter
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.presenter.GetBalanceHistoryPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.presenter.GetBehaviourReportPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.presenter.ClassificationPresenters;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.presenter.PluginPresenters;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.ArqueoComposition;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.presenter.GetAccountDocumentsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.presenter.ListAvailableCurrenciesPresenter;
@@ -61,6 +62,7 @@ record Presenters(
         GetMovementDetailPresenter movementDetail,
         ExportMovementsPresenter exportMovements,
         ClassificationPresenters classification,
+        PluginPresenters plugins,
         TaxPresenter tax) {
 
     static Presenters create(ArqueoComposition composition, Executor background, Executor ui) {
@@ -95,6 +97,7 @@ record Presenters(
                 new ExportMovementsPresenter(composition.listAllMovements(), composition.exportTable(), background,
                         ui),
                 ClassificationPresenters.create(composition, background, ui),
+                PluginPresenters.create(composition, background, ui),
                 new TaxPresenter(composition.taxReport(), composition.setTaxParameter(),
                         composition.setTaxBrackets(), composition.loadSuggestedBrackets(), composition.setTrm(), composition.importIncomeCertificate(), composition.addTaxEntry(),
                         composition.updateTaxEntry(), composition.removeTaxEntry(), composition.exportTable(), composition.taxDirectory(), background,

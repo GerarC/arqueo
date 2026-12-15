@@ -1,0 +1,171 @@
+package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter;
+
+import io.github.gerarc.arqueo.domain.plugin.model.PluginInfo;
+import io.github.gerarc.arqueo.domain.plugin.model.PluginPermission;
+import io.github.gerarc.arqueo.domain.plugin.model.PluginStatus;
+import io.github.gerarc.arqueo.pluginapi.contribution.ParserContribution;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PluginLoadResult;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.support.PluginJars;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.ApprovalFile;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.FileHashes;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Supplier;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** The plugin folder adapter against small synthetic plugin JARs built on the fly. */
+class PluginHostAdapterTest {
+
+    private static final Map<String, Set<String>> NOTHING_RESERVED = Map.of();
+
+    private Path folder;
+
+    @BeforeEach
+    void createFolder() throws IOException {
+        folder = Files.createTempDirectory("arqueo-plugin-host-test");
+    }
+
+    /** Best effort: on Windows a JAR that a class loader still holds open cannot be deleted. */
+    @AfterEach
+    void removeFolder() throws IOException {
+        try (var files = Files.walk(folder)) {
+            files.sorted(java.util.Comparator.reverseOrder()).forEach(file -> file.toFile().delete());
+        }
+    }
+
+    private static Map<String, String> manifest(String api, String permissions) {
+        return Map.of("Arqueo-Plugin-Api", api, "Arqueo-Plugin-Class", "synthetic.Entry",
+                "Arqueo-Plugin-Name", "Synthetic", "Arqueo-Plugin-Version", "1.0",
+                "Arqueo-Plugin-Permissions", permissions);
+    }
+
+    private Path jar(String name, String parserId, String extra, Map<String, String> manifest) {
+        return PluginJars.build(folder, name, PluginJars.entrySource(parserId, extra), manifest);
+    }
+
+    private void approve(Path jar) throws IOException {
+        new ApprovalFile(folder).approve(FileHashes.sha256(jar), jar.getFileName().toString());
+    }
+
+    private PluginLoadResult load(PluginHostAdapter host) {
+        return host.load(NOTHING_RESERVED);
+    }
+
+    @Test
+    void anApprovedPluginContributesItsParser() throws IOException {
+        Path plugin = jar("good.jar", "synthetic-format", "", manifest("1", ""));
+        approve(plugin);
+
+        PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
+
+        assertThat(result.contributions()).hasSize(1);
+        assertThat(((ParserContribution) result.contributions().getFirst()).parser().id()).isEqualTo("synthetic-format");
+        assertThat(result.plugins()).singleElement().satisfies(info -> {
+            assertThat(info.status()).isEqualTo(PluginStatus.LOADED);
+            assertThat(info.name()).isEqualTo("Synthetic");
+            assertThat(info.contributions()).containsExactly("parser:synthetic-format");
+        });
+    }
+
+    @Test
+    void aPluginThatIsNotApprovedRunsNothingAndWaitsForApproval() {
+        jar("waiting.jar", "synthetic-format", "if (true) throw new IllegalStateException(\"must not run\");",
+                manifest("1", "READ_MOVEMENTS"));
+
+        PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
+
+        assertThat(result.contributions()).isEmpty();
+        assertThat(result.plugins()).singleElement().satisfies(info -> {
+            assertThat(info.status()).isEqualTo(PluginStatus.PENDING_APPROVAL);
+            assertThat(info.permissions()).containsExactly(PluginPermission.READ_MOVEMENTS);
+        });
+    }
+
+    @Test
+    void approvalIsBoundToTheBytesSoAChangedJarIsPendingAgain() throws IOException {
+        Path plugin = jar("changing.jar", "synthetic-format", "", manifest("1", ""));
+        approve(plugin);
+        Files.delete(plugin);
+        jar("changing.jar", "synthetic-format", "int changed = 1;", manifest("1", ""));
+
+        PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
+
+        assertThat(result.contributions()).isEmpty();
+        assertThat(result.plugins()).singleElement().extracting(PluginInfo::status)
+                .isEqualTo(PluginStatus.PENDING_APPROVAL);
+    }
+
+    @Test
+    void aPluginBuiltForAnotherContractVersionIsIncompatible() throws IOException {
+        approve(jar("old.jar", "synthetic-format", "", manifest("99", "")));
+
+        PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
+
+        assertThat(result.contributions()).isEmpty();
+        assertThat(result.plugins()).singleElement().extracting(PluginInfo::status)
+                .isEqualTo(PluginStatus.INCOMPATIBLE_API);
+    }
+
+    @Test
+    void anIdAlreadyUsedByTheApplicationRejectsTheWholePlugin() throws IOException {
+        approve(jar("clash.jar", "built-in-format", "", manifest("1", "")));
+
+        PluginLoadResult result = new PluginHostAdapter(Optional.of(folder))
+                .load(Map.of("parser", Set.of("built-in-format")));
+
+        assertThat(result.contributions()).isEmpty();
+        assertThat(result.plugins()).singleElement().extracting(PluginInfo::status).isEqualTo(PluginStatus.CONFLICT);
+    }
+
+    @Test
+    void aPluginThatFailsWhileRegisteringIsIsolatedFromTheOthers() throws IOException {
+        approve(jar("a-broken.jar", "broken-format", "if (true) throw new IllegalStateException(\"boom\");", manifest("1", "")));
+        approve(jar("b-good.jar", "good-format", "", manifest("1", "")));
+
+        PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
+
+        assertThat(result.plugins()).extracting(PluginInfo::status)
+                .containsExactly(PluginStatus.FAILED, PluginStatus.LOADED);
+        assertThat(result.contributions()).hasSize(1);
+    }
+
+    @Test
+    void aPortIsOnlyHandedToAPluginThatDeclaredItsPermission() throws IOException {
+        String ask = "String value = ((java.util.function.Supplier<String>) context.port(java.util.function.Supplier.class)).get();";
+        approve(jar("a-denied.jar", "denied-format", ask, manifest("1", "")));
+        approve(jar("b-allowed.jar", "allowed-format", ask, manifest("1", "READ_MOVEMENTS")));
+        PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
+        Supplier<String> port = () -> "data";
+        host.offer(Supplier.class, PluginPermission.READ_MOVEMENTS, port);
+
+        PluginLoadResult result = load(host);
+
+        assertThat(result.plugins()).extracting(PluginInfo::status)
+                .containsExactly(PluginStatus.FAILED, PluginStatus.LOADED);
+    }
+
+    @Test
+    void aGarbledApprovalFileApprovesNothing() throws IOException {
+        Files.writeString(folder.resolve("approved-plugins.txt"), "not a hash\n\u0000\u0001 garbage\n");
+
+        assertThat(new ApprovalFile(folder).read()).isEmpty();
+    }
+
+    @Test
+    void withoutAFolderThereAreNoPlugins() {
+        PluginHostAdapter host = new PluginHostAdapter(Optional.empty());
+
+        assertThat(load(host).plugins()).isEmpty();
+        assertThat(host.plugins()).isEqualTo(List.of());
+    }
+}

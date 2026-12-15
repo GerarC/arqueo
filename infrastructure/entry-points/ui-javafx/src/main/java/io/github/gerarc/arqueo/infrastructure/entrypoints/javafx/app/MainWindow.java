@@ -60,6 +60,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.mode
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.NavNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.RangeKind;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.YearNode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.controller.PluginsController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.SelectionState;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavigationVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.controller.YearOverviewController;
@@ -145,6 +146,7 @@ final class MainWindow {
     private final FilterPanelController filterPanel;
     private final MovementFiltersController movementFilters;
     private final SettingsController settingsView;
+    private final PluginsController pluginsView;
     private final PanelLayout panels = new PanelLayout();
     private final ViewSwitcher switcher;
     private final ViewScope scope;
@@ -248,8 +250,9 @@ final class MainWindow {
 
         importBar = new ImportBarController(messages, presenters.importing(), this::ownerWindow);
         privacy = new PrivacyController(messages);
+        pluginsView = new PluginsController(messages, presenters.plugins(), this::ownerWindow);
         settingsView = new SettingsController(messages, labels, current, onLanguageChosen, privacy.enabledProperty(),
-                classificationWindow::open);
+                classificationWindow::open, pluginsView.root());
         movementFilters = new MovementFiltersController(messages, labels, filter);
         filterPanel = new FilterPanelController(messages, filter, () -> panels.right(false),
                 this::clearAllFilters, movementFilters.root());

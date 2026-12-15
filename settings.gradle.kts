@@ -16,11 +16,13 @@ include(
     "application",
     "infrastructure:driven-adapters:pdf-pdfbox",
     "infrastructure:driven-adapters:statement-parsers",
+    "infrastructure:driven-adapters:plugin-host",
     "infrastructure:driven-adapters:persistence-sqlite",
     "infrastructure:driven-adapters:secrets",
     "infrastructure:driven-adapters:tax-parameters",
     "infrastructure:driven-adapters:export",
     "infrastructure:entry-points:ui-javafx",
     "libs:ui-kit",
+    "libs:plugin-api",
     "tools:fixtures",
 )

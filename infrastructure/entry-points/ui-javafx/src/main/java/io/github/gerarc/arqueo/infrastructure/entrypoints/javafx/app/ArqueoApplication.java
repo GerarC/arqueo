@@ -78,7 +78,7 @@ public final class ArqueoApplication extends Application {
             // The chain remembers passwords that worked during this session (ADR 0011) and asks in a dialog.
             PdfPasswordProvider passwords = ChainedPdfPasswordProvider.fromEnvironment(
                     new FxPasswordPrompter(() -> stage, () -> new Messages(language)));
-            composition = new ArqueoComposition(database, passwords);
+            composition = new ArqueoComposition(database, passwords, !options.demo());
             presenters = Presenters.create(composition, executors.background(), executors.ui());
 
             screenshot = ScreenshotRequest.fromEnvironment();

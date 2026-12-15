@@ -8,6 +8,7 @@ import io.github.gerarc.arqueo.uikit.component.molecule.Card;
 import io.github.gerarc.arqueo.uikit.theme.ThemeManager;
 import io.github.gerarc.arqueo.uikit.theme.ThemeVariant;
 import javafx.beans.property.BooleanProperty;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
@@ -32,7 +33,7 @@ public final class SettingsController {
      */
     public SettingsController(Messages messages, EnumLabels labels, SupportedLanguage current,
             Consumer<SupportedLanguage> onLanguageChosen, BooleanProperty privacyEnabled,
-            Runnable openClassification) {
+            Runnable openClassification, Node plugins) {
         ComboBox<ThemeVariant> theme = new ComboBox<>();
         theme.getItems().setAll(ThemeVariant.values());
         theme.setConverter(new StringConverter<>() {
@@ -92,6 +93,7 @@ public final class SettingsController {
                 new Card(messages.get("settings.privacy.title"), new VBox(8, privacy, privacyNote)),
                 new Card(messages.get("settings.classification.title"),
                         new VBox(8, classification, classificationNote)),
+                new Card(messages.get("settings.plugins.title"), plugins),
                 new Card(messages.get("settings.shortcuts.title"), shortcuts));
         column.getStyleClass().add("arqueo-summary-content");
         root = new ScrollPane(column);

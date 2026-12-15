@@ -13,6 +13,8 @@ dependencies {
     implementation(project(":infrastructure:driven-adapters:secrets"))
     implementation(project(":infrastructure:driven-adapters:tax-parameters"))
     implementation(project(":infrastructure:driven-adapters:statement-parsers"))
+    implementation(project(":infrastructure:driven-adapters:plugin-host"))
+    implementation(project(":libs:plugin-api"))
     implementation(project(":libs:ui-kit"))
     // Logging backend (ADR 0028): the code logs through System.Logger; this is the only module that knows logback.
     implementation(libs.logback.classic)
