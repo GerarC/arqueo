@@ -20,28 +20,30 @@ Arqueo creates it and calls `register` exactly once.
 ```java
 public interface PluginContext {
     void contribute(Contribution contribution);
+
     Set<PluginPermission> granted();
+
     <T> T port(Class<T> type);
 }
 ```
 
-| Method | Meaning |
-|---|---|
-| `contribute` | Adds something to the application. Valid only while `register` runs. |
-| `granted` | The permissions you declared and the user approved. |
-| `port` | A read-only port of the application. Throws `PluginPermissionException` when the port is not offered or its permission was not declared. |
+| Method       | Meaning                                                                                                                                  |
+|--------------|------------------------------------------------------------------------------------------------------------------------------------------|
+| `contribute` | Adds something to the application. Valid only while `register` runs.                                                                     |
+| `granted`    | The permissions you declared and the user approved.                                                                                      |
+| `port`       | A read-only port of the application. Throws `PluginPermissionException` when the port is not offered or its permission was not declared. |
 
 ### Ports
 
 A port is handed out only for a permission you declared. They are the read ports of the application, the same ones
 its own screens use:
 
-| Permission | Port (`io.github.gerarc.arqueo.domain...`) | What it gives |
-|---|---|---|
-| `READ_MOVEMENTS` | `movement.api.QueryMovementsServicePort` | Query transactions with filters. |
-| `READ_ACCOUNTS` | `coverage.api.ListYearsServicePort` | The years with data. |
-| `READ_ACCOUNTS` | `coverage.api.GetYearOverviewServicePort` | The accounts, statements and gaps of one year. |
-| `READ_REPORTS` | `analytics.api.GetSummaryReportServicePort` | The summary report for a range. |
+| Permission       | Port (`io.github.gerarc.arqueo.domain...`)  | What it gives                                  |
+|------------------|---------------------------------------------|------------------------------------------------|
+| `READ_MOVEMENTS` | `movement.api.QueryMovementsServicePort`    | Query transactions with filters.               |
+| `READ_ACCOUNTS`  | `coverage.api.ListYearsServicePort`         | The years with data.                           |
+| `READ_ACCOUNTS`  | `coverage.api.GetYearOverviewServicePort`   | The accounts, statements and gaps of one year. |
+| `READ_REPORTS`   | `analytics.api.GetSummaryReportServicePort` | The summary report for a range.                |
 
 Ask for ports **while `register` runs** and keep the reference; calls may take a moment, so make them off the UI
 thread in a view (see [Views](views.md)). More ports will be added over time, always read-only and always behind a
@@ -52,8 +54,12 @@ permission.
 ```java
 public interface Contribution {
     String kind();                  // "parser", "theme", "action", ...
+
     String id();                    // unique among contributions of the same kind
-    default Set<Platform> platforms() { return Set.of(Platform.DESKTOP, Platform.WEB); }
+
+    default Set<Platform> platforms() {
+        return Set.of(Platform.DESKTOP, Platform.WEB);
+    }
 }
 ```
 
@@ -62,22 +68,22 @@ The application handles the kinds it knows. The desktop skips a contribution who
 
 ## Contributions
 
-| Type | Kind | Platforms | Page |
-|---|---|---|---|
-| `ParserContribution(StatementParser parser)` | `parser` | desktop, web | [Parsers](parsers.md) |
-| `ThemeContribution(String id, String label, boolean dark, Map<String,String> colours, Optional<String> desktopCss)` | `theme` | desktop, web | [Themes](themes.md) |
-| `ActionContribution(String id, String title, Optional<Shortcut> defaultShortcut, Runnable handler)` | `action` | desktop | [Actions](actions-and-shortcuts.md) |
-| `ViewContribution(String id, String title, Supplier<Node> factory)` (module `plugin-api-ui`) | `view` | desktop | [Views](views.md) |
+| Type                                                                                                                | Kind     | Platforms    | Page                                |
+|---------------------------------------------------------------------------------------------------------------------|----------|--------------|-------------------------------------|
+| `ParserContribution(StatementParser parser)`                                                                        | `parser` | desktop, web | [Parsers](parsers.md)               |
+| `ThemeContribution(String id, String label, boolean dark, Map<String,String> colours, Optional<String> desktopCss)` | `theme`  | desktop, web | [Themes](themes.md)                 |
+| `ActionContribution(String id, String title, Optional<Shortcut> defaultShortcut, Runnable handler)`                 | `action` | desktop      | [Actions](actions-and-shortcuts.md) |
+| `ViewContribution(String id, String title, Supplier<Node> factory)` (module `plugin-api-ui`)                        | `view`   | desktop      | [Views](views.md)                   |
 
 ## `PluginPermission`
 
 A declaration of what the plugin needs. It is what the user reads before approving.
 
-| Permission | Meaning |
-|---|---|
-| `READ_MOVEMENTS` | Read transactions. |
-| `READ_ACCOUNTS` | Read accounts and their overview. |
-| `READ_REPORTS` | Read computed reports (summary, behaviour, profile). |
+| Permission       | Meaning                                              |
+|------------------|------------------------------------------------------|
+| `READ_MOVEMENTS` | Read transactions.                                   |
+| `READ_ACCOUNTS`  | Read accounts and their overview.                    |
+| `READ_REPORTS`   | Read computed reports (summary, behaviour, profile). |
 
 ## `Platform`
 
@@ -89,14 +95,14 @@ See [Getting started](getting-started.md#2-the-project). The constants are in `P
 
 ## Errors and statuses
 
-| You did | Result |
-|---|---|
-| Built for another contract version | Incompatible |
-| Declared an unknown permission | Incompatible (it cannot be approved) |
-| Entry class not found, or `register` threw | Failed |
-| Contributed nothing | Failed |
-| Used an id already taken for that kind | Conflict (nothing of the plugin is applied) |
-| Passed an invalid argument to a contribution (a malformed colour, for example) | Failed |
+| You did                                                                        | Result                                      |
+|--------------------------------------------------------------------------------|---------------------------------------------|
+| Built for another contract version                                             | Incompatible                                |
+| Declared an unknown permission                                                 | Incompatible (it cannot be approved)        |
+| Entry class not found, or `register` threw                                     | Failed                                      |
+| Contributed nothing                                                            | Failed                                      |
+| Used an id already taken for that kind                                         | Conflict (nothing of the plugin is applied) |
+| Passed an invalid argument to a contribution (a malformed colour, for example) | Failed                                      |
 
 `Error`s such as a linkage error while loading your classes are caught too: a plugin cannot take Arqueo down.
 

@@ -48,13 +48,13 @@ tasks.jar {
 
 The manifest attributes:
 
-| Attribute | Required | Meaning |
-|---|---|---|
-| `Arqueo-Plugin-Api` | yes | Version of the plugin contract you built against. Today `1`. A different value makes the plugin *Incompatible*. |
-| `Arqueo-Plugin-Class` | yes | Fully qualified name of your entry class. |
-| `Arqueo-Plugin-Name` | no | Display name (the file name is used when missing). |
-| `Arqueo-Plugin-Version` | no | Your version, shown in Settings. |
-| `Arqueo-Plugin-Permissions` | no | Comma-separated permissions: `READ_MOVEMENTS`, `READ_ACCOUNTS`, `READ_REPORTS`. An unknown name makes the plugin *Incompatible*. |
+| Attribute                   | Required | Meaning                                                                                                                          |
+|-----------------------------|----------|----------------------------------------------------------------------------------------------------------------------------------|
+| `Arqueo-Plugin-Api`         | yes      | Version of the plugin contract you built against. Today `1`. A different value makes the plugin *Incompatible*.                  |
+| `Arqueo-Plugin-Class`       | yes      | Fully qualified name of your entry class.                                                                                        |
+| `Arqueo-Plugin-Name`        | no       | Display name (the file name is used when missing).                                                                               |
+| `Arqueo-Plugin-Version`     | no       | Your version, shown in Settings.                                                                                                 |
+| `Arqueo-Plugin-Permissions` | no       | Comma-separated permissions: `READ_MOVEMENTS`, `READ_ACCOUNTS`, `READ_REPORTS`. An unknown name makes the plugin *Incompatible*. |
 
 ## 3. The entry class
 

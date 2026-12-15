@@ -41,12 +41,12 @@ flowchart LR
 
 ## The layers
 
-| Layer | Contains | May depend on |
-|---|---|---|
-| `domain` | The canonical model, the input ports (`api`), the output ports (`spi`), domain exceptions, pure helpers. No framework. | nothing |
-| `application` | One use case per operation, implementing an `api` port using only `spi` ports. The tax and profile calculations live here. | `domain` |
-| `infrastructure/driven-adapters/*` | Implementations of `spi` ports: PDF extraction, parsers, SQLite, secrets, export, tax-parameter templates, the plugin host. | `domain` |
-| `infrastructure/entry-points/*` | Things that drive the use cases through `api` ports. Today: the JavaFX desktop UI. | `domain`, `application` |
+| Layer                              | Contains                                                                                                                    | May depend on           |
+|------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|-------------------------|
+| `domain`                           | The canonical model, the input ports (`api`), the output ports (`spi`), domain exceptions, pure helpers. No framework.      | nothing                 |
+| `application`                      | One use case per operation, implementing an `api` port using only `spi` ports. The tax and profile calculations live here.  | `domain`                |
+| `infrastructure/driven-adapters/*` | Implementations of `spi` ports: PDF extraction, parsers, SQLite, secrets, export, tax-parameter templates, the plugin host. | `domain`                |
+| `infrastructure/entry-points/*`    | Things that drive the use cases through `api` ports. Today: the JavaFX desktop UI.                                          | `domain`, `application` |
 
 Adapters never depend on each other. The only place where everything meets is the composition root in
 `ui-javafx`, which wires the objects by hand with constructor injection.
@@ -132,18 +132,18 @@ language, and each parser defines its own locale: there is no global locale.
 
 ## Module map
 
-| Module | Role |
-|---|---|
-| `domain` | Model, ports, exceptions. |
-| `application` | Use cases. |
-| `infrastructure/driven-adapters/pdf-pdfbox` | PDF text extraction with coordinates. |
-| `infrastructure/driven-adapters/statement-parsers` | One parser per statement format; the Form 220 parser. |
-| `infrastructure/driven-adapters/persistence-sqlite` | Repositories and versioned migrations on SQLite. |
-| `infrastructure/driven-adapters/plugin-host` | Loads and isolates approved plugin JARs. |
-| `infrastructure/driven-adapters/secrets` | Secret storage. |
-| `infrastructure/driven-adapters/tax-parameters` | Per-year tax parameter templates. |
-| `infrastructure/driven-adapters/export` | CSV / XLSX export. |
-| `infrastructure/entry-points/ui-javafx` | The desktop UI and the composition root. |
-| `libs/ui-kit` | Shared JavaFX look and feel, charts, themes. |
-| `libs/plugin-api` | The contract between the application and its plugins. |
-| `tools/fixtures` | Test tooling for anonymised fixtures (not shipped). |
+| Module                                              | Role                                                  |
+|-----------------------------------------------------|-------------------------------------------------------|
+| `domain`                                            | Model, ports, exceptions.                             |
+| `application`                                       | Use cases.                                            |
+| `infrastructure/driven-adapters/pdf-pdfbox`         | PDF text extraction with coordinates.                 |
+| `infrastructure/driven-adapters/statement-parsers`  | One parser per statement format; the Form 220 parser. |
+| `infrastructure/driven-adapters/persistence-sqlite` | Repositories and versioned migrations on SQLite.      |
+| `infrastructure/driven-adapters/plugin-host`        | Loads and isolates approved plugin JARs.              |
+| `infrastructure/driven-adapters/secrets`            | Secret storage.                                       |
+| `infrastructure/driven-adapters/tax-parameters`     | Per-year tax parameter templates.                     |
+| `infrastructure/driven-adapters/export`             | CSV / XLSX export.                                    |
+| `infrastructure/entry-points/ui-javafx`             | The desktop UI and the composition root.              |
+| `libs/ui-kit`                                       | Shared JavaFX look and feel, charts, themes.          |
+| `libs/plugin-api`                                   | The contract between the application and its plugins. |
+| `tools/fixtures`                                    | Test tooling for anonymised fixtures (not shipped).   |

@@ -5,12 +5,12 @@ approve it in Settings, restart, and it is part of the application.
 
 ## What a plugin can add
 
-| Kind | What it does | Platforms | Guide |
-|---|---|---|---|
-| Statement parser | Teaches Arqueo to read a bank or format it does not know. | desktop, web | [Parsers](parsers.md) |
-| Colour theme | A palette of named colours, plus optional CSS to restyle any component. | palette: desktop, web; CSS: desktop | [Themes](themes.md) |
-| Action | A command with an optional keyboard shortcut the user can rebind. | desktop | [Actions](actions-and-shortcuts.md) |
-| View | A screen in the main area, listed in the views menu, that can read data through the granted ports. | desktop | [Views](views.md) |
+| Kind             | What it does                                                                                       | Platforms                           | Guide                               |
+|------------------|----------------------------------------------------------------------------------------------------|-------------------------------------|-------------------------------------|
+| Statement parser | Teaches Arqueo to read a bank or format it does not know.                                          | desktop, web                        | [Parsers](parsers.md)               |
+| Colour theme     | A palette of named colours, plus optional CSS to restyle any component.                            | palette: desktop, web; CSS: desktop | [Themes](themes.md)                 |
+| Action           | A command with an optional keyboard shortcut the user can rebind.                                  | desktop                             | [Actions](actions-and-shortcuts.md) |
+| View             | A screen in the main area, listed in the views menu, that can read data through the granted ports. | desktop                             | [Views](views.md)                   |
 
 More kinds arrive the same way: a new contribution type, handled by the system that owns it.
 One plugin can contribute several things at once, of any kind.
@@ -45,10 +45,10 @@ Changes (a new JAR, an approval, a revocation) apply the next time Arqueo starts
 
 A folder called `plugins` next to the database:
 
-| System | Folder |
-|---|---|
-| Windows | `%LOCALAPPDATA%\Arqueo\plugins` |
-| Linux | `$XDG_DATA_HOME/arqueo/plugins` (usually `~/.local/share/arqueo/plugins`) |
+| System  | Folder                                                                    |
+|---------|---------------------------------------------------------------------------|
+| Windows | `%LOCALAPPDATA%\Arqueo\plugins`                                           |
+| Linux   | `$XDG_DATA_HOME/arqueo/plugins` (usually `~/.local/share/arqueo/plugins`) |
 
 *Settings → Plugins* shows the exact path. The file `approved-plugins.txt` next to the JARs records your
 approvals (a hash and the file name per line); it is local to the machine and is never shared.
@@ -66,13 +66,13 @@ The demo mode never loads external plugins.
 
 ## Statuses
 
-| Status | Meaning |
-|---|---|
-| Loaded | Approved and registered. |
-| Pending approval | Found, but you have not approved this exact file. Nothing ran. |
-| Incompatible | Built for another version of the plugin contract, or asks for a permission this version does not know. It cannot be approved. |
-| Conflict | Something it adds uses an id that is already taken (by Arqueo or by another plugin). |
-| Failed | The manifest is unreadable, the entry class is missing, `register` threw an exception, or it added nothing. |
+| Status           | Meaning                                                                                                                       |
+|------------------|-------------------------------------------------------------------------------------------------------------------------------|
+| Loaded           | Approved and registered.                                                                                                      |
+| Pending approval | Found, but you have not approved this exact file. Nothing ran.                                                                |
+| Incompatible     | Built for another version of the plugin contract, or asks for a permission this version does not know. It cannot be approved. |
+| Conflict         | Something it adds uses an id that is already taken (by Arqueo or by another plugin).                                          |
+| Failed           | The manifest is unreadable, the entry class is missing, `register` threw an exception, or it added nothing.                   |
 
 ## Continue with
 

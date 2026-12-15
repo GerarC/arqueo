@@ -26,13 +26,13 @@ were granted (see [API reference](api-reference.md#plugincontext)). To open a sc
 A shortcut is the same text on every frontend: modifiers in the order `ctrl`, `alt`, `shift`, `meta`, then a key
 named as the browser's `KeyboardEvent.code` names it:
 
-| Text | Meaning |
-|---|---|
+| Text              | Meaning          |
+|-------------------|------------------|
 | `ctrl+shift+KeyK` | Ctrl + Shift + K |
-| `ctrl+Digit1` | Ctrl + 1 |
-| `ctrl+Comma` | Ctrl + , |
-| `alt+ArrowUp` | Alt + Up arrow |
-| `F5` | F5 |
+| `ctrl+Digit1`     | Ctrl + 1         |
+| `ctrl+Comma`      | Ctrl + ,         |
+| `alt+ArrowUp`     | Alt + Up arrow   |
+| `F5`              | F5               |
 
 `Shortcut.parse` reads modifiers in any order and case and returns the canonical form; it throws
 `InvalidKeybindingException` for a malformed text. `ctrl` is the primary modifier: a frontend may show it as Cmd.

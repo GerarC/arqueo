@@ -25,13 +25,13 @@ came from.
 
 ## What it does
 
-| | |
-|---|---|
-| **A validated history** | Every transaction and balance across time, each one traceable to the file (hash), page and line it came from. Every statement is reconciled: it adds up, it does not, or it cannot be verified. A coverage report shows which periods you have and which are missing. |
-| **An income-tax working report** | For natural persons in Colombia (DIAN), per taxable year, ready for you or your accountant. It is *not* tax advice and *not* an official form. Tax rules live in per-year configuration files, never in code. |
-| **A financial profile** | Income, spending by category, savings rate, net worth over time, liquidity, debt and financial costs. Computed deterministically and explained. No AI involved. |
-| **Budgets and planning** | Monthly caps per category, period comparisons and a flow diagram of where the money goes. |
-| **Yours to extend** | Plugins add statement parsers, colour themes, screens and keyboard-shortcut actions, and every shortcut is rebindable. Nothing external runs until you approve that exact file. |
+|                                  |                                                                                                                                                                                                                                                                       |
+|----------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **A validated history**          | Every transaction and balance across time, each one traceable to the file (hash), page and line it came from. Every statement is reconciled: it adds up, it does not, or it cannot be verified. A coverage report shows which periods you have and which are missing. |
+| **An income-tax working report** | For natural persons in Colombia (DIAN), per taxable year, ready for you or your accountant. It is *not* tax advice and *not* an official form. Tax rules live in per-year configuration files, never in code.                                                         |
+| **A financial profile**          | Income, spending by category, savings rate, net worth over time, liquidity, debt and financial costs. Computed deterministically and explained. No AI involved.                                                                                                       |
+| **Budgets and planning**         | Monthly caps per category, period comparisons and a flow diagram of where the money goes.                                                                                                                                                                             |
+| **Yours to extend**              | Plugins add statement parsers, colour themes, screens and keyboard-shortcut actions, and every shortcut is rebindable. Nothing external runs until you approve that exact file.                                                                                       |
 
 > **Status:** active development, not released yet. The desktop app already imports and reconciles
 > statements from Bancolombia (savings, cards and funds), Nu (account and card) and Acciones y Valores;
@@ -51,15 +51,15 @@ Read the full [philosophy](documentation/philosophy.md).
 
 All of it lives in [`documentation/`](documentation/README.md) and is also published to the repository wiki.
 
-| | |
-|---|---|
-| [Philosophy](documentation/philosophy.md) | What Arqueo is for and the principles behind every decision. |
-| [Architecture](documentation/architecture.md) | The hexagonal layout, the modules and how data flows. |
-| [Plugins](documentation/plugins/README.md) | What a plugin can add and how it is loaded. |
-| [Getting started with plugins](documentation/plugins/getting-started.md) | Build, install and approve your first plugin. |
-| [Plugin API reference](documentation/plugins/api-reference.md) | Every type of the plugin contract. |
-| [Parsers](documentation/plugins/parsers.md), [Themes](documentation/plugins/themes.md), [Actions](documentation/plugins/actions-and-shortcuts.md), [Views](documentation/plugins/views.md) | One guide per kind of contribution. |
-| [Security and approval](documentation/plugins/security.md) | What the approval protects, and what it cannot. |
+|                                                                                                                                                                                            |                                                              |
+|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------|
+| [Philosophy](documentation/philosophy.md)                                                                                                                                                  | What Arqueo is for and the principles behind every decision. |
+| [Architecture](documentation/architecture.md)                                                                                                                                              | The hexagonal layout, the modules and how data flows.        |
+| [Plugins](documentation/plugins/README.md)                                                                                                                                                 | What a plugin can add and how it is loaded.                  |
+| [Getting started with plugins](documentation/plugins/getting-started.md)                                                                                                                   | Build, install and approve your first plugin.                |
+| [Plugin API reference](documentation/plugins/api-reference.md)                                                                                                                             | Every type of the plugin contract.                           |
+| [Parsers](documentation/plugins/parsers.md), [Themes](documentation/plugins/themes.md), [Actions](documentation/plugins/actions-and-shortcuts.md), [Views](documentation/plugins/views.md) | One guide per kind of contribution.                          |
+| [Security and approval](documentation/plugins/security.md)                                                                                                                                 | What the approval protects, and what it cannot.              |
 
 ## Privacy
 
@@ -108,7 +108,8 @@ domain  <-  application  <-  infrastructure/*
 | `libs/plugin-api`                                   | The contract between the application and its plugins.                                                                                          |
 | `tools/fixtures`                                    | Test tooling: fixture anonymization and generation (not shipped).                                                                              |
 
-The module table is summarised from the [architecture guide](documentation/architecture.md), which has the diagrams and the
+The module table is summarised from the [architecture guide](documentation/architecture.md), which has the diagrams and
+the
 details.
 
 Adapters are split into driven adapters (implement the output ports of `domain`) and entry points (drive the use cases).

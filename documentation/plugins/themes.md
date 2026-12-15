@@ -10,11 +10,11 @@ A theme has two layers, and you choose how far to go:
 
 ```java
 context.contribute(new ThemeContribution(
-        "example.night",            // id: unique, yours
+                           "example.night",            // id: unique, yours
         "Night (example)",          // label shown in the theme list
-        true,                       // dark: light text on a dark background
-        colours,                    // the palette
-        Optional.of(css)));         // optional desktop CSS; the 4-argument constructor leaves it out
+                           true,                       // dark: light text on a dark background
+                   colours,                    // the palette
+                   Optional.of(css)));         // optional desktop CSS; the 4-argument constructor leaves it out
 ```
 
 The theme appears in *Settings → General → Colour theme* and in the command palette, next to the built-in
@@ -24,21 +24,21 @@ Rosé Pine themes, and the choice is remembered.
 
 Every colour is `#rrggbb`. All 13 required names must be present; unknown names are rejected.
 
-| Name | Used for |
-|---|---|
-| `background` | The window background. |
-| `surface` | Panels and cards. |
-| `overlay` | Menus and dialogs. |
-| `highlightLow` | Hover and inset areas. |
-| `highlightMed` | Borders and selection. |
-| `highlightHigh` | Strong borders. |
-| `muted` | The weakest text. |
-| `subtle` | Secondary text. |
-| `text` | The main text. |
-| `accent` | The accent colour (selection, primary actions). |
-| `success` | Positive values. |
-| `warning` | Caution. |
-| `danger` | Negative values and errors. |
+| Name                | Used for                                                                                                                   |
+|---------------------|----------------------------------------------------------------------------------------------------------------------------|
+| `background`        | The window background.                                                                                                     |
+| `surface`           | Panels and cards.                                                                                                          |
+| `overlay`           | Menus and dialogs.                                                                                                         |
+| `highlightLow`      | Hover and inset areas.                                                                                                     |
+| `highlightMed`      | Borders and selection.                                                                                                     |
+| `highlightHigh`     | Strong borders.                                                                                                            |
+| `muted`             | The weakest text.                                                                                                          |
+| `subtle`            | Secondary text.                                                                                                            |
+| `text`              | The main text.                                                                                                             |
+| `accent`            | The accent colour (selection, primary actions).                                                                            |
+| `success`           | Positive values.                                                                                                           |
+| `warning`           | Caution.                                                                                                                   |
+| `danger`            | Negative values and errors.                                                                                                |
 | `chart1` … `chart6` | Optional. Series colours of the charts, in order. Without them the chart uses `accent`, `success`, `warning` and `danger`. |
 
 From these Arqueo derives the scales (`-color-accent-0` … `-color-accent-9`), the semantic colours, the translucent

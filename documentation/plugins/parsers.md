@@ -15,7 +15,9 @@ The contribution id is the parser id. Ids of the built-in parsers are reserved.
 ```java
 public interface StatementParser {
     String id();                                        // stable, e.g. "mybank-savings"
+
     boolean supports(ExtractedDocument document);       // cheap, no side effects
+
     List<Statement> parse(ExtractedDocument document);  // reconciled statements, or an exception
 }
 ```
