@@ -1,5 +1,6 @@
-package io.github.gerarc.arqueo.pluginapi.domain.parser.spi;
+package io.github.gerarc.arqueo.pluginapi.domain.parser.model;
 
+import io.github.gerarc.arqueo.pluginapi.domain.parser.spi.StatementParser;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
 
 import java.util.Objects;

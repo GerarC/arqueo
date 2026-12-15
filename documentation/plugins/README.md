@@ -90,9 +90,9 @@ flowchart LR
     end
     subgraph contract["plugin-api (the contract)"]
         direction TB
-        SPI["spi: what you implement"]
+        SPI["spi: what you implement<br/>(interfaces only)"]
         API["api: what you call<br/>(read ports)"]
-        MOD["model: plain records"]
+        MOD["model: plain records<br/>(contributions too)"]
     end
     subgraph app["Arqueo"]
         direction TB
@@ -110,6 +110,10 @@ flowchart LR
     GW --> CORE
 ```
 
+- **`api` and `spi` hold interfaces only.** In `api` Arqueo implements and your plugin calls; in `spi` your plugin
+  implements and Arqueo calls (`ArqueoPlugin`, `StatementParser`). A plugin uses both because it sits on both sides.
+  Everything you hand over or get back is data and lives in `model`: every contribution (`ParserContribution`,
+  `ThemeContribution`, `ActionContribution`, `ViewContribution`) is a record there.
 - **Your plugin sees the contract and nothing else.** Arqueo loads it with a class loader that shows it the Java
   platform, JavaFX and `pluginapi`. The domain, the application and the adapters are invisible, so a plugin can't
   depend on them even by accident.

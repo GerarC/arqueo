@@ -8,7 +8,7 @@ import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.PluginPermission;
 import io.github.gerarc.arqueo.domain.plugin.model.PluginInfo;
 import io.github.gerarc.arqueo.domain.plugin.model.PluginStatus;
 import io.github.gerarc.arqueo.pluginapi.domain.account.api.ListAccountYearsServicePort;
-import io.github.gerarc.arqueo.pluginapi.domain.parser.spi.ParserContribution;
+import io.github.gerarc.arqueo.pluginapi.domain.parser.model.ParserContribution;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PluginLoadResult;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.support.PluginJars;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.ApprovalFile;

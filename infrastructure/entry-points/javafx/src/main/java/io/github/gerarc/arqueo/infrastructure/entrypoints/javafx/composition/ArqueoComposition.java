@@ -110,7 +110,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.util
 import io.github.gerarc.arqueo.pluginapi.domain.theme.model.ThemeContribution;
 import io.github.gerarc.arqueo.uikit.theme.ThemeManager;
 import io.github.gerarc.arqueo.uikit.theme.ThemeVariant;
-import io.github.gerarc.arqueo.pluginapi.domain.parser.spi.ParserContribution;
+import io.github.gerarc.arqueo.pluginapi.domain.parser.model.ParserContribution;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.BuiltInActions;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.parser.AcciValUnifiedParser;

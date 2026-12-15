@@ -4,6 +4,7 @@ import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.RequiresPermission;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
 import org.junit.jupiter.api.Test;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
@@ -42,9 +43,26 @@ class PluginApiArchitectureTest {
     }
 
     @Test
-    void dataTypesDoNotDependOnPortsOrOnWhatAPluginImplements() {
+    void apiAndSpiHoldInterfacesOnly() {
+        // Data, contributions included, goes in model.
+        classes().that().resideInAnyPackage("..api..", "..spi..")
+                .should().beInterfaces()
+                .check(CLASSES);
+    }
+
+    @Test
+    void dataTypesDoNotDependOnThePortsAPluginCalls() {
         noClasses().that().resideInAPackage("..model..")
-                .should().dependOnClassesThat().resideInAnyPackage("..api..", "..spi..")
+                .should().dependOnClassesThat().resideInAPackage("..api..")
+                .check(CLASSES);
+    }
+
+    @Test
+    void onlyAContributionCarriesWhatAPluginImplements() {
+        // A contribution hands an implementation over (a parser contribution holds the plugin's StatementParser);
+        // every other data type stays plain.
+        noClasses().that().resideInAPackage("..model..").and().doNotImplement(Contribution.class)
+                .should().dependOnClassesThat().resideInAPackage("..spi..")
                 .check(CLASSES);
     }
 }
