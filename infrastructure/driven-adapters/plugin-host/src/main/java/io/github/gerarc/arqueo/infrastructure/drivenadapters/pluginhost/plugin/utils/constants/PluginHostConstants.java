@@ -30,6 +30,13 @@ public final class PluginHostConstants {
     /** The manifest of a plugin, in its folder. */
     public static final String MANIFEST_FILE = "plugin.json";
 
+    /**
+     * The fields {@code plugin.json} may hold (see {@code documentation/plugins/plugin.schema.json}). Any other makes
+     * the plugin fail to load, so a misspelled field (a scope that is silently not granted) is never ignored.
+     */
+    public static final java.util.Set<String> MANIFEST_FIELDS = java.util.Set.of("id", "name", "version", "class", "api",
+            "permissions", "scopes", "isolation", "requires", "optional");
+
     /** What a plugin id looks like (also the name of its folder). */
     public static final String ID_PATTERN = "[a-z0-9][a-z0-9-]{1,48}[a-z0-9]";
 

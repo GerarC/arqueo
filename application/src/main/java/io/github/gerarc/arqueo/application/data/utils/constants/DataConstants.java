@@ -47,6 +47,18 @@ public final class DataConstants {
     /** Name of the classification rule entity. */
     public static final String ENTITY_RULE = "rule";
 
+    /** The longest a query may run before it is stopped with {@code data.timeout}. */
+    public static final java.time.Duration QUERY_TIMEOUT = java.time.Duration.ofSeconds(2);
+    /** How many rows are handled between two looks at the clock of a query. */
+    public static final int DEADLINE_CHECK_INTERVAL = 256;
+    /** Name of the monthly budget entity. */
+    public static final String ENTITY_BUDGET = "budget";
+    /** Name of the entity of documents that are stored but have no statement. */
+    public static final String ENTITY_DOCUMENT = "document";
+    /** Name of the dataset of income, expense and net per month and currency. */
+    public static final String ENTITY_SUMMARY = "summary";
+    /** Name of the dataset of the days of each account that documents cover, and the gaps. */
+    public static final String ENTITY_COVERAGE = "coverage";
     /** Name of the entity of a change log entry that groups a batch. */
     public static final String ENTITY_BATCH = "batch";
     /** The most changes one batch holds. */

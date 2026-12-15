@@ -129,7 +129,13 @@ plugins/
 | `name`        | no       | Display name (the id is used when missing).                                                                                                              |
 | `version`     | no       | Your version, shown in Settings.                                                                                                                         |
 | `permissions` | no       | Coarse permissions of the old ports: `READ_MOVEMENTS`, `READ_ACCOUNTS`, `READ_REPORTS`, `READ_IMPORTS`, `READ_CHANGES`. An unknown name makes it *Incompatible*. |
+| `isolation`   | no       | `process` runs the plugin in a child JVM, see [Isolation](isolation.md). |
+| `requires`, `optional` | no | Plugin ids this one needs (it does not start without them) or uses when present. |
 | `scopes`      | no       | Data scopes, see the [Data API](data-api.md): `data:<entity>:read`, `data:<entity>.<field>:read`, `data:<entity>:write`. A scope of another shape makes it *Incompatible*. |
+
+**Unknown fields.** A field `plugin.json` does not list above makes the plugin *Failed* (so a misspelled `scoppes` is never
+silently ignored). The file is described by [`plugin.schema.json`](plugin.schema.json); point your editor at it for
+completion and checking.
 
 **The approval hashes the whole folder** (every file): changing `plugin.json` or anything else makes the plugin
 pending again. Arqueo runs a verified private copy of the folder, so a file swapped after the approval never runs.

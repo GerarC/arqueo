@@ -16,4 +16,6 @@ public final class DataErrorConstants {
     public static final String NOT_FOUND = "data.notFound";
     /** The row has been changed by the user (or by the rules of the user) and the write would override it. */
     public static final String CONFLICT = "data.conflict";
+    /** The query ran longer than the time a plugin's query may take. */
+    public static final String TIMEOUT = "data.timeout";
 }

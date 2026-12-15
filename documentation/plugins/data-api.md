@@ -25,12 +25,19 @@ is checked against the scopes, so revoking or declaring less takes effect at the
 | Entity      | Fields (sensitive in *italics*)                                                                       | Editable                 |
 |-------------|-------------------------------------------------------------------------------------------------------|--------------------------|
 | `movement`  | id, accountId, date, amount (+ `currency`), currency, *description*, type, categoryId, internalTransfer, anomaly | `type`, `categoryId`     |
-| `category`  | id, key, name, kind, builtin                                                                          | no                       |
-| `account`   | id, institution, kind, last4 (never the number), currency, firstDate, coveredUntil, gapCount           | no                       |
+| `category`  | id, key, name, kind, builtin                                                                          | create (`name`, `kind`)  |
+| `account`   | id, institution, kind, last4 (never the number), currency, firstDate, coveredUntil, gapCount           | `alias` (not listed)     |
 | `transfer`  | id, outflowId, inflowId, fromAccountId, toAccountId, date, amount (+ `currency`), currency               | no                       |
 | `statement` | id, accountId, parser, from, to, reconciliation (no file name or path: they are never stored)         | no                       |
 | `taxEntry`  | id, year, block, *concept*, *reference*, amount (+ `currency`), currency                           | no                       |
-| `rule`      | id, priority, enabled, builtin, matchMode, *pattern*, type, categoryId                                | no                       |
+| `rule`      | id, priority, enabled, builtin, matchMode, *pattern*, type, categoryId                                | create, update, delete   |
+| `budget`    | id, categoryId, month, cap (+ `currency`), spent (+ `currency`), currency, share, status (`OK`, `ALERT`, `EXCEEDED`) | no  |
+| `document`  | id, status (`FAILED` or `UNSUPPORTED`), code (the reason) — documents stored without a statement; no file name, path or hash | no |
+| `summary`   | **dataset** (read only): month, currency, income, expense, net (+ `currency`), as the summary view counts them | no |
+| `coverage`  | **dataset** (read only): accountId, kind (`COVERED` or `GAP`), from, to — the runs of days documents cover, and the gaps | no |
+
+`budget` is evaluated on the current month. `summary` and `coverage` are entities like the others (same scopes, filters
+and aggregates); they are called datasets because nothing can be written to them.
 
 `entities()` tells a plugin which entities and fields it may see with its scopes.
 
@@ -48,7 +55,8 @@ DataRows rows = data.query(new DataQuery("movement",
 
 A sum of an amount is always split by its currency field, which is added to the group keys. Text comparisons ignore
 case; dates and decimals can be given as text (`2025-01-31`, `12.50`). The answer is `DataRows(rows, truncated)`; each
-row maps a field (or aggregate alias) to a `String`, `Long`, `BigDecimal`, `LocalDate` or `Boolean`. A plugin may run 600 queries a minute (`data.rateLimited`). A query that
+row maps a field (or aggregate alias) to a `String`, `Long`, `BigDecimal`, `LocalDate` or `Boolean`. A plugin may run 600 queries a minute (`data.rateLimited`), and a query that takes more than 2 seconds stops with `data.timeout`
+(the engine checks the time while it filters and groups; it cannot interrupt a database read that is already running). A query that
 names an unknown entity, field or aggregate throws `DataQueryFailedException` with a code (`data.unknownField`,
 `data.badValue`, ...); a scope you lack throws `PluginPermissionException`.
 

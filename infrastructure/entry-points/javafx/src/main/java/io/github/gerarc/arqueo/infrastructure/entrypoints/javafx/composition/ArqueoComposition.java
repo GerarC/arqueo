@@ -289,13 +289,17 @@ public final class ArqueoComposition {
         EventBusAdapter eventBus = new EventBusAdapter();
         // Every event goes through the budget watch, which passes it to the plugins and adds BudgetExceeded after the
         // ones that can change what was spent.
+        ListBudgetProgressServicePort watchedBudgets =
+                new ListBudgetProgressUseCase(new BudgetQueryAdapter(database), new AnalyticsQueryAdapter(database));
+        // The currencies of the accounts that have documents: what the budget and summary datasets are split by.
+        java.util.function.Supplier<java.util.Set<java.util.Currency>> currencies =
+                () -> new GetCoverageReportUseCase(statementQueries, documentQueries).getCoverageReport()
+                        .accounts().stream()
+                        .map(io.github.gerarc.arqueo.domain.coverage.model.AccountCoverage::currency)
+                        .collect(java.util.stream.Collectors.toSet());
         io.github.gerarc.arqueo.domain.shared.spi.EventPublisherPort publisher =
-                new io.github.gerarc.arqueo.application.planning.utils.BudgetExceededWatch(eventBus,
-                        new ListBudgetProgressUseCase(new BudgetQueryAdapter(database), new AnalyticsQueryAdapter(database)),
-                        () -> new GetCoverageReportUseCase(statementQueries, documentQueries).getCoverageReport()
-                                .accounts().stream()
-                                .map(io.github.gerarc.arqueo.domain.coverage.model.AccountCoverage::currency)
-                                .collect(java.util.stream.Collectors.toSet()), ClockPort.system(),
+                new io.github.gerarc.arqueo.application.planning.utils.BudgetExceededWatch(eventBus, watchedBudgets,
+                        currencies, ClockPort.system(),
                         java.util.concurrent.Executors.newSingleThreadExecutor(runnable -> {
                             Thread thread = new Thread(runnable, "arqueo-budget-watch");
                             thread.setDaemon(true);
@@ -344,6 +348,13 @@ public final class ArqueoComposition {
                 new AccountEntitySource(new GetCoverageReportUseCase(statementQueries, documentQueries)),
                 new StatementEntitySource(new GetCoverageReportUseCase(statementQueries, documentQueries)),
                 new RuleEntitySource(listClassificationRules),
+                new io.github.gerarc.arqueo.application.data.utils.BudgetEntitySource(watchedBudgets, currencies,
+                        ClockPort.system()),
+                new io.github.gerarc.arqueo.application.data.utils.DocumentEntitySource(
+                        new GetCoverageReportUseCase(statementQueries, documentQueries)),
+                new io.github.gerarc.arqueo.application.data.utils.SummaryEntitySource(summaryReport, currencies),
+                new io.github.gerarc.arqueo.application.data.utils.CoverageEntitySource(
+                        new GetCoverageReportUseCase(statementQueries, documentQueries)),
                 new TransferEntitySource(new ListInternalTransfersUseCase(transferQueries)),
                 new io.github.gerarc.arqueo.application.data.utils.TaxEntryEntitySource(listYears,
                         new ListTaxEntriesUseCase(new TaxEntryQueryAdapter(database))));

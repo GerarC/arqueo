@@ -260,6 +260,20 @@ class PluginHostAdapterTest {
     }
 
     @Test
+    void aManifestWithAnUnknownFieldFailsToLoadSoATypoIsNeverIgnored() throws IOException {
+        Path plugin = jar("typo.jar", "synthetic-format", "", manifest(API_VERSION, ""));
+        Path manifestFile = plugin.resolve("plugin.json");
+        String text = Files.readString(manifestFile);
+        Files.writeString(manifestFile, text.substring(0, text.lastIndexOf('}')) + ",\"scoppes\":[\"data:movement:read\"]}");
+        approve(plugin);
+
+        PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
+
+        assertThat(result.plugins()).singleElement().extracting(PluginInfo::status).isEqualTo(PluginStatus.FAILED);
+        assertThat(result.contributions()).isEmpty();
+    }
+
+    @Test
     void aManifestWithADataScopeOfAnUnknownShapeIsIncompatible() throws IOException {
         Path plugin = PluginJars.build(folder, "scopes.jar", PluginJars.entrySource("synthetic-format", ""),
                 java.util.stream.Stream.concat(manifest(API_VERSION, "").entrySet().stream(),

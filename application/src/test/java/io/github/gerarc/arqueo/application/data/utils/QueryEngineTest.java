@@ -108,4 +108,22 @@ class QueryEngineTest {
                 List.of(new Aggregate(AggregateFunction.SUM, Optional.of("note"), "x")), List.of(), 0)))
                 .isInstanceOfSatisfying(DataQueryException.class, e -> assertThat(e.code()).isEqualTo("data.badAggregate"));
     }
+
+    @Test
+    void aQueryThatRunsPastItsDeadlineStopsWithATimeout() {
+        List<Map<String, Object>> many = java.util.stream.IntStream.range(0, 1000)
+                .mapToObj(i -> row("2025-01-10", "1.00", "COP", "note " + i)).toList();
+        java.util.concurrent.atomic.AtomicLong now = new java.util.concurrent.atomic.AtomicLong();
+        QueryDeadline deadline = QueryDeadline.after(java.time.Duration.ofSeconds(2), now::get);
+        now.set(java.time.Duration.ofSeconds(3).toNanos());
+
+        assertThatThrownBy(() -> QueryEngine.run(ENTITY, many,
+                query(Optional.empty(), List.of(), List.of(), List.of(), 0), deadline))
+                .isInstanceOf(io.github.gerarc.arqueo.domain.data.exception.DataQueryException.class)
+                .extracting(e -> ((io.github.gerarc.arqueo.domain.data.exception.DataQueryException) e).code())
+                .isEqualTo("data.timeout");
+        // Within its time the same query answers.
+        assertThat(QueryEngine.run(ENTITY, many, query(Optional.empty(), List.of(), List.of(), List.of(), 0),
+                QueryDeadline.after(java.time.Duration.ofSeconds(2), () -> 0L)).rows()).hasSize(1000);
+    }
 }

@@ -57,6 +57,7 @@ import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.Pl
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.CONTRIBUTION_SEPARATOR;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.ID_PATTERN;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.JAR_SUFFIX;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.MANIFEST_FIELDS;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.MANIFEST_FILE;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_ISOLATION;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_OPTIONAL;
@@ -258,6 +259,11 @@ public final class PluginJarLoader {
         Object parsed = MiniJson.parse(Files.readString(folder.resolve(MANIFEST_FILE), StandardCharsets.UTF_8));
         if (!(parsed instanceof Map<?, ?> json)) {
             throw new IOException("plugin.json is not an object");
+        }
+        for (Object field : json.keySet()) {
+            if (!MANIFEST_FIELDS.contains(String.valueOf(field))) {
+                throw new IOException("plugin.json has an unknown field: " + field);
+            }
         }
         Attributes attributes = new Attributes();
         put(attributes, ATTRIBUTE_ID, json.get("id"));

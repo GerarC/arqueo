@@ -47,16 +47,26 @@ public final class QueryEngine {
     }
 
     public static EntityRows run(EntityDescriptor entity, List<Map<String, Object>> rows, EntityQuery query) {
+        return run(entity, rows, query, QueryDeadline.none());
+    }
+
+    /** As {@link #run(EntityDescriptor, List, EntityQuery)}, stopping with {@code data.timeout} when the deadline passes. */
+    public static EntityRows run(EntityDescriptor entity, List<Map<String, Object>> rows, EntityQuery query,
+            QueryDeadline deadline) {
         checkFields(entity, query);
-        List<Map<String, Object>> kept = rows.stream().filter(row -> query.filter().map(f -> matches(entity, row, f)).orElse(true))
-                .toList();
+        deadline.check();
+        List<Map<String, Object>> kept = rows.stream().filter(row -> {
+            deadline.tick();
+            return query.filter().map(f -> matches(entity, row, f)).orElse(true);
+        }).toList();
         boolean grouped = !query.groupBy().isEmpty() || !query.aggregates().isEmpty();
         List<Map<String, Object>> result;
         if (grouped) {
-            result = sorted(group(entity, kept, query), query.sort());
+            result = sorted(group(entity, kept, query, deadline), query.sort());
         } else {
             result = sorted(kept, query.sort()).stream().map(row -> project(entity, row, query.fields())).toList();
         }
+        deadline.check();
         int limit = query.limit() == 0 ? MAX_ROWS : Math.min(query.limit(), MAX_ROWS);
         int from = Math.min(query.offset(), result.size());
         int to = (int) Math.min((long) from + limit, result.size());
@@ -171,7 +181,7 @@ public final class QueryEngine {
     }
 
     private static List<Map<String, Object>> group(EntityDescriptor entity, List<Map<String, Object>> rows,
-            EntityQuery query) {
+            EntityQuery query, QueryDeadline deadline) {
         List<GroupKey> keys = new ArrayList<>(query.groupBy());
         for (Aggregate aggregate : query.aggregates()) {
             aggregate.field().flatMap(entity::field).flatMap(FieldDescriptor::currencyField).ifPresent(currency -> {
@@ -182,6 +192,7 @@ public final class QueryEngine {
         }
         Map<List<Object>, List<Map<String, Object>>> groups = new LinkedHashMap<>();
         for (Map<String, Object> row : rows) {
+            deadline.tick();
             List<Object> id = new ArrayList<>();
             for (GroupKey key : keys) {
                 id.add(bucket(row.get(key.field()), key.bucket()));
