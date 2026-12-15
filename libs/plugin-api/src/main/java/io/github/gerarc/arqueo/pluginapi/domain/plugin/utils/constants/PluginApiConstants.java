@@ -65,6 +65,12 @@ public final class PluginApiConstants {
     /** Kind of a contribution that adds a widget described by a spec. */
     public static final String KIND_WIDGET = "widget";
 
+    /** Kind of a contribution that adds a settings section described by a spec. */
+    public static final String KIND_SETTINGS = "settings";
+
+    /** Kind of a contribution that adds a short item to the status area of the window. */
+    public static final String KIND_STATUS = "status";
+
     /** Kind of a contribution that adds a colour theme. */
     public static final String KIND_THEME = "theme";
 

@@ -187,6 +187,10 @@ final class MainWindow {
     private final PlanningController planningView;
     /** Holds the health pill; a tone change builds a new badge instead of restyling the old one. */
     private final StackPane healthPill = new StackPane();
+    /** The status items plugins contribute, shown beside the health pill. */
+    private final io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.controller.PluginStatusItems pluginStatus =
+            new io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.controller.PluginStatusItems();
+    private final javafx.scene.layout.HBox healthArea = new javafx.scene.layout.HBox(6, healthPill, pluginStatus.root());
     private final PrivacyController privacy;
     private final ToastHost toasts = new ToastHost();
     private final CommandPalette palette;
@@ -293,6 +297,7 @@ final class MainWindow {
                     default -> Tone.NEUTRAL;
                 })));
         presenters.plugins().onChange().accept(() -> javafx.application.Platform.runLater(this::pluginsChanged));
+        pluginStatus.show(presenters.plugins().statusItems().get());
         scope = new ViewScope(messages, navigation, activeFilters, movementFilters, switcher::mode, accounts -> {
             presenters.audit().load(filter.toDateRange(), accounts);
             reloadSummary();
@@ -312,7 +317,7 @@ final class MainWindow {
                 crossFilter.toMovements(filter.toDateRange().from(), filter.toDateRange().to(), kind);
             }
         });
-        Region bar = TopBar.build(messages, windowTitle(demo), healthPill, privacy, importBar, shortcuts.paletteHint(), this::openPalette,
+        Region bar = TopBar.build(messages, windowTitle(demo), healthArea, privacy, importBar, shortcuts.paletteHint(), this::openPalette,
                 transfersWindow::open, classificationWindow::open, taxWindow::open, settingsView::open, stage);
         AppShell shell = new AppShell(bar, SidePanels.navigationPanel(messages, switcher, navigation, panels),
                 SidePanels.leftRail(messages, switcher, panels), center(), filterPanel.root(),
@@ -582,6 +587,7 @@ final class MainWindow {
      * comes back), the new ones are listed, and the shortcuts are bound again.
      */
     private void pluginsChanged() {
+        pluginStatus.show(presenters.plugins().statusItems().get());
         var views = presenters.plugins().views().get();
         pluginViewHosts.keySet().removeIf(view -> !views.contains(view));
         views.forEach(view -> pluginViewHosts.computeIfAbsent(view, added -> new PluginViewHost(added, messages)));

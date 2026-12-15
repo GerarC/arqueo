@@ -234,6 +234,8 @@ public final class ArqueoComposition {
     private final ListChangesServicePort listChanges;
     private final ViewContributionHandler pluginViews;
     private final WidgetContributionHandler pluginWidgets;
+    private final io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.SettingsContributionHandler pluginSettings;
+    private final io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.StatusContributionHandler pluginStatus;
     private final ExporterContributionHandler pluginExporters = new ExporterContributionHandler();
     private final ImporterContributionHandler pluginImporters = new ImporterContributionHandler();
     private final io.github.gerarc.arqueo.domain.importing.api.ImportFileServicePort importFile;
@@ -428,7 +430,10 @@ public final class ArqueoComposition {
         this.pluginViews = new ViewContributionHandler(keybindingRegistry);
         this.pluginWidgets = new WidgetContributionHandler();
         this.pluginThemes = new ThemeContributionHandler();
-        this.contributionHandlers = List.of(pluginParsers, pluginActions, pluginViews, pluginWidgets, pluginThemes,
+        this.pluginSettings = new io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.SettingsContributionHandler();
+        this.pluginStatus = new io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.StatusContributionHandler();
+        this.contributionHandlers = List.of(pluginParsers, pluginActions, pluginViews, pluginWidgets, pluginSettings,
+                pluginStatus, pluginThemes,
                 pluginExporters, pluginImporters, new EventContributionHandler(eventBus));
         // Every time a plugin starts or stops, what it contributes is taken again, then the window is told.
         pluginHost.addListener(this::pluginsChanged);
@@ -705,6 +710,16 @@ public final class ArqueoComposition {
     /** The views the running plugins contribute; the window lists them after its own. */
     public List<ViewContribution> pluginViews() {
         return java.util.stream.Stream.concat(pluginViews.views().stream(), pluginWidgets.views().stream()).toList();
+    }
+
+    /** The settings sections the running plugins contribute. */
+    public List<io.github.gerarc.arqueo.pluginapi.domain.settings.model.BoundSettings> pluginSettingsSections() {
+        return pluginSettings.sections();
+    }
+
+    /** The status items the running plugins contribute. */
+    public List<io.github.gerarc.arqueo.pluginapi.domain.status.model.BoundStatusItem> pluginStatusItems() {
+        return pluginStatus.items();
     }
 
     /** The themes the running plugins contribute; the window registers them with the theme manager. */

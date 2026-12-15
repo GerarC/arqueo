@@ -47,6 +47,7 @@ public final class PluginsController {
     private final Supplier<Window> owner;
     private final VBox rows = new VBox(GAP);
     private final VBox pendingBox = new VBox(GAP);
+    private final PluginSettingsSections sections = new PluginSettingsSections();
     private final VBox root;
 
     public PluginsController(Messages messages, PluginPresenters presenters, Supplier<Window> owner) {
@@ -74,7 +75,7 @@ public final class PluginsController {
         thresholdLabel.setWrapText(true);
         HBox thresholdRow = new HBox(GAP, thresholdLabel, threshold);
         thresholdRow.setAlignment(Pos.CENTER_LEFT);
-        root.getChildren().addAll(folderRow, thresholdRow, pendingBox, rows);
+        root.getChildren().addAll(folderRow, thresholdRow, pendingBox, rows, sections.root());
         presenters.onPendingChange().accept(() -> javafx.application.Platform.runLater(this::refreshPending));
         refresh();
         refreshPending();
@@ -113,6 +114,7 @@ public final class PluginsController {
     }
 
     private void show(List<PluginInfo> plugins) {
+        sections.show(presenters.settingsSections().get());
         rows.getChildren().clear();
         if (plugins.isEmpty()) {
             rows.getChildren().add(wrapped(messages.get("settings.plugins.empty")));

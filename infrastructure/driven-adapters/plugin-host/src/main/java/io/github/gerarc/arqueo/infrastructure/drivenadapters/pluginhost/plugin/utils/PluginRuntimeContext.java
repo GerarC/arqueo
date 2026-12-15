@@ -9,6 +9,10 @@ import io.github.gerarc.arqueo.pluginapi.domain.event.model.ArqueoEvent;
 import io.github.gerarc.arqueo.pluginapi.domain.event.model.EventSubscription;
 import io.github.gerarc.arqueo.pluginapi.domain.data.api.QueryDataServicePort;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginContext;
+import io.github.gerarc.arqueo.pluginapi.domain.settings.model.BoundSettings;
+import io.github.gerarc.arqueo.pluginapi.domain.settings.model.SettingsContribution;
+import io.github.gerarc.arqueo.pluginapi.domain.status.model.BoundStatusItem;
+import io.github.gerarc.arqueo.pluginapi.domain.status.model.StatusItemContribution;
 import io.github.gerarc.arqueo.pluginapi.domain.widget.model.BoundWidget;
 import io.github.gerarc.arqueo.pluginapi.domain.widget.model.WidgetContribution;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginSettings;
@@ -248,6 +252,12 @@ public final class PluginRuntimeContext implements PluginContext {
     }
 
     private Contribution bound(Contribution contribution) {
+        if (contribution instanceof SettingsContribution section) {
+            return new BoundSettings(pluginId, section, settings::get, settings::put);
+        }
+        if (contribution instanceof StatusItemContribution item) {
+            return new BoundStatusItem(item, item.query().isPresent() ? port(QueryDataServicePort.class)::query : null);
+        }
         if (contribution instanceof WidgetContribution widget) {
             return new BoundWidget(widget, port(QueryDataServicePort.class)::query);
         }

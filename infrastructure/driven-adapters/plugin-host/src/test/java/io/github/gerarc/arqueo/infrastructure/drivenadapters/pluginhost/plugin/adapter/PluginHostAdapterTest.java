@@ -352,6 +352,26 @@ class PluginHostAdapterTest {
     }
 
     @Test
+    void aSettingsSectionIsBoundToTheStoreOfItsPluginAndAStatusItemWithoutQueryNeedsNoData() {
+        var settings = new PluginSettingsFile(folder.resolve("section.properties"));
+        var context = new PluginRuntimeContext(Set.of(), "plugin-c", Set.of(), Map.of(), Map.of(), settings);
+        context.contribute(new io.github.gerarc.arqueo.pluginapi.domain.settings.model.SettingsContribution("c.settings",
+                "Section", java.util.List.of(new io.github.gerarc.arqueo.pluginapi.domain.settings.model.SettingField(
+                        "limit", "Limit", io.github.gerarc.arqueo.pluginapi.domain.settings.model.SettingType.NUMBER, "5",
+                        java.util.List.of()))));
+        context.contribute(io.github.gerarc.arqueo.pluginapi.domain.status.model.StatusItemContribution.of("c.status",
+                "Ready", io.github.gerarc.arqueo.pluginapi.domain.status.model.StatusTone.GOOD));
+
+        var bound = context.close();
+
+        var section = (io.github.gerarc.arqueo.pluginapi.domain.settings.model.BoundSettings) bound.get(0);
+        section.write().accept("limit", "9");
+        assertThat(settings.get("limit")).contains("9");
+        assertThat(section.pluginId()).isEqualTo("plugin-c");
+        assertThat(((io.github.gerarc.arqueo.pluginapi.domain.status.model.BoundStatusItem) bound.get(1)).data()).isNull();
+    }
+
+    @Test
     void anObjectThatServesNoPortOfTheContractIsRefused() {
         PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
         Supplier<String> notAPort = () -> "data";

@@ -30,6 +30,8 @@ import java.util.function.Supplier;
  * @param onPendingChange registers what runs when a batch starts or stops waiting (on any thread)
  * @param bulkThreshold how many rows a plugin may change at once without asking
  * @param saveBulkThreshold stores that number
+ * @param settingsSections the settings sections the running plugins contribute
+ * @param statusItems the status items the running plugins contribute
  */
 public record PluginPresenters(ListPluginsPresenter list, SetPluginApprovalPresenter approval,
         RescanPluginsPresenter rescan, UndoPluginChangesPresenter undo, ImportPluginFilePresenter importFile,
@@ -38,7 +40,9 @@ public record PluginPresenters(ListPluginsPresenter list, SetPluginApprovalPrese
         Optional<Path> directory, Supplier<List<ViewContribution>> views,
         Consumer<Runnable> onChange, Consumer<String> viewOpened, ListPluginChangesPresenter changes,
         PendingPluginWritesPresenter pending, Consumer<Runnable> onPendingChange,
-        java.util.function.IntSupplier bulkThreshold, java.util.function.IntConsumer saveBulkThreshold) {
+        java.util.function.IntSupplier bulkThreshold, java.util.function.IntConsumer saveBulkThreshold,
+        Supplier<List<io.github.gerarc.arqueo.pluginapi.domain.settings.model.BoundSettings>> settingsSections,
+        Supplier<List<io.github.gerarc.arqueo.pluginapi.domain.status.model.BoundStatusItem>> statusItems) {
 
     public static PluginPresenters create(ArqueoComposition composition, Executor background, Executor ui) {
         return new PluginPresenters(
@@ -54,6 +58,7 @@ public record PluginPresenters(ListPluginsPresenter list, SetPluginApprovalPrese
                 new PendingPluginWritesPresenter(composition.listPendingWrites(), composition.confirmPendingWrite(),
                         background, ui),
                 composition::onPendingWritesChange, composition.bulkWritePreference()::threshold,
-                composition.bulkWritePreference()::save);
+                composition.bulkWritePreference()::save, composition::pluginSettingsSections,
+                composition::pluginStatusItems);
     }
 }
