@@ -536,6 +536,26 @@ class PluginHostAdapterTest {
     }
 
     @Test
+    void aPluginCanShowAtMostFiveNoticesAMinuteAndLongOnesAreCut() throws IOException {
+        approve(PluginJars.build(folder, "noisy.jar", service(
+                "for (int i = 0; i < 7; i++) { context.notify(\"n\" + i + \"x\".repeat(300), "
+                        + "io.github.gerarc.arqueo.pluginapi.domain.plugin.model.NoticeLevel.WARNING); }", "\"w\""),
+                manifestWith("Arqueo-Plugin-Api", API_VERSION)));
+        PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
+        List<io.github.gerarc.arqueo.domain.plugin.model.PluginNotice> notices = new java.util.concurrent.CopyOnWriteArrayList<>();
+        host.onNotice(notices::add);
+
+        loadWithDataPort(host);
+
+        assertThat(notices).hasSize(5);
+        assertThat(notices).allSatisfy(notice -> {
+            assertThat(notice.pluginId()).isEqualTo("noisy");
+            assertThat(notice.level()).isEqualTo("WARNING");
+            assertThat(notice.message()).hasSize(200);
+        });
+    }
+
+    @Test
     void aPluginReadsItsTextsInTheLanguageOfTheUserAndFallsBackToTheDefaultFile() throws IOException {
         Path plugin = PluginJars.build(folder, "texts.jar", service(
                 "String title = context.text(\"greeting\", \"A\") + \"|\" + context.text(\"only.default\") + \"|\" "

@@ -39,6 +39,15 @@ String title = context.text("report.title", year);   // "Report {0}" in messages
 
 The language of the user is used first, then `messages.properties`; a missing key shows the key, so gaps are visible.
 
+## Notices
+
+```java
+context.notify(context.text("import.done", count), NoticeLevel.INFO);
+```
+
+Shows the user a short toast that names the plugin. At most 5 a minute and 200 characters; more is dropped silently.
+Isolated plugins cannot send notices yet.
+
 ## Development mode
 
 ```bash

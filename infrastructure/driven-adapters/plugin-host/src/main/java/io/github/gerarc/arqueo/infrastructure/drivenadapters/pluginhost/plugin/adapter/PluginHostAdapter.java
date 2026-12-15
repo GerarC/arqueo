@@ -86,6 +86,11 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
         scopedGrants.put(type, new ScopedPortGrant(scopePrefix, factory::apply));
     }
 
+    /** Where the notices plugins ask to show go (on the thread of the plugin that sent them). */
+    public void onNotice(java.util.function.Consumer<io.github.gerarc.arqueo.domain.plugin.model.PluginNotice> sink) {
+        services.onNotice(Objects.requireNonNull(sink, "sink"));
+    }
+
     /** Called after plugins were started or stopped, on the thread that changed them. */
     public void addListener(Runnable listener) {
         listeners.add(Objects.requireNonNull(listener, "listener"));

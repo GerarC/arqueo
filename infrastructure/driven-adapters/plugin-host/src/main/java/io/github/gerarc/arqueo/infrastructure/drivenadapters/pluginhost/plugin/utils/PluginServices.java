@@ -7,6 +7,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /** The running plugins that can be called by id, so a plugin can use a service another one offers. */
 public final class PluginServices {
 
+    private volatile java.util.function.Consumer<io.github.gerarc.arqueo.domain.plugin.model.PluginNotice> notices = notice -> { };
     private final Map<String, PluginRuntimeContext> running = new ConcurrentHashMap<>();
 
     void add(String pluginId, PluginRuntimeContext context) {
@@ -23,5 +24,13 @@ public final class PluginServices {
 
     public boolean isRunning(String pluginId) {
         return running.containsKey(pluginId);
+    }
+
+    public void onNotice(java.util.function.Consumer<io.github.gerarc.arqueo.domain.plugin.model.PluginNotice> sink) {
+        notices = sink;
+    }
+
+    void notice(io.github.gerarc.arqueo.domain.plugin.model.PluginNotice notice) {
+        notices.accept(notice);
     }
 }

@@ -63,4 +63,12 @@ public interface PluginContext {
     default String text(String key, Object... arguments) {
         return key;
     }
+
+    /**
+     * Shows the user a short notice (a toast) that says which plugin sent it. At most 5 a minute, up to 200 characters;
+     * more is dropped silently. Use {@link #text} for the user's language.
+     */
+    default void notify(String message, io.github.gerarc.arqueo.pluginapi.domain.plugin.model.NoticeLevel level) {
+        throw new UnsupportedOperationException("This plugin cannot show notices");
+    }
 }

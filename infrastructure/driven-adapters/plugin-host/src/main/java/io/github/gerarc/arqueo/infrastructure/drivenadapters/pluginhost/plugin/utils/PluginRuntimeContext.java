@@ -65,6 +65,7 @@ public final class PluginRuntimeContext implements PluginContext {
     private final Dependencies dependencies;
     private final PluginServices registry;
     private final PluginMessagesFile messages;
+    private final List<Long> noticeTimes = new ArrayList<>();
 
     public PluginRuntimeContext(Set<PluginPermission> declared, Map<Class<?>, PortGrant> grants,
             PluginSettings settings) {
@@ -208,6 +209,23 @@ public final class PluginRuntimeContext implements PluginContext {
             // Only that it failed travels: the message of a plugin is not for the caller.
             throw new IllegalStateException("The service failed");
         }
+    }
+
+    @Override
+    public void notify(String message, io.github.gerarc.arqueo.pluginapi.domain.plugin.model.NoticeLevel level) {
+        if (revoked) {
+            throw stopped(PluginContext.class);
+        }
+        long now = System.currentTimeMillis();
+        synchronized (noticeTimes) {
+            noticeTimes.removeIf(time -> now - time > 60_000);
+            if (noticeTimes.size() >= 5) {
+                return;
+            }
+            noticeTimes.add(now);
+        }
+        String text = message.length() > 200 ? message.substring(0, 200) : message;
+        registry.notice(new io.github.gerarc.arqueo.domain.plugin.model.PluginNotice(pluginId, text, level.name()));
     }
 
     @Override

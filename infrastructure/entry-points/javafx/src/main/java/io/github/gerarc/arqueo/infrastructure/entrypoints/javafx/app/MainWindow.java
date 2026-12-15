@@ -286,6 +286,12 @@ final class MainWindow {
         centerHost.getChildren().add(new EmptyState(messages.get("center.selectHint")));
         switcher = new ViewSwitcher(messages, centerHost, this::viewRoot, this::updateScopeLabel, this::reloadSummary,
                 List.copyOf(pluginViewHosts.values()));
+        presenters.plugins().onNotice().accept(notice -> javafx.application.Platform.runLater(() -> toasts.show(
+                messages.get("plugins.notice", notice.pluginId(), notice.message()), switch (notice.level()) {
+                    case "ERROR" -> Tone.DANGER;
+                    case "WARNING" -> Tone.WARNING;
+                    default -> Tone.NEUTRAL;
+                })));
         presenters.plugins().onChange().accept(() -> javafx.application.Platform.runLater(this::pluginsChanged));
         scope = new ViewScope(messages, navigation, activeFilters, movementFilters, switcher::mode, accounts -> {
             presenters.audit().load(filter.toDateRange(), accounts);

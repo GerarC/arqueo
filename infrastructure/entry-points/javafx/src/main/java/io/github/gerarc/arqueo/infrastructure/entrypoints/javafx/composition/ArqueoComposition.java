@@ -608,6 +608,11 @@ public final class ArqueoComposition {
         pluginListeners.forEach(Runnable::run);
     }
 
+    /** Where the notices plugins ask to show go; the sink is called on the plugin's thread. */
+    public void onPluginNotice(java.util.function.Consumer<io.github.gerarc.arqueo.domain.plugin.model.PluginNotice> sink) {
+        pluginHost.onNotice(sink);
+    }
+
     /** Runs after plugins started or stopped, on the thread that changed them; the window updates from it. */
     public void addPluginListener(Runnable listener) {
         pluginListeners.add(java.util.Objects.requireNonNull(listener, "listener"));

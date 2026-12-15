@@ -20,6 +20,7 @@ import java.util.function.Supplier;
  * @param importers  the importers of the running plugins
  * @param exporters  the export formats of the running plugins
  * @param undo      reverts everything one plugin changed
+ * @param onNotice  registers where the notices plugins ask to show go (on any thread)
  * @param directory the plugins folder; empty when external plugins are off
  * @param views     the views the running plugins contribute now
  * @param onChange  registers what runs after plugins started or stopped (on any thread)
@@ -27,7 +28,8 @@ import java.util.function.Supplier;
 public record PluginPresenters(ListPluginsPresenter list, SetPluginApprovalPresenter approval,
         RescanPluginsPresenter rescan, UndoPluginChangesPresenter undo, ImportPluginFilePresenter importFile,
         Supplier<List<io.github.gerarc.arqueo.domain.importing.model.ImporterInfo>> importers,
-        Supplier<List<io.github.gerarc.arqueo.pluginapi.domain.export.model.ExporterContribution>> exporters, Optional<Path> directory, Supplier<List<ViewContribution>> views,
+        Supplier<List<io.github.gerarc.arqueo.pluginapi.domain.export.model.ExporterContribution>> exporters, java.util.function.Consumer<java.util.function.Consumer<io.github.gerarc.arqueo.domain.plugin.model.PluginNotice>> onNotice,
+        Optional<Path> directory, Supplier<List<ViewContribution>> views,
         Consumer<Runnable> onChange) {
 
     public static PluginPresenters create(ArqueoComposition composition, Executor background, Executor ui) {
@@ -38,6 +40,6 @@ public record PluginPresenters(ListPluginsPresenter list, SetPluginApprovalPrese
                 new UndoPluginChangesPresenter(composition.undoActorChanges(), background, ui),
                 new ImportPluginFilePresenter(composition.importFile(), background, ui),
                 composition::pluginImporters, composition::pluginExporters,
-                composition.pluginDirectory(), composition::pluginViews, composition::addPluginListener);
+                composition::onPluginNotice, composition.pluginDirectory(), composition::pluginViews, composition::addPluginListener);
     }
 }
