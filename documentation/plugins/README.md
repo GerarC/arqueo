@@ -19,8 +19,9 @@ Besides contributions, a plugin can **read and write your data** through a catal
 every call: see the [Data API](data-api.md).
 
 > [!NOTE]
-> Contract **v3 is in development**: the data API, widgets, the folder layout and `plugin.json` are in; exporters,
-> importers, out-of-process isolation and plugin-to-plugin services described in the plan are not built yet.
+> Contract **v3 is in development**: the data API, widgets, exporters and importers, isolation of widget-only
+> plugins, dependencies and services, texts, the folder layout and `plugin.json` are in. Reports as contributions,
+> dashboard widgets, interactive pages and an operating-system sandbox are not built yet.
 
 More kinds arrive the same way: a new contribution type, handled by the system that owns it.
 One plugin can contribute several things at once, of any kind, and keep its own
