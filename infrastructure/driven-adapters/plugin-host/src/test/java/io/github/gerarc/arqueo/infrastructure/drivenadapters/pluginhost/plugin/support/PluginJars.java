@@ -86,7 +86,7 @@ public final class PluginJars {
     private static String json(String id, Map<String, String> manifest) {
         StringBuilder json = new StringBuilder("{\"id\":\"" + id + "\"");
         Map<String, String> keys = Map.of("Arqueo-Plugin-Api", "api", "Arqueo-Plugin-Class", "class",
-                "Arqueo-Plugin-Name", "name", "Arqueo-Plugin-Version", "version");
+                "Arqueo-Plugin-Name", "name", "Arqueo-Plugin-Version", "version", "Arqueo-Plugin-Isolation", "isolation");
         keys.forEach((attribute, key) -> {
             if (manifest.containsKey(attribute)) {
                 json.append(",\"").append(key).append("\":\"").append(manifest.get(attribute)).append('"');

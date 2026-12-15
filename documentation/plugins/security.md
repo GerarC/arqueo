@@ -70,5 +70,5 @@ the web the same ports become a REST API that clients, not server-side code, use
   failures in a row cut the plugin off. An `Error` in a listener never aborts an import.
 - **What it is still not.** Arqueo has no sandbox on Java 25 and plugins run in the same process: a plugin that is
   approved can still read the database file or the network directly. Scopes are an honest API discipline and a safety
-  net for writes, not a barrier against a malicious plugin; approve only what you trust. Running plugins out of
-  process, and a bytecode lint at approval, are planned and not built.
+  net for writes, not a barrier against a malicious plugin; approve only what you trust. Plugins that only add widgets can
+  run [in a process of their own](isolation.md); a bytecode lint at approval is planned and not built.

@@ -20,7 +20,7 @@ tasks.register<Sync>("pluginFolder") {
         destinationDir.resolve("plugin.json").writeText(
             "{\"id\":\"arqueo-spending-overview\",\"name\":\"Spending overview\",\"version\":\"0.1\"," +
                 "\"api\":\"3\",\"class\":\"io.github.gerarc.arqueo.plugins.spendingoverview.SpendingOverviewPlugin\"," +
-                "\"permissions\":[],\"scopes\":[\"data:movement:read\"]}")
+                "\"permissions\":[],\"scopes\":[\"data:movement:read\"],\"isolation\":\"process\"}")
     }
 }
 

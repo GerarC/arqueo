@@ -25,6 +25,7 @@ include(
     "infrastructure:entry-points:plugin-gateway",
     "libs:ui-kit",
     "libs:plugin-api",
+    "libs:plugin-runner",
     "libs:plugin-api-ui",
     "plugins:example",
     "plugins:theme-forest",

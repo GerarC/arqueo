@@ -58,6 +58,8 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.p
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.ID_PATTERN;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.JAR_SUFFIX;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.MANIFEST_FILE;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_ISOLATION;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ISOLATION_PROCESS;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.PERMISSION_SEPARATOR;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.PRIVATE_COPY_PREFIX;
 
@@ -130,11 +132,13 @@ public final class PluginJarLoader {
             return new LoadedPlugin(new PluginInfo(fileName, sha256, name, version, PluginStatus.PENDING_APPROVAL,
                     false, shown(permissions.get(), scopes.get()), List.of(), Optional.empty()));
         }
-        return instantiate(jar, fileName, sha256, name, version, entry.strip(), permissions.get(), scopes.get());
+        boolean isolated = ISOLATION_PROCESS.equals(manifest.getValue(ATTRIBUTE_ISOLATION));
+        return instantiate(jar, fileName, sha256, name, version, entry.strip(), permissions.get(), scopes.get(),
+                isolated);
     }
 
     private LoadedPlugin instantiate(Path jar, String fileName, String sha256, String name, String version,
-            String entry, List<PluginPermission> permissions, List<String> scopes) {
+            String entry, List<PluginPermission> permissions, List<String> scopes, boolean isolated) {
         URLClassLoader loader = null;
         ArqueoPlugin plugin = null;
         PluginRuntimeContext context = null;
@@ -143,10 +147,16 @@ public final class PluginJarLoader {
             // The bytes that were hashed are the bytes that run: a private copy is verified, then loaded.
             copy = privateCopy(jar, sha256);
             // The parent shows the plugin only the contract and the platform, never the domain.
-            loader = new URLClassLoader(new URL[] {jarOf(copy).toUri().toURL()},
-                    new ContractClassLoader(ArqueoPlugin.class.getClassLoader()));
-            Class<?> type = Class.forName(entry, true, loader);
-            plugin = (ArqueoPlugin) type.getDeclaredConstructor().newInstance();
+            if (isolated) {
+                // The plugin's code never loads in this process: a child JVM runs it, and only data crosses.
+                loader = new URLClassLoader(new URL[0]);
+                plugin = new IsolatedPlugin(jarOf(copy), entry);
+            } else {
+                loader = new URLClassLoader(new URL[] {jarOf(copy).toUri().toURL()},
+                        new ContractClassLoader(ArqueoPlugin.class.getClassLoader()));
+                Class<?> type = Class.forName(entry, true, loader);
+                plugin = (ArqueoPlugin) type.getDeclaredConstructor().newInstance();
+            }
             context = new PluginRuntimeContext(new LinkedHashSet<>(permissions), fileName, new LinkedHashSet<>(scopes), grants,
                     scopedGrants, settings.apply(fileName));
             plugin.register(context);
@@ -241,6 +251,7 @@ public final class PluginJarLoader {
         put(attributes, ATTRIBUTE_API, json.get("api"));
         put(attributes, ATTRIBUTE_PERMISSIONS, json.get("permissions"));
         put(attributes, ATTRIBUTE_SCOPES, json.get("scopes"));
+        put(attributes, ATTRIBUTE_ISOLATION, json.get("isolation"));
         return attributes;
     }
 

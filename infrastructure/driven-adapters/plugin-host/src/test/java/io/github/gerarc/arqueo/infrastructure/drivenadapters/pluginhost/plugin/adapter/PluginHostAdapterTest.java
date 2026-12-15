@@ -365,6 +365,75 @@ class PluginHostAdapterTest {
                 io.github.gerarc.arqueo.pluginapi.domain.widget.model.BoundWidget.class);
     }
 
+    private static String queryingWidget() {
+        return "package synthetic;\n"
+                + "import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginContext;\n"
+                + "import io.github.gerarc.arqueo.pluginapi.domain.plugin.spi.ArqueoPlugin;\n"
+                + "import io.github.gerarc.arqueo.pluginapi.domain.data.api.QueryDataServicePort;\n"
+                + "import io.github.gerarc.arqueo.pluginapi.domain.data.model.*;\n"
+                + "import io.github.gerarc.arqueo.pluginapi.domain.widget.model.*;\n"
+                + "public class Entry implements ArqueoPlugin {\n"
+                + "  public void register(PluginContext context) {\n"
+                + "    DataRows rows = context.port(QueryDataServicePort.class).query(new DataQuery(\"movement\","
+                + " java.util.Optional.of(new CompareFilter(\"amount\", Operator.GT, new java.math.BigDecimal(\"1.50\"))),"
+                + " java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.List.of(), 0, 0));\n"
+                + "    Object amount = rows.rows().get(0).get(\"amount\");\n"
+                + "    context.contribute(new WidgetContribution(\"w\", \"rows-\" + rows.rows().size() + \"-\" + amount + \"-\""
+                + " + rows.rows().get(0).get(\"date\"), WidgetSize.SMALL, new KpiSpec(DataQuery.all(\"movement\"), \"n\","
+                + " \"N\", ValueFormat.NUMBER)));\n"
+                + "  }\n"
+                + "}\n";
+    }
+
+    private PluginHostAdapter hostServingTwoRows() {
+        PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
+        host.offerScoped(io.github.gerarc.arqueo.pluginapi.domain.data.api.QueryDataServicePort.class, "data:",
+                (id, scopes) -> new io.github.gerarc.arqueo.pluginapi.domain.data.api.QueryDataServicePort() {
+                    public List<io.github.gerarc.arqueo.pluginapi.domain.data.model.EntityInfo> entities() {
+                        return List.of();
+                    }
+
+                    public io.github.gerarc.arqueo.pluginapi.domain.data.model.DataRows query(
+                            io.github.gerarc.arqueo.pluginapi.domain.data.model.DataQuery query) {
+                        // The filter crossed the process boundary as data and arrives intact.
+                        assertThat(query.filter().orElseThrow()).isEqualTo(
+                                new io.github.gerarc.arqueo.pluginapi.domain.data.model.CompareFilter("amount",
+                                        io.github.gerarc.arqueo.pluginapi.domain.data.model.Operator.GT,
+                                        new java.math.BigDecimal("1.50")));
+                        return new io.github.gerarc.arqueo.pluginapi.domain.data.model.DataRows(List.of(
+                                Map.of("amount", new java.math.BigDecimal("12.50"), "date", java.time.LocalDate.of(2026, 1, 5)),
+                                Map.of("amount", new java.math.BigDecimal("3"), "date", java.time.LocalDate.of(2026, 1, 6))),
+                                false);
+                    }
+                });
+        return host;
+    }
+
+    @Test
+    void anIsolatedPluginRunsInAChildProcessAndItsQueriesAnswerWithTheHostsPort() throws IOException {
+        Map<String, String> isolated = new java.util.HashMap<>(manifest(API_VERSION, ""));
+        isolated.put("Arqueo-Plugin-Scopes", "data:movement:read");
+        isolated.put("Arqueo-Plugin-Isolation", "process");
+        approve(PluginJars.build(folder, "isolated.jar", queryingWidget(), isolated));
+
+        PluginLoadResult result = load(hostServingTwoRows());
+
+        assertThat(result.plugins()).extracting(PluginInfo::status).containsExactly(PluginStatus.LOADED);
+        var widget = (io.github.gerarc.arqueo.pluginapi.domain.widget.model.BoundWidget) result.contributions().getFirst();
+        assertThat(widget.widget().title()).isEqualTo("rows-2-12.50-2026-01-05");
+    }
+
+    @Test
+    void anIsolatedPluginWithoutTheScopeFailsBecauseTheHostRefusesItsQuery() throws IOException {
+        Map<String, String> isolated = new java.util.HashMap<>(manifest(API_VERSION, ""));
+        isolated.put("Arqueo-Plugin-Isolation", "process");
+        approve(PluginJars.build(folder, "isolated.jar", queryingWidget(), isolated));
+
+        PluginLoadResult result = load(hostServingTwoRows());
+
+        assertThat(result.plugins()).extracting(PluginInfo::status).containsExactly(PluginStatus.FAILED);
+    }
+
     @Test
     void anEventSubscriptionLoadsOnlyWhenThePluginDeclaresThePermissionItsEventNeeds() throws IOException {
         String listener = "new EventSubscription<>(\"synthetic.listener\", ImportFinished.class, event -> { })";

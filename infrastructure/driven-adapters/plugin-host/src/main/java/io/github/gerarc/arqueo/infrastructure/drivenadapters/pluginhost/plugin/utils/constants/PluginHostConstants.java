@@ -36,6 +36,12 @@ public final class PluginHostConstants {
     /** How long a callback of a plugin may take before it counts as a failure, in seconds. */
     public static final long CALLBACK_TIMEOUT_SECONDS = 5;
 
+    /** How long an isolated plugin has to start and register. */
+    public static final long ISOLATED_START_TIMEOUT_SECONDS = 20;
+
+    /** The heap an isolated plugin may use. */
+    public static final String ISOLATED_MAX_HEAP = "-Xmx256m";
+
     /** Consecutive failed callbacks after which a plugin gets nothing more from the application. */
     public static final int MAX_CONSECUTIVE_FAILURES = 3;
 
