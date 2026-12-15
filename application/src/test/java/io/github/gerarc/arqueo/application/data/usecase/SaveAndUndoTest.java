@@ -26,6 +26,7 @@ class SaveAndUndoTest {
 
     private final Map<String, Map<String, String>> rows = new HashMap<>(Map.of("m1", Map.of(), "m2", Map.of()));
     private final List<ChangeRecord> log = new ArrayList<>();
+    private final List<Object> published = new ArrayList<>();
     private final ClockPort clock = () -> Instant.parse("2031-01-01T00:00:00Z");
 
     private final EntityWriter writer = new EntityWriter() {
@@ -46,7 +47,7 @@ class SaveAndUndoTest {
     };
     private final ChangeLogQueryPort queries = actor -> log.stream().filter(c -> c.actor().equals(actor)).toList();
 
-    private final SaveEntityUseCase save = new SaveEntityUseCase(List.of(writer), commands, clock);
+    private final SaveEntityUseCase save = new SaveEntityUseCase(List.of(writer), commands, clock, published::add);
     private final UndoActorChangesUseCase undo = new UndoActorChangesUseCase(List.of(writer), queries, commands, clock);
 
     private void set(String id, String category) {
@@ -58,6 +59,7 @@ class SaveAndUndoTest {
         set("m1", "food");
 
         assertThat(rows.get("m1")).containsEntry("categoryId", "food");
+        assertThat(published).singleElement().isInstanceOf(io.github.gerarc.arqueo.domain.data.model.EntityChangedEvent.class);
         assertThat(log).singleElement().satisfies(change -> {
             assertThat(change.actor()).isEqualTo("plugin-a");
             assertThat(change.before()).isEmpty();

@@ -293,6 +293,7 @@ public final class ArqueoComposition {
         this.pluginHost = new PluginHostAdapter(pluginDirectory);
         // What a plugin can reach is the contract's read ports, served by the plugin gateway from the use cases.
         new PluginGateway(queryMovements, listYears, yearOverview, summaryReport).ports().forEach(pluginHost::offer);
+        EventBusAdapter eventBus = new EventBusAdapter();
         // The data catalog: one instance per plugin, built from the scopes it declared and checked on every call.
         List<EntitySource> catalog = List.of(new MovementEntitySource(new ListAllMovementsUseCase(movementQueries)),
                 new CategoryEntitySource(listCategories),
@@ -307,7 +308,7 @@ public final class ArqueoComposition {
         ChangeLogCommandAdapter changeLogCommands = new ChangeLogCommandAdapter(database);
         ChangeLogQueryAdapter changeLogQueries = new ChangeLogQueryAdapter(database);
         List<EntityWriter> writers = List.of(new MovementWriter(classifyMovement, classificationQueries));
-        SaveEntityServicePort saveEntity = new SaveEntityUseCase(writers, changeLogCommands, ClockPort.system());
+        SaveEntityServicePort saveEntity = new SaveEntityUseCase(writers, changeLogCommands, ClockPort.system(), eventBus);
         this.undoActorChanges = new UndoActorChangesUseCase(writers, changeLogQueries, changeLogCommands,
                 ClockPort.system());
         this.listChanges = new ListChangesUseCase(changeLogQueries);
@@ -320,7 +321,6 @@ public final class ArqueoComposition {
         this.pluginViews = new ViewContributionHandler(keybindingRegistry);
         this.pluginWidgets = new WidgetContributionHandler();
         this.pluginThemes = new ThemeContributionHandler();
-        EventBusAdapter eventBus = new EventBusAdapter();
         this.contributionHandlers = List.of(pluginParsers, pluginActions, pluginViews, pluginWidgets, pluginThemes,
                 new EventContributionHandler(eventBus));
         // Every time a plugin starts or stops, what it contributes is taken again, then the window is told.

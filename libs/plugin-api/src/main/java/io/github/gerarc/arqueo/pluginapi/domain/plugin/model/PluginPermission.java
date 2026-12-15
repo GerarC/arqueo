@@ -19,5 +19,10 @@ public enum PluginPermission {
      * Be told when an import of statements ends, with its counts
      * ({@link io.github.gerarc.arqueo.pluginapi.domain.importing.model.ImportFinished}).
      */
-    READ_IMPORTS
+    READ_IMPORTS,
+    /**
+     * Be told when a row of an editable entity changes
+     * ({@link io.github.gerarc.arqueo.pluginapi.domain.data.model.EntityChanged}).
+     */
+    READ_CHANGES
 }

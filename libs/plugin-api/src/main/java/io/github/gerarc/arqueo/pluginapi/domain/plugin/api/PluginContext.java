@@ -15,6 +15,12 @@ public interface PluginContext {
     /** The permissions the plugin declared and the user approved. */
     Set<PluginPermission> granted();
 
+    /**
+     * Where the plugin runs its own background work: one thread, owned by Arqueo and closed when the plugin stops.
+     * Threads a plugin starts itself are never stopped, so do not.
+     */
+    java.util.concurrent.Executor executor();
+
     /** The data scopes the plugin declared and the user approved, such as {@code data:movement:read}. */
     Set<String> grantedScopes();
 

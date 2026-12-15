@@ -275,6 +275,42 @@ class PluginHostAdapterTest {
     }
 
     @Test
+    void eventsAreDeliveredOnThePluginsOwnThreadAndAPluginThatKeepsFailingIsCutOff() throws Exception {
+        var context = new PluginRuntimeContext(Set.of(), "plugin-a", Set.of(), Map.of(), Map.of(),
+                new PluginSettingsFile(folder.resolve("events.properties")));
+        var release = new java.util.concurrent.CountDownLatch(1);
+        var told = new java.util.concurrent.CountDownLatch(4);
+        context.contribute(new io.github.gerarc.arqueo.pluginapi.domain.event.model.EventSubscription<>("plugin-a.listener",
+                io.github.gerarc.arqueo.pluginapi.domain.importing.model.ImportFinished.class, event -> {
+                    told.countDown();
+                    try {
+                        release.await();
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                    throw new IllegalStateException("fails every time");
+                }));
+        var subscription = (io.github.gerarc.arqueo.pluginapi.domain.event.model.EventSubscription<?>) context.close().get(0);
+        var event = new io.github.gerarc.arqueo.pluginapi.domain.importing.model.ImportFinished(1, 0, 0, 0);
+
+        subscription.deliver(event); // returns at once although the listener is blocked
+        assertThat(told.await(500, java.util.concurrent.TimeUnit.MILLISECONDS)).isFalse(); // only one of the four calls so far
+        release.countDown();
+        subscription.deliver(event);
+        subscription.deliver(event);
+        long deadline = System.currentTimeMillis() + 3000;
+        while (System.currentTimeMillis() < deadline) {
+            try {
+                context.settings();
+            } catch (PluginPermissionException cutOff) {
+                return;
+            }
+            Thread.sleep(20);
+        }
+        throw new AssertionError("The plugin was not cut off after three failures in a row");
+    }
+
+    @Test
     void anObjectThatServesNoPortOfTheContractIsRefused() {
         PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
         Supplier<String> notAPort = () -> "data";

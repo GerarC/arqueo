@@ -5,9 +5,11 @@ import io.github.gerarc.arqueo.domain.data.api.SaveEntityServicePort;
 import io.github.gerarc.arqueo.domain.data.exception.DataQueryException;
 import io.github.gerarc.arqueo.domain.data.model.ChangeOperation;
 import io.github.gerarc.arqueo.domain.data.model.ChangeRecord;
+import io.github.gerarc.arqueo.domain.data.model.EntityChangedEvent;
 import io.github.gerarc.arqueo.domain.data.model.SaveEntityCommand;
 import io.github.gerarc.arqueo.domain.data.spi.ChangeLogCommandPort;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
+import io.github.gerarc.arqueo.domain.shared.spi.EventPublisherPort;
 
 import java.util.HashMap;
 import java.util.List;
@@ -27,11 +29,14 @@ public final class SaveEntityUseCase implements SaveEntityServicePort {
     private final List<EntityWriter> writers;
     private final ChangeLogCommandPort log;
     private final ClockPort clock;
+    private final EventPublisherPort events;
 
-    public SaveEntityUseCase(List<EntityWriter> writers, ChangeLogCommandPort log, ClockPort clock) {
+    public SaveEntityUseCase(List<EntityWriter> writers, ChangeLogCommandPort log, ClockPort clock,
+            EventPublisherPort events) {
         this.writers = List.copyOf(writers);
         this.log = log;
         this.clock = clock;
+        this.events = events;
     }
 
     @Override
@@ -54,6 +59,7 @@ public final class SaveEntityUseCase implements SaveEntityServicePort {
         Map<String, String> after = writer.current(id);
         log.record(new ChangeRecord(UUID.randomUUID(), clock.now(), command.actor(), command.entity(), id,
                 ChangeOperation.UPDATE, before, after, false));
+        events.publish(new EntityChangedEvent(command.entity(), id, ChangeOperation.UPDATE, command.actor()));
         return id;
     }
 }

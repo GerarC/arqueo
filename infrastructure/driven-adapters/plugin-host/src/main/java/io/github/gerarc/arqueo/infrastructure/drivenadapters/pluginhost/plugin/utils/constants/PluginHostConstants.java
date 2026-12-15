@@ -33,6 +33,12 @@ public final class PluginHostConstants {
     /** What a plugin id looks like (also the name of its folder). */
     public static final String ID_PATTERN = "[a-z0-9][a-z0-9-]{1,48}[a-z0-9]";
 
+    /** How long a callback of a plugin may take before it counts as a failure, in seconds. */
+    public static final long CALLBACK_TIMEOUT_SECONDS = 5;
+
+    /** Consecutive failed callbacks after which a plugin gets nothing more from the application. */
+    public static final int MAX_CONSECUTIVE_FAILURES = 3;
+
     /** Separates the permissions in the manifest. */
     public static final String PERMISSION_SEPARATOR = ",";
 

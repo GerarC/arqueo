@@ -6,6 +6,9 @@ import io.github.gerarc.arqueo.domain.shared.model.DomainEvent;
 import io.github.gerarc.arqueo.pluginapi.domain.event.model.ArqueoEvent;
 import io.github.gerarc.arqueo.pluginapi.domain.importing.model.ImportFinished;
 
+import io.github.gerarc.arqueo.domain.data.model.EntityChangedEvent;
+import io.github.gerarc.arqueo.pluginapi.domain.data.model.EntityChanged;
+
 import java.util.Optional;
 
 /**
@@ -20,6 +23,8 @@ public final class PluginEventMapper {
     public static Optional<ArqueoEvent> toContract(DomainEvent event) {
         return switch (event) {
             case ImportEnded ended -> Optional.of(importFinished(ended.report()));
+            case EntityChangedEvent changed -> Optional.of(new EntityChanged(changed.entity(), changed.entityId(),
+                    changed.operation().name(), changed.actor()));
             default -> Optional.empty();
         };
     }

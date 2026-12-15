@@ -2,6 +2,9 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.
 
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PortGrant;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.ScopedPortGrant;
+import io.github.gerarc.arqueo.pluginapi.domain.data.model.EntityChanged;
+import io.github.gerarc.arqueo.pluginapi.domain.event.model.ArqueoEvent;
+import io.github.gerarc.arqueo.pluginapi.domain.event.model.EventSubscription;
 import io.github.gerarc.arqueo.pluginapi.domain.data.api.QueryDataServicePort;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginContext;
 import io.github.gerarc.arqueo.pluginapi.domain.widget.model.BoundWidget;
@@ -11,6 +14,9 @@ import io.github.gerarc.arqueo.pluginapi.domain.plugin.exception.PluginPermissio
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.PluginPermission;
 
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.CALLBACK_TIMEOUT_SECONDS;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.MAX_CONSECUTIVE_FAILURES;
+
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
@@ -19,6 +25,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * The context one plugin gets. It collects the contributions while the plugin registers (later calls fail) and hands
@@ -37,6 +51,13 @@ public final class PluginRuntimeContext implements PluginContext {
     private final List<Contribution> contributions = new ArrayList<>();
     private boolean open = true;
     private volatile boolean revoked;
+    private final System.Logger log = System.getLogger(PluginRuntimeContext.class.getName());
+    /** The plugin's one thread for callbacks and for the work it hands to {@link #executor()}. */
+    private final ExecutorService worker = Executors.newSingleThreadExecutor(runnable -> daemon(runnable, "worker"));
+    /** Watches the callbacks for the time limit. */
+    private final ScheduledExecutorService watchdog =
+            Executors.newSingleThreadScheduledExecutor(runnable -> daemon(runnable, "watchdog"));
+    private final AtomicInteger failures = new AtomicInteger();
 
     public PluginRuntimeContext(Set<PluginPermission> declared, Map<Class<?>, PortGrant> grants,
             PluginSettings settings) {
@@ -65,6 +86,16 @@ public final class PluginRuntimeContext implements PluginContext {
     @Override
     public Set<PluginPermission> granted() {
         return declared;
+    }
+
+    @Override
+    public Executor executor() {
+        return command -> {
+            if (revoked) {
+                throw stopped(Executor.class);
+            }
+            guarded(command);
+        };
     }
 
     @Override
@@ -106,14 +137,75 @@ public final class PluginRuntimeContext implements PluginContext {
     public List<Contribution> close() {
         open = false;
         // A widget is handed to the host with the data port of this plugin, so its query runs with this plugin's scopes.
-        return contributions.stream().map(contribution -> contribution instanceof WidgetContribution widget
-                ? (Contribution) new BoundWidget(widget, port(QueryDataServicePort.class)::query) : contribution).toList();
+        return contributions.stream().map(this::bound).toList();
+    }
+
+    private Contribution bound(Contribution contribution) {
+        if (contribution instanceof WidgetContribution widget) {
+            return new BoundWidget(widget, port(QueryDataServicePort.class)::query);
+        }
+        if (contribution instanceof EventSubscription<?> subscription) {
+            return guarded(subscription);
+        }
+        return contribution;
+    }
+
+    /**
+     * The subscription as the application calls it: the event is handed to this plugin's own thread, never run on the
+     * thread that published it, so a slow or broken plugin cannot hold up an import. A plugin is not told about a change
+     * it made itself.
+     */
+    private <E extends ArqueoEvent> EventSubscription<E> guarded(EventSubscription<E> subscription) {
+        return new EventSubscription<>(subscription.id(), subscription.type(), event -> {
+            if (event instanceof EntityChanged changed && changed.actor().equals(pluginId)) {
+                return;
+            }
+            guarded(() -> subscription.listener().on(event));
+        });
+    }
+
+    /** Runs a callback of the plugin on its thread with a time limit; a plugin that keeps failing gets nothing more. */
+    private void guarded(Runnable callback) {
+        if (revoked) {
+            return;
+        }
+        Future<?> running = worker.submit(() -> {
+            try {
+                callback.run();
+                failures.set(0);
+            } catch (Throwable e) {
+                failed(e);
+            }
+        });
+        watchdog.schedule(() -> {
+            if (!running.isDone()) {
+                running.cancel(true);
+                failed(new TimeoutException("A plugin callback took more than " + CALLBACK_TIMEOUT_SECONDS + " s"));
+            }
+        }, CALLBACK_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+    }
+
+    private void failed(Throwable cause) {
+        log.log(System.Logger.Level.WARNING, "A plugin callback failed (" + pluginId + ")", cause);
+        if (failures.incrementAndGet() >= MAX_CONSECUTIVE_FAILURES && !revoked) {
+            log.log(System.Logger.Level.WARNING, "Plugin {0} failed {1} times in a row and is cut off", pluginId,
+                    MAX_CONSECUTIVE_FAILURES);
+            revoke();
+        }
+    }
+
+    private static Thread daemon(Runnable runnable, String role) {
+        Thread thread = new Thread(runnable, "arqueo-plugin-" + role);
+        thread.setDaemon(true);
+        return thread;
     }
 
     /** Withdraws every port handed out: later calls through them, and later requests, fail. */
     public void revoke() {
         open = false;
         revoked = true;
+        worker.shutdownNow();
+        watchdog.shutdownNow();
     }
 
     /** The target behind a proxy that refuses every call once the plugin is stopped. */
