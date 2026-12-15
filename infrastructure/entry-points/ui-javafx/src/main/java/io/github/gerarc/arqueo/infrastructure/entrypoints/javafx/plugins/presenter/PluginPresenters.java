@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.presenter;
 
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.ArqueoComposition;
-import io.github.gerarc.arqueo.pluginapi.domain.view.model.ViewContribution;
+import io.github.gerarc.arqueo.pluginapi.desktop.view.model.ViewContribution;
 
 import java.nio.file.Path;
 import java.util.List;

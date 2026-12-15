@@ -27,7 +27,11 @@ io.github.gerarc.arqueo.pluginapi.domain.<feature>.exception   what can go wrong
 | `report` | `ReadSummaryServicePort` |  | `SummaryInfo`, `MonthInfo` |
 | `theme` |  |  | `ThemeContribution` |
 | `action` |  |  | `ActionContribution` |
-| `view` (plugin-api-ui) |  |  | `ViewContribution` |
+| `desktop.view` (plugin-api-ui) |  |  | `ViewContribution` |
+
+JavaFX is not part of the Java platform, so a type that needs it cannot be part of the `domain` of the contract.
+The screens live in a separate module, `plugin-api-ui`, in the sibling package `pluginapi.desktop`, which depends on
+`domain` and never the other way round. A frontend that is not JavaFX simply does not offer that extension.
 
 Arqueo has its own, richer model inside. Between the two sits an **adapter** that translates, so what you see never
 changes when Arqueo's internals do. See [the architecture of the contract](README.md#the-architecture-of-the-contract).

@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.pluginapi.domain.view.model;
+package io.github.gerarc.arqueo.pluginapi.desktop.view.model;
 
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Platform;
