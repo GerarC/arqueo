@@ -324,7 +324,7 @@ final class MainWindow {
         paletteCommands = new PaletteCommands(messages, toasts, switcher, privacy, panels, importBar,
                 activeFilters, transfersWindow::open, classificationWindow::open, taxWindow::open, settingsView::open,
                 this::printView,
-                this::suggestAliases, this::movementsExport);
+                this::suggestAliases, this::movementsExport, this::pluginImportCommands);
         panels.install(shell, stack);
         shortcuts.attach(stack);
 
@@ -405,13 +405,20 @@ final class MainWindow {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(messages.get("export.chooser.title"));
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(messages.get("export.chooser.csv"), "*.csv"));
-        chooser.setInitialFileName(messages.get("export.movements.fileName") + ".csv");
+        presenters.plugins().exporters().get().forEach(exporter -> chooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter(exporter.label(), "*." + exporter.extension())));
+        chooser.setInitialFileName(messages.get("export.movements.fileName"));
         java.io.File chosen = chooser.showSaveDialog(ownerWindow());
         if (chosen == null) {
             return;
         }
-        Path target = chosen.toPath().getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".csv")
-                ? chosen.toPath() : chosen.toPath().resolveSibling(chosen.getName() + ".csv");
+        // The format is the one of the filter the user picked, unless the name already ends with a known extension.
+        String chosenExtension = chooser.getSelectedExtensionFilter() == null ? "csv"
+                : chooser.getSelectedExtensionFilter().getExtensions().getFirst().substring(2);
+        String lowerName = chosen.getName().toLowerCase(java.util.Locale.ROOT);
+        Path target = lowerName.endsWith("." + chosenExtension) || lowerName.endsWith(".csv")
+                || presenters.plugins().exporters().get().stream().anyMatch(e -> lowerName.endsWith("." + e.extension()))
+                ? chosen.toPath() : chosen.toPath().resolveSibling(chosen.getName() + "." + chosenExtension);
         CodeMessages codes = new CodeMessages(messages);
         MovementExportMapper mapper = new MovementExportMapper(messages, labels,
                 id -> accountLabel(id).orElse(messages.get("transfers.account.unknown")));
@@ -427,6 +434,42 @@ final class MainWindow {
                         Tone.DANGER);
             }
         });
+    }
+
+    /** One palette command per file format the running plugins can import. */
+    private java.util.List<io.github.gerarc.arqueo.uikit.component.organism.model.Command> pluginImportCommands() {
+        String group = messages.get("palette.group.action");
+        return presenters.plugins().importers().get().stream().map(importer ->
+                new io.github.gerarc.arqueo.uikit.component.organism.model.Command(group,
+                        messages.get("plugins.import.command", importer.label()), () -> importWithPlugin(importer)))
+                .toList();
+    }
+
+    private void importWithPlugin(io.github.gerarc.arqueo.domain.importing.spi.StatementImporter importer) {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle(messages.get("plugins.import.chooser", importer.label()));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(importer.label(), "*." + importer.extension()));
+        java.io.File chosen = chooser.showOpenDialog(ownerWindow());
+        if (chosen == null) {
+            return;
+        }
+        CodeMessages codes = new CodeMessages(messages);
+        presenters.plugins().importFile().importFile(importer.id(), chosen.toPath(), result -> {
+            switch (result) {
+                case io.github.gerarc.arqueo.domain.importing.model.Imported imported -> {
+                    toasts.show(messages.get("plugins.import.done", imported.newMovements()), Tone.SUCCESS);
+                    importFinished();
+                }
+                case io.github.gerarc.arqueo.domain.importing.model.AlreadyImported ignored ->
+                        toasts.show(messages.get("plugins.import.already"), Tone.WARNING);
+                case io.github.gerarc.arqueo.domain.importing.model.Failed failed ->
+                        toasts.show(messages.get("plugins.import.failed", codes.describe(failed.code(), failed.params())),
+                                Tone.DANGER);
+                default -> toasts.show(messages.get("plugins.import.failed", result.getClass().getSimpleName()),
+                        Tone.DANGER);
+            }
+        }, error -> toasts.show(messages.get("plugins.import.failed", codes.describe(error.code(), error.params())),
+                Tone.DANGER));
     }
 
     private void inspectRow(MovementRowVm row) {

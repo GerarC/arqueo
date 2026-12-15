@@ -12,6 +12,7 @@ approve it in Settings, and it is part of the application at once, without resta
 | Action             | A command with an optional keyboard shortcut the user can rebind.                                    | desktop                             | [Actions](actions-and-shortcuts.md) |
 | View               | A screen in the main area, listed in the views menu, that can read data through the granted ports.   | desktop                             | [Views](views.md)                   |
 | Event subscription | Is told when something happens in Arqueo, such as an import that ends. Needs the event's permission. | desktop, web                        | [Events](api-reference.md#events)   |
+| Exporter / importer | A file format in the export dialog, or statements read from a file that is not a PDF.             | desktop                             | [Formats](formats.md)               |
 | Widget             | A key figure, table, chart or calendar described as a **query**: no UI code, drawn by Arqueo.        | desktop, web                        | [Widgets](widgets.md)               |
 
 Besides contributions, a plugin can **read and write your data** through a catalog of entities with scopes checked on

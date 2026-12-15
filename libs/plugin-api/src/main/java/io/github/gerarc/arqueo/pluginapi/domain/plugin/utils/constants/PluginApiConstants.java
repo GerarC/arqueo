@@ -67,4 +67,10 @@ public final class PluginApiConstants {
 
     /** Kind of a contribution that subscribes to one type of event. */
     public static final String KIND_EVENT = "event";
+
+    /** Kind of a contribution that adds a file format to the export menu. */
+    public static final String KIND_EXPORTER = "exporter";
+
+    /** Kind of a contribution that reads statements from a file that is not a PDF. */
+    public static final String KIND_IMPORTER = "importer";
 }

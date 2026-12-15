@@ -128,6 +128,8 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.plugin.u
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.event.adapter.EventBusAdapter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.ActionContributionHandler;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.EventContributionHandler;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.ExporterContributionHandler;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.ImporterContributionHandler;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.ParserContributionHandler;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.ThemeContributionHandler;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.ViewContributionHandler;
@@ -209,6 +211,9 @@ public final class ArqueoComposition {
     private final ListChangesServicePort listChanges;
     private final ViewContributionHandler pluginViews;
     private final WidgetContributionHandler pluginWidgets;
+    private final ExporterContributionHandler pluginExporters = new ExporterContributionHandler();
+    private final ImporterContributionHandler pluginImporters = new ImporterContributionHandler();
+    private final io.github.gerarc.arqueo.domain.importing.api.ImportFileServicePort importFile;
     private final ThemeContributionHandler pluginThemes;
     private final List<Runnable> pluginListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
     private final ListKeybindingsServicePort listKeybindings;
@@ -326,7 +331,7 @@ public final class ArqueoComposition {
         this.pluginWidgets = new WidgetContributionHandler();
         this.pluginThemes = new ThemeContributionHandler();
         this.contributionHandlers = List.of(pluginParsers, pluginActions, pluginViews, pluginWidgets, pluginThemes,
-                new EventContributionHandler(eventBus));
+                pluginExporters, pluginImporters, new EventContributionHandler(eventBus));
         // Every time a plugin starts or stops, what it contributes is taken again, then the window is told.
         pluginHost.addListener(this::pluginsChanged);
         pluginHost.load(contributionHandlers.stream().collect(java.util.stream.Collectors.toMap(
@@ -351,6 +356,9 @@ public final class ArqueoComposition {
                 detectInternalTransfers,
                 applyClassificationRules,
                 eventBus);
+        this.importFile = new io.github.gerarc.arqueo.application.importing.usecase.ImportFileUseCase(
+                pluginImporters::importers, documentCommands, ClockPort.system(), detectInternalTransfers,
+                applyClassificationRules);
         this.coverage = new GetCoverageReportUseCase(statementQueries, documentQueries);
         this.balanceHistory = new GetBalanceHistoryUseCase(movementQueries, statementQueries);
         this.updateAccountAlias = new UpdateAccountAliasUseCase(accountCommands, accountQueries, ClockPort.system());
@@ -374,7 +382,10 @@ public final class ArqueoComposition {
         XlsxTableExportAdapter xlsx = new XlsxTableExportAdapter();
         // The file extension the user chose decides the writer; the adapters do not know each other.
         this.exportTable = new ExportTableUseCase((target, table) -> {
-            if (target.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".xlsx")) {
+            var plugin = pluginExporters.forFile(target.getFileName().toString());
+            if (plugin.isPresent()) {
+                writeWithPlugin(plugin.get(), target, table);
+            } else if (target.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".xlsx")) {
                 xlsx.write(target, table);
             } else {
                 csv.write(target, table);
@@ -466,6 +477,32 @@ public final class ArqueoComposition {
 
     public ListAllMovementsServicePort listAllMovements() {
         return listAllMovements;
+    }
+
+    /** The file formats of the running plugins, for the save dialog. */
+    public List<io.github.gerarc.arqueo.pluginapi.domain.export.model.ExporterContribution> pluginExporters() {
+        return pluginExporters.exporters();
+    }
+
+    /** The file formats of the running plugins that import statements. */
+    public List<io.github.gerarc.arqueo.domain.importing.spi.StatementImporter> pluginImporters() {
+        return pluginImporters.importers();
+    }
+
+    public io.github.gerarc.arqueo.domain.importing.api.ImportFileServicePort importFile() {
+        return importFile;
+    }
+
+    /** The plugin writes to a stream Arqueo opens; it never sees the path. A failure leaves no half-written file. */
+    private static void writeWithPlugin(
+            io.github.gerarc.arqueo.pluginapi.domain.export.model.ExporterContribution exporter, Path target,
+            io.github.gerarc.arqueo.domain.export.model.TabularExport table) {
+        try (java.io.OutputStream out = java.nio.file.Files.newOutputStream(target)) {
+            exporter.writer().write(table.headers(), table.rows(), out);
+        } catch (java.io.IOException | RuntimeException e) {
+            throw new io.github.gerarc.arqueo.domain.export.exception.ExportException(
+                    io.github.gerarc.arqueo.domain.export.utils.constants.ExportExceptionConstants.WRITE_FAILED, e);
+        }
     }
 
     public ExportTableServicePort exportTable() {
