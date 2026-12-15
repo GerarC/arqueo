@@ -26,7 +26,7 @@ import java.util.function.Supplier;
  */
 public record PluginPresenters(ListPluginsPresenter list, SetPluginApprovalPresenter approval,
         RescanPluginsPresenter rescan, UndoPluginChangesPresenter undo, ImportPluginFilePresenter importFile,
-        Supplier<List<io.github.gerarc.arqueo.domain.importing.spi.StatementImporter>> importers,
+        Supplier<List<io.github.gerarc.arqueo.domain.importing.model.ImporterInfo>> importers,
         Supplier<List<io.github.gerarc.arqueo.pluginapi.domain.export.model.ExporterContribution>> exporters, Optional<Path> directory, Supplier<List<ViewContribution>> views,
         Consumer<Runnable> onChange) {
 

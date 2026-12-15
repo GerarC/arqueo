@@ -41,6 +41,9 @@ public final class DataConstants {
     /** Writes one plugin may make in a minute. */
     public static final int MAX_WRITES_PER_MINUTE = 600;
 
+    /** Name of the income tax entry entity. */
+    public static final String ENTITY_TAX_ENTRY = "taxEntry";
+
     /** Name of the classification rule entity. */
     public static final String ENTITY_RULE = "rule";
 

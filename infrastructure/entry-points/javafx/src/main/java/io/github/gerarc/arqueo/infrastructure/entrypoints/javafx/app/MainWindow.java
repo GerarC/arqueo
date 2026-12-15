@@ -445,7 +445,7 @@ final class MainWindow {
                 .toList();
     }
 
-    private void importWithPlugin(io.github.gerarc.arqueo.domain.importing.spi.StatementImporter importer) {
+    private void importWithPlugin(io.github.gerarc.arqueo.domain.importing.model.ImporterInfo importer) {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(messages.get("plugins.import.chooser", importer.label()));
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(importer.label(), "*." + importer.extension()));

@@ -29,6 +29,7 @@ is checked against the scopes, so revoking or declaring less takes effect at the
 | `account`   | id, institution, kind, last4 (never the number), currency, firstDate, coveredUntil, gapCount           | no                       |
 | `transfer`  | id, outflowId, inflowId, fromAccountId, toAccountId, date, amount (+ `currency`), currency               | no                       |
 | `statement` | id, accountId, parser, from, to, reconciliation (no file name or path: they are never stored)         | no                       |
+| `taxEntry`  | id, year, block, *concept*, *reference*, amount (+ `currency`), currency                           | no                       |
 | `rule`      | id, priority, enabled, builtin, matchMode, *pattern*, type, categoryId                                | no                       |
 
 `entities()` tells a plugin which entities and fields it may see with its scopes.

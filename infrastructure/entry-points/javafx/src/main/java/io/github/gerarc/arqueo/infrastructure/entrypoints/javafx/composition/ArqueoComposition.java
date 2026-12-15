@@ -317,7 +317,9 @@ public final class ArqueoComposition {
                 new AccountEntitySource(new GetCoverageReportUseCase(statementQueries, documentQueries)),
                 new StatementEntitySource(new GetCoverageReportUseCase(statementQueries, documentQueries)),
                 new RuleEntitySource(listClassificationRules),
-                new TransferEntitySource(new ListInternalTransfersUseCase(transferQueries)));
+                new TransferEntitySource(new ListInternalTransfersUseCase(transferQueries)),
+                new io.github.gerarc.arqueo.application.data.utils.TaxEntryEntitySource(listYears,
+                        new ListTaxEntriesUseCase(new TaxEntryQueryAdapter(database))));
         DescribeEntitiesServicePort describeEntities = new DescribeEntitiesUseCase(catalog);
         QueryEntitiesServicePort queryEntities = new QueryEntitiesUseCase(catalog);
         pluginHost.offerScoped(QueryDataServicePort.class, SCOPE_DATA_PREFIX,
@@ -522,8 +524,9 @@ public final class ArqueoComposition {
     }
 
     /** The file formats of the running plugins that import statements. */
-    public List<io.github.gerarc.arqueo.domain.importing.spi.StatementImporter> pluginImporters() {
-        return pluginImporters.importers();
+    public List<io.github.gerarc.arqueo.domain.importing.model.ImporterInfo> pluginImporters() {
+        return pluginImporters.importers().stream().map(importer -> new io.github.gerarc.arqueo.domain.importing.model.ImporterInfo(
+                importer.id(), importer.label(), importer.extension())).toList();
     }
 
     public io.github.gerarc.arqueo.domain.importing.api.ImportFileServicePort importFile() {
