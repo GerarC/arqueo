@@ -53,6 +53,7 @@ public final class FakePluginContext implements PluginContext {
     private final Map<String, String> settingsValues = new HashMap<>();
     private final List<SaveRequest> saves = new ArrayList<>();
     private final List<DeleteRequest> deletes = new ArrayList<>();
+    private final List<String> notices = new ArrayList<>();
     private Function<DataQuery, DataRows> queries = query -> new DataRows(List.of(), false);
 
     public FakePluginContext withPermissions(PluginPermission... granted) {
@@ -75,6 +76,23 @@ public final class FakePluginContext implements PluginContext {
     public FakePluginContext withService(String pluginId, String name, PluginService service) {
         others.put(pluginId + "/" + name, service);
         return this;
+    }
+
+    /** A value of the plugin's own settings, as if the user had chosen it. */
+    public FakePluginContext withSetting(String key, String value) {
+        settingsValues.put(key, value);
+        return this;
+    }
+
+    /** The notices the plugin asked to show, as {@code LEVEL: message}. */
+    public List<String> notices() {
+        return List.copyOf(notices);
+    }
+
+    /** Hands the event to every subscription of the plugin that listens to its type, as Arqueo would. */
+    public void deliver(io.github.gerarc.arqueo.pluginapi.domain.event.model.ArqueoEvent event) {
+        contributions(io.github.gerarc.arqueo.pluginapi.domain.event.model.EventSubscription.class)
+                .forEach(subscription -> subscription.deliver(event));
     }
 
     /** A text the plugin will get from {@link #text}. */
@@ -205,6 +223,11 @@ public final class FakePluginContext implements PluginContext {
             throw new PluginPermissionException(pluginId + " offers no service " + service + " in this test");
         }
         return target.call(Map.copyOf(request));
+    }
+
+    @Override
+    public void notify(String message, io.github.gerarc.arqueo.pluginapi.domain.plugin.model.NoticeLevel level) {
+        notices.add(level + ": " + message);
     }
 
     @Override

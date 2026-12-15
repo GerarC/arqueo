@@ -27,6 +27,14 @@ public final class ExampleConstants {
     public static final String ACTION_TITLE = "Example plugin: show a notice";
     public static final String ACTION_SHORTCUT = "ctrl+alt+KeyE";
 
+    public static final String SETTINGS_ID = "example.settings";
+    public static final String SETTINGS_TITLE = "Example plugin";
+    public static final String SETTING_GREETING = "greeting";
+    public static final String SETTING_GREETING_LABEL = "Greeting";
+    public static final String SETTING_GREETING_DEFAULT = "Hello";
+    public static final String STATUS_ID = "example.status";
+    public static final String STATUS_LABEL = "Example plugin on";
+
     public static final String VIEW_ID = "example.overview";
     public static final String VIEW_TITLE = "Example overview";
 

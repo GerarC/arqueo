@@ -34,6 +34,8 @@ include(
     "plugins:copy-date",
     "plugins:spending-overview",
     "plugins:file-formats",
+    "plugins:budget-watch",
+    "plugins:keyword-classifier",
     "tools:fixtures",
     "tools:diagnostics",
 )
