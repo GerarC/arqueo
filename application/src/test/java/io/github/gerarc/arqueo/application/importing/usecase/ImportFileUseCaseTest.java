@@ -38,6 +38,7 @@ class ImportFileUseCaseTest {
     private static final byte[] CONTENT = "rows".getBytes(StandardCharsets.UTF_8);
 
     private final FakeDocumentCommandPort store = new FakeDocumentCommandPort();
+    private final List<Object> events = new java.util.ArrayList<>();
 
     private ImportFileUseCase useCase(Function<String, List<Statement>> reader) {
         StatementImporter importer = new StatementImporter() {
@@ -62,7 +63,7 @@ class ImportFileUseCaseTest {
             }
         };
         return new ImportFileUseCase(() -> List.of(importer), store, new FakeClock(Instant.parse("2026-06-01T10:00:00Z")),
-                () -> new TransferDetectionResult(0, 0), () -> new ApplyResult(0, 0, 0));
+                () -> new TransferDetectionResult(0, 0), () -> new ApplyResult(0, 0, 0), events::add);
     }
 
     private static Statement statement(String sha, ReconciliationStatus status) {
@@ -89,6 +90,9 @@ class ImportFileUseCaseTest {
             assertThat(imported.newMovements()).isEqualTo(1);
         });
         assertThat(store.savedImports()).hasSize(1);
+        assertThat(events).singleElement().isInstanceOfSatisfying(
+                io.github.gerarc.arqueo.domain.importing.model.StatementImportedEvent.class,
+                event -> assertThat(event.newMovements()).isEqualTo(1));
     }
 
     @Test
@@ -100,6 +104,9 @@ class ImportFileUseCaseTest {
                 failed -> assertThat(failed.code()).isEqualTo("import.notReconciled"));
         assertThat(store.savedImports()).isEmpty();
         assertThat(store.savedRejections()).hasSize(1);
+        assertThat(events).singleElement().isInstanceOfSatisfying(
+                io.github.gerarc.arqueo.domain.importing.model.StatementRejectedEvent.class,
+                event -> assertThat(event.code()).isEqualTo("import.notReconciled"));
     }
 
     @Test

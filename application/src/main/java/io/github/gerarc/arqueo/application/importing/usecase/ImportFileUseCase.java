@@ -15,6 +15,9 @@ import io.github.gerarc.arqueo.domain.importing.model.Imported;
 import io.github.gerarc.arqueo.domain.importing.model.ImportedStatement;
 import io.github.gerarc.arqueo.domain.importing.model.KnownDocument;
 import io.github.gerarc.arqueo.domain.importing.model.OverlappingStatement;
+import io.github.gerarc.arqueo.domain.importing.model.StatementImportedEvent;
+import io.github.gerarc.arqueo.domain.importing.model.StatementRejectedEvent;
+import io.github.gerarc.arqueo.domain.shared.spi.EventPublisherPort;
 import io.github.gerarc.arqueo.domain.importing.spi.DocumentCommandPort;
 import io.github.gerarc.arqueo.domain.importing.spi.StatementImporter;
 import io.github.gerarc.arqueo.domain.importing.utils.FailureParams;
@@ -54,10 +57,18 @@ public final class ImportFileUseCase implements ImportFileServicePort {
     private final ClockPort clock;
     private final DetectInternalTransfersServicePort transferDetection;
     private final ApplyClassificationRulesServicePort classification;
+    private final EventPublisherPort events;
 
     public ImportFileUseCase(Supplier<List<StatementImporter>> importers, DocumentCommandPort documents,
             ClockPort clock, DetectInternalTransfersServicePort transferDetection,
             ApplyClassificationRulesServicePort classification) {
+        this(importers, documents, clock, transferDetection, classification, EventPublisherPort.none());
+    }
+
+    public ImportFileUseCase(Supplier<List<StatementImporter>> importers, DocumentCommandPort documents,
+            ClockPort clock, DetectInternalTransfersServicePort transferDetection,
+            ApplyClassificationRulesServicePort classification, EventPublisherPort events) {
+        this.events = Objects.requireNonNull(events, "events");
         this.importers = Objects.requireNonNull(importers, "importers");
         this.documents = Objects.requireNonNull(documents, "documents");
         this.clock = Objects.requireNonNull(clock, "clock");
@@ -93,7 +104,13 @@ public final class ImportFileUseCase implements ImportFileServicePort {
             return rejected(sha256, NOT_RECONCILED, Map.of());
         }
         FileImportResult result = store(sha256, importer.get().id(), statements);
-        if (result instanceof Imported) {
+        if (result instanceof Imported imported) {
+            try {
+                events.publish(new StatementImportedEvent(imported.account().institution().code(),
+                        imported.period().from(), imported.period().to(), imported.newMovements()));
+            } catch (RuntimeException _) {
+                // listeners never change the result
+            }
             try {
                 transferDetection.detectInternalTransfers();
                 classification.applyClassificationRules();
@@ -124,6 +141,11 @@ public final class ImportFileUseCase implements ImportFileServicePort {
     }
 
     private FileImportResult rejected(String sha256, String code, Map<String, String> params) {
+        try {
+            events.publish(new StatementRejectedEvent(code));
+        } catch (RuntimeException _) {
+            // listeners never change the result
+        }
         documents.saveRejected(new DocumentRejection(sha256, DocumentStatus.FAILED, code, params, clock.now()));
         return new Failed(Optional.of(sha256), code, params);
     }

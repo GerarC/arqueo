@@ -187,6 +187,7 @@ public final class ArqueoComposition {
     private final GetMovementDetailServicePort movementDetail;
     private final ListAllMovementsServicePort listAllMovements;
     private final ExportTableServicePort exportTable;
+    private final io.github.gerarc.arqueo.domain.shared.spi.EventPublisherPort events;
     private final GetTaxReportServicePort taxReport;
     private final GetTaxParametersServicePort taxParameters;
     private final SetTaxParameterServicePort setTaxParameter;
@@ -272,8 +273,10 @@ public final class ArqueoComposition {
         MovementClassificationCommandAdapter classificationCommands =
                 new MovementClassificationCommandAdapter(database);
 
+        EventBusAdapter eventBus = new EventBusAdapter();
+        this.events = eventBus;
         this.applyClassificationRules = new ApplyClassificationRulesUseCase(ruleQueries, classificationQueries,
-                classificationCommands, ClockPort.system());
+                classificationCommands, ClockPort.system(), eventBus);
         this.classifyMovement = new ClassifyMovementUseCase(classificationCommands, classificationQueries,
                 categoryQueries, applyClassificationRules, ClockPort.system());
         this.createCategory = new CreateCategoryUseCase(categoryCommands, ClockPort.system());
@@ -308,7 +311,6 @@ public final class ArqueoComposition {
         this.pluginHost = new PluginHostAdapter(pluginDirectory);
         // What a plugin can reach is the contract's read ports, served by the plugin gateway from the use cases.
         new PluginGateway(queryMovements, listYears, yearOverview, summaryReport).ports().forEach(pluginHost::offer);
-        EventBusAdapter eventBus = new EventBusAdapter();
         // The data catalog: one instance per plugin, built from the scopes it declared and checked on every call.
         List<EntitySource> catalog = List.of(new MovementEntitySource(new ListAllMovementsUseCase(movementQueries)),
                 new CategoryEntitySource(listCategories),
@@ -371,7 +373,7 @@ public final class ArqueoComposition {
                 eventBus);
         this.importFile = new io.github.gerarc.arqueo.application.importing.usecase.ImportFileUseCase(
                 pluginImporters::importers, documentCommands, ClockPort.system(), detectInternalTransfers,
-                applyClassificationRules);
+                applyClassificationRules, eventBus);
         this.coverage = new GetCoverageReportUseCase(statementQueries, documentQueries);
         this.balanceHistory = new GetBalanceHistoryUseCase(movementQueries, statementQueries);
         this.updateAccountAlias = new UpdateAccountAliasUseCase(accountCommands, accountQueries, ClockPort.system());
@@ -490,6 +492,16 @@ public final class ArqueoComposition {
 
     public ListAllMovementsServicePort listAllMovements() {
         return listAllMovements;
+    }
+
+    /** Tells plugins the application started. */
+    public void announceStarted() {
+        events.publish(new io.github.gerarc.arqueo.domain.shared.model.AppLifecycleEvent(false));
+    }
+
+    /** Tells plugins the application is about to close; they are stopped right after. */
+    public void announceClosing() {
+        events.publish(new io.github.gerarc.arqueo.domain.shared.model.AppLifecycleEvent(true));
     }
 
     /** The file formats of the running plugins, for the save dialog. */

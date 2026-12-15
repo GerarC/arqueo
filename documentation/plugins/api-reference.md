@@ -135,6 +135,11 @@ context.contribute(new EventSubscription<>("myplugin.imports", ImportFinished.cl
 | Event (`io.github.gerarc.arqueo.pluginapi.domain...model`)                 | Permission     | When                                                               |
 |----------------------------------------------------------------------------|----------------|--------------------------------------------------------------------|
 | `importing.ImportFinished(imported, alreadyImported, failed, unsupported)` | `READ_IMPORTS` | An import of statements ended and its data is stored. Counts only. |
+| `importing.StatementImported(institution, from, to, newMovements)` | `READ_IMPORTS` | One file was imported. |
+| `importing.StatementRejected(code)` | `READ_IMPORTS` | One file was not imported; the code says why, never text of the file. |
+| `data.EntityChanged(entity, entityId, operation, actor)` | `READ_CHANGES` | A row of an editable entity changed (not told to the plugin that made the change). |
+| `data.ClassificationRulesApplied(matched, written, cleared)` | `READ_CHANGES` | The classification rules ran and changed something. |
+| `event.AppLifecycle(closing)` | `READ_LIFECYCLE` | Arqueo started, or is about to close (best effort: a closing plugin may be stopped before it runs). |
 
 The listener runs on the thread where the event happened, never on the JavaFX thread: return quickly. One that throws
 is logged and never affects Arqueo or the other listeners. A subscription whose permission you did not declare, or to
@@ -180,6 +185,7 @@ A declaration of what the plugin needs. It is what the user reads before approvi
 | `READ_ACCOUNTS`  | Read accounts and the periods their statements cover.                    |
 | `READ_REPORTS`   | Read computed reports (the summary).                                     |
 | `READ_IMPORTS`   | Be told when an import ends, with its counts (no file names or content). |
+| `READ_LIFECYCLE` | Be told when Arqueo starts and is about to close. |
 
 ## `Platform`
 

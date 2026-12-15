@@ -24,5 +24,7 @@ public enum PluginPermission {
      * Be told when a row of an editable entity changes
      * ({@link io.github.gerarc.arqueo.pluginapi.domain.data.model.EntityChanged}).
      */
-    READ_CHANGES
+    READ_CHANGES,
+    /** Is told when the application starts and when it is about to close. */
+    READ_LIFECYCLE
 }
