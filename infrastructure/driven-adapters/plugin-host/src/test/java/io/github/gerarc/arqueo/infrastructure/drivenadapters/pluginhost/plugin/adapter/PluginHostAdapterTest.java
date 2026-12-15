@@ -366,4 +366,20 @@ class PluginHostAdapterTest {
         assertThat(load(host).plugins()).isEmpty();
         assertThat(host.plugins()).isEqualTo(List.of());
     }
+
+    @Test
+    void aFileSwappedAfterItWasHashedNeverRuns() throws IOException {
+        Path plugin = jar("swap.jar", "synthetic-format", "", manifest(API_VERSION, ""));
+        String approvedHash = FileHashes.sha256(plugin);
+        PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
+        load(host);
+        jar("swap.jar", "another-format", "", manifest(API_VERSION, ""));
+        new ApprovalFile(folder).approve(approvedHash, "swap.jar");
+
+        host.activate(approvedHash);
+
+        assertThat(host.plugins()).singleElement().satisfies(info ->
+                assertThat(info.status()).isNotEqualTo(PluginStatus.LOADED));
+        assertThat(host.contributions()).isEmpty();
+    }
 }

@@ -9,6 +9,9 @@ public final class PluginHostConstants {
     /** Suffix of the files that are looked at in the plugins folder. */
     public static final String JAR_SUFFIX = ".jar";
 
+    /** Name prefix of the private copy of a plugin JAR that actually runs. */
+    public static final String PRIVATE_COPY_PREFIX = "arqueo-plugin-";
+
     /** File, inside the plugins folder, that lists the approved plugin hashes. */
     public static final String APPROVAL_FILE_NAME = "approved-plugins.txt";
 

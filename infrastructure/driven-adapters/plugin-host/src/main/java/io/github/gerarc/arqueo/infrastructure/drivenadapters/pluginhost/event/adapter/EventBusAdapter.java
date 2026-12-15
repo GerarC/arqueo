@@ -12,7 +12,7 @@ import java.util.Optional;
 /**
  * The event bus between the application and the plugins: an event the application publishes is turned into the
  * contract's event and given to every subscription of its type. The subscriptions are replaced as a whole when
- * plugins start or stop. A subscription that fails is logged and the others are still told.
+ * plugins start or stop. A subscription that fails (an {@link Error} included, a plugin must never abort an import) is logged and the others are still told.
  */
 public final class EventBusAdapter implements EventPublisherPort {
 
@@ -34,7 +34,7 @@ public final class EventBusAdapter implements EventPublisherPort {
         for (EventSubscription<?> subscription : subscriptions) {
             try {
                 subscription.deliver(contractEvent.get());
-            } catch (Exception | LinkageError e) {
+            } catch (Throwable e) {
                 log.log(System.Logger.Level.WARNING, "A plugin event listener failed: " + subscription.id(), e);
             }
         }

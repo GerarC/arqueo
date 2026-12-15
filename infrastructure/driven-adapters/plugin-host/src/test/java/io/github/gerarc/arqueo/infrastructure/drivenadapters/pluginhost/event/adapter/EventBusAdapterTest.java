@@ -28,4 +28,19 @@ class EventBusAdapterTest {
 
         assertThat(told).containsExactly(new ImportFinished(0, 1, 0, 0));
     }
+
+    @Test
+    void anErrorInAListenerDoesNotEscapeTheBus() {
+        EventBusAdapter bus = new EventBusAdapter();
+        List<ImportFinished> told = new ArrayList<>();
+        bus.subscribe(List.of(
+                new EventSubscription<>("synthetic.overflowing", ImportFinished.class, event -> {
+                    throw new StackOverflowError();
+                }),
+                new EventSubscription<>("synthetic.counting", ImportFinished.class, told::add)));
+
+        bus.publish(new ImportEnded(new ImportReport(List.of(new AlreadyImported("a".repeat(64))))));
+
+        assertThat(told).hasSize(1);
+    }
 }

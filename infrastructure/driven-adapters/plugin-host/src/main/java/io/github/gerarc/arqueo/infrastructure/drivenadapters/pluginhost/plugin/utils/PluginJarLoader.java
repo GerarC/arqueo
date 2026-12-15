@@ -19,7 +19,9 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.m
 import java.io.IOException;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -47,7 +49,9 @@ import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.Pl
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_PERMISSIONS;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_VERSION;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.CONTRIBUTION_SEPARATOR;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.JAR_SUFFIX;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.PERMISSION_SEPARATOR;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.PRIVATE_COPY_PREFIX;
 
 /**
  * Looks at one plugin JAR. Only the manifest is read until the user has approved the file; after that the JAR gets its
@@ -113,9 +117,12 @@ public final class PluginJarLoader {
         URLClassLoader loader = null;
         ArqueoPlugin plugin = null;
         PluginRuntimeContext context = null;
+        Path copy = null;
         try {
+            // The bytes that were hashed are the bytes that run: a private copy is verified, then loaded.
+            copy = privateCopy(jar, sha256);
             // The parent shows the plugin only the contract and the platform, never the domain.
-            loader = new URLClassLoader(new URL[] {jar.toUri().toURL()},
+            loader = new URLClassLoader(new URL[] {copy.toUri().toURL()},
                     new ContractClassLoader(ArqueoPlugin.class.getClassLoader()));
             Class<?> type = Class.forName(entry, true, loader);
             plugin = (ArqueoPlugin) type.getDeclaredConstructor().newInstance();
@@ -128,22 +135,22 @@ public final class PluginJarLoader {
             contributions.stream().filter(ActionContribution.class::isInstance).map(ActionContribution.class::cast)
                     .forEach(action -> action.defaultShortcut().ifPresent(Shortcut::parse));
             if (contributions.isEmpty()) {
-                stop(new RunningPlugin(plugin, loader, context));
+                stop(new RunningPlugin(plugin, loader, context, copy));
                 return rejected(fileName, sha256, name, version, permissions, true, PluginStatus.FAILED,
                         NO_CONTRIBUTIONS);
             }
             if (contributions.stream().anyMatch(contribution -> !kinds.contains(contribution.kind()))) {
-                stop(new RunningPlugin(plugin, loader, context));
+                stop(new RunningPlugin(plugin, loader, context, copy));
                 return rejected(fileName, sha256, name, version, permissions, true, PluginStatus.FAILED,
                         UNKNOWN_CONTRIBUTION);
             }
             if (contributions.stream().anyMatch(contribution -> !allowed(contribution, permissions))) {
-                stop(new RunningPlugin(plugin, loader, context));
+                stop(new RunningPlugin(plugin, loader, context, copy));
                 return rejected(fileName, sha256, name, version, permissions, true, PluginStatus.FAILED,
                         MISSING_PERMISSION);
             }
             if (conflicts(contributions)) {
-                stop(new RunningPlugin(plugin, loader, context));
+                stop(new RunningPlugin(plugin, loader, context, copy));
                 return rejected(fileName, sha256, name, version, permissions, true, PluginStatus.CONFLICT,
                         ID_CONFLICT);
             }
@@ -153,17 +160,17 @@ public final class PluginJarLoader {
                     .map(contribution -> contribution.kind() + CONTRIBUTION_SEPARATOR + contribution.id()).toList();
             return new LoadedPlugin(new PluginInfo(fileName, sha256, name, version, PluginStatus.LOADED, true,
                     names(permissions), shown, Optional.empty()), contributions,
-                    Optional.of(new RunningPlugin(plugin, loader, context)));
+                    Optional.of(new RunningPlugin(plugin, loader, context, copy)));
         } catch (Exception | LinkageError _) {
             if (context != null) {
                 context.revoke();
             }
             close(loader);
+            delete(copy);
             return rejected(fileName, sha256, name, version, permissions, true, PluginStatus.FAILED, LOAD_ERROR);
         }
     }
 
-    /** A contribution whose type names a permission (see {@link RequiresPermission}) needs it declared. */
     /**
      * Whether the plugin declared the permission the contribution needs: the one its type names, or for an event
      * subscription the one its event type names. A subscription to a type that is not an event of the contract (every
@@ -255,6 +262,38 @@ public final class PluginJarLoader {
         }
         running.context().revoke();
         close(running.loader());
+        delete(running.copy());
+    }
+
+    /**
+     * Copies the JAR to a private file and checks the copy against the hash the user approved, so a file swapped after
+     * it was hashed never runs.
+     *
+     * @throws IOException when the copy cannot be made or its hash is not the approved one
+     */
+    private static Path privateCopy(Path jar, String sha256) throws IOException {
+        Path copy = Files.createTempFile(PRIVATE_COPY_PREFIX, JAR_SUFFIX);
+        try {
+            Files.copy(jar, copy, StandardCopyOption.REPLACE_EXISTING);
+            if (!FileHashes.sha256(copy).equals(sha256)) {
+                throw new IOException("The plugin file changed after it was approved");
+            }
+            copy.toFile().deleteOnExit();
+            return copy;
+        } catch (IOException | RuntimeException e) {
+            delete(copy);
+            throw e;
+        }
+    }
+
+    private static void delete(Path file) {
+        if (file != null) {
+            try {
+                Files.deleteIfExists(file);
+            } catch (IOException _) {
+                // still open on some systems: it is removed when the application exits
+            }
+        }
     }
 
     private static void close(URLClassLoader loader) {
