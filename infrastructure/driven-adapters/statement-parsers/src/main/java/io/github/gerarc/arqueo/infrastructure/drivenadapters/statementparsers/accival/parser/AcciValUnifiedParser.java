@@ -31,7 +31,7 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementpar
  * extracts ("Extracto Fondos" pages) into one {@link FundStatement} per fund page, in page order, in pesos.
  *
  * <p>The investor block of each page (name, ID, address, advisor) is never read. The trust number printed under
- * "Encargo" identifies the account (ADR 0015) and is never kept. Movement amounts are unsigned: deposits
+ * "Encargo" identifies the account and is never kept. Movement amounts are unsigned: deposits
  * (CONSTITUCIO..., ADICION) are positive, withdrawals (CANCELACION) and the withholding (RTE/FTE, paid by
  * redeeming units) negative. The net yield is signed here (a loss is negative); when it is not zero one synthetic
  * INTEREST movement dated at the end of the period carries it, so the movements add up to the change of balance.

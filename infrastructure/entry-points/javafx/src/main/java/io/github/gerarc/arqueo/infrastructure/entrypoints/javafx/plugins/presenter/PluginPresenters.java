@@ -7,22 +7,28 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Executor;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * The presenters of the plugins card, with the folder the plugins are read from.
  *
  * @param list      lists the plugins
- * @param approval  approves or revokes one
+ * @param approval  approves (and starts) or revokes (and stops) one
+ * @param rescan    looks at the plugins folder again
  * @param directory the plugins folder; empty when external plugins are off
- * @param views     the views plugins contributed
+ * @param views     the views the running plugins contribute now
+ * @param onChange  registers what runs after plugins started or stopped (on any thread)
  */
 public record PluginPresenters(ListPluginsPresenter list, SetPluginApprovalPresenter approval,
-        Optional<Path> directory, List<ViewContribution> views) {
+        RescanPluginsPresenter rescan, Optional<Path> directory, Supplier<List<ViewContribution>> views,
+        Consumer<Runnable> onChange) {
 
     public static PluginPresenters create(ArqueoComposition composition, Executor background, Executor ui) {
         return new PluginPresenters(
                 new ListPluginsPresenter(composition.listPlugins(), background, ui),
                 new SetPluginApprovalPresenter(composition.setPluginApproval(), background, ui),
-                composition.pluginDirectory(), composition.pluginViews());
+                new RescanPluginsPresenter(composition.rescanPlugins(), background, ui),
+                composition.pluginDirectory(), composition::pluginViews, composition::addPluginListener);
     }
 }

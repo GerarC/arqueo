@@ -2,7 +2,6 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.
 
 import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionException;
 import io.github.gerarc.arqueo.domain.extraction.model.*;
-import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.extraction.utils.LineGrouper;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -18,7 +17,6 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -35,40 +33,11 @@ class PdfBoxTextExtractorTest {
     @TempDir
     Path tempDir;
 
-    /** Test double that records how the extractor uses it. */
-    private static final class RecordingProvider implements PdfPasswordProvider {
-        private final List<String> candidates;
-        private final List<String> answers;
-        private final List<String> accepted = new ArrayList<>();
-        private int askCount;
-
-        RecordingProvider(List<String> candidates, List<String> answers) {
-            this.candidates = candidates;
-            this.answers = new ArrayList<>(answers);
-        }
-
-        @Override
-        public List<char[]> candidates() {
-            return candidates.stream().map(String::toCharArray).toList();
-        }
-
-        @Override
-        public Optional<char[]> ask(Path file) {
-            askCount++;
-            return answers.isEmpty() ? Optional.empty() : Optional.of(answers.remove(0).toCharArray());
-        }
-
-        @Override
-        public void accepted(char[] password) {
-            accepted.add(new String(password));
-        }
-    }
-
     @Test
     void extractsWordsWithCoordinatesAndRebuildsColumnsByX() throws IOException {
         Path pdf = createStatementPdf(false);
 
-        ExtractedDocument document = extractor.extract(pdf, PdfPasswordProvider.none());
+        ExtractedDocument document = extractor.extract(pdf, Optional.empty());
 
         assertThat(document.pages()).hasSize(1);
         PageContent page = document.pages().get(0);
@@ -93,55 +62,30 @@ class PdfBoxTextExtractorTest {
     }
 
     @Test
-    void unprotectedFileIsOpenedWithoutTouchingThePasswordProvider() throws IOException {
-        Path pdf = createStatementPdf(false);
-        RecordingProvider provider = new RecordingProvider(List.of(TEST_PASSWORD), List.of());
-
-        extractor.extract(pdf, provider);
-
-        assertThat(provider.accepted).isEmpty();
-        assertThat(provider.askCount).isZero();
-    }
-
-    @Test
-    void protectedFileIsOpenedWithACandidateAndTheProviderIsTold() throws IOException {
+    void protectedFileIsOpenedWithTheRightPasswordWhichIsThenWiped() throws IOException {
         Path pdf = createStatementPdf(true);
-        RecordingProvider provider = new RecordingProvider(List.of("wrong-one", TEST_PASSWORD), List.of());
+        char[] password = TEST_PASSWORD.toCharArray();
 
-        ExtractedDocument document = extractor.extract(pdf, provider);
+        ExtractedDocument document = extractor.extract(pdf, Optional.of(password));
 
         assertThat(document.pages().get(0).words()).extracting(TextWord::text).contains("DEPOSIT");
-        assertThat(provider.accepted).containsExactly(TEST_PASSWORD);
-        assertThat(provider.askCount).isZero();
+        assertThat(new String(password)).isEqualTo("\0".repeat(TEST_PASSWORD.length()));
     }
 
     @Test
-    void asksTheUserWhenNoCandidateWorks() throws IOException {
+    void reportsWrongPasswordWhenTheGivenOneDoesNotOpenTheFile() throws IOException {
         Path pdf = createStatementPdf(true);
-        RecordingProvider provider = new RecordingProvider(List.of("wrong-one"), List.of("also-wrong", TEST_PASSWORD));
 
-        extractor.extract(pdf, provider);
-
-        assertThat(provider.askCount).isEqualTo(2);
-        assertThat(provider.accepted).containsExactly(TEST_PASSWORD);
-    }
-
-    @Test
-    void reportsWrongPasswordWhenPasswordsWereTriedButNoneWorked() throws IOException {
-        Path pdf = createStatementPdf(true);
-        RecordingProvider provider = new RecordingProvider(List.of("wrong-one"), List.of());
-
-        assertThatThrownBy(() -> extractor.extract(pdf, provider))
+        assertThatThrownBy(() -> extractor.extract(pdf, Optional.of("wrong-one".toCharArray())))
                 .isInstanceOfSatisfying(PdfExtractionException.class,
                         e -> assertThat(e.reason()).isEqualTo(Reason.WRONG_PASSWORD));
-        assertThat(provider.accepted).isEmpty();
     }
 
     @Test
     void reportsPasswordRequiredWhenThereIsNoPasswordAtAll() throws IOException {
         Path pdf = createStatementPdf(true);
 
-        assertThatThrownBy(() -> extractor.extract(pdf, PdfPasswordProvider.none()))
+        assertThatThrownBy(() -> extractor.extract(pdf, Optional.empty()))
                 .isInstanceOfSatisfying(PdfExtractionException.class, e -> {
                     assertThat(e.reason()).isEqualTo(Reason.PASSWORD_REQUIRED);
                     assertThat(e.code()).isEqualTo("pdf.extraction.PASSWORD_REQUIRED");
@@ -153,7 +97,7 @@ class PdfBoxTextExtractorTest {
         Path notPdf = tempDir.resolve("not-a-pdf.pdf");
         Files.writeString(notPdf, "this is not a pdf");
 
-        assertThatThrownBy(() -> extractor.extract(notPdf, PdfPasswordProvider.none()))
+        assertThatThrownBy(() -> extractor.extract(notPdf, Optional.empty()))
                 .isInstanceOfSatisfying(PdfExtractionException.class,
                         e -> assertThat(e.reason()).isEqualTo(Reason.UNREADABLE_PDF));
     }
@@ -162,8 +106,8 @@ class PdfBoxTextExtractorTest {
     void sha256IsStableAndMatchesTheFileContent() throws IOException {
         Path pdf = createStatementPdf(false);
 
-        String first = extractor.extract(pdf, PdfPasswordProvider.none()).sha256();
-        String second = extractor.extract(pdf, PdfPasswordProvider.none()).sha256();
+        String first = extractor.extract(pdf, Optional.empty()).sha256();
+        String second = extractor.extract(pdf, Optional.empty()).sha256();
 
         assertThat(first).isEqualTo(second).hasSize(64).matches("[0-9a-f]{64}");
     }

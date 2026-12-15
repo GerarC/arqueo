@@ -8,7 +8,7 @@ import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import java.util.*;
 
 /**
- * Statement of a credit card, seen from the user's side (ADR 0024): purchases, fees and interest are negative,
+ * Statement of a credit card, seen from the user's side: purchases, fees and interest are negative,
  * payments and refunds positive, and the balance is minus the debt.
  *
  * @param fileSha256     SHA-256 of the source file

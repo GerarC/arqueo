@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.application.importing.usecase;
 
 import io.github.gerarc.arqueo.application.importing.utils.OverlapCheck;
+import io.github.gerarc.arqueo.application.importing.utils.ProtectedPdfOpener;
 import io.github.gerarc.arqueo.application.statement.utils.StatementParserRegistry;
 import io.github.gerarc.arqueo.domain.classification.api.ApplyClassificationRulesServicePort;
 import io.github.gerarc.arqueo.domain.classification.model.ApplyResult;
@@ -11,6 +12,7 @@ import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
 import io.github.gerarc.arqueo.domain.importing.api.ImportStatementsServicePort;
 import io.github.gerarc.arqueo.domain.importing.model.*;
 import io.github.gerarc.arqueo.domain.importing.spi.DocumentCommandPort;
+import io.github.gerarc.arqueo.domain.shared.spi.EventPublisherPort;
 import io.github.gerarc.arqueo.domain.importing.spi.DocumentFileSource;
 import io.github.gerarc.arqueo.domain.importing.utils.FailureParams;
 import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
@@ -29,7 +31,7 @@ import java.util.*;
 import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportStatementsUseCaseConstants.*;
 
 /**
- * Imports statement PDFs one file at a time and idempotently by file hash (ADR 0018).
+ * Imports statement PDFs one file at a time and idempotently by file hash.
  *
  * <p>It never touches the file system (the {@link DocumentFileSource} does) and never prints or logs
  * anything: what happened to each file travels in the report as codes and parameters.
@@ -46,6 +48,7 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
     private final ClockPort clock;
     private final DetectInternalTransfersServicePort transferDetection;
     private final ApplyClassificationRulesServicePort classification;
+    private final EventPublisherPort events;
 
     /** Without classification rules: nothing is classified after the batch. */
     public ImportStatementsUseCase(
@@ -69,6 +72,21 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
             ClockPort clock,
             DetectInternalTransfersServicePort transferDetection,
             ApplyClassificationRulesServicePort classification) {
+        this(files, extractor, passwords, registry, documents, clock, transferDetection, classification,
+                EventPublisherPort.none());
+    }
+
+    /** @param events told once per import, at the end; a failure there never fails the import */
+    public ImportStatementsUseCase(
+            DocumentFileSource files,
+            PdfTextExtractor extractor,
+            PdfPasswordProvider passwords,
+            StatementParserRegistry registry,
+            DocumentCommandPort documents,
+            ClockPort clock,
+            DetectInternalTransfersServicePort transferDetection,
+            ApplyClassificationRulesServicePort classification,
+            EventPublisherPort events) {
         this.files = files;
         this.extractor = extractor;
         this.passwords = passwords;
@@ -77,6 +95,7 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
         this.clock = clock;
         this.transferDetection = transferDetection;
         this.classification = classification;
+        this.events = events;
     }
 
     @Override
@@ -109,7 +128,13 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
             classify();
         }
         logSummary(results, millisSince(batchStart));
-        return new ImportReport(results);
+        ImportReport report = new ImportReport(results);
+        try {
+            events.publish(new ImportEnded(report));
+        } catch (RuntimeException e) {
+            log.log(System.Logger.Level.WARNING, "An import listener failed", e);
+        }
+        return report;
     }
 
     private static String sha8Of(FileImportResult result) {
@@ -210,7 +235,7 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
 
         ExtractedDocument extracted;
         try {
-            extracted = extractor.extract(file.path(), passwords);
+            extracted = ProtectedPdfOpener.extract(extractor, passwords, file.path());
         } catch (PdfExtractionException e) {
             return failed(STAGE_EXTRACT, NO_PARSER, sha, e.code(), FailureParams.sanitize(e.params()));
         } catch (RuntimeException e) {

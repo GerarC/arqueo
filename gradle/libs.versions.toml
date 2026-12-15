@@ -9,7 +9,7 @@ sqlite-jdbc = "3.54.1.0"    # (phase 4)
 poi = "6.0.0"               # (phase 7)
 javafx = "27.0.1"           # (phase 5)
 atlantafx = "3.0.0"         # (phase 5, optional)
-logback = "1.6.8"          # logging backend, only in javafx (ADR 0028)
+logback = "1.6.8"          # logging backend, only in javafx
 slf4j = "2.0.20"            # bridge from System.Logger to logback (stable line; 2.1 is still alpha)
 jackson = "3.3.0"           # fixtures tool (JSON codec); Jackson 3 uses the tools.jackson packages
 

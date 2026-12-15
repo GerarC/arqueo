@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.domain.plugin.api;
 
-/** Approves or revokes one plugin file. The change applies at the next start of the application. */
+/** Approves or revokes one plugin file; an approved plugin is started and a revoked one stopped at once. */
 public interface SetPluginApprovalServicePort {
 
     /**

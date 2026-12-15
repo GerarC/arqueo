@@ -98,7 +98,7 @@ being built is also logged, with its stack trace.
 
 - [ ] The ids are prefixed and unique.
 - [ ] The manifest names the right class and the permissions you actually use, no more.
-- [ ] It loads as *Loaded* in a clean test folder, after a restart.
+- [ ] It loads as *Loaded* in a clean test folder, and revoking it removes everything it added.
 - [ ] A view never blocks the UI thread.
 - [ ] No real data anywhere, including the tests.
 - [ ] You have a checksum to publish with the JAR ([Publishing](publishing.md)).

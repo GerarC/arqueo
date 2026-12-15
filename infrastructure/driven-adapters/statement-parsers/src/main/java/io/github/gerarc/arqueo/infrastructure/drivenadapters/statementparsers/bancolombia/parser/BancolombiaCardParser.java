@@ -25,8 +25,8 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementpar
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardParserConstants.PARSER_ID;
 
 /**
- * Strategy for the monthly statement of a Bancolombia credit card: Visa, Mastercard and American Express (ADR 0012,
- * ADR 0024, ADR 0025). The document has one section per currency (pesos, dollars), each a summary page followed by
+ * Strategy for the monthly statement of a Bancolombia credit card: Visa, Mastercard and American Express. The
+ * document has one section per currency (pesos, dollars), each a summary page followed by
  * movements pages, and yields one statement per section, in document order, even a section without movements.
  *
  * <p>The card is one account (one credit limit shared by the currencies) identified by the last four digits of the
@@ -36,7 +36,7 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementpar
  *
  * <p>Reconciliation is exact. The debt is derived from the printed components, never taken from the debt line, which
  * the bank rounds up to the whole currency unit; that rounding is itself checked. All sections must reconcile or the
- * whole document fails (ADR 0025).
+ * whole document fails.
  */
 public final class BancolombiaCardParser implements StatementParser {
 

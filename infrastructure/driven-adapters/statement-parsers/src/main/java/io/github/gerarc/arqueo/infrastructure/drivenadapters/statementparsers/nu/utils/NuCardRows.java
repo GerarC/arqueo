@@ -22,7 +22,7 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementpar
 /**
  * Reads the movements table of a Nu Colombia credit card statement (second page). The columns are left-aligned
  * under their headers, a row's year is printed on a following line, a payment is followed by three
- * {@code ↪} sub-lines and the table ends with the minimum payment (ADR 0024). Anything that does not fit the
+ * {@code ↪} sub-lines and the table ends with the minimum payment. Anything that does not fit the
  * layout fails with a parse exception instead of being skipped.
  */
 public final class NuCardRows {

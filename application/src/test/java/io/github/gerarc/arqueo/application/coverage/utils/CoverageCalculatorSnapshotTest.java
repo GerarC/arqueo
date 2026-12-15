@@ -23,7 +23,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * A portfolio snapshot has no opening balance (ADR 0025): it takes no part in the balance chain, but it still covers
+ * A portfolio snapshot has no opening balance: it takes no part in the balance chain, but it still covers
  * its days. Invented data: a made-up brokerage and amounts.
  */
 class CoverageCalculatorSnapshotTest {

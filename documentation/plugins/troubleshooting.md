@@ -2,19 +2,19 @@
 
 ## My plugin does not show up in Settings → Plugins
 
-| Check                           | Why                                                                                                    |
-|---------------------------------|--------------------------------------------------------------------------------------------------------|
-| Is the JAR in the right folder? | *Settings → Plugins* shows the exact path. Only `*.jar` files directly in it are read, not subfolders. |
-| Did you restart after copying?  | The list is read when Arqueo starts.                                                                   |
-| Are you in demo mode?           | Demo mode never loads external plugins.                                                                |
-| Is the manifest in the JAR?     | `jar tf your.jar` must list `META-INF/MANIFEST.MF`, and `Arqueo-Plugin-Class` must be in it.           |
+| Check                             | Why                                                                                                    |
+|-----------------------------------|--------------------------------------------------------------------------------------------------------|
+| Is the JAR in the right folder?   | *Settings → Plugins* shows the exact path. Only `*.jar` files directly in it are read, not subfolders. |
+| Did you look again after copying? | The folder is read at start and when you press *Look again* in *Settings → Plugins*.                   |
+| Are you in demo mode?             | Demo mode never loads external plugins.                                                                |
+| Is the manifest in the JAR?       | `jar tf your.jar` must list `META-INF/MANIFEST.MF`, and `Arqueo-Plugin-Class` must be in it.           |
 
 ## It is listed but not working
 
 | Status               | Typical causes and fixes                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 |----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **Pending approval** | Normal. Approve it. If it was approved before, you rebuilt it: a new file has a new hash.                                                                                                                                                                                                                                                                                                                                                                                                    |
-| **Incompatible**     | `Arqueo-Plugin-Api` is not `1`, or `Arqueo-Plugin-Permissions` has a name this version does not know (check the spelling, they are upper case with underscores).                                                                                                                                                                                                                                                                                                                             |
+| **Incompatible**     | `Arqueo-Plugin-Api` is not `2`, or `Arqueo-Plugin-Permissions` has a name this version does not know (check the spelling, they are upper case with underscores).                                                                                                                                                                                                                                                                                                                             |
 | **Conflict**         | One of your ids is taken, by Arqueo or by another plugin. Prefix your ids. A conflict applies **none** of the plugin.                                                                                                                                                                                                                                                                                                                                                                        |
 | **Failed**           | The log says why: the class named in the manifest does not exist (a typo, or it is not public with a public no-argument constructor), `register` threw, you called `context.port(...)` without declaring the permission, an argument was invalid (a colour that is not `#rrggbb`, a shortcut such as `K`), you used a class that is not part of the contract (a `NoClassDefFoundError`: only the Java platform, JavaFX and `pluginapi` are visible to a plugin), or you contributed nothing. |
 
@@ -55,7 +55,7 @@ Parsers and the palette of a theme are written to be portable. Views, actions an
 server never loads third-party JARs.
 
 **How do I update a plugin?**
-Replace the JAR, approve the new file, restart. Raise `Arqueo-Plugin-Version` so the user can tell them apart.
+Replace the JAR, press *Look again*, approve the new file. Raise `Arqueo-Plugin-Version` so the user can tell them apart.
 
 **Will my plugin break when Arqueo updates?**
 Within one contract version the types stay compatible. A change that cannot be raises the version and your plugin is

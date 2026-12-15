@@ -19,7 +19,7 @@ import java.util.function.Consumer;
 
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.ThemeManagerConstants.TOKENS;
 
-/** Keeps the registered scenes and switches the colour theme live (ADR 0026). Use from the JavaFX thread. */
+/** Keeps the registered scenes and switches the colour theme live. Use from the JavaFX thread. */
 public final class ThemeManager {
     private static final ThemeManager INSTANCE = new ThemeManager();
 
@@ -87,6 +87,22 @@ public final class ThemeManager {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    /**
+     * Removes a theme that was added with {@link #registerTheme}; the built-in ones stay. When it is the current theme,
+     * every scene goes back to the default theme.
+     */
+    public void unregisterTheme(String id) {
+        Optional<ThemeVariant> theme = find(id);
+        // Only an added theme carries its own label; the built-in ones are translated by the application.
+        if (theme.isEmpty() || theme.get().label().isEmpty()) {
+            return;
+        }
+        if (current.equals(theme.get())) {
+            select(ThemeVariant.ROSE_PINE);
+        }
+        themes.remove(theme.get());
     }
 
     /** Adds the kit stylesheets of the current theme to the scene and keeps it updated on later changes. */

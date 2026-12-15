@@ -24,7 +24,7 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementpar
  *
  * <p>A section is a summary page followed by one or more movements pages; the currency is named on every page. The
  * positions below were measured on real statements and vary a little between files, so labels are found by text
- * and the blocks of a page only by a generous x boundary (ADR 0025).
+ * and the blocks of a page only by a generous x boundary.
  */
 public final class BancolombiaCardSections {
 

@@ -104,15 +104,18 @@ domain  <-  application  <-  infrastructure/*
 | `infrastructure/driven-adapters/tax-parameters`     | Tax parameter templates per year, with a status per value (confirmed, unconfirmed or empty).                                                   |
 | `infrastructure/driven-adapters/export`             | CSV / XLSX table export.                                                                                                                       |
 | `infrastructure/entry-points/javafx`                | JavaFX desktop UI and composition root (`main`).                                                                                               |
+| `infrastructure/entry-points/plugin-gateway`        | The read ports plugins call, served from the use cases (plugins drive the application like the UI does).                                       |
 | `libs/ui-kit`                                       | Shared JavaFX look and feel, charts, themes and async helpers.                                                                                 |
 | `libs/plugin-api`                                   | The contract between the application and its plugins: its own model and ports, no dependency on `domain`.                                      |
 | `tools/fixtures`                                    | Test tooling: fixture anonymization and generation (not shipped).                                                                              |
+| `tools/diagnostics`                                 | Developer diagnostics for PDF extraction, parsing and import (not shipped).                                                                    |
 
 The module table is summarised from the [architecture guide](documentation/architecture.md), which has the diagrams and
 the
 details.
 
-Adapters are split into driven adapters (implement the output ports of `domain`) and entry points (drive the use cases).
+Adapters are split into driven adapters (implement the output ports of `domain`) and entry points (drive the use
+cases). A plugin that reads data is served by an entry point, `plugin-gateway`; loading plugins is a driven adapter.
 Adapters never depend on each other; the wiring happens only in `javafx`.
 
 ## Internationalization

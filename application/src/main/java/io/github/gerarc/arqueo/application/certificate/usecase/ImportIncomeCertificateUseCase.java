@@ -7,7 +7,6 @@ import io.github.gerarc.arqueo.domain.certificate.model.IncomeCertificate;
 import io.github.gerarc.arqueo.domain.certificate.spi.IncomeCertificateCommandPort;
 import io.github.gerarc.arqueo.domain.certificate.spi.IncomeCertificateParser;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
-import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
@@ -56,7 +55,7 @@ public final class ImportIncomeCertificateUseCase implements ImportIncomeCertifi
 
     @Override
     public CertificateImport importIncomeCertificate(Path file) {
-        ExtractedDocument document = extractor.extract(file, PdfPasswordProvider.none());
+        ExtractedDocument document = extractor.extract(file, Optional.empty());
         if (!parser.supports(document)) {
             log.log(System.Logger.Level.WARNING, "Income certificate not supported by the parser");
             throw IncomeCertificateException.unsupported();

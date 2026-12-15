@@ -32,7 +32,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * A document with one statement per currency section (ADR 0024 and the 6b decisions): the statements are stored in
+ * A document with one statement per currency section: the statements are stored in
  * one transaction, read back in ordinal order, overlap per currency, and fail together. Invented data only.
  */
 class MultiStatementDocumentTest {

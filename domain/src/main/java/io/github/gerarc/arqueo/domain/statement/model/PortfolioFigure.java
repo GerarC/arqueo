@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.domain.statement.model;
 
 /**
- * The summary lines of a portfolio snapshot (ADR 0025): the assets, the liabilities and the total, as the document
+ * The summary lines of a portfolio snapshot: the assets, the liabilities and the total, as the document
  * prints them. Every figure is required, even when it is zero.
  */
 public enum PortfolioFigure {

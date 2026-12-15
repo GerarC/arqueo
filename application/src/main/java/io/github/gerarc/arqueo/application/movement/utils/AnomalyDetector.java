@@ -10,7 +10,7 @@ import java.util.*;
 import static io.github.gerarc.arqueo.application.movement.utils.constants.AnomalyDetectorConstants.*;
 
 /**
- * Finds the movements whose amount is unusually large for their kind (ADR 0027). Pure.
+ * Finds the movements whose amount is unusually large for their kind. Pure.
  *
  * <p>An amount is an anomaly when its absolute value is above the median plus ROBUST_LIMIT robust deviations of
  * the absolute amounts of its group: the movements with the same description key (digits ignored), direction and

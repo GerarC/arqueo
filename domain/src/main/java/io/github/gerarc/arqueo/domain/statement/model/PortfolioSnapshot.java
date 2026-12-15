@@ -9,7 +9,7 @@ import java.util.*;
 
 /**
  * The positions held at a date, as a brokerage prints them: summary figures and positions, with no movements and
- * no opening balance (ADR 0025). Its period is the calendar month of the date, up to that date.
+ * no opening balance. Its period is the calendar month of the date, up to that date.
  *
  * @param fileSha256     SHA-256 of the source file
  * @param account        the brokerage cash account

@@ -3,8 +3,10 @@
 Everything a plugin may use is in the package `io.github.gerarc.arqueo.pluginapi.domain` (modules `libs/plugin-api` and,
 for screens,
 `libs/plugin-api-ui`). **The contract depends on nothing but the Java platform**: no domain type of Arqueo appears in
-it, so a plugin compiles against these two small modules alone. The contract version is `1`
+it, so a plugin compiles against these two small modules alone. The contract version is `2`
 (`PluginApiConstants.API_VERSION`); it goes up whenever a change could break a plugin built for the previous one.
+Version `2` moved `ParserContribution` from `parser.spi` to `parser.model` and added `ArqueoPlugin.unregister()`:
+rebuild a plugin made for `1` against the new contract and set `Arqueo-Plugin-Api` to `2`.
 
 ## How the contract is organised
 
@@ -16,39 +18,47 @@ it, in the plugin host.
 ```text
 io.github.gerarc.arqueo.pluginapi.domain.<feature>.api         what a plugin CALLS            (interfaces named <Verb><Noun>ServicePort)
 io.github.gerarc.arqueo.pluginapi.domain.<feature>.spi         what a plugin IMPLEMENTS       (StatementParser, ArqueoPlugin)
-io.github.gerarc.arqueo.pluginapi.domain.<feature>.model       data both sides exchange       (records and enums)
+io.github.gerarc.arqueo.pluginapi.domain.<feature>.model       data both sides exchange       (records and enums, contributions too)
 io.github.gerarc.arqueo.pluginapi.domain.<feature>.exception   what can go wrong
 ```
 
-| Feature                                                  | `api` (you call)                                                | `spi` (you implement)                   | `model`                                                                                                                |
-|----------------------------------------------------------|-----------------------------------------------------------------|-----------------------------------------|------------------------------------------------------------------------------------------------------------------------|
-| `plugin`                                                 | `PluginContext`                                                 | `ArqueoPlugin`                          | `Contribution`, `Platform`, `PluginPermission`                                                                         |
-| `parser`                                                 |                                                                 | `StatementParser`, `ParserContribution` | `DocumentText`, `PageText`, `LineText`, `WordText`, `ParsedStatement`, `ParsedTransaction`, `MovementKind`, `Position` |
-| `movement`                                               | `ReadMovementsServicePort`                                      |                                         | `MovementRequest`, `MovementPage`, `MovementInfo`                                                                      |
-| `account`                                                | `ListAccountYearsServicePort`, `ReadAccountCoverageServicePort` |                                         | `AccountCoverageInfo`, `PeriodInfo`                                                                                    |
-| `report`                                                 | `ReadSummaryServicePort`                                        |                                         | `SummaryInfo`, `MonthInfo`                                                                                             |
-| `theme`                                                  |                                                                 |                                         | `ThemeContribution`                                                                                                    |
-| `action`                                                 |                                                                 |                                         | `ActionContribution`                                                                                                   |
-| `infrastructure.entrypoints.javafx.view` (plugin-api-ui) |                                                                 |                                         | `ViewContribution`                                                                                                     |
+| Feature                                                  | `api` (you call)                                                | `spi` (you implement) | `model`                                                                                                                                      |
+|----------------------------------------------------------|-----------------------------------------------------------------|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| `plugin`                                                 | `PluginContext`, `PluginSettings`                               | `ArqueoPlugin`        | `Contribution`, `Platform`, `PluginPermission`, `RequiresPermission`                                                                         |
+| `parser`                                                 |                                                                 | `StatementParser`     | `ParserContribution`, `DocumentText`, `PageText`, `LineText`, `WordText`, `ParsedStatement`, `ParsedTransaction`, `MovementKind`, `Position` |
+| `movement`                                               | `ReadMovementsServicePort`                                      |                       | `MovementRequest`, `MovementPage`, `MovementInfo`                                                                                            |
+| `account`                                                | `ListAccountYearsServicePort`, `ReadAccountCoverageServicePort` |                       | `AccountCoverageInfo`, `PeriodInfo`                                                                                                          |
+| `report`                                                 | `ReadSummaryServicePort`                                        |                       | `SummaryInfo`, `MonthInfo`                                                                                                                   |
+| `theme`                                                  |                                                                 |                       | `ThemeContribution`                                                                                                                          |
+| `event`                                                  |                                                                 | `EventListener`       | `ArqueoEvent`, `EventSubscription`                                                                                                           |
+| `importing`                                              |                                                                 |                       | `ImportFinished`                                                                                                                             |
+| `action`                                                 |                                                                 |                       | `ActionContribution`                                                                                                                         |
+| `infrastructure.entrypoints.javafx.view` (plugin-api-ui) |                                                                 |                       | `ViewContribution`                                                                                                                           |
 
 JavaFX is infrastructure, so a type that needs it cannot be part of the `domain` of the contract. The screens live in
 a separate module, `plugin-api-ui`, under `pluginapi.infrastructure.entrypoints.javafx`: the extension point of the
 JavaFX frontend. It depends on `domain` and never the other way round, and a frontend that is not JavaFX simply does
 not offer it.
 
-Arqueo has its own, richer model inside. Between the two sits an **adapter** that translates, so what you see never
-changes when Arqueo's internals do. See [the architecture of the contract](README.md#the-architecture-of-the-contract).
+Arqueo has its own, richer model inside. It translates between the two at its edge, so what you see never changes
+when Arqueo's internals do. See [the architecture of the contract](README.md#the-architecture-of-the-contract).
 
 ## `ArqueoPlugin`
 
 ```java
 public interface ArqueoPlugin {
     void register(PluginContext context);
+
+    default void unregister() {
+    }
 }
 ```
 
 The entry point. The manifest names the implementing class; it needs a public constructor without parameters.
-Arqueo creates it and calls `register` exactly once.
+Arqueo creates it and calls `register` exactly once. When the user revokes the plugin, or its file goes away, Arqueo
+calls `unregister` once and stops using what the plugin contributed; release there what you hold outside your
+contributions (threads, open files). A plugin that only contributes does not need to override it. Starting the plugin
+again creates a new instance.
 
 ## `PluginContext`
 
@@ -59,6 +69,8 @@ public interface PluginContext {
     Set<PluginPermission> granted();
 
     <T> T port(Class<T> type);
+
+    PluginSettings settings();
 }
 ```
 
@@ -67,11 +79,14 @@ public interface PluginContext {
 | `contribute` | Adds something to the application. Valid only while `register` runs.                                                                     |
 | `granted`    | The permissions you declared and the user approved.                                                                                      |
 | `port`       | A read-only port of the application. Throws `PluginPermissionException` when the port is not offered or its permission was not declared. |
+| `settings`   | The plugin's own settings, kept between runs (see [Settings](#pluginsettings)). Needs no permission.                                     |
 
 ### Ports
 
-A port is handed out only for a permission you declared. They are read-only, and everything they return is a plain
-record of the contract (`BigDecimal` amounts, ISO currency codes, `LocalDate`):
+A port is handed out only for a permission you declared. Each port names that permission itself with
+`@RequiresPermission`, so its Javadoc tells you what to put in the manifest. They are read-only, they return the same
+data the screens of Arqueo show, and everything they return is a plain record of the contract (`BigDecimal` amounts,
+ISO currency codes, `LocalDate`):
 
 | Permission       | Port (`io.github.gerarc.arqueo.pluginapi.domain...api`) | What it gives                                        |
 |------------------|---------------------------------------------------------|------------------------------------------------------|
@@ -80,15 +95,57 @@ record of the contract (`BigDecimal` amounts, ISO currency codes, `LocalDate`):
 | `READ_ACCOUNTS`  | `account.ReadAccountCoverageServicePort`                | Per account and year: covered periods and gaps.      |
 | `READ_REPORTS`   | `report.ReadSummaryServicePort`                         | Income, expense and net of a period, month by month. |
 
-Ask for ports **while `register` runs** and keep the reference; calls may take a moment, so make them off the UI
+Ask for ports **while `register` runs** and keep the reference; once the plugin is stopped, every call through it
+throws `PluginPermissionException`. Calls may take a moment, so make them off the UI
 thread in a view (see [Views](views.md)). More ports will be added over time, always read-only and always behind a
 permission.
+
+### `PluginSettings`
+
+```java
+public interface PluginSettings {
+    Optional<String> get(String key);
+
+    void put(String key, String value);   // written to disk before it returns
+
+    void remove(String key);
+
+    Map<String, String> all();
+}
+```
+
+A small text store that belongs to your plugin, for its own preferences. Arqueo keeps it on the user's computer,
+outside its database, in a file bound to your entry class: it survives restarts and new versions of your JAR, and no
+other plugin reads it through the contract. Keys are 1 to 100 letters, digits, `.`, `_` or `-`; a value is at most
+10 000 characters; a plugin keeps at most 200 entries (`PluginApiConstants.SETTINGS_*`). Breaking a limit throws
+`IllegalArgumentException`. Once the plugin is stopped every call throws `PluginPermissionException`. Do not keep
+personal data in it.
+
+## Events
+
+A plugin subscribes to one type of event with an `EventSubscription`; a plugin can contribute several. Every event is
+a record of the contract in its feature's `model` package that implements `ArqueoEvent` and names, with
+`@RequiresPermission`, the permission you must declare to subscribe to it. Events carry facts only: never file names,
+paths or statement content.
+
+```java
+context.contribute(new EventSubscription<>("myplugin.imports", ImportFinished.class, event -> refreshMyCache()));
+```
+
+| Event (`io.github.gerarc.arqueo.pluginapi.domain...model`)                 | Permission     | When                                                               |
+|----------------------------------------------------------------------------|----------------|--------------------------------------------------------------------|
+| `importing.ImportFinished(imported, alreadyImported, failed, unsupported)` | `READ_IMPORTS` | An import of statements ended and its data is stored. Counts only. |
+
+The listener runs on the thread where the event happened, never on the JavaFX thread: return quickly. One that throws
+is logged and never affects Arqueo or the other listeners. A subscription whose permission you did not declare, or to
+a type that is not an event of the contract, makes the plugin fail to load. More events will be added over time, the
+same way.
 
 ## `Contribution`
 
 ```java
 public interface Contribution {
-    String kind();                  // "parser", "theme", "action", "view"
+    String kind();                  // "parser", "theme", "action", "view", "event"
 
     String id();                    // unique among contributions of the same kind
 
@@ -98,8 +155,10 @@ public interface Contribution {
 }
 ```
 
-The application handles the kinds it knows. The desktop skips a contribution whose `platforms()` does not include
-`DESKTOP`. Ids are unique **per kind**: ids the application itself uses are reserved, and two plugins cannot share one.
+Each kind has one handler in Arqueo that takes it to the system that owns it. A kind Arqueo has no handler for makes
+the plugin fail to load. The desktop skips a contribution whose `platforms()` does not include `DESKTOP`. A
+contribution type can name a permission with `@RequiresPermission`, like a port: a plugin that contributes it without
+declaring that permission fails to load. Ids are unique **per kind**: ids the application itself uses are reserved, and two plugins cannot share one.
 
 ## Contributions
 
@@ -109,16 +168,18 @@ The application handles the kinds it knows. The desktop skips a contribution who
 | `ThemeContribution(String id, String label, boolean dark, Map<String,String> colours, Optional<String> desktopCss)` | `theme`  | desktop, web | [Themes](themes.md)                 |
 | `ActionContribution(String id, String title, Optional<String> defaultShortcut, Runnable handler)`                   | `action` | desktop      | [Actions](actions-and-shortcuts.md) |
 | `ViewContribution(String id, String title, Supplier<Node> factory)` (module `plugin-api-ui`)                        | `view`   | desktop      | [Views](views.md)                   |
+| `EventSubscription(String id, Class<E> type, EventListener<E> listener)`, needs the permission of the event         | `event`  | desktop, web | [Events](#events)                   |
 
 ## `PluginPermission`
 
 A declaration of what the plugin needs. It is what the user reads before approving.
 
-| Permission       | Meaning                                               |
-|------------------|-------------------------------------------------------|
-| `READ_MOVEMENTS` | Read transactions.                                    |
-| `READ_ACCOUNTS`  | Read accounts and the periods their statements cover. |
-| `READ_REPORTS`   | Read computed reports (the summary).                  |
+| Permission       | Meaning                                                                  |
+|------------------|--------------------------------------------------------------------------|
+| `READ_MOVEMENTS` | Read transactions.                                                       |
+| `READ_ACCOUNTS`  | Read accounts and the periods their statements cover.                    |
+| `READ_REPORTS`   | Read computed reports (the summary).                                     |
+| `READ_IMPORTS`   | Be told when an import ends, with its counts (no file names or content). |
 
 ## `Platform`
 
@@ -136,6 +197,8 @@ See [Getting started](getting-started.md#the-manifest). The constants are in `Pl
 | Declared an unknown permission                                 | Incompatible (it cannot be approved)          |
 | Entry class not found, or `register` threw                     | Failed                                        |
 | Contributed nothing                                            | Failed                                        |
+| Contributed a kind Arqueo has no place for                     | Failed                                        |
+| Contributed something whose permission you did not declare     | Failed                                        |
 | Used a malformed shortcut text, or a malformed colour          | Failed                                        |
 | Referred to a class of Arqueo that is not part of the contract | Failed (the class is not visible to a plugin) |
 | Used an id already taken for that kind                         | Conflict (nothing of the plugin is applied)   |

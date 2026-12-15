@@ -1,4 +1,4 @@
-/* Rose Pine Moon theme (ADR 0026): official palette mapped onto the AtlantaFX and kit colour variables. Palette: base #232136, surface #2a273f, overlay #393552, muted #6e6a86, subtle #908caa, text #e0def4, love #eb6f92, gold #f6c177, rose #ea9a97, pine #3e8fb0, foam #9ccfd8, iris #c4a7e7, highlight #2a283e/#44415a/#56526e. */
+/* Rose Pine Moon theme: official palette mapped onto the AtlantaFX and kit colour variables. Palette: base #232136, surface #2a273f, overlay #393552, muted #6e6a86, subtle #908caa, text #e0def4, love #eb6f92, gold #f6c177, rose #ea9a97, pine #3e8fb0, foam #9ccfd8, iris #c4a7e7, highlight #2a283e/#44415a/#56526e. */
 .root {
     /* Neutral scale: 0 strongest text ... 9 window background */
     -color-base-0: #e0def4; -color-base-1: #e0def4; -color-base-2: #908caa; -color-base-3: #908caa; -color-base-4: #6e6a86;

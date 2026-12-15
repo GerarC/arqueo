@@ -1,15 +1,20 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils;
 
 import io.github.gerarc.arqueo.domain.plugin.model.PluginInfo;
-import io.github.gerarc.arqueo.domain.plugin.model.PluginPermission;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.PluginPermission;
 import io.github.gerarc.arqueo.domain.plugin.model.PluginStatus;
 import io.github.gerarc.arqueo.domain.keybinding.model.Shortcut;
+import io.github.gerarc.arqueo.pluginapi.domain.event.model.ArqueoEvent;
+import io.github.gerarc.arqueo.pluginapi.domain.event.model.EventSubscription;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.api.PluginSettings;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.spi.ArqueoPlugin;
 import io.github.gerarc.arqueo.pluginapi.domain.action.model.ActionContribution;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Platform;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.RequiresPermission;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.LoadedPlugin;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PortGrant;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.RunningPlugin;
 
 import java.io.IOException;
 import java.net.URL;
@@ -23,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.jar.Attributes;
 import java.util.jar.JarFile;
 import java.util.jar.Manifest;
@@ -30,7 +36,9 @@ import java.util.jar.Manifest;
 import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.ID_CONFLICT;
 import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.INCOMPATIBLE_API;
 import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.LOAD_ERROR;
+import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.MISSING_PERMISSION;
 import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.NO_CONTRIBUTIONS;
+import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.UNKNOWN_CONTRIBUTION;
 import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.UNKNOWN_PERMISSION;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.API_VERSION;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_API;
@@ -44,18 +52,28 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.p
 /**
  * Looks at one plugin JAR. Only the manifest is read until the user has approved the file; after that the JAR gets its
  * own class loader (parent: the application's), its entry class is created and registers. A plugin that cannot be
- * used is reported with a reason, its class loader is closed and none of its contributions is kept; nothing here
- * throws for a bad plugin.
+ * used is reported with a reason, it is stopped (see {@link #stop}) and none of its contributions is kept; nothing
+ * here throws for a bad plugin.
  */
 public final class PluginJarLoader {
 
     /** The ids already in use, per kind of contribution; grows with every plugin that is loaded. */
     private final Map<String, Set<String>> takenIds = new HashMap<>();
     private final Map<Class<?>, PortGrant> grants;
+    private final Set<String> kinds;
+    private final Function<String, PluginSettings> settings;
 
-    public PluginJarLoader(Map<String, Set<String>> reservedIds, Map<Class<?>, PortGrant> grants) {
-        reservedIds.forEach((kind, ids) -> takenIds.put(kind, new HashSet<>(ids)));
+    /**
+     * @param takenIds the ids already in use, per kind of contribution
+     * @param kinds    the kinds of contribution the application has a place for
+     * @param settings the settings store of a plugin, by the name of its entry class
+     */
+    public PluginJarLoader(Map<String, Set<String>> takenIds, Map<Class<?>, PortGrant> grants, Set<String> kinds,
+            Function<String, PluginSettings> settings) {
+        takenIds.forEach((kind, ids) -> this.takenIds.put(kind, new HashSet<>(ids)));
         this.grants = grants;
+        this.kinds = Set.copyOf(kinds);
+        this.settings = settings;
     }
 
     public LoadedPlugin load(Path jar, String sha256, boolean approved) {
@@ -85,7 +103,7 @@ public final class PluginJarLoader {
         }
         if (!approved) {
             return new LoadedPlugin(new PluginInfo(fileName, sha256, name, version, PluginStatus.PENDING_APPROVAL,
-                    false, permissions.get(), List.of(), Optional.empty()), List.of());
+                    false, names(permissions.get()), List.of(), Optional.empty()));
         }
         return instantiate(jar, fileName, sha256, name, version, entry.strip(), permissions.get());
     }
@@ -93,13 +111,15 @@ public final class PluginJarLoader {
     private LoadedPlugin instantiate(Path jar, String fileName, String sha256, String name, String version,
             String entry, List<PluginPermission> permissions) {
         URLClassLoader loader = null;
+        ArqueoPlugin plugin = null;
+        PluginRuntimeContext context = null;
         try {
             // The parent shows the plugin only the contract and the platform, never the domain.
             loader = new URLClassLoader(new URL[] {jar.toUri().toURL()},
                     new ContractClassLoader(ArqueoPlugin.class.getClassLoader()));
             Class<?> type = Class.forName(entry, true, loader);
-            ArqueoPlugin plugin = (ArqueoPlugin) type.getDeclaredConstructor().newInstance();
-            PluginRuntimeContext context = new PluginRuntimeContext(new LinkedHashSet<>(permissions), grants);
+            plugin = (ArqueoPlugin) type.getDeclaredConstructor().newInstance();
+            context = new PluginRuntimeContext(new LinkedHashSet<>(permissions), grants, settings.apply(entry));
             plugin.register(context);
             List<Contribution> contributions = context.close().stream()
                     .filter(contribution -> contribution.platforms().contains(Platform.DESKTOP))
@@ -108,12 +128,22 @@ public final class PluginJarLoader {
             contributions.stream().filter(ActionContribution.class::isInstance).map(ActionContribution.class::cast)
                     .forEach(action -> action.defaultShortcut().ifPresent(Shortcut::parse));
             if (contributions.isEmpty()) {
-                close(loader);
+                stop(new RunningPlugin(plugin, loader, context));
                 return rejected(fileName, sha256, name, version, permissions, true, PluginStatus.FAILED,
                         NO_CONTRIBUTIONS);
             }
+            if (contributions.stream().anyMatch(contribution -> !kinds.contains(contribution.kind()))) {
+                stop(new RunningPlugin(plugin, loader, context));
+                return rejected(fileName, sha256, name, version, permissions, true, PluginStatus.FAILED,
+                        UNKNOWN_CONTRIBUTION);
+            }
+            if (contributions.stream().anyMatch(contribution -> !allowed(contribution, permissions))) {
+                stop(new RunningPlugin(plugin, loader, context));
+                return rejected(fileName, sha256, name, version, permissions, true, PluginStatus.FAILED,
+                        MISSING_PERMISSION);
+            }
             if (conflicts(contributions)) {
-                close(loader);
+                stop(new RunningPlugin(plugin, loader, context));
                 return rejected(fileName, sha256, name, version, permissions, true, PluginStatus.CONFLICT,
                         ID_CONFLICT);
             }
@@ -122,11 +152,35 @@ public final class PluginJarLoader {
             List<String> shown = contributions.stream()
                     .map(contribution -> contribution.kind() + CONTRIBUTION_SEPARATOR + contribution.id()).toList();
             return new LoadedPlugin(new PluginInfo(fileName, sha256, name, version, PluginStatus.LOADED, true,
-                    permissions, shown, Optional.empty()), contributions);
+                    names(permissions), shown, Optional.empty()), contributions,
+                    Optional.of(new RunningPlugin(plugin, loader, context)));
         } catch (Exception | LinkageError _) {
+            if (context != null) {
+                context.revoke();
+            }
             close(loader);
             return rejected(fileName, sha256, name, version, permissions, true, PluginStatus.FAILED, LOAD_ERROR);
         }
+    }
+
+    /** A contribution whose type names a permission (see {@link RequiresPermission}) needs it declared. */
+    /**
+     * Whether the plugin declared the permission the contribution needs: the one its type names, or for an event
+     * subscription the one its event type names. A subscription to a type that is not an event of the contract (every
+     * event of the contract names its permission) is never allowed.
+     */
+    private static boolean allowed(Contribution contribution, List<PluginPermission> declared) {
+        if (contribution instanceof EventSubscription<?> subscription) {
+            RequiresPermission required = subscription.type().getAnnotation(RequiresPermission.class);
+            return required != null && contractType(subscription.type()) && declared.contains(required.value());
+        }
+        RequiresPermission required = contribution.getClass().getAnnotation(RequiresPermission.class);
+        return required == null || declared.contains(required.value());
+    }
+
+    /** A type of the contract is loaded by the contract's class loader, never by the plugin's own. */
+    private static boolean contractType(Class<?> type) {
+        return type.getClassLoader() == ArqueoEvent.class.getClassLoader();
     }
 
     /** An id that is already taken, or one the plugin repeats, or a contribution without kind or id. */
@@ -159,7 +213,7 @@ public final class PluginJarLoader {
                 if (text.isBlank()) {
                     continue;
                 }
-                Optional<PluginPermission> permission = PluginPermission.parse(text);
+                Optional<PluginPermission> permission = parse(text);
                 if (permission.isEmpty()) {
                     return Optional.empty();
                 }
@@ -169,10 +223,38 @@ public final class PluginJarLoader {
         return Optional.of(permissions);
     }
 
+    private static Optional<PluginPermission> parse(String text) {
+        for (PluginPermission permission : PluginPermission.values()) {
+            if (permission.name().equalsIgnoreCase(text.strip())) {
+                return Optional.of(permission);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** The permissions as the application shows them: their names in the contract. */
+    private static List<String> names(List<PluginPermission> permissions) {
+        return permissions.stream().map(PluginPermission::name).toList();
+    }
+
     private static LoadedPlugin rejected(String fileName, String sha256, String name, String version,
             List<PluginPermission> permissions, boolean approved, PluginStatus status, String reason) {
-        return new LoadedPlugin(new PluginInfo(fileName, sha256, name, version, status, approved, permissions,
-                List.of(), Optional.of(reason)), List.of());
+        return new LoadedPlugin(new PluginInfo(fileName, sha256, name, version, status, approved, names(permissions),
+                List.of(), Optional.of(reason)));
+    }
+
+    /**
+     * Stops a running plugin: it is told to release what it holds (a failure there is its own problem and is ignored),
+     * the ports it was given are withdrawn and its class loader is closed.
+     */
+    public static void stop(RunningPlugin running) {
+        try {
+            running.plugin().unregister();
+        } catch (Exception | LinkageError _) {
+            // the plugin is stopped anyway
+        }
+        running.context().revoke();
+        close(running.loader());
     }
 
     private static void close(URLClassLoader loader) {

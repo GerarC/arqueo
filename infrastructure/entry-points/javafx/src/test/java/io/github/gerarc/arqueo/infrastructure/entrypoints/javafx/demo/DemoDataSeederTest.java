@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo;
 
+import io.github.gerarc.arqueo.application.importing.usecase.StoreDemoDocumentsUseCase;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.adapter.DocumentCommandAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
@@ -43,7 +44,8 @@ class DemoDataSeederTest {
         Files.createDirectories(folder);
         folders.add(folder);
         Path file = folder.resolve("demo.db");
-        new DemoDataSeeder(new DocumentCommandAdapter(SqliteDatabase.open(file)), () -> FIXED_NOW).seed();
+        new DemoDataSeeder(new StoreDemoDocumentsUseCase(new DocumentCommandAdapter(SqliteDatabase.open(file))), () -> FIXED_NOW)
+                .seed();
         return file;
     }
 

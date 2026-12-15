@@ -6,6 +6,8 @@ plugins {
 // It wires the PDF adapters itself (like a composition root) so it can turn a real PDF into a fixture.
 dependencies {
     api(project(":domain"))
+    // The password loop for protected PDFs, the same one the import uses.
+    implementation(project(":application"))
     api(libs.jackson.databind)
     implementation(project(":infrastructure:driven-adapters:pdf-pdfbox"))
     implementation(project(":infrastructure:driven-adapters:secrets"))
