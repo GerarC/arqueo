@@ -31,9 +31,21 @@ public interface PluginContext {
 | `granted` | The permissions you declared and the user approved. |
 | `port` | A read-only port of the application. Throws `PluginPermissionException` when the port is not offered or its permission was not declared. |
 
-> **Ports.** The mechanism is in place (a port is handed out only for a permission you declared), but this version
-> of Arqueo does not offer any port yet. The first ones arrive together with plugin views, and they are the read
-> ports of the application: movements, accounts and reports. Check the release notes before relying on them.
+### Ports
+
+A port is handed out only for a permission you declared. They are the read ports of the application, the same ones
+its own screens use:
+
+| Permission | Port (`io.github.gerarc.arqueo.domain...`) | What it gives |
+|---|---|---|
+| `READ_MOVEMENTS` | `movement.api.QueryMovementsServicePort` | Query transactions with filters. |
+| `READ_ACCOUNTS` | `coverage.api.ListYearsServicePort` | The years with data. |
+| `READ_ACCOUNTS` | `coverage.api.GetYearOverviewServicePort` | The accounts, statements and gaps of one year. |
+| `READ_REPORTS` | `analytics.api.GetSummaryReportServicePort` | The summary report for a range. |
+
+Ask for ports **while `register` runs** and keep the reference; calls may take a moment, so make them off the UI
+thread in a view (see [Views](views.md)). More ports will be added over time, always read-only and always behind a
+permission.
 
 ## `Contribution`
 
@@ -55,6 +67,7 @@ The application handles the kinds it knows. The desktop skips a contribution who
 | `ParserContribution(StatementParser parser)` | `parser` | desktop, web | [Parsers](parsers.md) |
 | `ThemeContribution(String id, String label, boolean dark, Map<String,String> colours, Optional<String> desktopCss)` | `theme` | desktop, web | [Themes](themes.md) |
 | `ActionContribution(String id, String title, Optional<Shortcut> defaultShortcut, Runnable handler)` | `action` | desktop | [Actions](actions-and-shortcuts.md) |
+| `ViewContribution(String id, String title, Supplier<Node> factory)` (module `plugin-api-ui`) | `view` | desktop | [Views](views.md) |
 
 ## `PluginPermission`
 

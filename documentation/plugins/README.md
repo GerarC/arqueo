@@ -10,8 +10,9 @@ approve it in Settings, restart, and it is part of the application.
 | Statement parser | Teaches Arqueo to read a bank or format it does not know. | desktop, web | [Parsers](parsers.md) |
 | Colour theme | A palette of named colours, plus optional CSS to restyle any component. | palette: desktop, web; CSS: desktop | [Themes](themes.md) |
 | Action | A command with an optional keyboard shortcut the user can rebind. | desktop | [Actions](actions-and-shortcuts.md) |
+| View | A screen in the main area, listed in the views menu, that can read data through the granted ports. | desktop | [Views](views.md) |
 
-More kinds (views, for example) arrive the same way: a new contribution type, handled by the system that owns it.
+More kinds arrive the same way: a new contribution type, handled by the system that owns it.
 One plugin can contribute several things at once, of any kind.
 
 ## How it works

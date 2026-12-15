@@ -31,7 +31,7 @@ came from.
 | **An income-tax working report** | For natural persons in Colombia (DIAN), per taxable year, ready for you or your accountant. It is *not* tax advice and *not* an official form. Tax rules live in per-year configuration files, never in code. |
 | **A financial profile** | Income, spending by category, savings rate, net worth over time, liquidity, debt and financial costs. Computed deterministically and explained. No AI involved. |
 | **Budgets and planning** | Monthly caps per category, period comparisons and a flow diagram of where the money goes. |
-| **Yours to extend** | Plugins add statement parsers, colour themes and keyboard-shortcut actions, and every shortcut is rebindable. Nothing external runs until you approve that exact file. |
+| **Yours to extend** | Plugins add statement parsers, colour themes, screens and keyboard-shortcut actions, and every shortcut is rebindable. Nothing external runs until you approve that exact file. |
 
 > **Status:** active development, not released yet. The desktop app already imports and reconciles
 > statements from Bancolombia (savings, cards and funds), Nu (account and card) and Acciones y Valores;
@@ -58,7 +58,7 @@ All of it lives in [`documentation/`](documentation/README.md) and is also publi
 | [Plugins](documentation/plugins/README.md) | What a plugin can add and how it is loaded. |
 | [Getting started with plugins](documentation/plugins/getting-started.md) | Build, install and approve your first plugin. |
 | [Plugin API reference](documentation/plugins/api-reference.md) | Every type of the plugin contract. |
-| [Parsers](documentation/plugins/parsers.md), [Themes](documentation/plugins/themes.md), [Actions](documentation/plugins/actions-and-shortcuts.md) | One guide per kind of contribution. |
+| [Parsers](documentation/plugins/parsers.md), [Themes](documentation/plugins/themes.md), [Actions](documentation/plugins/actions-and-shortcuts.md), [Views](documentation/plugins/views.md) | One guide per kind of contribution. |
 | [Security and approval](documentation/plugins/security.md) | What the approval protects, and what it cannot. |
 
 ## Privacy

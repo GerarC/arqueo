@@ -17,9 +17,9 @@ The `Runnable` runs on the **UI thread** when the shortcut is pressed, so it mus
 work yourself if it takes time. An exception it throws is reported to the user as a notice and never closes the
 window.
 
-An action can only do what your plugin code can do. In this version that means actions without an interface of
-their own, or ones that use the read ports you were granted once ports are offered (see
-[API reference](api-reference.md#plugincontext)).
+An action can only do what your plugin code can do: work without an interface of its own, or use the read ports you
+were granted (see [API reference](api-reference.md#plugincontext)). To open a screen of your own, contribute a
+[view](views.md): every plugin view automatically gets an action the user can bind to a shortcut.
 
 ## Shortcuts
 
