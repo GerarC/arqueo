@@ -103,7 +103,18 @@ context.port(SaveAllDataServicePort.class).saveAll(new SaveAllRequest(saves, del
   as a conflict (categories cannot be deleted).
 - Isolated plugins (`"isolation":"process"`) can only `save`; delete and batches are for in-process plugins.
 
-Not built yet: bulk-write confirmation above a threshold.
+### Big batches need the user's answer
+
+The user sets, in *Settings → Plugins*, how many rows a plugin may change in one batch without asking (100 by default, 1 to
+1 000). A `saveAll` with more changes is **not applied**: it fails with `data.needsConfirmation` and waits in Settings,
+where the user applies it (as one change, one undo) or rejects it. The plugin is not told the answer; it can look at the
+data (or listen to `EntityChanged`) to see whether the changes arrived. A batch that nobody answers is gone when Arqueo
+closes. Single writes are not held; they are limited to 600 a minute.
+
+### What the user sees
+
+*Settings → Plugins* lists, for every approved plugin, **What changed** (every change, newest first, with whether it was
+undone) next to **Undo changes**.
 
 ## Data of your own
 

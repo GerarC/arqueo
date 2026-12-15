@@ -63,6 +63,7 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
 
     public PluginHostAdapter(Optional<Path> directory) {
         this.directory = directory;
+        services.onCutOff(this::cutOff);
     }
 
     /**
@@ -162,6 +163,36 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
         if (stopped) {
             changed();
         }
+    }
+
+    /**
+     * A plugin was cut off for failing or for taking too long: it is stopped for good (its code is unloaded) and listed as
+     * failed with the reason, still approved, so the user can start it again from Settings.
+     */
+    private void cutOff(String pluginId, String reason) {
+        // On a thread of its own: the plugin's own threads are shut down while it is stopped.
+        Thread thread = new Thread(() -> {
+            boolean stopped = false;
+            synchronized (this) {
+                for (Map.Entry<String, Found> entry : List.copyOf(found.entrySet())) {
+                    LoadedPlugin plugin = entry.getValue().plugin();
+                    if (plugin.info().fileName().equals(pluginId) && plugin.running().isPresent()) {
+                        PluginJarLoader.stop(plugin.running().get());
+                        PluginInfo info = plugin.info();
+                        log.log(System.Logger.Level.WARNING, "Plugin {0}: cut off ({1})", pluginId, reason);
+                        found.put(entry.getKey(), new Found(entry.getValue().jar(), new LoadedPlugin(new PluginInfo(
+                                info.fileName(), info.sha256(), info.name(), info.version(), PluginStatus.FAILED, true,
+                                info.permissions(), List.of(), Optional.of(reason)))));
+                        stopped = true;
+                    }
+                }
+            }
+            if (stopped) {
+                changed();
+            }
+        }, "arqueo-plugin-cutoff");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     @Override

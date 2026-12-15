@@ -13,4 +13,8 @@ public final class PluginsConstants {
     public static final String PERMISSION_KEY_PREFIX = "settings.plugins.permission.";
 
     public static final double GAP = 8;
+
+    /** The range of the number of rows a plugin may change at once without asking. */
+    public static final int BULK_MIN = 1;
+    public static final int BULK_MAX = 1_000;
 }

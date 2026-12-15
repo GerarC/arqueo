@@ -20,7 +20,12 @@ import io.github.gerarc.arqueo.application.movement.usecase.ListAllMovementsUseC
 import io.github.gerarc.arqueo.application.data.usecase.ListChangesUseCase;
 import io.github.gerarc.arqueo.application.data.usecase.DeleteEntityUseCase;
 import io.github.gerarc.arqueo.application.data.usecase.SaveEntitiesUseCase;
+import io.github.gerarc.arqueo.application.data.usecase.ConfirmPendingWriteUseCase;
+import io.github.gerarc.arqueo.application.data.usecase.ListPendingWritesUseCase;
 import io.github.gerarc.arqueo.application.data.usecase.SaveEntityUseCase;
+import io.github.gerarc.arqueo.application.data.utils.PendingWrites;
+import io.github.gerarc.arqueo.domain.data.api.ConfirmPendingWriteServicePort;
+import io.github.gerarc.arqueo.domain.data.api.ListPendingWritesServicePort;
 import io.github.gerarc.arqueo.application.data.utils.AccountAliasWriter;
 import io.github.gerarc.arqueo.application.data.utils.CategoryWriter;
 import io.github.gerarc.arqueo.application.data.utils.RuleWriter;
@@ -201,6 +206,10 @@ public final class ArqueoComposition {
     private final ExportTableServicePort exportTable;
     private final io.github.gerarc.arqueo.domain.shared.spi.EventPublisherPort events;
     private final io.github.gerarc.arqueo.domain.plugin.api.NotifyViewOpenedServicePort notifyViewOpened;
+    private final PendingWrites pendingWrites;
+    private final io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.BulkWritePreference bulkWritePreference;
+    private final ListPendingWritesServicePort listPendingWrites;
+    private final ConfirmPendingWriteServicePort confirmPendingWrite;
     private final GetTaxReportServicePort taxReport;
     private final GetTaxParametersServicePort taxParameters;
     private final SetTaxParameterServicePort setTaxParameter;
@@ -381,8 +390,15 @@ public final class ArqueoComposition {
                 changeLogQueries, backups);
         DeleteEntityServicePort deleteEntity = new DeleteEntityUseCase(writers, changeLogCommands, ClockPort.system(),
                 publisher, changeLogQueries, backups);
-        SaveEntitiesServicePort saveEntities = new SaveEntitiesUseCase(writers, changeLogCommands, ClockPort.system(),
-                publisher, changeLogQueries, backups);
+        // A batch bigger than the user's threshold waits for the user in Settings.
+        PendingWrites held = new PendingWrites();
+        this.pendingWrites = held;
+        this.bulkWritePreference = new io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.BulkWritePreference();
+        SaveEntitiesUseCase saveEntitiesUseCase = new SaveEntitiesUseCase(writers, changeLogCommands,
+                ClockPort.system(), publisher, changeLogQueries, backups, bulkWritePreference::threshold, held);
+        SaveEntitiesServicePort saveEntities = saveEntitiesUseCase;
+        this.listPendingWrites = new ListPendingWritesUseCase(held);
+        this.confirmPendingWrite = new ConfirmPendingWriteUseCase(held, saveEntitiesUseCase);
         this.notifyViewOpened = new io.github.gerarc.arqueo.application.plugin.usecase.NotifyViewOpenedUseCase(publisher);
         this.undoActorChanges = new UndoActorChangesUseCase(writers, changeLogQueries, changeLogCommands,
                 ClockPort.system());
@@ -757,6 +773,23 @@ public final class ArqueoComposition {
 
     public ListBudgetProgressServicePort budgetProgress() {
         return budgetProgress;
+    }
+
+    public ListPendingWritesServicePort listPendingWrites() {
+        return listPendingWrites;
+    }
+
+    public ConfirmPendingWriteServicePort confirmPendingWrite() {
+        return confirmPendingWrite;
+    }
+
+    public io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.BulkWritePreference bulkWritePreference() {
+        return bulkWritePreference;
+    }
+
+    /** Registers what runs when a batch of plugin writes starts or stops waiting for the user (on any thread). */
+    public void onPendingWritesChange(Runnable listener) {
+        pendingWrites.onChange(listener);
     }
 
     public io.github.gerarc.arqueo.domain.plugin.api.NotifyViewOpenedServicePort notifyViewOpened() {

@@ -18,6 +18,8 @@ import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.PluginPermission;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.spi.PluginService;
 
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.CALLBACK_TIMEOUT_SECONDS;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.CUT_OFF_FAILURES;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.CUT_OFF_TIMEOUT;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.MAX_CONSECUTIVE_FAILURES;
 
 import java.lang.reflect.InvocationTargetException;
@@ -62,6 +64,7 @@ public final class PluginRuntimeContext implements PluginContext {
     private final ScheduledExecutorService watchdog =
             Executors.newSingleThreadScheduledExecutor(runnable -> daemon(runnable, "watchdog"));
     private final AtomicInteger failures = new AtomicInteger();
+    private final AtomicInteger timeouts = new AtomicInteger();
     private final Map<String, PluginService> services = new java.util.concurrent.ConcurrentHashMap<>();
     private final Dependencies dependencies;
     private final PluginServices registry;
@@ -278,6 +281,7 @@ public final class PluginRuntimeContext implements PluginContext {
             try {
                 callback.run();
                 failures.set(0);
+                timeouts.set(0);
             } catch (Throwable e) {
                 failed(e);
             }
@@ -292,10 +296,16 @@ public final class PluginRuntimeContext implements PluginContext {
 
     private void failed(Throwable cause) {
         log.log(System.Logger.Level.WARNING, "A plugin callback failed (" + pluginId + ")", cause);
+        if (cause instanceof TimeoutException) {
+            timeouts.incrementAndGet();
+        }
         if (failures.incrementAndGet() >= MAX_CONSECUTIVE_FAILURES && !revoked) {
             log.log(System.Logger.Level.WARNING, "Plugin {0} failed {1} times in a row and is cut off", pluginId,
                     MAX_CONSECUTIVE_FAILURES);
+            // Timeouts count as the reason when they were most of the failures.
+            String reason = timeouts.get() * 2 >= MAX_CONSECUTIVE_FAILURES ? CUT_OFF_TIMEOUT : CUT_OFF_FAILURES;
             revoke();
+            registry.cutOff(pluginId, reason);
         }
     }
 

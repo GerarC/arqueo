@@ -30,6 +30,11 @@ public final class PluginHostConstants {
     /** The manifest of a plugin, in its folder. */
     public static final String MANIFEST_FILE = "plugin.json";
 
+    /** Reason code of a plugin cut off after its callbacks failed several times in a row. */
+    public static final String CUT_OFF_FAILURES = "plugin.cutOffFailures";
+    /** Reason code of a plugin cut off after its callbacks ran past their time limit several times in a row. */
+    public static final String CUT_OFF_TIMEOUT = "plugin.cutOffTimeout";
+
     /**
      * The fields {@code plugin.json} may hold (see {@code documentation/plugins/plugin.schema.json}). Any other makes
      * the plugin fail to load, so a misspelled field (a scope that is silently not granted) is never ignored.

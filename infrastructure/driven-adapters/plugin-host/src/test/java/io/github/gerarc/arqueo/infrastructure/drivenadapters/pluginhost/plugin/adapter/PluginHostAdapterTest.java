@@ -325,6 +325,33 @@ class PluginHostAdapterTest {
     }
 
     @Test
+    void aPluginCutOffForFailingIsReportedWithTheReasonAndStaysApproved() throws Exception {
+        var services = new io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.PluginServices();
+        var causes = new java.util.concurrent.CopyOnWriteArrayList<String>();
+        services.onCutOff((id, reason) -> causes.add(id + ":" + reason));
+        var context = new PluginRuntimeContext(Set.of(), "plugin-b", Set.of(), Map.of(), Map.of(),
+                new PluginSettingsFile(folder.resolve("cut.properties")),
+                io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.Dependencies.NONE,
+                services, folder);
+        context.contribute(new io.github.gerarc.arqueo.pluginapi.domain.event.model.EventSubscription<>("plugin-b.listener",
+                io.github.gerarc.arqueo.pluginapi.domain.importing.model.ImportFinished.class, event -> {
+                    throw new IllegalStateException("fails every time");
+                }));
+        var subscription = (io.github.gerarc.arqueo.pluginapi.domain.event.model.EventSubscription<?>) context.close().get(0);
+        var event = new io.github.gerarc.arqueo.pluginapi.domain.importing.model.ImportFinished(1, 0, 0, 0);
+
+        subscription.deliver(event);
+        subscription.deliver(event);
+        subscription.deliver(event);
+        long deadline = System.currentTimeMillis() + 3000;
+        while (causes.isEmpty() && System.currentTimeMillis() < deadline) {
+            Thread.sleep(20);
+        }
+
+        assertThat(causes).containsExactly("plugin-b:plugin.cutOffFailures");
+    }
+
+    @Test
     void anObjectThatServesNoPortOfTheContractIsRefused() {
         PluginHostAdapter host = new PluginHostAdapter(Optional.of(folder));
         Supplier<String> notAPort = () -> "data";

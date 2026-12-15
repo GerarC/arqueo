@@ -183,4 +183,36 @@ class SaveAndUndoTest {
         assertThat(log).isEmpty();
         assertThat(published).isEmpty();
     }
+
+    @Test
+    void aBatchOverTheUsersThresholdWaitsUntilTheUserAnswers() {
+        var pending = new io.github.gerarc.arqueo.application.data.utils.PendingWrites();
+        SaveEntitiesUseCase guarded = new SaveEntitiesUseCase(all, commands, clock, published::add, queries,
+                () -> { }, () -> 1, pending);
+        var command = new io.github.gerarc.arqueo.domain.data.model.SaveEntitiesCommand("plugin-a", List.of(
+                new SaveEntityCommand("note", Optional.empty(), Map.of("text", "one"), "plugin-a"),
+                new SaveEntityCommand("note", Optional.empty(), Map.of("text", "two"), "plugin-a")), List.of());
+
+        assertThatThrownBy(() -> guarded.saveEntities(command)).isInstanceOf(DataQueryException.class)
+                .extracting(e -> ((DataQueryException) e).code()).isEqualTo("data.needsConfirmation");
+        assertThat(notes).isEmpty();
+        assertThat(log).isEmpty();
+        assertThat(pending.all()).singleElement().satisfies(write -> assertThat(write.size()).isEqualTo(2));
+
+        var confirm = new ConfirmPendingWriteUseCase(pending, guarded);
+        confirm.answerPendingWrite(pending.all().getFirst().id(), true);
+
+        assertThat(notes).hasSize(2);
+        assertThat(log).hasSize(1);
+        assertThat(pending.all()).isEmpty();
+
+        // A batch at the threshold goes straight in, and a rejected one is dropped without a trace.
+        guarded.saveEntities(new io.github.gerarc.arqueo.domain.data.model.SaveEntitiesCommand("plugin-a", List.of(
+                new SaveEntityCommand("note", Optional.empty(), Map.of("text", "three"), "plugin-a")), List.of()));
+        assertThat(notes).hasSize(3);
+        assertThatThrownBy(() -> guarded.saveEntities(command)).isInstanceOf(DataQueryException.class);
+        confirm.answerPendingWrite(pending.all().getFirst().id(), false);
+        assertThat(notes).hasSize(3);
+        assertThat(pending.all()).isEmpty();
+    }
 }
