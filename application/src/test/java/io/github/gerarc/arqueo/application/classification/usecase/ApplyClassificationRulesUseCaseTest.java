@@ -108,7 +108,7 @@ class ApplyClassificationRulesUseCaseTest {
 
     private static ClassificationCandidate movement(String descriptionKey) {
         return new ClassificationCandidate(UUID.randomUUID(), AccountKind.SAVINGS, "synthetic-bank",
-                new BigDecimal("-10"), descriptionKey, LocalDate.of(2031, 2, 3));
+                new BigDecimal("-10"), descriptionKey, descriptionKey, LocalDate.of(2031, 2, 3));
     }
 
     @Test

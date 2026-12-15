@@ -34,7 +34,7 @@ public final class ClassificationMapper {
     public ClassificationCandidate toCandidate(CandidateRow row) {
         return new ClassificationCandidate(UUID.fromString(row.movementId()), AccountKind.valueOf(row.accountKind()),
                 row.institution(), new BigDecimal(row.amount()), row.descriptionKey(),
-                java.time.LocalDate.parse(row.bookingDate()));
+                row.description(), java.time.LocalDate.parse(row.bookingDate()));
     }
 
     public MovementClassification toRuleClassification(RuleClassificationRow row) {

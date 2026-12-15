@@ -29,7 +29,7 @@ class RuleMatcherTest {
 
     private static ClassificationCandidate movement(String amount, String description, int dayOfMonth) {
         return new ClassificationCandidate(UUID.randomUUID(), AccountKind.SAVINGS, "synthetic-bank",
-                new BigDecimal(amount), TextNormalizer.key(description), LocalDate.of(2031, 3, dayOfMonth));
+                new BigDecimal(amount), TextNormalizer.key(description), description, LocalDate.of(2031, 3, dayOfMonth));
     }
 
     @Test
@@ -100,7 +100,7 @@ class RuleMatcherTest {
     void aRegexMatchesAndAnInvalidOneNeverMatchesInsteadOfFailing() {
         ClassificationCandidate movement = movement("-10", "CUOTA 12 DE 36", 3);
 
-        assertThat(new RuleMatcher(textRule(MatchMode.REGEX, "CUOTA\\d+DE", RuleSign.ANY, true))
+        assertThat(new RuleMatcher(textRule(MatchMode.REGEX, "CUOTA \\d+ DE", RuleSign.ANY, true))
                 .matches(movement)).isTrue();
         assertThat(new RuleMatcher(textRule(MatchMode.REGEX, "([unclosed", RuleSign.ANY, true)).matches(movement))
                 .isFalse();

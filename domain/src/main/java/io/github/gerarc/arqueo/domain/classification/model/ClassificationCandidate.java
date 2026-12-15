@@ -15,10 +15,11 @@ import java.util.UUID;
  * @param institution    institution code of its account
  * @param amount         signed amount
  * @param descriptionKey the normalised description key stored with the movement
+ * @param description    the description as printed in the statement (spaces kept), for regular expressions
  * @param date           the booking date
  */
 public record ClassificationCandidate(UUID movementId, AccountKind accountKind, String institution,
-        BigDecimal amount, String descriptionKey, LocalDate date) {
+        BigDecimal amount, String descriptionKey, String description, LocalDate date) {
 
     public ClassificationCandidate {
         Objects.requireNonNull(movementId, "movementId");
@@ -26,6 +27,7 @@ public record ClassificationCandidate(UUID movementId, AccountKind accountKind, 
         Objects.requireNonNull(institution, "institution");
         Objects.requireNonNull(amount, "amount");
         Objects.requireNonNull(descriptionKey, "descriptionKey");
+        Objects.requireNonNull(description, "description");
         Objects.requireNonNull(date, "date");
     }
 }

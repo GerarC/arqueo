@@ -66,6 +66,12 @@ class ManualClassificationPrecedenceTest {
     }
 
     @Test
+    void candidatesCarryTheDescriptionAsPrintedSoRegularExpressionsCanUseSpaces() {
+        assertThat(queries.findRuleCandidates()).extracting(ClassificationCandidate::description)
+                .containsExactlyInAnyOrder("Compra Ejemplo Uno", "Compra Ejemplo Dos");
+    }
+
+    @Test
     void aManuallyClassifiedMovementLeavesTheCandidatesUntilTheManualClassificationIsCleared() {
         UUID movementId = queries.findRuleCandidates().getFirst().movementId();
 
