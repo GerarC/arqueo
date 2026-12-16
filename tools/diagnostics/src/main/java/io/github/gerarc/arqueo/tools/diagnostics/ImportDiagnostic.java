@@ -51,6 +51,7 @@ public final class ImportDiagnostic {
         Path database = null;
         boolean prompt = false;
         boolean classification = false;
+        boolean portfolio = false;
         Currency summaryCurrency = null;
         List<Path> sources = new ArrayList<>();
         for (int i = 0; i < args.length; i++) {
@@ -69,6 +70,8 @@ public final class ImportDiagnostic {
                 } catch (IllegalArgumentException e) {
                     return usage(err);
                 }
+            } else if (PORTFOLIO_OPTION.equals(arg)) {
+                portfolio = true;
             } else if (PROMPT_OPTION.equals(arg)) {
                 prompt = true;
             } else if (CLASSIFICATION_OPTION.equals(arg)) {
@@ -111,12 +114,36 @@ public final class ImportDiagnostic {
                         new DateRange(LocalDate.of(1900, 1, 1), LocalDate.of(9999, 12, 31))));
                 printSummary(summary, out);
             }
+            if (portfolio) {
+                printPortfolio(app.service(io.github.gerarc.arqueo.domain.portfolio.api.GetPortfolioServicePort.class).getPortfolio(), out);
+            }
             return 0;
         } catch (RuntimeException e) {
             // Only the type: messages may carry paths.
             err.println("Unexpected failure: " + e.getClass().getSimpleName());
             return 2;
         }
+    }
+
+    /** Prints the portfolio: the holdings, the totals and the history; tickers are public names. */
+    private static void printPortfolio(java.util.Optional<io.github.gerarc.arqueo.domain.portfolio.model.Portfolio> portfolio,
+            PrintStream out) {
+        if (portfolio.isEmpty()) {
+            out.println("Portfolio: none");
+            return;
+        }
+        io.github.gerarc.arqueo.domain.portfolio.model.Portfolio p = portfolio.get();
+        out.println("Portfolio as of " + p.asOf() + " (" + p.currency().getCurrencyCode() + "): total=" + p.total().amount()
+                + " equity=" + p.equity().amount() + " funds=" + p.funds().amount() + " cash=" + p.cash().amount()
+                + " equityGain=" + p.equityGain().map(g -> g.amount().toPlainString()).orElse("-")
+                + " (" + p.equityGainPercent().map(java.math.BigDecimal::toPlainString).orElse("-") + " %)");
+        p.holdings().forEach(h -> out.println("  " + h.kind() + " " + h.label() + " qty=" + h.quantity().orElse(null)
+                + " cost=" + h.costPrice().map(m -> m.amount().toPlainString()).orElse("-")
+                + " price=" + h.unitPrice().map(m -> m.amount().toPlainString()).orElse("-")
+                + " value=" + h.value().amount() + " gain=" + h.gain().map(m -> m.amount().toPlainString()).orElse("-")
+                + " (" + h.gainPercent().map(java.math.BigDecimal::toPlainString).orElse("-") + " %) share=" + h.share()));
+        out.println("  history points: " + p.history().size() + " from " + p.history().getFirst().date() + " to "
+                + p.history().getLast().date());
     }
 
     /** Prints counts only: movements per effective type and per category (no descriptions, no amounts). */
