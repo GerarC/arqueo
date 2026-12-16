@@ -98,8 +98,8 @@ tasks.named<JavaExec>("run") {
 // ---------------------------------------------------------------- distribution (jpackage)
 // A self-contained app (own JRE inside), built with the JDK 25 toolchain. jpackage only builds for the OS it runs on,
 // so the Windows and Linux packages are built by separate CI jobs (see .github/workflows/package.yml).
-//   gradlew :infrastructure:entry-points:javafx:jpackageImage      app folder (Arqueo.exe on Windows, bin/Arqueo on Linux)
-//   gradlew :infrastructure:entry-points:javafx:jpackageInstaller  Windows setup .exe (needs the WiX Toolset 3 on PATH)
+//   gradlew :infrastructure:entry-points:javafx:app:jpackageImage      app folder (Arqueo.exe on Windows, bin/Arqueo on Linux)
+//   gradlew :infrastructure:entry-points:javafx:app:jpackageInstaller  Windows setup .exe (needs the WiX Toolset 3 on PATH)
 val appDisplayName = "Arqueo"
 val windowsBuild = System.getProperty("os.name").lowercase().contains("win")
 

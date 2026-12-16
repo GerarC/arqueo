@@ -159,8 +159,8 @@ gradlew.bat build      # Windows
 Self-contained builds (jpackage only builds for the OS it runs on):
 
 ```bash
-./gradlew :infrastructure:entry-points:javafx:jpackageImage      # app folder
-./gradlew :infrastructure:entry-points:javafx:jpackageInstaller  # Windows .exe (needs WiX 3)
+./gradlew :infrastructure:entry-points:javafx:app:jpackageImage      # app folder
+./gradlew :infrastructure:entry-points:javafx:app:jpackageInstaller  # Windows .exe (needs WiX 3)
 ```
 
 ## Contributing
