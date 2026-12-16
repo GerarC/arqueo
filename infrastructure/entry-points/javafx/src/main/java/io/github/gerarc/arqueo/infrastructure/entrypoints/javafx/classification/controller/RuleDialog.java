@@ -5,7 +5,7 @@ import io.github.gerarc.arqueo.domain.classification.model.ClassificationRuleDra
 import io.github.gerarc.arqueo.domain.classification.model.MatchMode;
 import io.github.gerarc.arqueo.domain.classification.model.RuleSign;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.CategoryNames;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.CategoryNames;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.ClassificationMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.model.Submitter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;

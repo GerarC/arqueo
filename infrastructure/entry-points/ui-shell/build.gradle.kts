@@ -9,6 +9,8 @@ base.archivesName = "ui-shell"
 
 dependencies {
     api(project(":features:shared:api"))
+    api(project(":features:analytics:api"))
+    api(project(":features:classification:api"))
     api(project(":libs:ui-kit"))
     implementation(project(":features:account:api"))
     implementation(project(":features:extraction:api"))

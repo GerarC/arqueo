@@ -46,9 +46,6 @@ import io.github.gerarc.arqueo.pluginapi.domain.data.api.QueryDataServicePort;
 import io.github.gerarc.arqueo.application.importing.utils.StatementParserRegistry;
 import io.github.gerarc.arqueo.domain.account.api.LinkPreviousAccountServicePort;
 import io.github.gerarc.arqueo.domain.account.api.UpdateAccountAliasServicePort;
-import io.github.gerarc.arqueo.domain.analytics.api.GetBehaviourReportServicePort;
-import io.github.gerarc.arqueo.domain.analytics.api.GetRecurringReportServicePort;
-import io.github.gerarc.arqueo.domain.analytics.api.GetSummaryReportServicePort;
 import io.github.gerarc.arqueo.domain.certificate.api.ImportIncomeCertificateServicePort;
 import io.github.gerarc.arqueo.domain.coverage.api.GetCoverageReportServicePort;
 import io.github.gerarc.arqueo.domain.coverage.api.GetYearOverviewServicePort;
@@ -60,12 +57,7 @@ import io.github.gerarc.arqueo.domain.movement.api.GetBalanceHistoryServicePort;
 import io.github.gerarc.arqueo.domain.movement.api.GetMovementDetailServicePort;
 import io.github.gerarc.arqueo.domain.movement.api.ListAllMovementsServicePort;
 import io.github.gerarc.arqueo.domain.movement.api.QueryMovementsServicePort;
-import io.github.gerarc.arqueo.domain.planning.api.DeleteBudgetServicePort;
-import io.github.gerarc.arqueo.domain.planning.api.GetFlowDiagramServicePort;
-import io.github.gerarc.arqueo.domain.planning.api.GetPeriodComparisonServicePort;
 import io.github.gerarc.arqueo.domain.planning.api.ListBudgetProgressServicePort;
-import io.github.gerarc.arqueo.domain.planning.api.SaveBudgetServicePort;
-import io.github.gerarc.arqueo.domain.profile.api.GetFinancialProfileServicePort;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
 import io.github.gerarc.arqueo.domain.transfer.api.DetectInternalTransfersServicePort;
 import io.github.gerarc.arqueo.domain.transfer.api.ListInternalTransfersServicePort;
@@ -158,15 +150,6 @@ public final class ArqueoComposition {
     private final DetectInternalTransfersServicePort detectInternalTransfers;
     private final ListInternalTransfersServicePort listInternalTransfers;
     private final RemoveInternalTransferServicePort removeInternalTransfer;
-    private final GetSummaryReportServicePort summaryReport;
-    private final GetBehaviourReportServicePort behaviourReport;
-    private final GetFinancialProfileServicePort financialProfile;
-    private final GetPeriodComparisonServicePort periodComparison;
-    private final GetFlowDiagramServicePort flowDiagram;
-    private final ListBudgetProgressServicePort budgetProgress;
-    private final SaveBudgetServicePort saveBudget;
-    private final DeleteBudgetServicePort deleteBudget;
-    private final GetRecurringReportServicePort recurringReport;
     private final GetMovementDetailServicePort movementDetail;
     private final ListAllMovementsServicePort listAllMovements;
     private final ExportTableServicePort exportTable;
@@ -330,10 +313,9 @@ public final class ArqueoComposition {
         this.yearOverview = systemKernel.service(GetYearOverviewServicePort.class);
         this.queryMovements = systemKernel.service(QueryMovementsServicePort.class);
         AnalyticsQueryPort analyticsQueries = systemKernel.service(AnalyticsQueryPort.class);
-        this.summaryReport = systemKernel.service(GetSummaryReportServicePort.class);
         this.pluginHost = new PluginHostAdapter(pluginDirectory);
         // What a plugin can reach is the contract's read ports, served by the plugin gateway from the use cases.
-        new PluginGateway(queryMovements, listYears, yearOverview, summaryReport).ports().forEach(pluginHost::offer);
+        new PluginGateway(queryMovements, listYears, yearOverview, summaryReport()).ports().forEach(pluginHost::offer);
         // The data catalog: one instance per plugin, built from the scopes it declared and checked on every call.
         List<EntitySource> catalog = systemKernel.contributions(
                 io.github.gerarc.arqueo.domain.data.utils.constants.DataExtensionPoints.ENTITY_SOURCE);
@@ -421,16 +403,8 @@ public final class ArqueoComposition {
         this.listInternalTransfers = systemKernel.service(ListInternalTransfersServicePort.class);
         this.removeInternalTransfer =
                 systemKernel.service(RemoveInternalTransferServicePort.class);
-        this.behaviourReport = systemKernel.service(GetBehaviourReportServicePort.class);
-        this.financialProfile = systemKernel.service(GetFinancialProfileServicePort.class);
-        this.periodComparison = systemKernel.service(GetPeriodComparisonServicePort.class);
-        this.flowDiagram = systemKernel.service(GetFlowDiagramServicePort.class);
         BudgetQueryPort budgetQueries = systemKernel.service(BudgetQueryPort.class);
         BudgetCommandPort budgetCommands = systemKernel.service(BudgetCommandPort.class);
-        this.budgetProgress = systemKernel.service(ListBudgetProgressServicePort.class);
-        this.saveBudget = systemKernel.service(SaveBudgetServicePort.class);
-        this.deleteBudget = systemKernel.service(DeleteBudgetServicePort.class);
-        this.recurringReport = systemKernel.service(GetRecurringReportServicePort.class);
         this.movementDetail = systemKernel.service(GetMovementDetailServicePort.class);
         this.listAllMovements = systemKernel.service(ListAllMovementsServicePort.class);
         io.github.gerarc.arqueo.domain.export.spi.TableExportPort tableExport =
@@ -727,30 +701,6 @@ public final class ArqueoComposition {
         return movementDetail;
     }
 
-    public GetRecurringReportServicePort recurringReport() {
-        return recurringReport;
-    }
-
-    public GetBehaviourReportServicePort behaviourReport() {
-        return behaviourReport;
-    }
-
-    public GetFinancialProfileServicePort financialProfile() {
-        return financialProfile;
-    }
-
-    public GetPeriodComparisonServicePort periodComparison() {
-        return periodComparison;
-    }
-
-    public GetFlowDiagramServicePort flowDiagram() {
-        return flowDiagram;
-    }
-
-    public ListBudgetProgressServicePort budgetProgress() {
-        return budgetProgress;
-    }
-
     public ListPendingWritesServicePort listPendingWrites() {
         return listPendingWrites;
     }
@@ -772,22 +722,15 @@ public final class ArqueoComposition {
         return notifyViewOpened;
     }
 
-    public SaveBudgetServicePort saveBudget() {
-        return saveBudget;
-    }
-
-    public DeleteBudgetServicePort deleteBudget() {
-        return deleteBudget;
+    /** The summary report, for the plugin gateway and the diagnostics tool. */
+    public io.github.gerarc.arqueo.domain.analytics.api.GetSummaryReportServicePort summaryReport() {
+        return systemKernel.service(io.github.gerarc.arqueo.domain.analytics.api.GetSummaryReportServicePort.class);
     }
 
     /** The views the UI plugins contribute; the window builds them for itself. */
     public java.util.List<io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UiModuleFactory> uiModules() {
         return systemKernel.contributions(
                 io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.constants.UiExtensionPoints.MODULE);
-    }
-
-    public GetSummaryReportServicePort summaryReport() {
-        return summaryReport;
     }
 
     public ApplyClassificationRulesServicePort applyClassificationRules() {

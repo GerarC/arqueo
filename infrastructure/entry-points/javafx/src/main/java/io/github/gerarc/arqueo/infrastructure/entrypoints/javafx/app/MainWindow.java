@@ -25,13 +25,13 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.ViewM
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.ViewPrinter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiContext;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiViewSlot;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiScope;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UiHost;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UiModule;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.controller.BalanceChartController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.mapper.BalanceMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller.BehaviourController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.mapper.BehaviourMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.controller.ClassificationController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.CategoryNames;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.CategoryNames;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.ClassificationErrors;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.ClassificationMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.LayoutPreference;
@@ -68,22 +68,8 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.view
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.controller.YearOverviewController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.mapper.YearOverviewMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.controller.PrivacyController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller.BudgetsTab;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller.ComparisonTab;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller.FlowTab;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller.PlanningController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.mapper.BudgetsMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.mapper.ComparisonMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.mapper.FlowMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.controller.ProfileController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.mapper.ProfileMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.MoneyFormat;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.controller.RecurringController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.mapper.RecurringMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.controller.SettingsController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.controller.SummaryController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.mapper.SummaryMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.controller.TaxController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.mapper.TaxMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.controller.InternalTransfersController;
@@ -144,7 +130,7 @@ import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.util
  * navigation tree, the centre for the selection (year overview or one account) and the results area. A language
  * change builds a new instance, which attaches to the same presenters and selection state.
  */
-final class MainWindow {
+final class MainWindow implements UiHost {
 
     private final Messages messages;
     private final EnumLabels labels;
@@ -179,13 +165,10 @@ final class MainWindow {
     private final InternalTransfersController transfersWindow;
     private final ClassificationController classificationWindow;
     private final TaxController taxWindow;
-    private final SummaryController summaryView;
     private final List<UiModule> uiModules;
     private final Map<String, UiViewSlot> uiViews = new HashMap<>();
-    private final BehaviourController behaviourView;
-    private final RecurringController recurringView;
-    private final ProfileController profileView;
-    private final PlanningController planningView;
+    private final Map<String, UiModule> uiModuleOfView = new HashMap<>();
+    private final Map<String, Runnable> uiActions = new HashMap<>();
     /** Holds the health pill; a tone change builds a new badge instead of restyling the old one. */
     private final StackPane healthPill = new StackPane();
     private final io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.PanelPreference panelPreference;
@@ -252,26 +235,17 @@ final class MainWindow {
         classificationWindow.onChanged(this::applyFilter);
         taxWindow = new TaxController(messages, new TaxMapper(messages, formats, this::accountLabel), presenters.tax(),
                 this::ownerWindow);
-        summaryView = new SummaryController(messages, formats,
-                new SummaryMapper(messages, formats, this::accountLabel), presenters.summary());
-        behaviourView = new BehaviourController(messages, formats, new BehaviourMapper(messages, formats),
-                presenters.behaviour());
-        recurringView = new RecurringController(messages, formats, new RecurringMapper(messages, formats),
-                presenters.recurring());
-        profileView = new ProfileController(messages, formats, new ProfileMapper(messages), presenters.profile());
-        planningView = new PlanningController(java.util.List.of(
-                new ComparisonTab(messages, formats, new ComparisonMapper(messages, formats),
-                        presenters.planningComparison()),
-                new BudgetsTab(messages, formats, new BudgetsMapper(messages, formats.formatLocale()),
-                        presenters.budgetProgress(), presenters.saveBudget(), presenters.deleteBudget(),
-                        this::ownerWindow),
-                new FlowTab(messages, new MoneyFormat(formats), new FlowMapper(messages, new MoneyFormat(formats)),
-                        presenters.flowDiagram())));
         showHealth(messages.get("health.checking"), Tone.NEUTRAL);
         UiContext uiContext = new UiContext(messages, formats, labels, this::accountLabel, presenters.background(),
-                presenters.ui(), transfersWindow::open, this::healthChanged, this::badgeChanged);
+                presenters.ui(), this);
         uiModules = presenters.uiModules().stream().map(factory -> factory.create(uiContext)).toList();
-        uiModules.forEach(module -> module.views().forEach(view -> uiViews.put(view.id(), view)));
+        for (UiModule module : uiModules) {
+            module.views().forEach(view -> {
+                uiViews.put(view.id(), view);
+                uiModuleOfView.put(view.id(), module);
+            });
+            uiActions.putAll(module.actions());
+        }
 
         importBar = new ImportBarController(messages, presenters.importing(), this::ownerWindow);
         privacy = new PrivacyController(messages);
@@ -315,24 +289,11 @@ final class MainWindow {
         presenters.plugins().onChange().accept(() -> javafx.application.Platform.runLater(this::pluginsChanged));
         pluginStatus.show(presenters.plugins().statusItems().get());
         scope = new ViewScope(messages, navigation, activeFilters, movementFilters, switcher::mode, accounts -> {
-            uiModules.forEach(module -> module.load(filter.toDateRange(), accounts));
+            loadEagerModules(accounts);
             reloadSummary();
         });
         crossFilter = new CrossFilter(inspector, filter, scope, navigation, switcher, accountView, yearView,
                 combinedMovements, accountMovements);
-        summaryView.setOnMovementChosen(row -> inspector.inspect(
-                new MovementDetailQuery(row.movementId(), row.accountId(), row.date())));
-        summaryView.setOnMonthChosen((month, kind) -> crossFilter.toMovements(month.atDay(1), month.atEndOfMonth(), kind));
-        summaryView.setOnKindChosen(kind -> {
-            if (kind == FlowKind.INCOME || kind == FlowKind.EXPENSE) {
-                crossFilter.toMovements(filter.toDateRange().from(), filter.toDateRange().to(), kind);
-            } else if (kind == FlowKind.INVESTMENT) {
-                filter.setMovementExtras(new MovementExtras(
-                        Set.of(TransactionType.FUND_DEPOSIT, TransactionType.FUND_WITHDRAWAL), Optional.empty(),
-                        Optional.empty(), false, false));
-                crossFilter.toMovements(filter.toDateRange().from(), filter.toDateRange().to(), kind);
-            }
-        });
         Region bar = TopBar.build(messages, windowTitle(demo), healthArea, privacy, importBar, shortcuts.paletteHint(), this::openPalette,
                 transfersWindow::open, classificationWindow::open, taxWindow::open, settingsView::open, stage);
         AppShell shell = new AppShell(bar, SidePanels.navigationPanel(messages, switcher, navigation, panels),
@@ -363,13 +324,8 @@ final class MainWindow {
         aliasDialog.start();
         linkDialog.start();
         transfersWindow.start();
-        summaryView.start();
         uiModules.forEach(UiModule::start);
         inspector.start();
-        behaviourView.start();
-        recurringView.start();
-        profileView.start();
-        planningView.start();
         importBar.start(new ImportResultMapper(messages, formats, labels, codes), this::importFinished);
         // The views obey the global filter: they get its current state now and every later change.
         applyFilter();
@@ -411,7 +367,7 @@ final class MainWindow {
         presenters.balance().setGlobalRange(range);
         Currency currency = filter.currencyProperty().get();
         balanceChart.preferCurrency(currency == null ? null : currency.getCurrencyCode());
-        uiModules.forEach(module -> module.load(range, scope.accounts()));
+        loadEagerModules(scope.accounts());
         reloadSummary();
     }
 
@@ -512,14 +468,61 @@ final class MainWindow {
     }
 
     /** Shows the state of the data in the health pill and the badge of the Audit view. */
-    private void healthChanged(int alerts, boolean severe) {
+    @Override
+    public void health(int alerts, boolean severe) {
         showHealth(alerts == 0 ? messages.get("health.ok") : messages.get("health.alerts", alerts),
                 alerts == 0 ? Tone.SUCCESS : severe ? Tone.DANGER : Tone.WARNING);
     }
 
-    /** A UI plugin sets or clears the badge of the menu entry with that id. */
-    private void badgeChanged(String entry, String text) {
+    @Override
+    public void badge(String entry, String text) {
         switcher.setBadge(ViewMode.valueOf(entry.toUpperCase(Locale.ROOT)), text);
+    }
+
+    @Override
+    public Window owner() {
+        return ownerWindow();
+    }
+
+    @Override
+    public void open(String action) {
+        Runnable run = uiActions.get(action);
+        if (run != null) {
+            run.run();
+        }
+    }
+
+    @Override
+    public void dataChanged() {
+        applyFilter();
+    }
+
+    @Override
+    public void inspect(UUID movementId, UUID accountId, java.time.LocalDate date) {
+        inspector.inspect(new MovementDetailQuery(movementId, accountId, date));
+    }
+
+    @Override
+    public void drillDown(java.time.YearMonth month, FlowKind kind) {
+        crossFilter.toMovements(month.atDay(1), month.atEndOfMonth(), kind);
+    }
+
+    @Override
+    public void drillDown(FlowKind kind) {
+        if (kind == FlowKind.INCOME || kind == FlowKind.EXPENSE) {
+            crossFilter.toMovements(filter.toDateRange().from(), filter.toDateRange().to(), kind);
+        } else if (kind == FlowKind.INVESTMENT) {
+            filter.setMovementExtras(new MovementExtras(
+                    Set.of(TransactionType.FUND_DEPOSIT, TransactionType.FUND_WITHDRAWAL), Optional.empty(),
+                    Optional.empty(), false, false));
+            crossFilter.toMovements(filter.toDateRange().from(), filter.toDateRange().to(), kind);
+        }
+    }
+
+    /** The modules that read on every change of the scope (the audit feeds the health pill) read it now. */
+    private void loadEagerModules(Set<UUID> accounts) {
+        UiScope uiScope = new UiScope(filter.currencyProperty().get(), filter.toDateRange(), accounts);
+        uiModules.stream().filter(UiModule::eager).forEach(module -> module.load(uiScope));
     }
 
     /** The root of a view a UI plugin contributed. */
@@ -541,28 +544,16 @@ final class MainWindow {
 
     /** Asks the summary for the currency and range of the global filter; only while it is the one on screen. */
     private void reloadSummary() {
-        Currency currency = filter.currencyProperty().get();
-        DateRange range = filter.toDateRange();
-        Set<UUID> accounts = scope.accounts();
-        switch (switcher.mode()) {
-            case SUMMARY -> summaryView.load(currency, range, accounts);
-            case BEHAVIOUR -> behaviourView.load(currency, range, accounts);
-            case RECURRING -> recurringView.load(currency, range, accounts);
-            case PROFILE -> profileView.load(currency, range, accounts);
-            case PLANNING -> planningView.load(currency, range, accounts);
-            default -> { }
+        UiModule module = uiModuleOfView.get(switcher.mode().name().toLowerCase(Locale.ROOT));
+        if (module != null && !module.eager()) {
+            module.load(new UiScope(filter.currencyProperty().get(), filter.toDateRange(), scope.accounts()));
         }
     }
 
     /** The root of a view that obeys the global filter. */
     private Node viewRoot(ViewMode viewMode) {
         return switch (viewMode) {
-            case SUMMARY -> summaryView.root();
-            case BEHAVIOUR -> behaviourView.root();
-            case RECURRING -> recurringView.root();
-            case PROFILE -> profileView.root();
-            case PLANNING -> planningView.root();
-            case DOCUMENTS, RECONCILIATION, AUDIT -> uiViewRoot(viewMode);
+            case SUMMARY, BEHAVIOUR, RECURRING, PROFILE, PLANNING, DOCUMENTS, RECONCILIATION, AUDIT -> uiViewRoot(viewMode);
             case ACCOUNTS, PLUGIN -> throw new IllegalArgumentException("not a view of the global filter: " + viewMode);
         };
     }

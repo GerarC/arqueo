@@ -1,17 +1,15 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.controller;
 
+import io.github.gerarc.arqueo.domain.audit.api.GetAuditReportServicePort;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.mapper.AuditMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.presenter.GetAuditReportPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiContext;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiScope;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiViewSlot;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UiModule;
-import io.github.gerarc.arqueo.domain.audit.api.GetAuditReportServicePort;
-import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 
 import java.util.List;
-import java.util.Set;
-import java.util.UUID;
 
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.utils.constants.AuditUiModuleConstants.AUDIT_VIEW;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.utils.constants.AuditUiModuleConstants.DOCUMENTS_VIEW;
@@ -29,7 +27,7 @@ public final class AuditUiModule implements UiModule {
         this.presenter = new GetAuditReportPresenter(report, ui.background(), ui.ui());
         this.views = new AuditViewsController(ui.messages(),
                 new AuditMapper(ui.messages(), ui.formats(), ui.labels(), ui.accountLabel()), presenter,
-                ui.openTransfers(), this::reported);
+                () -> ui.host().open("transfers"), this::reported);
     }
 
     @Override
@@ -40,14 +38,20 @@ public final class AuditUiModule implements UiModule {
                 new UiViewSlot(AUDIT_VIEW, views::auditRoot));
     }
 
+    /** The audit feeds the health pill and the badges, so it reads on every change of the scope. */
+    @Override
+    public boolean eager() {
+        return true;
+    }
+
     @Override
     public void start() {
         views.start();
     }
 
     @Override
-    public void load(DateRange range, Set<UUID> accounts) {
-        presenter.load(range, accounts);
+    public void load(UiScope scope) {
+        presenter.load(scope.range(), scope.accounts());
     }
 
     @Override
@@ -57,8 +61,8 @@ public final class AuditUiModule implements UiModule {
 
     private void reported(AuditVm report) {
         int alerts = report.alerts();
-        ui.health().accept(alerts, report.severe());
-        ui.badge().accept(AUDIT_VIEW, alerts == 0 ? null : String.valueOf(alerts));
-        ui.badge().accept(DOCUMENTS_VIEW, String.valueOf(report.documents().size()));
+        ui.host().health(alerts, report.severe());
+        ui.host().badge(AUDIT_VIEW, alerts == 0 ? null : String.valueOf(alerts));
+        ui.host().badge(DOCUMENTS_VIEW, String.valueOf(report.documents().size()));
     }
 }
