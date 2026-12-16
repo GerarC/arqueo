@@ -2,9 +2,9 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.c
 
 import io.github.gerarc.arqueo.domain.certificate.spi.IncomeCertificateParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.certificate.parser.Form220Parser;
-import io.github.gerarc.arqueo.kernelapi.plugin.api.PluginContext;
-import io.github.gerarc.arqueo.kernelapi.plugin.model.PluginDescriptor;
-import io.github.gerarc.arqueo.kernelapi.plugin.spi.Plugin;
+import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
+import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
+import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 
 /** System plugin "parsers-certificate": reads the income and withholding certificate (Form 220). */
 public final class CertificateParsersPlugin implements Plugin {

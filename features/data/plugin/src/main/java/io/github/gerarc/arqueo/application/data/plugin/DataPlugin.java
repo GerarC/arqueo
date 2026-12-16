@@ -12,9 +12,9 @@ import io.github.gerarc.arqueo.domain.data.spi.ChangeLogQueryPort;
 import io.github.gerarc.arqueo.domain.data.spi.PluginRecordCommandPort;
 import io.github.gerarc.arqueo.domain.data.spi.PluginRecordQueryPort;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
-import io.github.gerarc.arqueo.kernelapi.plugin.api.PluginContext;
-import io.github.gerarc.arqueo.kernelapi.plugin.model.PluginDescriptor;
-import io.github.gerarc.arqueo.kernelapi.plugin.spi.Plugin;
+import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
+import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
+import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 
 /** System plugin "data": builds the use cases of the feature and offers them as services. */
 public final class DataPlugin implements Plugin {

@@ -10,9 +10,9 @@ import io.github.gerarc.arqueo.domain.transfer.api.ListInternalTransfersServiceP
 import io.github.gerarc.arqueo.domain.transfer.api.RemoveInternalTransferServicePort;
 import io.github.gerarc.arqueo.domain.transfer.spi.TransferMatchCommandPort;
 import io.github.gerarc.arqueo.domain.transfer.spi.TransferMatchQueryPort;
-import io.github.gerarc.arqueo.kernelapi.plugin.api.PluginContext;
-import io.github.gerarc.arqueo.kernelapi.plugin.model.PluginDescriptor;
-import io.github.gerarc.arqueo.kernelapi.plugin.spi.Plugin;
+import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
+import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
+import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 
 import static io.github.gerarc.arqueo.domain.data.utils.constants.DataExtensionPoints.ENTITY_SOURCE;
 

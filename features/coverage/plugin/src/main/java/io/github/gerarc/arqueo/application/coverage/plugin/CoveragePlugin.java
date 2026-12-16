@@ -13,9 +13,9 @@ import io.github.gerarc.arqueo.domain.coverage.api.GetYearOverviewServicePort;
 import io.github.gerarc.arqueo.domain.coverage.api.ListYearsServicePort;
 import io.github.gerarc.arqueo.domain.importing.spi.DocumentQueryPort;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
-import io.github.gerarc.arqueo.kernelapi.plugin.api.PluginContext;
-import io.github.gerarc.arqueo.kernelapi.plugin.model.PluginDescriptor;
-import io.github.gerarc.arqueo.kernelapi.plugin.spi.Plugin;
+import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
+import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
+import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 
 import static io.github.gerarc.arqueo.domain.data.utils.constants.DataExtensionPoints.ENTITY_SOURCE;
 

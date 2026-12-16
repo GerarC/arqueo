@@ -9,6 +9,5 @@ base.archivesName = "features-account-plugin"
 dependencies {
     api(project(":features:account:api"))
     implementation(project(":features:data:api"))
-    implementation(project(":kernel:api"))
     implementation(project(":features:shared:api"))
 }

@@ -2,7 +2,7 @@ package io.github.gerarc.arqueo.application.statement.utils;
 
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParserCatalog;
-import io.github.gerarc.arqueo.kernelapi.extension.spi.ContributionListener;
+import io.github.gerarc.arqueo.domain.shared.spi.ContributionListener;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;

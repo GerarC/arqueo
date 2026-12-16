@@ -19,7 +19,7 @@ class NuParsersArchitectureTest {
         classes().should().onlyDependOnClassesThat().resideInAnyPackage(
                         "io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu..",
                         "io.github.gerarc.arqueo.domain..",
-                        "io.github.gerarc.arqueo.kernelapi..",
+                        "io.github.gerarc.arqueo.domain.shared..",
                         "java.lang..", "java.util..", "java.math..", "java.time..",
                         "java.text..", "java.io..", "java.nio..", "java.security..")
                 .check(CLASSES);

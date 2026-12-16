@@ -3,9 +3,9 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.export.plugin;
 import io.github.gerarc.arqueo.domain.export.spi.TableExportPort;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.export.table.adapter.CsvTableExportAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.export.table.adapter.XlsxTableExportAdapter;
-import io.github.gerarc.arqueo.kernelapi.plugin.api.PluginContext;
-import io.github.gerarc.arqueo.kernelapi.plugin.model.PluginDescriptor;
-import io.github.gerarc.arqueo.kernelapi.plugin.spi.Plugin;
+import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
+import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
+import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 import java.util.Locale;
 
 /** System plugin "export": writes a table to a CSV or XLSX file. */

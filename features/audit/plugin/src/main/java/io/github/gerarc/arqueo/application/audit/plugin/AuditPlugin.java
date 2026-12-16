@@ -5,9 +5,9 @@ import io.github.gerarc.arqueo.domain.audit.api.GetAuditReportServicePort;
 import io.github.gerarc.arqueo.domain.audit.spi.AuditQueryPort;
 import io.github.gerarc.arqueo.domain.movement.spi.MovementQueryPort;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
-import io.github.gerarc.arqueo.kernelapi.plugin.api.PluginContext;
-import io.github.gerarc.arqueo.kernelapi.plugin.model.PluginDescriptor;
-import io.github.gerarc.arqueo.kernelapi.plugin.spi.Plugin;
+import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
+import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
+import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 
 /** System plugin "audit": builds the use cases of the feature and offers them as services. */
 public final class AuditPlugin implements Plugin {

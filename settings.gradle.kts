@@ -14,7 +14,7 @@ rootProject.name = "arqueo"
 include(
     "architecture",
     "features:shared:api",
-    "features:storage:api",
+    "features:shared:plugin",
     "features:account:api",
     "features:analytics:api",
     "features:audit:api",
@@ -64,8 +64,6 @@ include(
     "infrastructure:entry-points:javafx",
     "infrastructure:entry-points:plugin-gateway",
     "libs:ui-kit",
-    "kernel:api",
-    "kernel:runtime",
     "libs:plugin-api",
     "libs:plugin-runner",
     "libs:plugin-testkit",

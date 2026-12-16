@@ -88,8 +88,10 @@ class InfrastructureArchitectureTest {
     @Test
     void drivenAdaptersDoNotCallTheApplicationPorts() {
         noClasses().that().resideInAPackage(DRIVEN)
-                .should().dependOnClassesThat().resideInAPackage("io.github.gerarc.arqueo.domain..api..")
-                .because("a driven adapter only implements spi ports; only entry points call api ports")
+                .should().dependOnClassesThat(JavaClass.Predicates.resideInAPackage("io.github.gerarc.arqueo.domain..api..")
+                        .and(DescribedPredicate.describe("not PluginContext", type -> !type.getSimpleName().equals("PluginContext"))))
+                .because("a driven adapter only implements spi ports; only entry points call api ports "
+                        + "(PluginContext is what the kernel hands to its plugin, so every adapter plugin takes it)")
                 .check(classes);
     }
 

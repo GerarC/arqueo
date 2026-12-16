@@ -7,7 +7,6 @@ dependencies {
     implementation(project(":features:account:api"))
     implementation(project(":features:extraction:api"))
     implementation(project(":features:statement:api"))
-    implementation(project(":kernel:api"))
     implementation(project(":features:shared:api"))
     testImplementation(project(":tools:fixtures"))
     testImplementation(libs.archunit)

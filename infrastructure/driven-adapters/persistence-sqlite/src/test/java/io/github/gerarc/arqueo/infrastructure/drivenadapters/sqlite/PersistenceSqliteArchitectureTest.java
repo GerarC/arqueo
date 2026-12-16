@@ -113,7 +113,7 @@ class PersistenceSqliteArchitectureTest {
         return classes().that().resideInAPackage(packageSelector)
                 .should().onlyDependOnClassesThat().resideInAnyPackage(
                         packageSelector, "java..", "org.sqlite..", "org.jdbi..", "io.github.gerarc.arqueo.domain..",
-                        "io.github.gerarc.arqueo.kernelapi..")
+                        "io.github.gerarc.arqueo.domain.shared..")
                 .allowEmptyShould(false)
                 .because("persistence is a driven adapter: it may not depend on the application or the UI");
     }

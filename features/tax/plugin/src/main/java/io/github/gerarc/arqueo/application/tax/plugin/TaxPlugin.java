@@ -26,9 +26,9 @@ import io.github.gerarc.arqueo.domain.tax.api.SetTrmServicePort;
 import io.github.gerarc.arqueo.domain.tax.spi.TaxParametersPort;
 import io.github.gerarc.arqueo.domain.taxentry.api.ListTaxEntriesServicePort;
 import io.github.gerarc.arqueo.domain.taxentry.spi.TaxEntryQueryPort;
-import io.github.gerarc.arqueo.kernelapi.plugin.api.PluginContext;
-import io.github.gerarc.arqueo.kernelapi.plugin.model.PluginDescriptor;
-import io.github.gerarc.arqueo.kernelapi.plugin.spi.Plugin;
+import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
+import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
+import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 
 /** System plugin "tax": builds the use cases of the feature and offers them as services. */
 public final class TaxPlugin implements Plugin {

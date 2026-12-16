@@ -3,7 +3,7 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":features:storage:api"))
+    implementation(project(":features:shared:api"))
     implementation(project(":features:account:api"))
     implementation(project(":features:analytics:api"))
     implementation(project(":features:audit:api"))
@@ -17,8 +17,6 @@ dependencies {
     implementation(project(":features:statement:api"))
     implementation(project(":features:taxentry:api"))
     implementation(project(":features:transfer:api"))
-    implementation(project(":kernel:api"))
-    implementation(project(":features:shared:api"))
     implementation(libs.sqlite.jdbc)
     implementation(libs.jdbi.core)
     testImplementation(libs.archunit)

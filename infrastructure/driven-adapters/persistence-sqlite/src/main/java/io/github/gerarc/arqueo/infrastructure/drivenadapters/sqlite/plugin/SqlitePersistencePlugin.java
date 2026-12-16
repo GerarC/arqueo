@@ -25,8 +25,8 @@ import io.github.gerarc.arqueo.domain.keybinding.spi.KeybindingQueryPort;
 import io.github.gerarc.arqueo.domain.movement.spi.MovementQueryPort;
 import io.github.gerarc.arqueo.domain.planning.spi.BudgetCommandPort;
 import io.github.gerarc.arqueo.domain.planning.spi.BudgetQueryPort;
-import io.github.gerarc.arqueo.domain.storage.model.StorageLocation;
-import io.github.gerarc.arqueo.domain.storage.spi.PluginSchemaPort;
+import io.github.gerarc.arqueo.domain.shared.model.StorageLocation;
+import io.github.gerarc.arqueo.domain.shared.spi.PluginSchemaPort;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.pluginschema.adapter.PluginSchemaAdapter;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
 import io.github.gerarc.arqueo.domain.taxentry.spi.TaxEntryCommandPort;
@@ -63,9 +63,9 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.tax.adapter.
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.tax.adapter.TaxEntryQueryAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.adapter.TransferMatchCommandAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.adapter.TransferMatchQueryAdapter;
-import io.github.gerarc.arqueo.kernelapi.plugin.api.PluginContext;
-import io.github.gerarc.arqueo.kernelapi.plugin.model.PluginDescriptor;
-import io.github.gerarc.arqueo.kernelapi.plugin.spi.Plugin;
+import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
+import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
+import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 
 /**
  * System plugin "persistence": opens (and migrates) the SQLite database found at the host's {@link StorageLocation} and

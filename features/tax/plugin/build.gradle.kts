@@ -13,6 +13,5 @@ dependencies {
     implementation(project(":features:certificate:api"))
     implementation(project(":features:statement:api"))
     implementation(project(":features:taxentry:api"))
-    implementation(project(":kernel:api"))
     implementation(project(":features:shared:api"))
 }

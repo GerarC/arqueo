@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.domain;
 
+import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
@@ -13,6 +15,12 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 class DomainArchitectureTest {
 
     private static final String DOMAIN = "io.github.gerarc.arqueo.domain..";
+
+    // PluginContext and LiveContributions are the plugin contract (what the kernel hands to a plugin), not a feature
+    // port: their shape is guarded by KernelArchitectureTest.
+    private static final DescribedPredicate<JavaClass> NOT_THE_PLUGIN_CONTRACT = DescribedPredicate.describe(
+            "not the plugin contract",
+            type -> !type.getSimpleName().equals("PluginContext") && !type.getSimpleName().equals("LiveContributions"));
 
     private static JavaClasses domainClasses;
 
@@ -38,7 +46,6 @@ class DomainArchitectureTest {
         classes().that().resideInAPackage(DOMAIN)
                 .should().onlyDependOnClassesThat().resideInAnyPackage(
                         DOMAIN,
-                        "io.github.gerarc.arqueo.kernelapi..",
                         "java.lang..", "java.util..", "java.math..", "java.time..",
                         "java.text..", "java.io..", "java.nio..", "java.security..")
                 .check(domainClasses);
@@ -55,7 +62,7 @@ class DomainArchitectureTest {
 
     @Test
     void modelDoesNotDependOnPortsOrExceptionsOfTheFeature() {
-        noClasses().that().resideInAPackage("..domain..model..")
+        noClasses().that().resideInAPackage("..domain..model..").and(NOT_THE_PLUGIN_CONTRACT)
                 .should().dependOnClassesThat().resideInAnyPackage("..domain..api..", "..domain..spi..")
                 .check(domainClasses);
     }
@@ -71,7 +78,7 @@ class DomainArchitectureTest {
 
     @Test
     void classesInApiPackagesAreServicePorts() {
-        classes().that().resideInAPackage("..domain..api..")
+        classes().that().resideInAPackage("..domain..api..").and(NOT_THE_PLUGIN_CONTRACT)
                 .should().haveSimpleNameEndingWith("ServicePort")
                 .allowEmptyShould(true) // no input ports exist yet
                 .check(domainClasses);

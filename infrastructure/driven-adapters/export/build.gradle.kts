@@ -4,6 +4,6 @@ plugins {
 
 dependencies {
     implementation(project(":features:export:api"))
-    implementation(project(":kernel:api"))
+    implementation(project(":features:shared:api"))
     implementation(libs.poi.ooxml)
 }

@@ -10,9 +10,9 @@ import io.github.gerarc.arqueo.domain.keybinding.api.SetKeybindingServicePort;
 import io.github.gerarc.arqueo.domain.keybinding.spi.KeybindingCommandPort;
 import io.github.gerarc.arqueo.domain.keybinding.spi.KeybindingQueryPort;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
-import io.github.gerarc.arqueo.kernelapi.plugin.api.PluginContext;
-import io.github.gerarc.arqueo.kernelapi.plugin.model.PluginDescriptor;
-import io.github.gerarc.arqueo.kernelapi.plugin.spi.Plugin;
+import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
+import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
+import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 
 /** System plugin "keybinding": builds the use cases of the feature and offers them as services. */
 public final class KeybindingPlugin implements Plugin {

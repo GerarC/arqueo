@@ -8,6 +8,5 @@ base.archivesName = "features-plugin-plugin"
 
 dependencies {
     api(project(":features:plugin:api"))
-    implementation(project(":kernel:api"))
     implementation(project(":features:shared:api"))
 }

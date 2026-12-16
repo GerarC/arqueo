@@ -5,7 +5,7 @@ plugins {
 
 // Entry adapter + composition root: the only module that wires adapters together.
 dependencies {
-    implementation(project(":features:storage:api"))
+    implementation(project(":features:shared:api"))
     implementation(project(":features:account:api"))
     implementation(project(":features:analytics:api"))
     implementation(project(":features:audit:api"))
@@ -25,8 +25,6 @@ dependencies {
     implementation(project(":features:tax:api"))
     implementation(project(":features:taxentry:api"))
     implementation(project(":features:transfer:api"))
-    implementation(project(":kernel:api"))
-    implementation(project(":features:shared:api"))
     implementation(project(":features:analytics:plugin"))
     implementation(project(":features:audit:plugin"))
     implementation(project(":features:certificate:plugin"))
@@ -53,7 +51,7 @@ dependencies {
     implementation(project(":infrastructure:driven-adapters:statement-parsers"))
     // System plugins found at run time through ServiceLoader (see SystemKernel); the composition does not name them.
     runtimeOnly(project(":infrastructure:driven-adapters:parsers-nu"))
-    implementation(project(":kernel:runtime"))
+    implementation(project(":features:shared:plugin"))
     implementation(project(":infrastructure:driven-adapters:plugin-host"))
     implementation(project(":infrastructure:entry-points:plugin-gateway"))
     implementation(project(":libs:plugin-api"))

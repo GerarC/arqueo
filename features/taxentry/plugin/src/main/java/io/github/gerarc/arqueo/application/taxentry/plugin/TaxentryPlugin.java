@@ -13,9 +13,9 @@ import io.github.gerarc.arqueo.domain.taxentry.api.RemoveTaxEntryServicePort;
 import io.github.gerarc.arqueo.domain.taxentry.api.UpdateTaxEntryServicePort;
 import io.github.gerarc.arqueo.domain.taxentry.spi.TaxEntryCommandPort;
 import io.github.gerarc.arqueo.domain.taxentry.spi.TaxEntryQueryPort;
-import io.github.gerarc.arqueo.kernelapi.plugin.api.PluginContext;
-import io.github.gerarc.arqueo.kernelapi.plugin.model.PluginDescriptor;
-import io.github.gerarc.arqueo.kernelapi.plugin.spi.Plugin;
+import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
+import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
+import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 
 import static io.github.gerarc.arqueo.domain.data.utils.constants.DataExtensionPoints.ENTITY_SOURCE;
 

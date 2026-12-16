@@ -12,6 +12,5 @@ dependencies {
     implementation(project(":features:extraction:api"))
     implementation(project(":features:statement:api"))
     implementation(project(":features:taxentry:api"))
-    implementation(project(":kernel:api"))
     implementation(project(":features:shared:api"))
 }

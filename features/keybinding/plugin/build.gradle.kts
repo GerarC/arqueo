@@ -8,6 +8,5 @@ base.archivesName = "features-keybinding-plugin"
 
 dependencies {
     api(project(":features:keybinding:api"))
-    implementation(project(":kernel:api"))
     implementation(project(":features:shared:api"))
 }

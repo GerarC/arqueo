@@ -2,7 +2,7 @@ package io.github.gerarc.arqueo.domain.data.utils.constants;
 
 import io.github.gerarc.arqueo.domain.data.spi.EntitySource;
 import io.github.gerarc.arqueo.domain.data.spi.EntityWriter;
-import io.github.gerarc.arqueo.kernelapi.extension.model.ExtensionPoint;
+import io.github.gerarc.arqueo.domain.shared.model.ExtensionPoint;
 
 /** The extension points the data plugin owns: every feature adds the entities it owns to the data catalog. */
 public final class DataExtensionPoints {

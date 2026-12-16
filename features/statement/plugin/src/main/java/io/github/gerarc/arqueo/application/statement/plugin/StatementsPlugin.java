@@ -2,9 +2,9 @@ package io.github.gerarc.arqueo.application.statement.plugin;
 
 import io.github.gerarc.arqueo.application.statement.utils.LiveStatementParserCatalog;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParserCatalog;
-import io.github.gerarc.arqueo.kernelapi.plugin.api.PluginContext;
-import io.github.gerarc.arqueo.kernelapi.plugin.model.PluginDescriptor;
-import io.github.gerarc.arqueo.kernelapi.plugin.spi.Plugin;
+import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
+import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
+import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 
 import static io.github.gerarc.arqueo.domain.statement.utils.constants.StatementExtensionPoints.PARSER;
 
