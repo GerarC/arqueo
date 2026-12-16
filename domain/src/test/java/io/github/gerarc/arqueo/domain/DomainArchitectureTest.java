@@ -38,6 +38,7 @@ class DomainArchitectureTest {
         classes().that().resideInAPackage(DOMAIN)
                 .should().onlyDependOnClassesThat().resideInAnyPackage(
                         DOMAIN,
+                        "io.github.gerarc.arqueo.kernelapi..",
                         "java.lang..", "java.util..", "java.math..", "java.time..",
                         "java.text..", "java.io..", "java.nio..", "java.security..")
                 .check(domainClasses);

@@ -13,6 +13,9 @@ dependencies {
     implementation(project(":infrastructure:driven-adapters:secrets"))
     implementation(project(":infrastructure:driven-adapters:tax-parameters"))
     implementation(project(":infrastructure:driven-adapters:statement-parsers"))
+    // System plugins found at run time through ServiceLoader (see SystemKernel); the composition does not name them.
+    runtimeOnly(project(":infrastructure:driven-adapters:parsers-nu"))
+    implementation(project(":libs:kernel"))
     implementation(project(":infrastructure:driven-adapters:plugin-host"))
     implementation(project(":infrastructure:entry-points:plugin-gateway"))
     implementation(project(":libs:plugin-api"))

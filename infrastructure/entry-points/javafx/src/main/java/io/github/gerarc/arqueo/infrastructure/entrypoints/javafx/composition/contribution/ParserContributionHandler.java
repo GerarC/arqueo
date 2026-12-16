@@ -10,16 +10,17 @@ import io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApi
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /** Puts the parsers plugins contribute after the built-in ones; the parser registry reads {@link #parsers} live. */
 public final class ParserContributionHandler implements ContributionHandler {
 
-    private final List<StatementParser> builtIn;
+    private final Supplier<List<StatementParser>> builtIn;
     private volatile List<StatementParser> fromPlugins = List.of();
 
-    public ParserContributionHandler(List<StatementParser> builtIn) {
-        this.builtIn = List.copyOf(builtIn);
+    public ParserContributionHandler(Supplier<List<StatementParser>> builtIn) {
+        this.builtIn = builtIn;
     }
 
     @Override
@@ -29,7 +30,7 @@ public final class ParserContributionHandler implements ContributionHandler {
 
     @Override
     public Set<String> reservedIds() {
-        return builtIn.stream().map(StatementParser::id).collect(Collectors.toSet());
+        return builtIn.get().stream().map(StatementParser::id).collect(Collectors.toSet());
     }
 
     @Override
@@ -42,7 +43,7 @@ public final class ParserContributionHandler implements ContributionHandler {
 
     /** The built-in parsers, then the ones of the running plugins. */
     public List<StatementParser> parsers() {
-        List<StatementParser> all = new ArrayList<>(builtIn);
+        List<StatementParser> all = new ArrayList<>(builtIn.get());
         all.addAll(fromPlugins);
         return all;
     }

@@ -1,0 +1,117 @@
+{
+  "period": {
+    "from": "2026-08-23",
+    "to": "2026-10-28"
+  },
+  "account": {
+    "institution": "nu",
+    "kind": "CREDIT_CARD",
+    "last4": "1234",
+    "numberHash": "9820af1f0d9500a1d44274838bc8dbd0addfb91a46f4e9e1f3a755ceab36edb3"
+  },
+  "openingBalance": "0.00",
+  "closingBalance": "-9500.00",
+  "figures": {
+    "NEW_CHARGES": {
+      "amount": "73800.00",
+      "page": 1,
+      "line": 9
+    },
+    "INTEREST": {
+      "amount": "0.00",
+      "page": 1,
+      "line": 11
+    },
+    "CASH_ADVANCE_FEES": {
+      "amount": "0.00",
+      "page": 1,
+      "line": 12
+    },
+    "SERVICE_FEES": {
+      "amount": "0.00",
+      "page": 1,
+      "line": 15
+    },
+    "CURRENCY_CONVERSION_CHARGES": {
+      "amount": "0.00",
+      "page": 1,
+      "line": 16
+    },
+    "MANAGEMENT_FEE": {
+      "amount": "9500.00",
+      "page": 1,
+      "line": 17
+    },
+    "PAYMENTS": {
+      "amount": "-73800.00",
+      "page": 1,
+      "line": 19
+    },
+    "REFUNDS_AND_ADJUSTMENTS": {
+      "amount": "0.00",
+      "page": 1,
+      "line": 21
+    },
+    "MINIMUM_PAYMENT": {
+      "amount": "9500.00",
+      "page": 1,
+      "line": 22
+    },
+    "REMAINING_DEBT": {
+      "amount": "0.00",
+      "page": 1,
+      "line": 23
+    },
+    "TOTAL_DEBT": {
+      "amount": "9500.00",
+      "page": 1,
+      "line": 24
+    },
+    "CREDIT_LIMIT": {
+      "amount": "2500000.00",
+      "page": 1,
+      "line": 10
+    },
+    "USED_CREDIT": {
+      "amount": "47250.00",
+      "page": 1,
+      "line": 14
+    },
+    "AVAILABLE_CREDIT": {
+      "amount": "2452750.00",
+      "page": 1,
+      "line": 14
+    }
+  },
+  "tableMinimumPayment": {
+    "amount": "9500.00",
+    "page": 2,
+    "line": 14
+  },
+  "transactions": [
+    {
+      "date": "2026-10-27",
+      "amount": "-9500.00",
+      "type": "COMMISSION",
+      "description": "Cobro por cuota de manejo",
+      "page": 2,
+      "line": 4
+    },
+    {
+      "date": "2026-10-22",
+      "amount": "73800.00",
+      "type": "CARD_PAYMENT",
+      "description": "Pago",
+      "page": 2,
+      "line": 6
+    },
+    {
+      "date": "2026-10-20",
+      "amount": "-73800.00",
+      "type": "UNCLASSIFIED",
+      "description": "TIENDA EJEMPLO",
+      "page": 2,
+      "line": 11
+    }
+  ]
+}

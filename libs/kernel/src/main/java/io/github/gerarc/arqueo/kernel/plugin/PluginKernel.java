@@ -17,9 +17,12 @@ import io.github.gerarc.arqueo.kernelapi.service.spi.ServicePolicy;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.ServiceConfigurationError;
+import java.util.ServiceLoader;
 
 import static io.github.gerarc.arqueo.kernel.plugin.utils.constants.KernelConstants.LOGGER_NAME;
 import static io.github.gerarc.arqueo.kernelapi.plugin.utils.constants.KernelErrorCodes.DEPENDENCY_FAILED;
@@ -60,6 +63,28 @@ public final class PluginKernel implements AutoCloseable {
             throw new KernelException(DUPLICATE_PLUGIN, id);
         }
         entries.put(id, new PluginEntry(plugin));
+    }
+
+    /**
+     * Registers every plugin the class path declares in {@code META-INF/services} for the {@code Plugin} interface (the
+     * bundled system plugins). A provider that cannot be created is logged and skipped.
+     *
+     * @return how many were registered
+     */
+    public synchronized int discover(ClassLoader loader) {
+        int found = 0;
+        Iterator<Plugin> providers = ServiceLoader.load(Plugin.class, loader).iterator();
+        while (true) {
+            try {
+                if (!providers.hasNext()) {
+                    return found;
+                }
+                register(providers.next());
+                found++;
+            } catch (ServiceConfigurationError | KernelException e) {
+                log.log(System.Logger.Level.ERROR, "A plugin declared on the class path was skipped", e);
+            }
+        }
     }
 
     /** Resolves and starts every registered plugin that is not running, dependencies first. */

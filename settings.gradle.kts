@@ -16,6 +16,7 @@ include(
     "application",
     "infrastructure:driven-adapters:pdf-pdfbox",
     "infrastructure:driven-adapters:statement-parsers",
+    "infrastructure:driven-adapters:parsers-nu",
     "infrastructure:driven-adapters:plugin-host",
     "infrastructure:driven-adapters:persistence-sqlite",
     "infrastructure:driven-adapters:secrets",

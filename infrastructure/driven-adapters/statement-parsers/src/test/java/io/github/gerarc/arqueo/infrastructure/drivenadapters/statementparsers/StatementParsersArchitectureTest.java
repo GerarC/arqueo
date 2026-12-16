@@ -20,7 +20,10 @@ class StatementParsersArchitectureTest {
     static void importClasses() {
         parserClasses = new ClassFileImporter()
                 .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-                .importPackages("io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers");
+                // Nu has its own module (a system plugin); only its own architecture test looks at it.
+                .importPackages("io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival",
+                        "io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia",
+                        "io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.certificate");
     }
 
     @Test

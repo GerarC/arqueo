@@ -146,6 +146,8 @@ import io.github.gerarc.arqueo.domain.plugin.api.ListPluginsServicePort;
 import io.github.gerarc.arqueo.domain.plugin.api.RescanPluginsServicePort;
 import io.github.gerarc.arqueo.domain.plugin.api.SetPluginApprovalServicePort;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
+import io.github.gerarc.arqueo.domain.statement.spi.StatementParserCatalog;
+import io.github.gerarc.arqueo.kernel.plugin.PluginKernel;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter.PluginApprovalCommandAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter.PluginHostAdapter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.plugin.utils.PluginGateway;
@@ -169,11 +171,10 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.ba
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser.BancolombiaFundParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser.BancolombiaSavingsParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.certificate.parser.Form220Parser;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.parser.NuAccountParser;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.parser.NuCardParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.taxparameters.parameters.adapter.FileTaxParametersAdapter;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -234,6 +235,8 @@ public final class ArqueoComposition {
     private final RescanPluginsServicePort rescanPlugins;
     private final KeybindingRegistry keybindingRegistry = new KeybindingRegistry();
     private final PluginHostAdapter pluginHost;
+    /** The kernel the bundled (system) plugins run on. */
+    private final PluginKernel systemKernel;
     /** One handler per kind of contribution; each takes that kind to the system that owns it. */
     private final List<ContributionHandler> contributionHandlers;
     private final ActionContributionHandler pluginActions;
@@ -438,7 +441,8 @@ public final class ArqueoComposition {
                         .PluginStoreController(putRecord, listRecords, deleteRecord, id, scopes));
         BuiltInActions.all().forEach(keybindingRegistry::register);
         // Each kind of contribution has its own handler; a new kind is one more handler in this list.
-        ParserContributionHandler pluginParsers = new ParserContributionHandler(builtInParsers());
+        this.systemKernel = SystemKernel.start();
+        ParserContributionHandler pluginParsers = new ParserContributionHandler(() -> bundledParsers(systemKernel));
         this.pluginActions = new ActionContributionHandler(keybindingRegistry);
         this.pluginViews = new ViewContributionHandler(keybindingRegistry);
         this.pluginWidgets = new WidgetContributionHandler();
@@ -543,13 +547,16 @@ public final class ArqueoComposition {
 
     /** The parsers that come with the application. */
     public static StatementParserRegistry parserRegistry() {
-        return new StatementParserRegistry(builtInParsers());
+        PluginKernel kernel = SystemKernel.start();
+        return new StatementParserRegistry(() -> bundledParsers(kernel));
     }
 
-    private static List<StatementParser> builtInParsers() {
-        return List.of(new BancolombiaSavingsParser(), new NuAccountParser(), NuAccountParser.legacy(),
-                new NuCardParser(), new BancolombiaCardParser(), new BancolombiaLegacyCardParser(), new BancolombiaFundParser(),
-                new AcciValUnifiedParser());
+    /** Parsers not yet moved to system plugins, then the ones the running system plugins contributed. */
+    private static List<StatementParser> bundledParsers(PluginKernel kernel) {
+        List<StatementParser> all = new ArrayList<>(List.of(new BancolombiaSavingsParser(), new BancolombiaCardParser(),
+                new BancolombiaLegacyCardParser(), new BancolombiaFundParser(), new AcciValUnifiedParser()));
+        all.addAll(kernel.service(StatementParserCatalog.class).parsers());
+        return all;
     }
 
     public ImportStatementsServicePort importStatements() {
@@ -608,6 +615,7 @@ public final class ArqueoComposition {
     /** Tells plugins the application is about to close; they are stopped right after. */
     public void announceClosing() {
         events.publish(new io.github.gerarc.arqueo.domain.shared.model.AppLifecycleEvent(true));
+        systemKernel.close();
     }
 
     /** The file formats of the running plugins, for the save dialog. */
