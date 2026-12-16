@@ -21,6 +21,7 @@ public final class SqliteDatabase {
     private final Path file;
     private final String url;
     private final SQLiteConfig config;
+    private final SqliteJdbi jdbi;
 
     private SqliteDatabase(Path file) {
         this.file = file.toAbsolutePath();
@@ -31,6 +32,7 @@ public final class SqliteDatabase {
         sqliteConfig.setSynchronous(SQLiteConfig.SynchronousMode.NORMAL);
         sqliteConfig.setBusyTimeout(BUSY_TIMEOUT_MILLIS);
         this.config = sqliteConfig;
+        this.jdbi = new SqliteJdbi(this::connect);
     }
 
     /** Creates the parent folders, opens the file (creating it when absent) and applies pending migrations. */
@@ -59,6 +61,11 @@ public final class SqliteDatabase {
             throw new SqliteAdapterException("Cannot create the database folder", e);
         }
         return new SqliteDatabase(file);
+    }
+
+    /** The SQL access of this database: handles on fresh connections, failures without SQL or values. */
+    public SqliteJdbi jdbi() {
+        return jdbi;
     }
 
     /** The file this database lives in. */

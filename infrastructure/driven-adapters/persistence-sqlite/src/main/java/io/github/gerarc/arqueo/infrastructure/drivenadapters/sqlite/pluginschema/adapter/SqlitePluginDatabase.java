@@ -1,15 +1,10 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.pluginschema.adapter;
 
 import io.github.gerarc.arqueo.domain.shared.spi.PluginDatabase;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.exception.SqliteAdapterException;
+import org.jdbi.v3.core.Handle;
 
-import java.sql.Connection;
-import java.sql.ResultSetMetaData;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -25,28 +20,22 @@ final class SqlitePluginDatabase implements PluginDatabase {
 
     private final SqliteDatabase database;
     private final String applicationUri;
-    private final ThreadLocal<Connection> inTransaction = new ThreadLocal<>();
+    private final ThreadLocal<Handle> inTransaction = new ThreadLocal<>();
 
-    SqlitePluginDatabase(SqliteDatabase database, java.nio.file.Path applicationFile) {
+    SqlitePluginDatabase(SqliteDatabase database, Path applicationFile) {
         this.database = database;
         this.applicationUri = applicationFile == null ? null : applicationFile.toUri() + "?mode=ro";
     }
 
     @Override
     public int execute(String sql, Object... params) {
-        return use(connection -> Jdbc.update(connection, sql, params));
+        return use(handle -> handle.execute(sql, params));
     }
 
     @Override
     public List<Map<String, Object>> query(String sql, Object... params) {
-        return use(connection -> Jdbc.query(connection, sql, rs -> {
-            ResultSetMetaData meta = rs.getMetaData();
-            Map<String, Object> row = new LinkedHashMap<>();
-            for (int i = 1; i <= meta.getColumnCount(); i++) {
-                row.put(meta.getColumnLabel(i), rs.getObject(i));
-            }
-            return row;
-        }, params));
+        return use(handle -> handle.select(sql, params).mapToMap().list().stream()
+                .<Map<String, Object>>map(row -> new java.util.LinkedHashMap<>(row)).toList());
     }
 
     @Override
@@ -54,42 +43,31 @@ final class SqlitePluginDatabase implements PluginDatabase {
         if (inTransaction.get() != null) {
             return work.get();
         }
-        try (Connection connection = open()) {
-            inTransaction.set(connection);
-            return Jdbc.inTransaction(connection, work::get);
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        } finally {
-            inTransaction.remove();
-        }
+        return database.jdbi().inTransaction(handle -> {
+            attach(handle);
+            inTransaction.set(handle);
+            try {
+                return work.get();
+            } finally {
+                inTransaction.remove();
+            }
+        });
     }
 
-    private <R> R use(Function<Connection, R> action) {
-        Connection current = inTransaction.get();
+    private <R> R use(Function<Handle, R> action) {
+        Handle current = inTransaction.get();
         if (current != null) {
             return action.apply(current);
         }
-        try (Connection connection = open()) {
-            return action.apply(connection);
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        return database.jdbi().withHandle(handle -> {
+            attach(handle);
+            return action.apply(handle);
+        });
     }
 
-    private Connection open() {
-        Connection connection = database.connect();
+    private void attach(Handle handle) {
         if (applicationUri != null) {
-            try {
-                Jdbc.execute(connection, "ATTACH DATABASE ? AS " + APPLICATION_SCHEMA, applicationUri);
-            } catch (RuntimeException e) {
-                try {
-                    connection.close();
-                } catch (SQLException ignored) {
-                    // the original failure is the one to report
-                }
-                throw new SqliteAdapterException("Cannot attach the application data", e);
-            }
+            handle.execute("ATTACH DATABASE ? AS " + APPLICATION_SCHEMA, applicationUri);
         }
-        return connection;
     }
 }

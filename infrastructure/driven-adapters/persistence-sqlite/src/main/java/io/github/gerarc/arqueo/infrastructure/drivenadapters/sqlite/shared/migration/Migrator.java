@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.migration;
 
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
+import org.jdbi.v3.core.Handle;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.exception.SqliteAdapterException;
 
@@ -9,9 +9,6 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.sql.Connection;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.time.Instant;
 import java.util.*;
 
@@ -32,20 +29,20 @@ public final class Migrator {
 
     /** Applies the pending migrations; running it again changes nothing. */
     public void migrate() {
-        try (Connection connection = database.connect()) {
-            Jdbc.execute(connection, "CREATE TABLE IF NOT EXISTS schema_version ("
+        database.jdbi().useHandle(handle -> {
+            handle.execute("CREATE TABLE IF NOT EXISTS schema_version ("
                     + "version INTEGER PRIMARY KEY, description TEXT NOT NULL, "
                     + "checksum_sha256 TEXT NOT NULL, applied_at TEXT NOT NULL)");
             Map<Integer, String> applied = new HashMap<>();
-            Jdbc.query(connection, "SELECT version, checksum_sha256 FROM schema_version",
-                    rs -> applied.put(rs.getInt(1), rs.getString(2)));
+            handle.select("SELECT version, checksum_sha256 FROM schema_version")
+                    .map((rs, ctx) -> applied.put(rs.getInt(1), rs.getString(2))).list();
             log.log(System.Logger.Level.INFO, "Schema versions found: {0}", applied.size());
             for (Migration migration : migrations) {
                 String script = read(migration);
                 String checksum = sha256(script);
                 String previous = applied.get(migration.version());
                 if (previous == null) {
-                    apply(connection, migration, script, checksum);
+                    apply(handle, migration, script, checksum);
                     log.log(System.Logger.Level.INFO, "Migration applied: version {0}", migration.version());
                 } else if (!previous.equals(checksum)) {
                     log.log(System.Logger.Level.ERROR, "Migration {0} checksum mismatch", migration.version());
@@ -53,22 +50,15 @@ public final class Migrator {
                             + " was applied with a different script (checksum mismatch)");
                 }
             }
-        } catch (SQLException e) {
-            log.log(System.Logger.Level.ERROR, "Migration failed: SQLState {0}", e.getSQLState());
-            throw Jdbc.failure(e);
-        }
+        });
     }
 
-    private void apply(Connection connection, Migration migration, String script, String checksum) {
-        Jdbc.inTransaction(connection, () -> {
-            try (Statement statement = connection.createStatement()) {
-                for (String sql : split(script)) {
-                    statement.addBatch(sql);
-                }
-                statement.executeBatch();
+    private void apply(Handle handle, Migration migration, String script, String checksum) {
+        handle.inTransaction(inner -> {
+            for (String sql : split(script)) {
+                handle.execute(sql);
             }
-            Jdbc.execute(connection,
-                    "INSERT INTO schema_version (version, description, checksum_sha256, applied_at)"
+            handle.execute("INSERT INTO schema_version (version, description, checksum_sha256, applied_at)"
                             + " VALUES (?, ?, ?, ?)",
                     migration.version(), migration.description(), checksum, Instant.now().toString());
             return null;

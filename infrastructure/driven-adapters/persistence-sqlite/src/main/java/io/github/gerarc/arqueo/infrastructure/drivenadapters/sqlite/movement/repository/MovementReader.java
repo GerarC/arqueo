@@ -1,9 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.repository;
 
+import org.jdbi.v3.core.Handle;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.row.StatementLineRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 
-import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
@@ -16,21 +15,20 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movem
  */
 public final class MovementReader {
 
-    private final Connection connection;
+    private final Handle handle;
 
-    public MovementReader(Connection connection) {
-        this.connection = connection;
+    public MovementReader(Handle handle) {
+        this.handle = handle;
     }
 
     /** Lines of the live statements overlapping the inclusive range (ISO dates), for all accounts. */
     public List<StatementLineRow> findLines(String from, String to) {
-        return Jdbc.query(connection, LINE_SELECT + LINE_ORDER, MovementReader::line, to, from);
+        return handle.select(LINE_SELECT + LINE_ORDER, to, from).map((rs, ctx) -> line(rs)).list();
     }
 
     /** Lines of the live statements of one account overlapping the inclusive range (ISO dates). */
     public List<StatementLineRow> findLines(String accountId, String from, String to) {
-        return Jdbc.query(connection, LINE_SELECT + ACCOUNT_FILTER + LINE_ORDER, MovementReader::line,
-                to, from, accountId);
+        return handle.select(LINE_SELECT + ACCOUNT_FILTER + LINE_ORDER, to, from, accountId).map((rs, ctx) -> line(rs)).list();
     }
 
     private static StatementLineRow line(ResultSet rs) throws SQLException {

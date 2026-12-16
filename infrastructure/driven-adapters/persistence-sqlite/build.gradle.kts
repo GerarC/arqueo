@@ -5,6 +5,7 @@ plugins {
 dependencies {
     implementation(project(":domain"))
     implementation(libs.sqlite.jdbc)
+    implementation(libs.jdbi.core)
     testImplementation(libs.archunit)
 }
 

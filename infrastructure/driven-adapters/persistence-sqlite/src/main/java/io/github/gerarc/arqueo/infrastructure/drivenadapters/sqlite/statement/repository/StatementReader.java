@@ -1,10 +1,9 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.repository;
 
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
+import org.jdbi.v3.core.Handle;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.*;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.utils.constants.FigureNames;
 
-import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
@@ -14,10 +13,10 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.state
 /** Reads live statements. A statement is live when neither it nor its document is soft-deleted. */
 public final class StatementReader {
 
-    private final Connection connection;
+    private final Handle handle;
 
-    public StatementReader(Connection connection) {
-        this.connection = connection;
+    public StatementReader(Handle handle) {
+        this.handle = handle;
     }
 
     /**
@@ -25,68 +24,52 @@ public final class StatementReader {
      * first. The currency of a statement is the one of its closing balance figure.
      */
     public List<StatementHeadRow> findOverlappingHeads(String accountId, String currency, String from, String to) {
-        return Jdbc.query(connection,
-                HEAD_SELECT + " AND s.account_id = ? AND s.period_from <= ? AND s.period_to >= ?"
+        return handle.select(HEAD_SELECT + " AND s.account_id = ? AND s.period_from <= ? AND s.period_to >= ?"
                         + " AND EXISTS (SELECT 1 FROM statement_figure f WHERE f.statement_id = s.id"
                         + " AND f.name = '" + FigureNames.CLOSING_BALANCE + "' AND f.currency = ?"
                         + " AND f.deleted_at IS NULL)"
-                        + " ORDER BY s.period_from, d.sha256",
-                StatementReader::head, accountId, to, from, currency);
+                        + " ORDER BY s.period_from, d.sha256", accountId, to, from, currency).map((rs, ctx) -> head(rs)).list();
     }
 
     /** Every live statement, ordered by period start then document hash. */
     public List<StatementHeadRow> findHeads() {
-        return Jdbc.query(connection,
-                HEAD_SELECT + " ORDER BY s.period_from, d.sha256, s.ordinal", StatementReader::head);
+        return handle.select(HEAD_SELECT + " ORDER BY s.period_from, d.sha256, s.ordinal").map((rs, ctx) -> head(rs)).list();
     }
 
     /** The live statements of the document with the given hash, in document order. */
     public List<StatementHeadRow> findHeadsBySha256(String sha256) {
-        return Jdbc.query(connection,
-                HEAD_SELECT + " AND d.sha256 = ? ORDER BY s.ordinal", StatementReader::head, sha256);
+        return handle.select(HEAD_SELECT + " AND d.sha256 = ? ORDER BY s.ordinal", sha256).map((rs, ctx) -> head(rs)).list();
     }
 
     public List<FigureRow> findFigures(String statementId) {
-        return Jdbc.query(connection,
-                "SELECT id, statement_id, name, amount, currency, page, line FROM statement_figure"
-                        + " WHERE statement_id = ? AND deleted_at IS NULL ORDER BY name",
-                rs -> new FigureRow(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
-                        rs.getString(5), rs.getInt(6), rs.getInt(7)),
-                statementId);
+        return handle.select("SELECT id, statement_id, name, amount, currency, page, line FROM statement_figure"
+                        + " WHERE statement_id = ? AND deleted_at IS NULL ORDER BY name", statementId).map((rs, ctx) -> new FigureRow(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
+                        rs.getString(5), rs.getInt(6), rs.getInt(7))).list();
     }
 
     /** The positions of a portfolio snapshot, in document order (none for other statements). */
     public List<PositionRow> findPositions(String statementId) {
-        return Jdbc.query(connection,
-                "SELECT id, statement_id, ordinal, kind, label, quantity, unit_price, acquired_on, amount,"
+        return handle.select("SELECT id, statement_id, ordinal, kind, label, quantity, unit_price, acquired_on, amount,"
                         + " currency, page, line FROM portfolio_position"
-                        + " WHERE statement_id = ? AND deleted_at IS NULL ORDER BY ordinal",
-                rs -> new PositionRow(rs.getString(1), rs.getString(2), rs.getInt(3), rs.getString(4),
+                        + " WHERE statement_id = ? AND deleted_at IS NULL ORDER BY ordinal", statementId).map((rs, ctx) -> new PositionRow(rs.getString(1), rs.getString(2), rs.getInt(3), rs.getString(4),
                         rs.getString(5), rs.getString(6), rs.getString(7), rs.getString(8), rs.getString(9),
-                        rs.getString(10), rs.getInt(11), rs.getInt(12)),
-                statementId);
+                        rs.getString(10), rs.getInt(11), rs.getInt(12))).list();
     }
 
     /** The key columns of the movements a statement lists, in document order. */
     public List<KeyRow> findKeys(String statementId) {
-        return Jdbc.query(connection,
-                "SELECT m.booking_date, m.amount, m.currency, m.description_key, m.occurrence"
+        return handle.select("SELECT m.booking_date, m.amount, m.currency, m.description_key, m.occurrence"
                         + " FROM movement_source ms JOIN movement m ON m.id = ms.movement_id"
-                        + " WHERE ms.statement_id = ? AND ms.deleted_at IS NULL ORDER BY ms.row_ordinal",
-                rs -> new KeyRow(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getInt(5)),
-                statementId);
+                        + " WHERE ms.statement_id = ? AND ms.deleted_at IS NULL ORDER BY ms.row_ordinal", statementId).map((rs, ctx) -> new KeyRow(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getInt(5))).list();
     }
 
     /** The lines of a statement in document order, each joined with its movement. */
     public List<TransactionRow> findTransactions(String statementId) {
-        return Jdbc.query(connection,
-                "SELECT m.booking_date, m.amount, m.currency, m.type, ms.page, ms.line, ms.description,"
+        return handle.select("SELECT m.booking_date, m.amount, m.currency, m.type, ms.page, ms.line, ms.description,"
                         + " ms.balance_after, ms.balance_currency"
                         + " FROM movement_source ms JOIN movement m ON m.id = ms.movement_id"
-                        + " WHERE ms.statement_id = ? AND ms.deleted_at IS NULL ORDER BY ms.row_ordinal",
-                rs -> new TransactionRow(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
-                        rs.getInt(5), rs.getInt(6), rs.getString(7), rs.getString(8), rs.getString(9)),
-                statementId);
+                        + " WHERE ms.statement_id = ? AND ms.deleted_at IS NULL ORDER BY ms.row_ordinal", statementId).map((rs, ctx) -> new TransactionRow(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
+                        rs.getInt(5), rs.getInt(6), rs.getString(7), rs.getString(8), rs.getString(9))).list();
     }
 
     private static StatementHeadRow head(ResultSet rs) throws SQLException {

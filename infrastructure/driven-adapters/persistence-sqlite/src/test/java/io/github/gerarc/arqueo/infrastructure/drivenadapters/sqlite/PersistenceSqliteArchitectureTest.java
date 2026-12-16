@@ -112,7 +112,7 @@ class PersistenceSqliteArchitectureTest {
     private static ArchRule dependsOnlyOnJdkDriverAndDomain(String packageSelector) {
         return classes().that().resideInAPackage(packageSelector)
                 .should().onlyDependOnClassesThat().resideInAnyPackage(
-                        packageSelector, "java..", "org.sqlite..", "io.github.gerarc.arqueo.domain..",
+                        packageSelector, "java..", "org.sqlite..", "org.jdbi..", "io.github.gerarc.arqueo.domain..",
                         "io.github.gerarc.arqueo.kernelapi..")
                 .allowEmptyShould(false)
                 .because("persistence is a driven adapter: it may not depend on the application or the UI");

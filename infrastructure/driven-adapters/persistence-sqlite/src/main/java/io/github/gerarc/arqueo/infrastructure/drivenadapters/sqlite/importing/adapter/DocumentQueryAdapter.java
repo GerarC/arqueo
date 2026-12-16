@@ -4,15 +4,12 @@ import io.github.gerarc.arqueo.domain.importing.model.DocumentOverview;
 import io.github.gerarc.arqueo.domain.importing.spi.DocumentQueryPort;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.mapper.DocumentMapper;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.repository.DocumentRepository;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.util.List;
 import java.util.Objects;
 
-/** SQLite implementation of {@link DocumentQueryPort}. One connection per call. */
+/** SQLite implementation of {@link DocumentQueryPort}. One handle per call. */
 public final class DocumentQueryAdapter implements DocumentQueryPort {
 
     private final SqliteDatabase database;
@@ -24,14 +21,12 @@ public final class DocumentQueryAdapter implements DocumentQueryPort {
 
     @Override
     public List<DocumentOverview> findRejected() {
-        try (Connection connection = database.connect()) {
-            DocumentRepository documents = new DocumentRepository(connection);
+        return database.jdbi().withHandle(handle -> {
+            DocumentRepository documents = new DocumentRepository(handle);
             return documents.findRejected().stream()
                     .map(rejected -> mapper.toOverview(
                             rejected.document(), rejected.code(), documents.findParams(rejected.issueId())))
                     .toList();
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        });
     }
 }

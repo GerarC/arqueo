@@ -3,7 +3,6 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.pluginschem
 import io.github.gerarc.arqueo.domain.shared.model.SchemaMigration;
 import io.github.gerarc.arqueo.domain.shared.spi.PluginDatabase;
 import io.github.gerarc.arqueo.domain.shared.spi.PluginSchemaPort;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.exception.SqliteAdapterException;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.pluginschema.utils.PluginSchemaMigrator;
@@ -11,9 +10,6 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.pluginschema
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.sql.Connection;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
@@ -48,12 +44,8 @@ public final class PluginSchemaAdapter implements PluginSchemaPort {
         }
         try {
             // Fold the write-ahead log into the file so the copy is complete.
-            try (Connection connection = SqliteDatabase.openUnmigrated(file).connect();
-                 Statement statement = connection.createStatement()) {
-                statement.execute("PRAGMA wal_checkpoint(TRUNCATE)");
-            } catch (SQLException e) {
-                throw Jdbc.failure(e);
-            }
+            SqliteDatabase.openUnmigrated(file).jdbi().useHandle(handle ->
+                    handle.select("PRAGMA wal_checkpoint(TRUNCATE)").mapToMap().list());
             Files.createDirectories(backups);
             Files.copy(file, backups.resolve(pluginId + "-" + Instant.now().toEpochMilli() + ".db"));
             Files.delete(file);

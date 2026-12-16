@@ -3,18 +3,15 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classificat
 import io.github.gerarc.arqueo.domain.classification.model.MovementClassification;
 import io.github.gerarc.arqueo.domain.classification.spi.MovementClassificationCommandPort;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.repository.MovementClassificationRepository;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-/** SQLite implementation of {@link MovementClassificationCommandPort}. One connection per call. */
+/** SQLite implementation of {@link MovementClassificationCommandPort}. One handle per call. */
 public final class MovementClassificationCommandAdapter implements MovementClassificationCommandPort {
 
     private final SqliteDatabase database;
@@ -25,51 +22,33 @@ public final class MovementClassificationCommandAdapter implements MovementClass
 
     @Override
     public void applyRuleResults(List<MovementClassification> upserts, Collection<UUID> clears, Instant at) {
-        try (Connection connection = database.connect()) {
-            MovementClassificationRepository repository = new MovementClassificationRepository(connection);
-            Jdbc.inTransaction(connection, () -> {
+        database.jdbi().useHandle(handle -> {
+            MovementClassificationRepository repository = new MovementClassificationRepository(handle);
+            handle.inTransaction(inner -> {
                 clears.forEach(movementId -> repository.clearRule(movementId, at));
                 upserts.forEach(classification -> repository.upsertRule(classification, at));
                 return null;
             });
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        });
     }
 
     @Override
     public void saveManual(MovementClassification classification, Instant at) {
-        try (Connection connection = database.connect()) {
-            new MovementClassificationRepository(connection).upsertManual(classification, at);
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        database.jdbi().useHandle(handle -> new MovementClassificationRepository(handle).upsertManual(classification, at));
     }
 
     @Override
     public void savePlugin(MovementClassification classification, Instant at) {
-        try (Connection connection = database.connect()) {
-            new MovementClassificationRepository(connection).upsertPlugin(classification, at);
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        database.jdbi().useHandle(handle -> new MovementClassificationRepository(handle).upsertPlugin(classification, at));
     }
 
     @Override
     public void clearPlugin(UUID movementId, Instant at) {
-        try (Connection connection = database.connect()) {
-            new MovementClassificationRepository(connection).clearPlugin(movementId, at);
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        database.jdbi().useHandle(handle -> new MovementClassificationRepository(handle).clearPlugin(movementId, at));
     }
 
     @Override
     public void clearManual(UUID movementId, Instant at) {
-        try (Connection connection = database.connect()) {
-            new MovementClassificationRepository(connection).clearManual(movementId, at);
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        database.jdbi().useHandle(handle -> new MovementClassificationRepository(handle).clearManual(movementId, at));
     }
 }

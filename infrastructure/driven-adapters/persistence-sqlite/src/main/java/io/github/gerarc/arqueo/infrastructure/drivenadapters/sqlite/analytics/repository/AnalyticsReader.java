@@ -1,9 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.analytics.repository;
 
+import org.jdbi.v3.core.Handle;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.analytics.row.FlowRowRecord;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 
-import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
@@ -17,15 +16,15 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.analy
  */
 public final class AnalyticsReader {
 
-    private final Connection connection;
+    private final Handle handle;
 
-    public AnalyticsReader(Connection connection) {
-        this.connection = connection;
+    public AnalyticsReader(Handle handle) {
+        this.handle = handle;
     }
 
     /** Live movements of the currency booked inside the inclusive range (ISO dates). */
     public List<FlowRowRecord> findFlowRows(String currency, String from, String to) {
-        return Jdbc.query(connection, SELECT, AnalyticsReader::row, currency, from, to);
+        return handle.select(SELECT, currency, from, to).map((rs, ctx) -> row(rs)).list();
     }
 
     private static FlowRowRecord row(ResultSet rs) throws SQLException {

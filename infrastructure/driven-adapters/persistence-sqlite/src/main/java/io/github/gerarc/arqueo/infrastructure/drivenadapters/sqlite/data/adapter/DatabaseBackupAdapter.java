@@ -1,15 +1,12 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.data.adapter;
 
 import io.github.gerarc.arqueo.domain.data.spi.DatabaseBackupPort;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
@@ -38,15 +35,12 @@ public final class DatabaseBackupAdapter implements DatabaseBackupPort {
         try {
             Files.createDirectories(folder);
             Path target = folder.resolve(PREFIX + Instant.now().toString().replace(':', '-') + SUFFIX);
-            try (Connection connection = database.connect()) {
-                // The path is ours, never the user's: a quote in it would only break the statement.
-                Jdbc.execute(connection, "VACUUM INTO '" + target.toAbsolutePath().toString().replace("'", "''") + "'");
-            }
+            // The path is ours, never the user's: a quote in it would only break the statement.
+            database.jdbi().useHandle(handle ->
+                    handle.execute("VACUUM INTO '" + target.toAbsolutePath().toString().replace("'", "''") + "'"));
             prune();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
         }
     }
 
