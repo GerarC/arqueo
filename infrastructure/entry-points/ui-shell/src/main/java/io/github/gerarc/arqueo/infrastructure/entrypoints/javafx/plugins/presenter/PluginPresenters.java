@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.presenter;
 
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.ArqueoComposition;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.ShellServices;
 import io.github.gerarc.arqueo.pluginapi.infrastructure.entrypoints.javafx.view.model.ViewContribution;
 
 import java.nio.file.Path;
@@ -46,7 +46,7 @@ public record PluginPresenters(ListPluginsPresenter list, SetPluginApprovalPrese
         Supplier<List<io.github.gerarc.arqueo.pluginapi.domain.status.model.BoundStatusItem>> statusItems,
         io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.presenter.PanelPresenter panel) {
 
-    public static PluginPresenters create(ArqueoComposition composition, Executor background, Executor ui) {
+    public static PluginPresenters create(ShellServices composition, Executor background, Executor ui) {
         return new PluginPresenters(
                 new ListPluginsPresenter(composition.listPlugins(), background, ui),
                 new SetPluginApprovalPresenter(composition.setPluginApproval(), background, ui),

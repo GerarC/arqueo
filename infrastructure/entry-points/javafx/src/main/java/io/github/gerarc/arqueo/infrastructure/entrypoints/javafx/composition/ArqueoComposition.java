@@ -137,7 +137,7 @@ import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.Pl
  * Builds the object graph of the application once. This is the only place that knows the adapters and
  * wires them to the use cases, by manual constructor injection.
  */
-public final class ArqueoComposition {
+public final class ArqueoComposition implements io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.ShellServices {
 
     private final ImportStatementsServicePort importStatements;
     private final GetCoverageReportServicePort coverage;

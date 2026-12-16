@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.presenter;
 
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.ArqueoComposition;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.ShellServices;
 
 import java.util.Map;
 
@@ -17,7 +17,7 @@ import java.util.concurrent.Executor;
 public record KeybindingPresenters(ListKeybindingsPresenter list, ChangeKeybindingsPresenter changes,
         Map<String, Runnable> pluginHandlers) {
 
-    public static KeybindingPresenters create(ArqueoComposition composition, Executor background, Executor ui) {
+    public static KeybindingPresenters create(ShellServices composition, Executor background, Executor ui) {
         return new KeybindingPresenters(
                 new ListKeybindingsPresenter(composition.listKeybindings(), background, ui),
                 new ChangeKeybindingsPresenter(composition.setKeybinding(), composition.resetKeybindings(),

@@ -6,7 +6,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UiMod
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.presenter.GetBalanceHistoryPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.presenter.KeybindingPresenters;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.presenter.PluginPresenters;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.ArqueoComposition;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.ShellServices;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.presenter.GetAccountDocumentsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.presenter.ListAvailableCurrenciesPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.presenter.ImportStatementsPresenter;
@@ -42,7 +42,7 @@ record Presenters(
         Executor background,
         Executor ui) {
 
-    static Presenters create(ArqueoComposition composition, Executor background, Executor ui) {
+    static Presenters create(ShellServices composition, Executor background, Executor ui) {
         return new Presenters(
                 new ListYearsPresenter(composition.listYears(), background, ui),
                 new GetYearOverviewPresenter(composition.yearOverview(), background, ui),
