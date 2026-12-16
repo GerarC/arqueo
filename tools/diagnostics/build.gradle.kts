@@ -5,8 +5,16 @@ plugins {
 // Development tools, not part of the application: each diagnostic is its own small composition root that wires the
 // adapters it needs (through the desktop composition where it imports), so it never ships with the app.
 dependencies {
-    implementation(project(":domain"))
-    implementation(project(":application"))
+    implementation(project(":features:account:api"))
+    implementation(project(":features:analytics:api"))
+    implementation(project(":features:classification:api"))
+    implementation(project(":features:coverage:api"))
+    implementation(project(":features:extraction:api"))
+    implementation(project(":features:importing:api"))
+    implementation(project(":features:statement:api"))
+    implementation(project(":features:transfer:api"))
+    implementation(project(":shared-kernel"))
+    implementation(project(":features:importing:plugin"))
     implementation(project(":infrastructure:driven-adapters:pdf-pdfbox"))
     implementation(project(":infrastructure:driven-adapters:secrets"))
     implementation(project(":infrastructure:entry-points:javafx"))

@@ -3,6 +3,7 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":domain"))
+    implementation(project(":features:tax:api"))
     implementation(project(":libs:kernel-api"))
+    implementation(project(":shared-kernel"))
 }

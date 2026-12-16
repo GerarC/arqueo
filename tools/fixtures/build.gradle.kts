@@ -5,9 +5,9 @@ plugins {
 // Development tools, not an adapter: reads and writes extraction fixtures and anonymizes them locally.
 // It wires the PDF adapters itself (like a composition root) so it can turn a real PDF into a fixture.
 dependencies {
-    api(project(":domain"))
+    api(project(":features:extraction:api"))
     // The password loop for protected PDFs, the same one the import uses.
-    implementation(project(":application"))
+    implementation(project(":features:importing:plugin"))
     api(libs.jackson.databind)
     implementation(project(":infrastructure:driven-adapters:pdf-pdfbox"))
     implementation(project(":infrastructure:driven-adapters:secrets"))

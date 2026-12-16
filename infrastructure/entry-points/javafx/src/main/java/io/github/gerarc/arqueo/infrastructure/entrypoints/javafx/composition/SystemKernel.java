@@ -31,12 +31,14 @@ final class SystemKernel {
         failed.forEach(status -> LOG.log(System.Logger.Level.ERROR, "System plugin {0} is {1}: {2} {3}",
                 status.id(), status.state(), status.reason(), status.detail()));
         if (!failed.isEmpty()) {
-            Throwable cause = kernel.failureOf(failed.getFirst().id()).orElse(null);
+            // The root cause is the plugin whose own start failed; the others only depended on it.
+            PluginStatus root = failed.stream().filter(status -> kernel.failureOf(status.id()).isPresent())
+                    .findFirst().orElse(failed.getFirst());
+            Throwable cause = kernel.failureOf(root.id()).orElse(null);
             if (cause instanceof RuntimeException runtime) {
                 throw runtime;
             }
-            throw new IllegalStateException("System plugin " + failed.getFirst().id() + " did not start: "
-                    + failed.getFirst().reason(), cause);
+            throw new IllegalStateException("System plugin " + root.id() + " did not start: " + root.reason(), cause);
         }
         return kernel;
     }

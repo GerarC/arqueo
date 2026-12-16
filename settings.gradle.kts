@@ -12,8 +12,7 @@ dependencyResolutionManagement {
 rootProject.name = "arqueo"
 
 include(
-    "domain",
-    "application",
+    "architecture",
     "shared-kernel",
     "features:account:api",
     "features:analytics:api",
