@@ -19,9 +19,9 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.SideP
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.TopBar;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.ViewScope;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.ViewSwitcher;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.ViewMode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.constants.UiViewIds;
+import io.github.gerarc.arqueo.uikit.util.icon.Icon;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.PluginViewHost;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.ViewModeLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.ViewPrinter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiContext;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiViewSlot;
@@ -256,8 +256,16 @@ final class MainWindow implements UiHost {
         activeFilters = new ActiveFiltersController(messages, formats, labels, filter, this::clearScope);
 
         centerHost.getChildren().add(new EmptyState(messages.get("center.selectHint")));
-        switcher = new ViewSwitcher(messages, centerHost, this::viewRoot, this::updateScopeLabel, this::reloadSummary,
+        List<UiViewSlot> allViews = new ArrayList<>(uiViews.values());
+        allViews.add(new UiViewSlot(UiViewIds.ACCOUNTS, messages.get("view.mode.accounts"), Icon.ACCOUNTS, 0,
+                () -> centerHost));
+        switcher = new ViewSwitcher(messages, centerHost, allViews, this::updateScopeLabel, this::reloadSummary,
                 List.copyOf(pluginViewHosts.values()));
+        List<UiViewSlot> menuOrder = switcher.views();
+        for (int position = 0; position < menuOrder.size(); position++) {
+            presenters.registerViewAction().register(VIEW_ACTION_PREFIX + menuOrder.get(position).id(),
+                    menuOrder.get(position).title(), position);
+        }
         presenters.plugins().onNotice().accept(notice -> javafx.application.Platform.runLater(() -> toasts.show(
                 messages.get("plugins.notice", notice.pluginId(), notice.message()), switch (notice.level()) {
                     case "ERROR" -> Tone.DANGER;
@@ -266,7 +274,7 @@ final class MainWindow implements UiHost {
                 })));
         presenters.plugins().onChange().accept(() -> javafx.application.Platform.runLater(this::pluginsChanged));
         pluginStatus.show(presenters.plugins().statusItems().get());
-        scope = new ViewScope(messages, navigation, activeFilters, movementFilters, switcher::mode, accounts -> {
+        scope = new ViewScope(messages, navigation, activeFilters, movementFilters, switcher::viewId, accounts -> {
             loadEagerModules(accounts);
             reloadSummary();
         });
@@ -351,7 +359,7 @@ final class MainWindow implements UiHost {
         scope.updateLabel();
         // Plugins that listen are told which view the user opened (only its id).
         presenters.plugins().viewOpened().accept(switcher.plugin().map(PluginViewHost::id)
-                .orElse(switcher.mode().name().toLowerCase(java.util.Locale.ROOT)));
+                .orElse(switcher.viewId()));
     }
 
     /**
@@ -452,7 +460,7 @@ final class MainWindow implements UiHost {
 
     @Override
     public void badge(String entry, String text) {
-        switcher.setBadge(ViewMode.valueOf(entry.toUpperCase(Locale.ROOT)), text);
+        switcher.setBadge(entry, text);
     }
 
     @Override
@@ -501,37 +509,20 @@ final class MainWindow implements UiHost {
         uiModules.stream().filter(UiModule::eager).forEach(module -> module.load(uiScope));
     }
 
-    /** The root of a view a UI plugin contributed. */
-    private Node uiViewRoot(ViewMode viewMode) {
-        UiViewSlot slot = uiViews.get(viewMode.name().toLowerCase(Locale.ROOT));
-        if (slot == null) {
-            throw new IllegalStateException("no UI plugin contributed the view " + viewMode);
-        }
-        return slot.root().get();
-    }
-
     private void showHealth(String text, Tone tone) {
         Badge badge = new Badge(text, tone);
         badge.setCursor(javafx.scene.Cursor.HAND);
-        badge.setOnMouseClicked(event -> switcher.select(ViewMode.AUDIT));
+        badge.setOnMouseClicked(event -> switcher.select(UiViewIds.AUDIT));
         Tooltip.install(badge, new Tooltip(messages.get("health.tooltip")));
         healthPill.getChildren().setAll(badge);
     }
 
     /** Asks the summary for the currency and range of the global filter; only while it is the one on screen. */
     private void reloadSummary() {
-        UiModule module = uiModuleOfView.get(switcher.mode().name().toLowerCase(Locale.ROOT));
+        UiModule module = uiModuleOfView.get(switcher.viewId());
         if (module != null && !module.eager()) {
             module.load(new UiScope(filter.currencyProperty().get(), filter.toDateRange(), scope.accounts()));
         }
-    }
-
-    /** The root of a view that obeys the global filter. */
-    private Node viewRoot(ViewMode viewMode) {
-        return switch (viewMode) {
-            case SUMMARY, BEHAVIOUR, RECURRING, PROFILE, PLANNING, DOCUMENTS, RECONCILIATION, AUDIT -> uiViewRoot(viewMode);
-            case ACCOUNTS, PLUGIN -> throw new IllegalArgumentException("not a view of the global filter: " + viewMode);
-        };
     }
 
     // ------------------------------------------------------------------------ startup check
@@ -544,8 +535,8 @@ final class MainWindow implements UiHost {
         handlers.put(ACTION_RIGHT_PANEL, panels::toggleRight);
         handlers.put(ACTION_SETTINGS, () -> settingsView.open());
         handlers.put(ACTION_PRIVACY, () -> privacy.enabledProperty().set(!privacy.enabledProperty().get()));
-        for (ViewMode view : ViewMode.builtIn()) {
-            handlers.put(VIEW_ACTION_PREFIX + view.name().toLowerCase(Locale.ROOT), () -> switcher.select(view));
+        for (UiViewSlot view : switcher.views()) {
+            handlers.put(VIEW_ACTION_PREFIX + view.id(), () -> switcher.select(view.id()));
         }
         for (PluginViewHost view : pluginViewHosts.values()) {
             handlers.put(PLUGIN_VIEW_ACTION_PREFIX + view.id(), () -> switcher.select(view));
@@ -565,8 +556,8 @@ final class MainWindow implements UiHost {
     }
 
     /** Shows one of the views in the centre, as if the user had chosen it in the menu. */
-    void selectView(ViewMode viewMode) {
-        switcher.select(viewMode);
+    void selectView(String viewId) {
+        switcher.select(viewId);
     }
 
     /** Developer screenshots: shows the plugin view with that id. */
@@ -807,7 +798,7 @@ final class MainWindow implements UiHost {
     /** The export of the movements on screen, when the accounts content is the one showing. */
     private Optional<Runnable> movementsExport() {
         NavNode shown = scope.shown();
-        if (switcher.mode() != ViewMode.ACCOUNTS || shown == null) {
+        if (!UiViewIds.ACCOUNTS.equals(switcher.viewId()) || shown == null) {
             return Optional.empty();
         }
         return Optional.of(() -> exportMovements(

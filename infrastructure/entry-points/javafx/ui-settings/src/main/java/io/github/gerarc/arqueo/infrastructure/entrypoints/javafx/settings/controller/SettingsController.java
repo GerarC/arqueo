@@ -2,7 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.contr
 
 import io.github.gerarc.arqueo.uikit.util.convert.OptionConverter;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.ViewModeLabels;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.ThemeLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.ThemePreference;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
@@ -51,7 +51,7 @@ public final class SettingsController {
             Consumer<Boolean> onPanelChosen, Runnable openClassification, Node plugins, Node keybindings, Supplier<Window> owner) {
         ComboBox<ThemeVariant> theme = new ComboBox<>();
         theme.getItems().setAll(ThemeManager.instance().available());
-        theme.setConverter(new OptionConverter<>(value -> value == null ? "" : ViewModeLabels.theme(messages, value)));
+        theme.setConverter(new OptionConverter<>(value -> value == null ? "" : ThemeLabels.theme(messages, value)));
         theme.setPrefWidth(CONTROL_WIDTH);
         theme.setValue(ThemeManager.instance().current());
         theme.valueProperty().addListener((observable, previous, chosen) -> {

@@ -31,6 +31,9 @@ import java.util.Optional;
 /** What the window frame asks of the program that hosts it: use cases, plugin-runtime views and lifecycle announcements. */
 public interface ShellServices {
 
+    /** Registers (or renames) the shortcut action that shows a view; see {@link ViewActionRegistrar}. */
+    void registerViewAction(String actionId, String title, int position);
+
     void addPluginListener(Runnable listener);
 
     void announceClosing();

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.controller;
 
+import io.github.gerarc.arqueo.uikit.util.icon.Icon;
 import io.github.gerarc.arqueo.domain.classification.api.ListCategoriesServicePort;
 import io.github.gerarc.arqueo.domain.profile.api.GetFinancialProfileServicePort;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.mapper.ProfileMapper;
@@ -16,16 +17,18 @@ import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.
 /** The profile view of one window. */
 public final class ProfileUiModule implements UiModule {
 
+    private final UiContext ui;
     private final ProfileController view;
 
     public ProfileUiModule(GetFinancialProfileServicePort profile, ListCategoriesServicePort categories, UiContext ui) {
+        this.ui = ui;
         this.view = new ProfileController(ui.messages(), ui.formats(), new ProfileMapper(ui.messages()),
                 new GetFinancialProfilePresenter(profile, categories, ui.background(), ui.ui()));
     }
 
     @Override
     public List<UiViewSlot> views() {
-        return List.of(new UiViewSlot(VIEW, view::root));
+        return List.of(new UiViewSlot(VIEW, ui.messages().get("view.mode.profile"), Icon.PROFILE, 40, view::root));
     }
 
     @Override

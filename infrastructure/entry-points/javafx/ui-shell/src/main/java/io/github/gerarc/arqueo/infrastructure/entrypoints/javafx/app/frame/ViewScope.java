@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame;
 
 import io.github.gerarc.arqueo.uikit.util.node.Nodes;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.ViewMode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.constants.UiViewIds;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.ActiveFiltersController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.MovementFiltersController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
@@ -26,14 +26,14 @@ public final class ViewScope {
     private final NavigationController navigation;
     private final ActiveFiltersController activeFilters;
     private final MovementFiltersController movementFilters;
-    private final Supplier<ViewMode> mode;
+    private final Supplier<String> mode;
     private final Consumer<Set<UUID>> onScopeChanged;
     private NavNode shown;
     private Set<UUID> applied = Set.of();
 
     /** @param onScopeChanged runs with the new accounts when the selection changed them */
     public ViewScope(Messages messages, NavigationController navigation, ActiveFiltersController activeFilters,
-            MovementFiltersController movementFilters, Supplier<ViewMode> mode, Consumer<Set<UUID>> onScopeChanged) {
+            MovementFiltersController movementFilters, Supplier<String> mode, Consumer<Set<UUID>> onScopeChanged) {
         this.messages = messages;
         this.navigation = navigation;
         this.activeFilters = activeFilters;
@@ -76,10 +76,10 @@ public final class ViewScope {
             case InstitutionNode institution -> messages.get("filters.chip.institution", institution.label());
             case AccountNode account -> messages.get("filters.chip.account", account.label());
         };
-        ViewMode current = mode.get();
-        activeFilters.setScope(current == ViewMode.ACCOUNTS ? null : text);
+        String current = mode.get();
+        activeFilters.setScope(UiViewIds.ACCOUNTS.equals(current) ? null : text);
         // The movement filters only mean something while a movements table can be on screen.
-        boolean movementsPossible = current == ViewMode.ACCOUNTS;
+        boolean movementsPossible = UiViewIds.ACCOUNTS.equals(current);
         Nodes.show(movementFilters.root(), movementsPossible);
     }
 

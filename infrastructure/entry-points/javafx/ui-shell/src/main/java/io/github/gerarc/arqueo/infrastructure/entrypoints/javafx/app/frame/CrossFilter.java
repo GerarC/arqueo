@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame;
 
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.AccountViewController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.ViewMode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.constants.UiViewIds;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.DashboardFilter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.controller.MovementInspectorController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.controller.MovementsController;
@@ -52,7 +52,7 @@ public final class CrossFilter {
         if (scope.shown() == null || scope.shown().year() != from.getYear()) {
             navigation.select(new YearNode(from.getYear()));
         }
-        switcher.select(ViewMode.ACCOUNTS);
+        switcher.select(UiViewIds.ACCOUNTS);
         if (scope.shown() instanceof AccountNode) {
             accountView.showMovementsTab();
         } else {

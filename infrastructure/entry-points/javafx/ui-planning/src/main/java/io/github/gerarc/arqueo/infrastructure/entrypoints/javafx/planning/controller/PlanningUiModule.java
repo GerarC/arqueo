@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller;
 
+import io.github.gerarc.arqueo.uikit.util.icon.Icon;
 import io.github.gerarc.arqueo.domain.classification.api.ListCategoriesServicePort;
 import io.github.gerarc.arqueo.domain.planning.api.DeleteBudgetServicePort;
 import io.github.gerarc.arqueo.domain.planning.api.GetFlowDiagramServicePort;
@@ -27,11 +28,13 @@ import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning
 /** The planning view of one window: period comparison, budgets and flow diagram. */
 public final class PlanningUiModule implements UiModule {
 
+    private final UiContext ui;
     private final PlanningController view;
 
     public PlanningUiModule(GetPeriodComparisonServicePort comparison, GetFlowDiagramServicePort flow,
             ListBudgetProgressServicePort progress, SaveBudgetServicePort save, DeleteBudgetServicePort delete,
             ListCategoriesServicePort categories, UiContext ui) {
+        this.ui = ui;
         MoneyFormat money = new MoneyFormat(ui.formats());
         this.view = new PlanningController(List.of(
                 new ComparisonTab(ui.messages(), ui.formats(), new ComparisonMapper(ui.messages(), ui.formats()),
@@ -47,7 +50,7 @@ public final class PlanningUiModule implements UiModule {
 
     @Override
     public List<UiViewSlot> views() {
-        return List.of(new UiViewSlot(VIEW, view::root));
+        return List.of(new UiViewSlot(VIEW, ui.messages().get("view.mode.planning"), Icon.PLANNING, 50, view::root));
     }
 
     @Override

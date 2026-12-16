@@ -608,6 +608,12 @@ public final class ArqueoComposition implements io.github.gerarc.arqueo.infrastr
         pluginHost.onNotice(sink);
     }
 
+    @Override
+    public void registerViewAction(String actionId, String title, int position) {
+        keybindingRegistry.unregister(actionId);
+        keybindingRegistry.register(BuiltInActions.viewAction(actionId, title, position));
+    }
+
     /** Runs after plugins started or stopped, on the thread that changed them; the window updates from it. */
     public void addPluginListener(Runnable listener) {
         pluginListeners.add(java.util.Objects.requireNonNull(listener, "listener"));

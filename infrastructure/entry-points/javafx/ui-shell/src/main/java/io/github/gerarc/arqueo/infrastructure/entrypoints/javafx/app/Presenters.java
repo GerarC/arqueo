@@ -17,6 +17,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.present
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.presenter.KeybindingPresenters;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.presenter.PluginPresenters;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.ShellServices;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.ViewActionRegistrar;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.presenter.GetAccountDocumentsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.presenter.ListAvailableCurrenciesPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.presenter.ImportStatementsPresenter;
@@ -49,6 +50,7 @@ record Presenters(
         PluginPresenters plugins,
         KeybindingPresenters keybindings,
         List<UiModuleFactory> uiModules,
+        ViewActionRegistrar registerViewAction,
         Executor background,
         Executor ui) {
 
@@ -69,7 +71,7 @@ record Presenters(
                         ui),
                 pluginPresenters(composition, background, ui),
                 keybindingPresenters(composition, background, ui),
-                composition.uiModules(), background, ui);
+                composition.uiModules(), composition::registerViewAction, background, ui);
     }
 
     private static PluginPresenters pluginPresenters(ShellServices composition, Executor background, Executor ui) {

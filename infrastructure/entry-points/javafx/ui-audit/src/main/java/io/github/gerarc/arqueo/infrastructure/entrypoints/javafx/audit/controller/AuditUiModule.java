@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.controller;
 
+import io.github.gerarc.arqueo.uikit.util.icon.Icon;
 import io.github.gerarc.arqueo.domain.audit.api.GetAuditReportServicePort;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.mapper.AuditMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.presenter.GetAuditReportPresenter;
@@ -33,9 +34,9 @@ public final class AuditUiModule implements UiModule {
     @Override
     public List<UiViewSlot> views() {
         return List.of(
-                new UiViewSlot(DOCUMENTS_VIEW, views::documentsRoot),
-                new UiViewSlot(RECONCILIATION_VIEW, views::reconciliationRoot),
-                new UiViewSlot(AUDIT_VIEW, views::auditRoot));
+                new UiViewSlot(DOCUMENTS_VIEW, ui.messages().get("view.mode.documents"), Icon.DOCUMENTS, 60, views::documentsRoot),
+                new UiViewSlot(RECONCILIATION_VIEW, ui.messages().get("view.mode.reconciliation"), Icon.RECONCILIATION, 70, views::reconciliationRoot),
+                new UiViewSlot(AUDIT_VIEW, ui.messages().get("view.mode.audit"), Icon.AUDIT, 80, views::auditRoot));
     }
 
     /** The audit feeds the health pill and the badges, so it reads on every change of the scope. */

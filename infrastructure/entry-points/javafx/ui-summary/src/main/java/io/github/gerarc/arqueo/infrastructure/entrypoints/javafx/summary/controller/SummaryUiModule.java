@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.controller;
 
+import io.github.gerarc.arqueo.uikit.util.icon.Icon;
 import io.github.gerarc.arqueo.domain.analytics.api.GetSummaryReportServicePort;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiContext;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiScope;
@@ -15,9 +16,11 @@ import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.
 /** The summary view of one window; its clicks go to the window through the host. */
 public final class SummaryUiModule implements UiModule {
 
+    private final UiContext ui;
     private final SummaryController view;
 
     public SummaryUiModule(GetSummaryReportServicePort report, UiContext ui) {
+        this.ui = ui;
         this.view = new SummaryController(ui.messages(), ui.formats(),
                 new SummaryMapper(ui.messages(), ui.formats(), ui.accountLabel()),
                 new GetSummaryReportPresenter(report, ui.background(), ui.ui()));
@@ -28,7 +31,7 @@ public final class SummaryUiModule implements UiModule {
 
     @Override
     public List<UiViewSlot> views() {
-        return List.of(new UiViewSlot(VIEW, view::root));
+        return List.of(new UiViewSlot(VIEW, ui.messages().get("view.mode.summary"), Icon.SUMMARY, 10, view::root));
     }
 
     @Override

@@ -3,18 +3,17 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.constants.MainWindowConstants.RAIL_WIDTH;
 
 import io.github.gerarc.arqueo.uikit.util.node.Nodes;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.BuiltInTarget;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.ModuleTarget;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.PluginTarget;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.ViewMode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiViewSlot;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.ViewTarget;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.PluginViewHost;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.ViewModeLabels;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.ThemeLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.ActiveFiltersController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.controller.NavigationController;
 import io.github.gerarc.arqueo.uikit.component.atom.IconButton;
 import io.github.gerarc.arqueo.uikit.util.icon.Icon;
-import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import javafx.geometry.Pos;
@@ -59,11 +58,11 @@ public final class SidePanels {
         IconButton unfold = new IconButton(Icon.PANEL_LEFT, messages.get("panel.left.expand"));
         unfold.setOnAction(event -> panels.left(true));
         rail.getChildren().add(unfold);
-        Map<ViewMode, IconButton> buttons = new EnumMap<>(ViewMode.class);
-        for (ViewMode viewMode : ViewMode.builtIn()) {
-            IconButton button = new IconButton(ViewModeLabels.icon(viewMode), ViewModeLabels.view(messages, viewMode));
-            button.setOnAction(event -> switcher.select(viewMode));
-            buttons.put(viewMode, button);
+        Map<String, IconButton> buttons = new LinkedHashMap<>();
+        for (UiViewSlot slot : switcher.views()) {
+            IconButton button = new IconButton(slot.icon(), slot.title());
+            button.setOnAction(event -> switcher.select(slot.id()));
+            buttons.put(slot.id(), button);
             rail.getChildren().add(button);
         }
         Map<PluginViewHost, IconButton> pluginButtons = new LinkedHashMap<>();
@@ -72,7 +71,7 @@ public final class SidePanels {
         Runnable listPlugins = () -> {
             pluginButtons.clear();
             for (PluginTarget plugin : switcher.plugins()) {
-                IconButton button = new IconButton(ViewModeLabels.icon(ViewMode.PLUGIN), plugin.view().title());
+                IconButton button = new IconButton(Icon.SETTINGS, plugin.view().title());
                 button.setOnAction(event -> switcher.select(plugin.view()));
                 pluginButtons.put(plugin.view(), button);
             }
@@ -81,8 +80,8 @@ public final class SidePanels {
         listPlugins.run();
         Runnable highlight = () -> {
             ViewTarget selected = switcher.menu().getSelected();
-            buttons.forEach((viewMode, button) ->
-                    button.setActive(selected instanceof BuiltInTarget built && built.mode() == viewMode));
+            buttons.forEach((id, button) ->
+                    button.setActive(selected instanceof ModuleTarget module && module.slot().id().equals(id)));
             pluginButtons.forEach((view, button) ->
                     button.setActive(selected instanceof PluginTarget plugin && plugin.view() == view));
         };

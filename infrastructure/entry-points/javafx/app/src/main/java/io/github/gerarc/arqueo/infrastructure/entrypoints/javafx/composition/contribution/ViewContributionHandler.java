@@ -3,7 +3,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.co
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.model.ContributionHandler;
 import io.github.gerarc.arqueo.application.keybinding.utils.KeybindingRegistry;
 import io.github.gerarc.arqueo.domain.keybinding.model.KeybindingAction;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.ViewMode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.constants.UiViewIds;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants;
@@ -37,8 +37,7 @@ public final class ViewContributionHandler implements ContributionHandler {
 
     @Override
     public Set<String> reservedIds() {
-        return ViewMode.builtIn().stream().map(mode -> mode.name().toLowerCase(Locale.ROOT))
-                .collect(Collectors.toSet());
+        return UiViewIds.RESERVED;
     }
 
     @Override

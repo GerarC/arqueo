@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame;
 
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.ViewMode;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.ViewModeLabels;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiViewSlot;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.ThemeLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.ThemePreference;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.ActiveFiltersController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
@@ -64,8 +64,8 @@ public final class PaletteCommands {
         String actions = messages.get("palette.group.action");
         String themes = messages.get("palette.group.theme");
         List<Command> commands = new ArrayList<>();
-        for (ViewMode viewMode : ViewMode.builtIn()) {
-            commands.add(new Command(views, ViewModeLabels.view(messages, viewMode), () -> switcher.select(viewMode)));
+        for (UiViewSlot slot : switcher.views()) {
+            commands.add(new Command(views, slot.title(), () -> switcher.select(slot.id())));
         }
         for (var plugin : switcher.plugins()) {
             commands.add(new Command(views, plugin.view().title(), () -> switcher.select(plugin.view())));
@@ -86,10 +86,10 @@ public final class PaletteCommands {
         commands.add(new Command(actions, messages.get("palette.print"), print));
         commands.add(new Command(actions, messages.get("palette.suggestAliases"), suggestAliases));
         for (ThemeVariant variant : ThemeManager.instance().available()) {
-            commands.add(new Command(themes, ViewModeLabels.theme(messages, variant), () -> {
+            commands.add(new Command(themes, ThemeLabels.theme(messages, variant), () -> {
                 ThemeManager.instance().select(variant);
                 new ThemePreference().save(variant);
-                toasts.show(messages.get("palette.theme.done", ViewModeLabels.theme(messages, variant)), Tone.SUCCESS);
+                toasts.show(messages.get("palette.theme.done", ThemeLabels.theme(messages, variant)), Tone.SUCCESS);
             }));
         }
         commands.addAll(more.get());
