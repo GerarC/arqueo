@@ -2,14 +2,14 @@ plugins {
     id("arqueo.javafx-conventions")
 }
 
-// The Recurring view as a UI plugin.
+// The internal transfers window: an action other parts of the window can run.
 group = "io.github.gerarc.arqueo.entrypoints"
-base.archivesName = "ui-recurring"
+base.archivesName = "ui-transfers"
 
 dependencies {
     implementation(project(":features:shared:api"))
-    implementation(project(":features:analytics:api"))
-    implementation(project(":infrastructure:entry-points:ui-shell"))
+    implementation(project(":features:transfer:api"))
+    implementation(project(":infrastructure:entry-points:javafx:ui-shell"))
     implementation(project(":libs:ui-kit"))
     testImplementation(libs.archunit)
 }

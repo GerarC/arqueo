@@ -51,7 +51,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class ImportEndToEndTest {
 
-    private static final Path FIXTURES = Path.of("..", "..", "driven-adapters", "statement-parsers",
+    private static final Path FIXTURES = Path.of("..", "..", "..", "driven-adapters", "statement-parsers",
             "src", "test", "resources", "fixtures");
     private static final String BANCOLOMBIA_FIXTURE = "bancolombia-savings-synthetic.json";
     private static final String NU_FIXTURE = "nu-account-synthetic.json";

@@ -12,7 +12,7 @@ dependencies {
     implementation(project(":features:export:api"))
     implementation(project(":features:tax:api"))
     implementation(project(":features:taxentry:api"))
-    implementation(project(":infrastructure:entry-points:ui-shell"))
+    implementation(project(":infrastructure:entry-points:javafx:ui-shell"))
     implementation(project(":libs:ui-kit"))
     testImplementation(libs.archunit)
 }

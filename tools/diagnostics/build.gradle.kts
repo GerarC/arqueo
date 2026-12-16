@@ -17,8 +17,8 @@ dependencies {
     implementation(project(":features:importing:plugin"))
     implementation(project(":infrastructure:driven-adapters:pdf-pdfbox"))
     implementation(project(":infrastructure:driven-adapters:secrets"))
-    implementation(project(":infrastructure:entry-points:javafx"))
-    implementation(project(":infrastructure:entry-points:ui-shell"))
+    implementation(project(":infrastructure:entry-points:javafx:app"))
+    implementation(project(":infrastructure:entry-points:javafx:ui-shell"))
 }
 
 // Phase 1 diagnostic: prints the lines of a PDF with word coordinates.

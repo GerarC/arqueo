@@ -2,14 +2,16 @@ plugins {
     id("arqueo.javafx-conventions")
 }
 
-// The Summary view as a UI plugin: it asks the kernel for the analytics report and contributes its view to the window.
+// The Planning view (comparison, budgets, flow) as a UI plugin.
 group = "io.github.gerarc.arqueo.entrypoints"
-base.archivesName = "ui-summary"
+base.archivesName = "ui-planning"
 
 dependencies {
     implementation(project(":features:shared:api"))
     implementation(project(":features:analytics:api"))
-    implementation(project(":infrastructure:entry-points:ui-shell"))
+    implementation(project(":features:classification:api"))
+    implementation(project(":features:planning:api"))
+    implementation(project(":infrastructure:entry-points:javafx:ui-shell"))
     implementation(project(":libs:ui-kit"))
     testImplementation(libs.archunit)
 }
