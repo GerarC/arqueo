@@ -2,7 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.audit.adapt
 
 import io.github.gerarc.arqueo.domain.audit.model.AuditDocument;
 import io.github.gerarc.arqueo.domain.audit.model.FlaggedMovement;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentRejection;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;

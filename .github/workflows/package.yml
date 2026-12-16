@@ -20,8 +20,8 @@ permissions:
   contents: read
 
 env:
-  UI_MODULE: ':infrastructure:entry-points:javafx'
-  UI_BUILD: infrastructure/entry-points/javafx/build
+  UI_MODULE: ':infrastructure:entry-points:javafx:app'
+  UI_BUILD: infrastructure/entry-points/javafx/app/build
 
 jobs:
   version:

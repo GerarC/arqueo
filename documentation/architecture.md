@@ -9,6 +9,10 @@ domain  <-  application  <-  infrastructure
 Dependencies only point inwards. ArchUnit tests fail the build when the rule is broken, so it is a fact about the
 code and not a wish.
 
+On top of that, the program is a **microkernel**: a small kernel that loads, orders, connects and stops plugins, and
+plugins that are the features, the adapters and the screens. The hexagonal rule applies inside each plugin; the section
+[The microkernel](#the-microkernel) describes how plugins meet.
+
 ```mermaid
 flowchart LR
     subgraph entry["Entry points"]
@@ -51,7 +55,7 @@ flowchart LR
 | `infrastructure/entry-points/*`    | Things that drive the use cases through `api` ports: the JavaFX desktop UI, and the plugin gateway that serves what plugins read. | `domain`, `application` |
 
 Adapters never depend on each other. The only place where everything meets is the composition root in
-`javafx`, which wires the objects by hand with constructor injection. Two more rules keep the roles apart, and
+`javafx/app`, which wires the objects by hand with constructor injection. Two more rules keep the roles apart, and
 ArchUnit checks both:
 
 - **Only use cases call `spi` ports.** An entry point drives `api` ports; outside the composition root it knows no
@@ -60,6 +64,33 @@ ArchUnit checks both:
   passwords are tried and the user is asked lives in `application`.
 - **Developer tools live in `tools/`**, outside the application. Each tool is its own small composition root, so it
   may wire adapters directly; nothing in the application depends on a tool.
+
+## The microkernel
+
+The kernel knows plugins, not Arqueo: it imports no type about money, statements, accounts, SQL or JavaFX
+(`KernelArchitectureTest` fails the build if it does). It lives in `features/shared/plugin` (the engine) and
+`features/shared/api` (the contracts and the shared financial vocabulary).
+
+- **Plugin.** An entry class (`<Feature>Plugin`) found with `ServiceLoader`, with a descriptor: id, version, the plugins it
+  requires and the ones it only uses when present. The kernel starts them in dependency order and stops them in reverse.
+- **Three ways to talk, and no other.** Typed services (`provide` / `service`: a plugin only gets services of the plugins its
+  descriptor names), extension points (`contribute` / `contributions`: owned by the plugin that enforces their rules, for example
+  statement reconciliation is enforced by the statements plugin for every parser), and synchronous events (`publish` /
+  `subscribe`). A plugin never depends on another plugin's implementation: Gradle and ArchUnit enforce it.
+- **A feature is two modules:** `features/<f>/api` (model, ports, events) and `features/<f>/plugin` (use cases and the plugin
+  class). Adapters (SQLite, PDF, secrets, export, one parser module per institution) are plugins too.
+- **Host services.** What only the running program can build (the PDF password prompt, the keybinding registry, the pending
+  writes) enters before the kernel starts and is available to every plugin.
+- **Data ownership.** Every table has one owner plugin (`TableOwnershipTest`); a plugin that needs tables of its own gets a private
+  SQLite file with its own versioned migrations; foreign keys only point to owners below.
+- **Screens are plugins.** The window (`ui-shell`) only draws a frame: top bar, side panels, view switcher and command palette.
+  Each screen (`ui-summary`, `ui-workbench`, `ui-settings`, ...) is a module that contributes a `UiModuleFactory` to the
+  `ui.module` extension point and fills slots: views, sidebar, right panel, top bar items, tools menu, bottom bar, commands,
+  settings sections, lifecycle hooks. Adding a screen is one module and one line in `META-INF/services`.
+- **User plugins** (third-party JARs, contract v3) use the same descriptor and extension points but run behind approvals,
+  scopes, audit and limits; that runtime (`UserPluginRuntime`) is an entry point that consumes kernel services.
+- **Composition root.** `ArqueoComposition` starts the kernel with the host services and the user-plugin runtime and answers the
+  screens from the kernel's services. It builds no use case itself.
 
 ## Package structure
 
@@ -173,20 +204,25 @@ language, and each parser defines its own locale: there is no global locale.
 
 ## Module map
 
-| Module                                              | Role                                                                    |
-|-----------------------------------------------------|-------------------------------------------------------------------------|
-| `domain`                                            | Model, ports, exceptions.                                               |
-| `application`                                       | Use cases.                                                              |
-| `infrastructure/driven-adapters/pdf-pdfbox`         | PDF text extraction with coordinates.                                   |
-| `infrastructure/driven-adapters/statement-parsers`  | One parser per statement format; the Form 220 parser.                   |
-| `infrastructure/driven-adapters/persistence-sqlite` | Repositories and versioned migrations on SQLite.                        |
-| `infrastructure/driven-adapters/plugin-host`        | Loads and isolates approved plugin JARs.                                |
-| `infrastructure/driven-adapters/secrets`            | Secret storage.                                                         |
-| `infrastructure/driven-adapters/tax-parameters`     | Per-year tax parameter templates.                                       |
-| `infrastructure/driven-adapters/export`             | CSV / XLSX export.                                                      |
-| `infrastructure/entry-points/javafx`                | The desktop UI and the composition root.                                |
-| `infrastructure/entry-points/plugin-gateway`        | The read ports plugins call, served from the use cases.                 |
-| `libs/ui-kit`                                       | Shared JavaFX look and feel, charts, themes.                            |
-| `libs/plugin-api`                                   | The contract between the application and its plugins.                   |
-| `tools/fixtures`                                    | Test tooling for anonymised fixtures (not shipped).                     |
-| `tools/diagnostics`                                 | Developer diagnostics for extraction, parsing and import (not shipped). |
+| Module                                                  | Role                                                                                           |
+|---------------------------------------------------------|------------------------------------------------------------------------------------------------|
+| `features/shared/api`, `features/shared/plugin`         | The kernel: plugin contracts, shared vocabulary and storage ports; the engine.                 |
+| `features/<feature>/api`                                | Model, ports (`*ServicePort`, `spi`), exceptions of one feature.                               |
+| `features/<feature>/plugin`                             | The use cases of the feature and its plugin class.                                             |
+| `infrastructure/driven-adapters/pdf-pdfbox`             | PDF text extraction with coordinates.                                                          |
+| `infrastructure/driven-adapters/statement-parsers`      | Parser support code, the Form 220 parser, one module per institution beside it.                |
+| `infrastructure/driven-adapters/persistence-sqlite`     | Repositories and versioned migrations on SQLite; the persistence plugin.                       |
+| `infrastructure/driven-adapters/plugin-host`            | Loads and isolates approved user-plugin JARs.                                                  |
+| `infrastructure/driven-adapters/secrets`                | Secret storage.                                                                                |
+| `infrastructure/driven-adapters/tax-parameters`         | Per-year tax parameter templates.                                                              |
+| `infrastructure/driven-adapters/export`                 | CSV / XLSX export.                                                                             |
+| `infrastructure/entry-points/javafx/app`                | Launcher, composition root, user-plugin runtime and the jpackage build.                        |
+| `infrastructure/entry-points/javafx/ui-core`            | The screen contract (`UiModule`, slots) and the host services screens use.                     |
+| `infrastructure/entry-points/javafx/ui-shell`           | The window frame only.                                                                         |
+| `infrastructure/entry-points/javafx/ui-*`               | One module per screen: workbench, importing, privacy, settings, keybinding, plugins, audit, summary, behaviour, recurring, profile, planning, transfers, tax, classification. |
+| `infrastructure/entry-points/plugin-gateway`            | The read ports user plugins call, served from the use cases.                                   |
+| `libs/ui-kit`                                           | Shared JavaFX look and feel, charts, themes.                                                   |
+| `libs/plugin-api`, `plugin-api-ui`, `plugin-runner`, `plugin-testkit` | The contract between the application and user plugins, and their tooling.        |
+| `architecture`                                          | ArchUnit rules for every layer and for the kernel.                                             |
+| `tools/fixtures`                                        | Test tooling for anonymised fixtures (not shipped).                                            |
+| `tools/diagnostics`                                     | Developer diagnostics for extraction, parsing and import (not shipped).                        |

@@ -9,6 +9,11 @@ import io.github.gerarc.arqueo.domain.statement.model.Transaction;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
 import io.github.gerarc.arqueo.domain.transfer.model.*;
+import io.github.gerarc.arqueo.domain.transfer.model.InternalTransferView;
+import io.github.gerarc.arqueo.domain.transfer.model.TransferCandidate;
+import io.github.gerarc.arqueo.domain.transfer.model.TransferMatch;
+import io.github.gerarc.arqueo.domain.transfer.model.TransferMatchStatus;
+import io.github.gerarc.arqueo.domain.transfer.model.TransferPair;
 import io.github.gerarc.arqueo.domain.transfer.utils.constants.TransferMatchConstants;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.adapter.DocumentCommandAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
@@ -102,7 +107,7 @@ class TransferMatchAdapterTest {
     }
 
     private static UUID movementId(Account account, List<Transaction> statementMovements, int index) {
-        return FactIds.movement(FactIds.account(account), MovementKeys.of(statementMovements).get(index).value());
+        return FactIds.movement(account.id(), MovementKeys.of(statementMovements).get(index).value());
     }
 
     /** Outflow 150.000 of the first account, inflow 150.000 of the second, both on 10 March. */

@@ -8,6 +8,14 @@ import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.*;
+import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
+import io.github.gerarc.arqueo.domain.statement.model.AccountStatementSummary;
+import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
+import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
+import io.github.gerarc.arqueo.domain.statement.model.Statement;
+import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
+import io.github.gerarc.arqueo.domain.statement.model.Transaction;
+import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.exception.SqliteAdapterException;
@@ -122,8 +130,8 @@ class MultiStatementDocumentTest {
         AccountStatement pesos = pesoStatement(PESOS_ONLY_SHA, pesoRows());
         commands.saveImported(importOf(PESOS_ONLY_SHA, pesos));
 
-        assertThat(commands.findOverlapping(FactIds.account(account()), COP, MARCH)).hasSize(1);
-        assertThat(commands.findOverlapping(FactIds.account(account()), USD, MARCH)).isEmpty();
+        assertThat(commands.findOverlapping(account().id(), COP, MARCH)).hasSize(1);
+        assertThat(commands.findOverlapping(account().id(), USD, MARCH)).isEmpty();
     }
 
     @Test
@@ -134,9 +142,9 @@ class MultiStatementDocumentTest {
         AccountStatement dollars = dollarStatement(dollarRows());
         commands.saveImported(importOf(SHA, List.of(pesos, dollars), List.of()));
 
-        assertThat(commands.findOverlapping(FactIds.account(account()), COP, MARCH)).singleElement()
+        assertThat(commands.findOverlapping(account().id(), COP, MARCH)).singleElement()
                 .satisfies(overlap -> assertThat(overlap.keys()).isEqualTo(MovementKeys.of(pesoRows())));
-        assertThat(commands.findOverlapping(FactIds.account(account()), USD, MARCH)).singleElement()
+        assertThat(commands.findOverlapping(account().id(), USD, MARCH)).singleElement()
                 .satisfies(overlap -> assertThat(overlap.keys()).isEqualTo(MovementKeys.of(dollarRows())));
     }
 

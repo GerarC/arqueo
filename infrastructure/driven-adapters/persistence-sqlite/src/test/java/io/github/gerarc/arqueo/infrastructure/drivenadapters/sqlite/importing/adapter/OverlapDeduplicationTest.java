@@ -126,7 +126,7 @@ class OverlapDeduplicationTest {
                 List.of(transaction(SHA_OTHER_ACCOUNT, LocalDate.of(2026, 1, 20), "-50000.00", PURCHASE,
                         TransactionType.PURCHASE, null, 1, 1)))));
 
-        List<OverlappingStatement> overlapping = commands.findOverlapping(FactIds.account(account()), COP, PERIOD_B);
+        List<OverlappingStatement> overlapping = commands.findOverlapping(account().id(), COP, PERIOD_B);
 
         assertThat(overlapping).hasSize(1);
         OverlappingStatement other = overlapping.get(0);
@@ -142,7 +142,7 @@ class OverlapDeduplicationTest {
         new DocumentCommandAdapter(database).saveImported(importOf(SHA_A, statementA()));
 
         assertThat(new DocumentCommandAdapter(database)
-                .findOverlapping(FactIds.account(otherAccount()), COP, PERIOD_B)).isEmpty();
+                .findOverlapping(otherAccount().id(), COP, PERIOD_B)).isEmpty();
     }
 
     private static io.github.gerarc.arqueo.domain.statement.model.AccountStatement statementA() {

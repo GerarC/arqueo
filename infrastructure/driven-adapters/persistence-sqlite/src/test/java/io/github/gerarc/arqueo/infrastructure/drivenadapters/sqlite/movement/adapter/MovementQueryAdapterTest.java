@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.movement.adapter;
 
 import io.github.gerarc.arqueo.domain.account.model.Account;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
@@ -74,13 +74,13 @@ class MovementQueryAdapterTest {
                 transaction(SHA_OTHER, LocalDate.of(2026, 1, 11), "-34000.00", "Pago Servicio Ejemplo",
                         TransactionType.THIRD_PARTY_TRANSFER, null, 1, 1)));
 
-        List<StatementLine> mine = adapter.findLines(Optional.of(FactIds.account(account())), january());
-        List<StatementLine> theirs = adapter.findLines(Optional.of(FactIds.account(otherAccount())), january());
+        List<StatementLine> mine = adapter.findLines(Optional.of(account().id()), january());
+        List<StatementLine> theirs = adapter.findLines(Optional.of(otherAccount().id()), january());
 
         assertThat(mine).extracting(StatementLine::description).containsExactly(PURCHASE);
-        assertThat(mine).allMatch(line -> line.accountId().equals(FactIds.account(account())));
+        assertThat(mine).allMatch(line -> line.accountId().equals(account().id()));
         assertThat(theirs).extracting(StatementLine::description).containsExactly("Pago Servicio Ejemplo");
-        assertThat(theirs).allMatch(line -> line.accountId().equals(FactIds.account(otherAccount())));
+        assertThat(theirs).allMatch(line -> line.accountId().equals(otherAccount().id()));
     }
 
     @Test
@@ -96,7 +96,7 @@ class MovementQueryAdapterTest {
 
         assertThat(all).hasSize(2);
         assertThat(all).extracting(StatementLine::accountId)
-                .containsExactlyInAnyOrder(FactIds.account(account()), FactIds.account(otherAccount()));
+                .containsExactlyInAnyOrder(account().id(), otherAccount().id());
     }
 
     @Test

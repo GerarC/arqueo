@@ -103,7 +103,7 @@ domain  <-  application  <-  infrastructure/*
 | `infrastructure/driven-adapters/secrets`            | Secret storage (OS keychain, or ask the user).                                                                                                 |
 | `infrastructure/driven-adapters/tax-parameters`     | Tax parameter templates per year, with a status per value (confirmed, unconfirmed or empty).                                                   |
 | `infrastructure/driven-adapters/export`             | CSV / XLSX table export.                                                                                                                       |
-| `infrastructure/entry-points/javafx`                | JavaFX desktop UI and composition root (`main`).                                                                                               |
+| `infrastructure/entry-points/javafx`                | JavaFX desktop UI: `app` (launcher, composition root), `ui-shell` (window frame) and one `ui-*` plugin per view. |
 | `infrastructure/entry-points/plugin-gateway`        | The read ports plugins call, served from the use cases (plugins drive the application like the UI does).                                       |
 | `libs/ui-kit`                                       | Shared JavaFX look and feel, charts, themes and async helpers.                                                                                 |
 | `libs/plugin-api`                                   | The contract between the application and its plugins: its own model and ports, no dependency on `domain`.                                      |
@@ -159,8 +159,8 @@ gradlew.bat build      # Windows
 Self-contained builds (jpackage only builds for the OS it runs on):
 
 ```bash
-./gradlew :infrastructure:entry-points:javafx:jpackageImage      # app folder
-./gradlew :infrastructure:entry-points:javafx:jpackageInstaller  # Windows .exe (needs WiX 3)
+./gradlew :infrastructure:entry-points:javafx:app:jpackageImage      # app folder
+./gradlew :infrastructure:entry-points:javafx:app:jpackageInstaller  # Windows .exe (needs WiX 3)
 ```
 
 ## Contributing

@@ -1,6 +1,5 @@
 package io.github.gerarc.arqueo.pluginapi.domain.plugin.model;
 
-import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Platform;
 import java.util.Set;
 
 /**

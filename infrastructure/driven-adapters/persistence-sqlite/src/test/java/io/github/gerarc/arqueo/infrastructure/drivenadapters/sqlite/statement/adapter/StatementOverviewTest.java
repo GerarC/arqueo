@@ -58,7 +58,7 @@ class StatementOverviewTest {
         assertThat(overviews).hasSize(1);
         StatementOverview overview = overviews.get(0);
         assertThat(overview.statementId()).isEqualTo(FactIds.statement(FactIds.document(SHA), 0));
-        assertThat(overview.accountId()).isEqualTo(FactIds.account(account()));
+        assertThat(overview.accountId()).isEqualTo(account().id());
         assertThat(overview.period()).isEqualTo(APRIL);
         // The opening balance is printed on page 1, line 4, and the closing balance on page 2, line 40
         // (see SyntheticData.statement).

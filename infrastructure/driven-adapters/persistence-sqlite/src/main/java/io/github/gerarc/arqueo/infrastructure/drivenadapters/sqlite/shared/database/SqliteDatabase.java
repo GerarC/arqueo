@@ -18,10 +18,13 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.share
 public final class SqliteDatabase {
 
     private final System.Logger log = System.getLogger(SqliteDatabase.class.getName());
+    private final Path file;
     private final String url;
     private final SQLiteConfig config;
+    private final SqliteJdbi jdbi;
 
     private SqliteDatabase(Path file) {
+        this.file = file.toAbsolutePath();
         this.url = "jdbc:sqlite:" + file.toAbsolutePath();
         SQLiteConfig sqliteConfig = new SQLiteConfig();
         sqliteConfig.enforceForeignKeys(true);
@@ -29,6 +32,7 @@ public final class SqliteDatabase {
         sqliteConfig.setSynchronous(SQLiteConfig.SynchronousMode.NORMAL);
         sqliteConfig.setBusyTimeout(BUSY_TIMEOUT_MILLIS);
         this.config = sqliteConfig;
+        this.jdbi = new SqliteJdbi(this::connect);
     }
 
     /** Creates the parent folders, opens the file (creating it when absent) and applies pending migrations. */
@@ -46,6 +50,27 @@ public final class SqliteDatabase {
         new Migrator(database, Migrations.all()).migrate();
         database.log.log(System.Logger.Level.INFO, "Database opened");
         return database;
+    }
+
+    /** Opens a file without applying any migration: the caller owns its schema (a plugin's private database). */
+    public static SqliteDatabase openUnmigrated(Path file) {
+        Objects.requireNonNull(file, "file");
+        try {
+            Files.createDirectories(file.toAbsolutePath().getParent());
+        } catch (IOException e) {
+            throw new SqliteAdapterException("Cannot create the database folder", e);
+        }
+        return new SqliteDatabase(file);
+    }
+
+    /** The SQL access of this database: handles on fresh connections, failures without SQL or values. */
+    public SqliteJdbi jdbi() {
+        return jdbi;
+    }
+
+    /** The file this database lives in. */
+    public Path file() {
+        return file;
     }
 
     /** Opens a new connection; the caller closes it. */

@@ -13,6 +13,14 @@ import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementParseException;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementReconciliationException;
 import io.github.gerarc.arqueo.domain.statement.model.*;
+import io.github.gerarc.arqueo.domain.statement.model.Check;
+import io.github.gerarc.arqueo.domain.statement.model.FundStatement;
+import io.github.gerarc.arqueo.domain.statement.model.PortfolioFigure;
+import io.github.gerarc.arqueo.domain.statement.model.PortfolioPosition;
+import io.github.gerarc.arqueo.domain.statement.model.PortfolioSnapshot;
+import io.github.gerarc.arqueo.domain.statement.model.PositionKind;
+import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
+import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.model.*;
 
 import java.math.BigDecimal;

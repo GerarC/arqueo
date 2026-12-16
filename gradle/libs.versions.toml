@@ -6,6 +6,7 @@ assertj = "3.27.7"
 archunit = "1.5.1"
 pdfbox = "3.0.8"            # (phase 1)
 sqlite-jdbc = "3.54.1.0"    # (phase 4)
+jdbi = "3.55.0"             # (phase 18, SQL access of the persistence plugin)
 poi = "6.0.0"               # (phase 7)
 javafx = "27.0.1"           # (phase 5)
 atlantafx = "3.0.0"         # (phase 5, optional)
@@ -19,6 +20,7 @@ assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
 archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" }
 pdfbox = { module = "org.apache.pdfbox:pdfbox", version.ref = "pdfbox" }
 sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version.ref = "sqlite-jdbc" }
+jdbi-core = { module = "org.jdbi:jdbi3-core", version.ref = "jdbi" }
 poi-ooxml = { module = "org.apache.poi:poi-ooxml", version.ref = "poi" }
 javafx-base = { module = "org.openjfx:javafx-base", version.ref = "javafx" }
 javafx-graphics = { module = "org.openjfx:javafx-graphics", version.ref = "javafx" }

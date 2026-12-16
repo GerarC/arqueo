@@ -1,6 +1,5 @@
 package io.github.gerarc.arqueo.pluginapi.domain.report.model;
 
-import io.github.gerarc.arqueo.pluginapi.domain.report.model.MonthInfo;
 import java.math.BigDecimal;
 import java.util.List;
 

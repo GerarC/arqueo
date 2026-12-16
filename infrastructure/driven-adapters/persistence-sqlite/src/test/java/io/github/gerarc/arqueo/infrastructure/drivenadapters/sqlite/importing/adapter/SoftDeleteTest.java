@@ -57,7 +57,7 @@ class SoftDeleteTest {
         assertThat(commands.findBySha256(SHA)).isEmpty();
         assertThat(new StatementQueryAdapter(database).findBySha256(SHA)).isEmpty();
         assertThat(new StatementQueryAdapter(database).findOverviews()).isEmpty();
-        assertThat(commands.findOverlapping(FactIds.account(account()), COP, MARCH)).isEmpty();
+        assertThat(commands.findOverlapping(account().id(), COP, MARCH)).isEmpty();
         // The rows are kept; only the document is hidden.
         assertThat(Sql.count(database, "SELECT COUNT(*) FROM statement")).isEqualTo(1);
         assertThat(Sql.count(database, "SELECT COUNT(*) FROM movement")).isEqualTo(2);

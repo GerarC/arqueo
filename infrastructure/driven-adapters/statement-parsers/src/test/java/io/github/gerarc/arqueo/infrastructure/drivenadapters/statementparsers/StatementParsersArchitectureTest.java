@@ -20,7 +20,10 @@ class StatementParsersArchitectureTest {
     static void importClasses() {
         parserClasses = new ClassFileImporter()
                 .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-                .importPackages("io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers");
+                // Nu has its own module (a system plugin); only its own architecture test looks at it.
+                .importPackages("io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival",
+                        "io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia",
+                        "io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.certificate");
     }
 
     @Test
@@ -28,7 +31,7 @@ class StatementParsersArchitectureTest {
         classes().that().resideInAPackage(PARSERS)
                 .should().onlyDependOnClassesThat().resideInAnyPackage(
                         PARSERS,
-                        "io.github.gerarc.arqueo.domain..",
+                        "io.github.gerarc.arqueo.domain..", "io.github.gerarc.arqueo.domain.shared..",
                         "java.lang..", "java.util..", "java.math..", "java.time..",
                         "java.text..", "java.io..", "java.nio..", "java.security..")
                 .check(parserClasses);

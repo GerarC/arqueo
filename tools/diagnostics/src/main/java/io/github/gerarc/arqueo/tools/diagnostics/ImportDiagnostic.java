@@ -8,7 +8,7 @@ import io.github.gerarc.arqueo.domain.classification.model.ApplyResult;
 import io.github.gerarc.arqueo.domain.classification.model.Category;
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationSummary;
 import io.github.gerarc.arqueo.domain.coverage.model.CoverageReport;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.importing.model.ImportReport;
 import io.github.gerarc.arqueo.domain.importing.model.ImportRequest;
@@ -89,25 +89,25 @@ public final class ImportDiagnostic {
             ArqueoComposition app = new ArqueoComposition(
                     database != null ? database : AppDataDirectory.forCurrentSystem(), passwords);
 
-            ImportReport report = app.importStatements().importStatements(new ImportRequest(sources));
+            ImportReport report = app.service(io.github.gerarc.arqueo.domain.importing.api.ImportStatementsServicePort.class).importStatements(new ImportRequest(sources));
             ImportReportFormatter.formatFiles(report).forEach(out::println);
             ImportReportFormatter.formatTotals(report).forEach(out::println);
-            CoverageReport coverage = app.coverage().getCoverageReport();
+            CoverageReport coverage = app.service(io.github.gerarc.arqueo.domain.coverage.api.GetCoverageReportServicePort.class).getCoverageReport();
             ImportReportFormatter.formatCoverage(coverage).forEach(out::println);
 
-            TransferDetectionResult transfers = app.detectInternalTransfers().detectInternalTransfers();
+            TransferDetectionResult transfers = app.service(io.github.gerarc.arqueo.domain.transfer.api.DetectInternalTransfersServicePort.class).detectInternalTransfers();
             Map<UUID, Account> accounts = new HashMap<>();
             coverage.accounts().forEach(entry -> accounts.put(entry.accountId(), entry.account()));
             ImportReportFormatter.formatTransfers(transfers,
-                    app.listInternalTransfers().listInternalTransfers(OptionalInt.empty()), accounts)
+                    app.service(io.github.gerarc.arqueo.domain.transfer.api.ListInternalTransfersServicePort.class).listInternalTransfers(OptionalInt.empty()), accounts)
                     .forEach(out::println);
             if (classification) {
-                ApplyResult applied = app.applyClassificationRules().applyClassificationRules();
-                printClassification(applied, app.getClassificationSummary().getClassificationSummary(),
-                        app.listCategories().listCategories(), out);
+                ApplyResult applied = app.service(io.github.gerarc.arqueo.domain.classification.api.ApplyClassificationRulesServicePort.class).applyClassificationRules();
+                printClassification(applied, app.service(io.github.gerarc.arqueo.domain.classification.api.GetClassificationSummaryServicePort.class).getClassificationSummary(),
+                        app.service(io.github.gerarc.arqueo.domain.classification.api.ListCategoriesServicePort.class).listCategories(), out);
             }
             if (summaryCurrency != null) {
-                SummaryReport summary = app.summaryReport().getSummaryReport(new SummaryQuery(summaryCurrency,
+                SummaryReport summary = app.service(io.github.gerarc.arqueo.domain.analytics.api.GetSummaryReportServicePort.class).getSummaryReport(new SummaryQuery(summaryCurrency,
                         new DateRange(LocalDate.of(1900, 1, 1), LocalDate.of(9999, 12, 31))));
                 printSummary(summary, out);
             }

@@ -4,16 +4,13 @@ import io.github.gerarc.arqueo.domain.data.model.PluginRecord;
 import io.github.gerarc.arqueo.domain.data.spi.PluginRecordCommandPort;
 import io.github.gerarc.arqueo.domain.data.spi.PluginRecordQueryPort;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.data.repository.PluginRecordRepository;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 
-/** SQLite implementation of the ports of the data plugins keep for themselves. One connection per call. */
+/** SQLite implementation of the ports of the data plugins keep for themselves. One handle per call. */
 public final class PluginRecordAdapter implements PluginRecordCommandPort, PluginRecordQueryPort {
 
     private final SqliteDatabase database;
@@ -24,46 +21,26 @@ public final class PluginRecordAdapter implements PluginRecordCommandPort, Plugi
 
     @Override
     public void put(PluginRecord record, Instant at) {
-        try (Connection connection = database.connect()) {
-            new PluginRecordRepository(connection).put(record, at);
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        database.jdbi().useHandle(handle -> new PluginRecordRepository(handle).put(record, at));
     }
 
     @Override
     public void delete(String pluginId, String collection, String id, Instant at) {
-        try (Connection connection = database.connect()) {
-            new PluginRecordRepository(connection).delete(pluginId, collection, id, at);
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        database.jdbi().useHandle(handle -> new PluginRecordRepository(handle).delete(pluginId, collection, id, at));
     }
 
     @Override
     public List<PluginRecord> list(String pluginId, String collection) {
-        try (Connection connection = database.connect()) {
-            return new PluginRecordRepository(connection).list(pluginId, collection);
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        return database.jdbi().withHandle(handle -> new PluginRecordRepository(handle).list(pluginId, collection));
     }
 
     @Override
     public int count(String pluginId) {
-        try (Connection connection = database.connect()) {
-            return new PluginRecordRepository(connection).count(pluginId);
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        return database.jdbi().withHandle(handle -> new PluginRecordRepository(handle).count(pluginId));
     }
 
     @Override
     public boolean exists(String pluginId, String collection, String id) {
-        try (Connection connection = database.connect()) {
-            return new PluginRecordRepository(connection).exists(pluginId, collection, id);
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        return database.jdbi().withHandle(handle -> new PluginRecordRepository(handle).exists(pluginId, collection, id));
     }
 }
