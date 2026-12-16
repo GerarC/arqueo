@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.domain.shared.model;
+package io.github.gerarc.arqueo.domain.storage.model;
 
 import java.util.Objects;
 

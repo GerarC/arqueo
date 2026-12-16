@@ -184,7 +184,7 @@ import io.github.gerarc.arqueo.domain.taxentry.spi.TaxEntryCommandPort;
 import io.github.gerarc.arqueo.domain.taxentry.spi.TaxEntryQueryPort;
 import io.github.gerarc.arqueo.domain.transfer.spi.TransferMatchCommandPort;
 import io.github.gerarc.arqueo.domain.transfer.spi.TransferMatchQueryPort;
-import io.github.gerarc.arqueo.domain.shared.model.StorageLocation;
+import io.github.gerarc.arqueo.domain.storage.model.StorageLocation;
 import io.github.gerarc.arqueo.domain.taxentry.api.ListTaxEntriesServicePort;
 import io.github.gerarc.arqueo.domain.certificate.api.GetPayrollCrossChecksServicePort;
 import io.github.gerarc.arqueo.domain.tax.api.EvaluateFilingObligationServicePort;

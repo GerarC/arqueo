@@ -1,8 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.pluginschema.adapter;
 
-import io.github.gerarc.arqueo.domain.shared.model.SchemaMigration;
-import io.github.gerarc.arqueo.domain.shared.spi.PluginDatabase;
-import io.github.gerarc.arqueo.domain.shared.spi.PluginSchemaPort;
+import io.github.gerarc.arqueo.domain.storage.model.SchemaMigration;
+import io.github.gerarc.arqueo.domain.storage.spi.PluginDatabase;
+import io.github.gerarc.arqueo.domain.storage.spi.PluginSchemaPort;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.exception.SqliteAdapterException;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.pluginschema.utils.PluginSchemaMigrator;

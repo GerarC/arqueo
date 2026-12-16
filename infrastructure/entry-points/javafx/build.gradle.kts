@@ -5,6 +5,7 @@ plugins {
 
 // Entry adapter + composition root: the only module that wires adapters together.
 dependencies {
+    implementation(project(":features:storage:api"))
     implementation(project(":features:account:api"))
     implementation(project(":features:analytics:api"))
     implementation(project(":features:audit:api"))

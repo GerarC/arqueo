@@ -3,6 +3,7 @@ plugins {
 }
 
 dependencies {
+    implementation(project(":features:storage:api"))
     implementation(project(":features:account:api"))
     implementation(project(":features:analytics:api"))
     implementation(project(":features:audit:api"))

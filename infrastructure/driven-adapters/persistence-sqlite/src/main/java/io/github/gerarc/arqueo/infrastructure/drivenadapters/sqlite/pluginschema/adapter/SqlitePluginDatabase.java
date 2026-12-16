@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.pluginschema.adapter;
 
-import io.github.gerarc.arqueo.domain.shared.spi.PluginDatabase;
+import io.github.gerarc.arqueo.domain.storage.spi.PluginDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import org.jdbi.v3.core.Handle;
 

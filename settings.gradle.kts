@@ -14,6 +14,7 @@ rootProject.name = "arqueo"
 include(
     "architecture",
     "features:shared:api",
+    "features:storage:api",
     "features:account:api",
     "features:analytics:api",
     "features:audit:api",

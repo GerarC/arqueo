@@ -1,6 +1,6 @@
-package io.github.gerarc.arqueo.domain.shared.spi;
+package io.github.gerarc.arqueo.domain.storage.spi;
 
-import io.github.gerarc.arqueo.domain.shared.model.SchemaMigration;
+import io.github.gerarc.arqueo.domain.storage.model.SchemaMigration;
 
 import java.util.List;
 

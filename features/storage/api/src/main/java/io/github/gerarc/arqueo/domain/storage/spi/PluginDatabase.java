@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.domain.shared.spi;
+package io.github.gerarc.arqueo.domain.storage.spi;
 
 import java.util.List;
 import java.util.Map;
