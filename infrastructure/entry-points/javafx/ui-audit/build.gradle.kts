@@ -11,7 +11,7 @@ dependencies {
     implementation(project(":features:shared:api"))
     implementation(project(":features:audit:api"))
     implementation(project(":features:importing:api"))
-    implementation(project(":infrastructure:entry-points:javafx:ui-shell"))
+    implementation(project(":infrastructure:entry-points:javafx:ui-core"))
     implementation(project(":libs:ui-kit"))
     testImplementation(libs.archunit)
 }

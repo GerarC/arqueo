@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.ViewMode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.ViewMode;
 import io.github.gerarc.arqueo.uikit.theme.ThemeVariant;
 
 import java.nio.file.Path;

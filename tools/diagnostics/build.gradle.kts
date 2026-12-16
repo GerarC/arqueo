@@ -19,6 +19,12 @@ dependencies {
     implementation(project(":infrastructure:driven-adapters:secrets"))
     implementation(project(":infrastructure:entry-points:javafx:app"))
     implementation(project(":infrastructure:entry-points:javafx:ui-shell"))
+    implementation(project(":infrastructure:entry-points:javafx:ui-core"))
+    implementation(project(":infrastructure:entry-points:javafx:ui-workbench"))
+    implementation(project(":infrastructure:entry-points:javafx:ui-importing"))
+    implementation(project(":infrastructure:entry-points:javafx:ui-keybinding"))
+    implementation(project(":infrastructure:entry-points:javafx:ui-plugins"))
+    implementation(project(":infrastructure:entry-points:javafx:ui-settings"))
 }
 
 // Phase 1 diagnostic: prints the lines of a PDF with word coordinates.

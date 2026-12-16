@@ -19,9 +19,9 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.SideP
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.TopBar;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.ViewScope;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.ViewSwitcher;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.ViewMode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.ViewMode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.PluginViewHost;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.ViewModeLabels;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.ViewModeLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.ViewPrinter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiContext;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiViewSlot;

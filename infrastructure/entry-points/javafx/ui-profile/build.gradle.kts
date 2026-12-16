@@ -11,7 +11,7 @@ dependencies {
     implementation(project(":features:analytics:api"))
     implementation(project(":features:classification:api"))
     implementation(project(":features:profile:api"))
-    implementation(project(":infrastructure:entry-points:javafx:ui-shell"))
+    implementation(project(":infrastructure:entry-points:javafx:ui-core"))
     implementation(project(":libs:ui-kit"))
     testImplementation(libs.archunit)
 }

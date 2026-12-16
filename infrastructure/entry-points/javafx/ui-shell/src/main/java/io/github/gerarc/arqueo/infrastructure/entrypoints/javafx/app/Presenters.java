@@ -1,5 +1,15 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.presenter.SetPluginApprovalPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.presenter.PendingPluginWritesPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.presenter.ImportPluginFilePresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.presenter.RescanPluginsPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.presenter.ChangeKeybindingsPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.presenter.ListKeybindingsPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.presenter.ListPluginsPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.presenter.ListPluginChangesPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.presenter.UndoPluginChangesPresenter;
+
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.presenter.LinkPreviousAccountPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.presenter.UpdateAccountAliasPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UiModuleFactory;
@@ -57,8 +67,36 @@ record Presenters(
                 new GetMovementDetailPresenter(composition.movementDetail(), background, ui),
                 new ExportMovementsPresenter(composition.listAllMovements(), composition.exportTable(), background,
                         ui),
-                PluginPresenters.create(composition, background, ui),
-                KeybindingPresenters.create(composition, background, ui),
+                pluginPresenters(composition, background, ui),
+                keybindingPresenters(composition, background, ui),
                 composition.uiModules(), background, ui);
+    }
+
+    private static PluginPresenters pluginPresenters(ShellServices composition, Executor background, Executor ui) {
+        return new PluginPresenters(
+                new ListPluginsPresenter(composition.listPlugins(), background, ui),
+                new SetPluginApprovalPresenter(composition.setPluginApproval(), background, ui),
+                new RescanPluginsPresenter(composition.rescanPlugins(), background, ui),
+                new UndoPluginChangesPresenter(composition.undoActorChanges(), background, ui),
+                new ImportPluginFilePresenter(composition.importFile(), background, ui),
+                composition::pluginImporters, composition::pluginExporters,
+                composition::onPluginNotice, composition.pluginDirectory(), composition::pluginViews, composition::addPluginListener,
+                composition.notifyViewOpened()::notifyViewOpened,
+                new ListPluginChangesPresenter(composition.listChanges(), background, ui),
+                new PendingPluginWritesPresenter(composition.listPendingWrites(), composition.confirmPendingWrite(),
+                        background, ui),
+                composition::onPendingWritesChange, composition.bulkWritePreference()::threshold,
+                composition.bulkWritePreference()::save, composition::pluginSettingsSections,
+                composition::pluginStatusItems,
+                new io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.presenter.PanelPresenter(composition::pluginWidgets, composition.panelData(),
+                        composition::panelCurrency));
+    }
+
+    private static KeybindingPresenters keybindingPresenters(ShellServices composition, Executor background, Executor ui) {
+        return new KeybindingPresenters(
+                new ListKeybindingsPresenter(composition.listKeybindings(), background, ui),
+                new ChangeKeybindingsPresenter(composition.setKeybinding(), composition.resetKeybindings(),
+                        background, ui),
+                composition.pluginActionHandlers());
     }
 }

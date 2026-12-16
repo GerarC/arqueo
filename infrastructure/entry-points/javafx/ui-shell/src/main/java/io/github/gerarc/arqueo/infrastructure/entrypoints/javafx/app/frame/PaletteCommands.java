@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame;
 
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.ViewMode;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.ViewModeLabels;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.ViewMode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.ViewModeLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.ThemePreference;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.ActiveFiltersController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;

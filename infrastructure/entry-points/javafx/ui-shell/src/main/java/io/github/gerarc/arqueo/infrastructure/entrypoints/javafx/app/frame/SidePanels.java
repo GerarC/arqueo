@@ -4,10 +4,10 @@ import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.util
 
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.BuiltInTarget;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.PluginTarget;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.ViewMode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.ViewMode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.ViewTarget;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.PluginViewHost;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.ViewModeLabels;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.ViewModeLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.ActiveFiltersController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.controller.NavigationController;
