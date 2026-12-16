@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller;
 
+import io.github.gerarc.arqueo.uikit.component.organism.ConfirmDialog;
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
@@ -12,21 +14,18 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.presen
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.presenter.SaveBudgetPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.viewmodel.BudgetVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.viewmodel.BudgetsVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.component.ReportPage;
+import io.github.gerarc.arqueo.uikit.component.template.ReportPage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.MoneyFormat;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.uikit.component.atom.Badge;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
 import io.github.gerarc.arqueo.uikit.component.atom.UsageBar;
 import io.github.gerarc.arqueo.uikit.component.molecule.Card;
-import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -136,8 +135,7 @@ public final class BudgetsTab implements PlanningTab, BudgetsView {
             return;
         }
         List<Node> nodes = new ArrayList<>();
-        Label month = new Label(messages.get("planning.budget.month", budgets.month()));
-        month.getStyleClass().add("uk-muted");
+        Label month = new MutedLabel(messages.get("planning.budget.month", budgets.month()));
         nodes.add(month);
         VBox rows = new VBox(GAP);
         budgets.budgets().forEach(budget -> rows.getChildren().add(row(budget, budgets.currency())));
@@ -187,13 +185,7 @@ public final class BudgetsTab implements PlanningTab, BudgetsView {
     }
 
     private void confirmDelete(BudgetVm budget) {
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
-                messages.get("planning.budget.deleteConfirm", budget.categoryLabel()), ButtonType.OK,
-                ButtonType.CANCEL);
-        confirm.initOwner(owner.get());
-        confirm.setHeaderText(null);
-        DialogFrame.undecorate(confirm);
-        if (confirm.showAndWait().filter(button -> button == ButtonType.OK).isEmpty()) {
+        if (!ConfirmDialog.ask(owner.get(), messages.get("planning.budget.deleteConfirm", budget.categoryLabel()))) {
             return;
         }
         delete.delete(budget.id(), list::refresh, error -> {

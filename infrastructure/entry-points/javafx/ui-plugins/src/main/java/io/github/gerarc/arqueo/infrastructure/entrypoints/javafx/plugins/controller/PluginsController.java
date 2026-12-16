@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.controller;
 
+import io.github.gerarc.arqueo.uikit.component.organism.MessageDialog;
+import io.github.gerarc.arqueo.uikit.component.organism.ConfirmDialog;
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.data.model.PendingWrite;
 import io.github.gerarc.arqueo.domain.plugin.model.PluginInfo;
 import io.github.gerarc.arqueo.domain.plugin.model.PluginStatus;
@@ -206,34 +209,18 @@ public final class PluginsController {
     }
 
     private void confirmUndo(PluginVm plugin) {
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
-                messages.get("settings.plugins.undo.confirm", plugin.title()), ButtonType.OK, ButtonType.CANCEL);
-        confirm.initOwner(owner.get());
-        confirm.setHeaderText(null);
-        DialogFrame.undecorate(confirm);
-        if (confirm.showAndWait().filter(button -> button == ButtonType.OK).isEmpty()) {
+        if (!ConfirmDialog.ask(owner.get(), messages.get("settings.plugins.undo.confirm", plugin.title()))) {
             return;
         }
         presenters.undo().undo(plugin.fileName(), result -> {
-            Alert done = new Alert(Alert.AlertType.INFORMATION, messages.get("settings.plugins.undo.done",
-                    result.undone(), result.conflicts().size()), ButtonType.OK);
-            done.initOwner(owner.get());
-            done.setHeaderText(null);
-            DialogFrame.undecorate(done);
-            done.showAndWait();
+            MessageDialog.show(owner.get(), Alert.AlertType.INFORMATION, null, messages.get("settings.plugins.undo.done", result.undone(), result.conflicts().size()));
         }, this::showError);
     }
 
     private void confirmApprove(PluginVm plugin) {
         String permissions = plugin.permissions().isEmpty()
                 ? messages.get("settings.plugins.permissions.none") : plugin.permissions();
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
-                messages.get("settings.plugins.confirm", plugin.title(), plugin.shortHash(), permissions),
-                ButtonType.OK, ButtonType.CANCEL);
-        confirm.initOwner(owner.get());
-        confirm.setHeaderText(null);
-        DialogFrame.undecorate(confirm);
-        if (confirm.showAndWait().filter(button -> button == ButtonType.OK).isEmpty()) {
+        if (!ConfirmDialog.ask(owner.get(), messages.get("settings.plugins.confirm", plugin.title(), plugin.shortHash(), permissions))) {
             return;
         }
         presenters.approval().set(plugin.sha256(), true, this::refresh, this::showError);
@@ -258,9 +245,7 @@ public final class PluginsController {
     }
 
     private static Label wrapped(String text) {
-        Label label = new Label(text);
-        label.setWrapText(true);
-        label.getStyleClass().add("uk-muted");
+        Label label = new MutedLabel(text, true);
         return label;
     }
 }

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.SectionTitle;
 import io.github.gerarc.arqueo.pluginapi.domain.settings.model.BoundSettings;
 import io.github.gerarc.arqueo.pluginapi.domain.settings.model.SettingField;
 import javafx.geometry.Pos;
@@ -34,8 +35,7 @@ public final class PluginSettingsSections {
     public void show(List<BoundSettings> sections) {
         root.getChildren().clear();
         for (BoundSettings bound : sections) {
-            Label title = new Label(bound.section().title());
-            title.getStyleClass().add("uk-section-title");
+            Label title = new SectionTitle(bound.section().title());
             VBox box = new VBox(4, title);
             bound.section().fields().forEach(field -> box.getChildren().add(row(bound, field)));
             root.getChildren().add(box);

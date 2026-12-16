@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.controller.MovementsController;
@@ -118,8 +119,7 @@ public final class YearOverviewController implements View {
 
     @Override
     public void showLoading() {
-        Label loading = new Label(messages.get("app.loading"));
-        loading.getStyleClass().add("uk-muted");
+        Label loading = new MutedLabel(messages.get("app.loading"));
         summary.getChildren().setAll(loading);
     }
 

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.tax.model.TaxReport;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.controller.component.EntryForm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.model.TaxTabContext;
@@ -55,9 +56,7 @@ final class TaxEntriesTab {
                 selected().ifPresent(form::edit);
             }
         });
-        Label help = new Label(m.get("tax.entries.help"));
-        help.setWrapText(true);
-        help.getStyleClass().add("uk-muted");
+        Label help = new MutedLabel(m.get("tax.entries.help"), true);
         VBox list = new VBox(S, help, entries, rowActions());
         VBox.setVgrow(entries, Priority.ALWAYS);
         HBox.setHgrow(list, Priority.ALWAYS);

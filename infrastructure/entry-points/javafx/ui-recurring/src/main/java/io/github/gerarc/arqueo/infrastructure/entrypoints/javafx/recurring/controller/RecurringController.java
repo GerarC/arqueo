@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
@@ -14,7 +15,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.presenter.GetRecurringReportPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.utils.constants.RecurringMapperConstants;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.viewmodel.RecurringVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.component.ReportPage;
+import io.github.gerarc.arqueo.uikit.component.template.ReportPage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
 import io.github.gerarc.arqueo.uikit.component.molecule.Card;
@@ -99,8 +100,7 @@ public final class RecurringController implements View {
         Currency currency = recurring.currency();
         ProjectionVm projection = recurring.projections().stream()
                 .filter(each -> each.horizonDays() == horizon).findFirst().orElse(recurring.projections().getFirst());
-        Label note = new Label(messages.get("recurring.note"));
-        note.getStyleClass().add("uk-muted");
+        Label note = new MutedLabel(messages.get("recurring.note"));
         note.setWrapText(true);
         page.content().getChildren().setAll(kpis.build(recurring, projection),
                 new Card(messages.get("recurring.card.projection"), projectionPanel.build(projection, currency,

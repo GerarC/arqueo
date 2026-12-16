@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.component;
 
+import io.github.gerarc.arqueo.uikit.component.atom.CardTitle;
 import io.github.gerarc.arqueo.uikit.component.atom.IconButton;
 import io.github.gerarc.arqueo.uikit.util.icon.Icon;
 import javafx.geometry.Pos;
@@ -16,8 +17,7 @@ public final class FilterPanelHeader extends HBox {
     public FilterPanelHeader(String title, String collapseTooltip, Runnable collapse) {
         super(S);
         setAlignment(Pos.CENTER_LEFT);
-        Label label = new Label(title);
-        label.getStyleClass().add("uk-card-title");
+        Label label = new CardTitle(title);
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         IconButton fold = new IconButton(Icon.PANEL_RIGHT, collapseTooltip);

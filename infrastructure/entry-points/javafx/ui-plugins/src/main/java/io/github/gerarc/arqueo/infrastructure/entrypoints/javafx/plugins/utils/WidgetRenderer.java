@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.utils;
 
+import io.github.gerarc.arqueo.uikit.component.atom.SectionTitle;
 import io.github.gerarc.arqueo.pluginapi.domain.data.exception.DataQueryFailedException;
 import io.github.gerarc.arqueo.pluginapi.domain.data.model.DataRows;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.exception.PluginPermissionException;
@@ -61,8 +62,7 @@ public final class WidgetRenderer {
     public static Node render(BoundWidget bound) {
         StackPane content = new StackPane();
         content.setMinHeight(height(bound.widget().size()));
-        Label title = new Label(bound.widget().title());
-        title.getStyleClass().add("uk-section-title");
+        Label title = new SectionTitle(bound.widget().title());
         VBox card = new VBox(8, title, content);
         card.getStyleClass().add("uk-card");
         Thread.ofVirtual().start(() -> {

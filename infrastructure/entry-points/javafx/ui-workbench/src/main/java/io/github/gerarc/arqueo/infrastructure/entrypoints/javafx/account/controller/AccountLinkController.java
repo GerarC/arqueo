@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller;
 
+import io.github.gerarc.arqueo.uikit.component.organism.MessageDialog;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.model.Choice;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.model.LinkPreviousAccountPresenterView;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.presenter.LinkPreviousAccountPresenter;
@@ -10,7 +11,6 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.mode
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
 import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.ChoiceDialog;
 import javafx.stage.Window;
 
@@ -74,11 +74,6 @@ public final class AccountLinkController implements LinkPreviousAccountPresenter
 
     @Override
     public void linkFailed(ErrorVm error) {
-        Alert alert = new Alert(Alert.AlertType.ERROR, codes.describe(error.code(), error.params()), ButtonType.OK);
-        alert.initOwner(owner.get());
-        alert.setTitle(messages.get("link.error.title"));
-        alert.setHeaderText(null);
-        DialogFrame.undecorate(alert);
-        alert.showAndWait();
+        MessageDialog.show(owner.get(), Alert.AlertType.ERROR, messages.get("link.error.title"), codes.describe(error.code(), error.params()));
     }
 }

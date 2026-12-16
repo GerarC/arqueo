@@ -641,3 +641,7 @@
 .uk-sankey-node-8 { -fx-fill: -color-chart-8; }
 .uk-sankey-link-8 { -fx-fill: -color-chart-8-alpha20; }
 .uk-sankey-link-8:hover { -fx-fill: -color-chart-8-alpha70; }
+
+/* Page scaffolding: a transparent scroll pane and the padding of the column it scrolls. */
+.uk-page-scroll { -fx-background-color: transparent; -fx-background: transparent; }
+.uk-page-content { -fx-padding: 24; }

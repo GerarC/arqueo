@@ -7,7 +7,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.presenter
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.component.ReportPage;
+import io.github.gerarc.arqueo.uikit.component.template.ReportPage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import javafx.scene.control.ScrollPane;
 

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
@@ -10,7 +11,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.mapper.
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.presenter.GetFinancialProfilePresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.viewmodel.ProfileVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.component.ReportPage;
+import io.github.gerarc.arqueo.uikit.component.template.ReportPage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.MoneyFormat;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
@@ -108,8 +109,7 @@ public final class ProfileController implements View {
         }
         nodes.add(tiles.costs(profile));
 
-        Label note = new Label(messages.get("profile.note"));
-        note.getStyleClass().add("uk-muted");
+        Label note = new MutedLabel(messages.get("profile.note"));
         note.setWrapText(true);
         nodes.add(note);
         page.content().getChildren().setAll(nodes);

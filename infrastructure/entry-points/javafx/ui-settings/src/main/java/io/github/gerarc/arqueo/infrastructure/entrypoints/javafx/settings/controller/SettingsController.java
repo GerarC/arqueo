@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.ViewModeLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.ThemePreference;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
@@ -132,18 +133,16 @@ public final class SettingsController {
 
     private static ScrollPane page(Node content) {
         VBox column = new VBox(GAP, content);
-        column.getStyleClass().add("arqueo-summary-content");
+        column.getStyleClass().add("uk-page-content");
         column.setPadding(new javafx.geometry.Insets(PAGE_TOP, 0, 0, 0));
         ScrollPane page = new ScrollPane(column);
         page.setFitToWidth(true);
-        page.getStyleClass().add("arqueo-summary");
+        page.getStyleClass().add("uk-page-scroll");
         return page;
     }
 
     private static Label wrapped(String text) {
-        Label label = new Label(text);
-        label.setWrapText(true);
-        label.getStyleClass().add("uk-muted");
+        Label label = new MutedLabel(text, true);
         return label;
     }
 }

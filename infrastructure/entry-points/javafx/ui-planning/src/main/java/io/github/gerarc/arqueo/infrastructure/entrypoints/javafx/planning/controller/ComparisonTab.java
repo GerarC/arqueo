@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.planning.model.ComparisonMode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
@@ -12,7 +13,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.presen
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.viewmodel.CategoryChangeVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.viewmodel.ComparisonVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.viewmodel.FigureChangeVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.component.ReportPage;
+import io.github.gerarc.arqueo.uikit.component.template.ReportPage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.MoneyFormat;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.MoneyParts;
@@ -146,8 +147,7 @@ public final class ComparisonTab implements PlanningTab, ComparisonView {
         MoneyParts parts = money.parts(BigDecimal.valueOf(change.current()), currency);
         Figure figure = new Figure(messages.get(change.labelKey()), parts.whole(), parts.fraction()).compact();
         figure.setTrailing(chip(change.ratio(), change.difference(), change.upIsGood()));
-        Label previous = new Label(messages.get("planning.previous", money.format(change.previous(), currency)));
-        previous.getStyleClass().add("uk-muted");
+        Label previous = new MutedLabel(messages.get("planning.previous", money.format(change.previous(), currency)));
         return new Card(null, new VBox(4, figure, previous));
     }
 
@@ -159,8 +159,7 @@ public final class ComparisonTab implements PlanningTab, ComparisonView {
             figure.setTrailing(new DeltaChip(String.format(formats.formatLocale(), "%+.1f %s", points,
                     messages.get("planning.points")), tone(points, true)));
         }
-        Label previous = new Label(messages.get("planning.previous", percent(comparison.previousSavingsRate())));
-        previous.getStyleClass().add("uk-muted");
+        Label previous = new MutedLabel(messages.get("planning.previous", percent(comparison.previousSavingsRate())));
         return new Card(null, new VBox(4, figure, previous));
     }
 

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils;
 
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.pluginapi.infrastructure.entrypoints.javafx.view.model.ViewContribution;
 import javafx.scene.Node;
@@ -48,9 +49,7 @@ public final class PluginViewHost {
         } catch (RuntimeException | LinkageError e) {
             LOG.log(System.Logger.Level.WARNING, "The plugin view " + id() + " failed", e);
         }
-        Label failed = new Label(messages.get("plugin.view.failed", title()));
-        failed.setWrapText(true);
-        failed.getStyleClass().add("uk-muted");
+        Label failed = new MutedLabel(messages.get("plugin.view.failed", title()), true);
         return new StackPane(failed);
     }
 }

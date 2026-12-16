@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.component;
+package io.github.gerarc.arqueo.uikit.component.template;
 
 import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
@@ -29,10 +29,10 @@ public final class ReportPage {
         notice.managedProperty().bind(Bindings.isNotEmpty(notice.getChildren()));
         notice.visibleProperty().bind(Bindings.isNotEmpty(notice.getChildren()));
         VBox column = new VBox(GAP, notice, loading, content);
-        column.getStyleClass().add("arqueo-summary-content");
+        column.getStyleClass().add("uk-page-content");
         root = new ScrollPane(column);
         root.setFitToWidth(true);
-        root.getStyleClass().add("arqueo-summary");
+        root.getStyleClass().add("uk-page-scroll");
     }
 
     public ScrollPane root() {

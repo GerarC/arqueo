@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.keybinding.exception.InvalidKeybindingException;
 import io.github.gerarc.arqueo.domain.keybinding.model.KeybindingEntry;
 import io.github.gerarc.arqueo.domain.keybinding.model.Shortcut;
@@ -62,9 +63,7 @@ public final class KeybindingsController {
         this.mapper = new KeybindingMapper(messages);
         this.presenters = presenters;
         this.onChanged = onChanged;
-        Label note = new Label(messages.get("settings.keybindings.note"));
-        note.setWrapText(true);
-        note.getStyleClass().add("uk-muted");
+        Label note = new MutedLabel(messages.get("settings.keybindings.note"), true);
         problem.setWrapText(true);
         problem.setManaged(false);
         problem.setVisible(false);

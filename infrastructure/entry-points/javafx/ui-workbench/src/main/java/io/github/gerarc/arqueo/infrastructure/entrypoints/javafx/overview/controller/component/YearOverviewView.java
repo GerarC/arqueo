@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.controller.component;
 
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.viewmodel.RejectedGroupVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.viewmodel.YearOverviewVm;
@@ -53,8 +54,7 @@ public final class YearOverviewView {
         for (RejectedGroupVm group : groups) {
             Label reason = new Label(group.reason());
             reason.setWrapText(true);
-            Label count = new Label(group.countText());
-            count.getStyleClass().add("uk-muted");
+            Label count = new MutedLabel(group.countText());
             body.getChildren().add(new HBox(S, new Badge(group.status().text(), group.status().tone()), reason, count));
         }
         return new Card(messages.get("overview.rejected.title"), body);

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.classification.model.CategoryKind;
 import io.github.gerarc.arqueo.domain.classification.model.CreateCategoryCommand;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.model.ClassificationTabContext;
@@ -71,9 +72,7 @@ final class CategoriesTab {
                     ctx.reloadCategories().run();
                 },
                 ctx.onError()::accept));
-        Label note = new Label(m.get("classification.category.note"));
-        note.setWrapText(true);
-        note.getStyleClass().add("uk-muted");
+        Label note = new MutedLabel(m.get("classification.category.note"), true);
         HBox form = new HBox(S, name, kind, create);
         form.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(name, Priority.ALWAYS);

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.PanelPreference;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.presenter.PanelPresenter;
@@ -52,7 +53,7 @@ public final class PanelController {
         this.owner = owner;
         cards.setPadding(new javafx.geometry.Insets(GAP));
         root.setFitToWidth(true);
-        root.getStyleClass().add("arqueo-summary");
+        root.getStyleClass().add("uk-page-scroll");
         // The content is taken again every time the view comes on screen: data and plugins change meanwhile.
         root.sceneProperty().addListener((observable, before, scene) -> {
             if (scene != null) {
@@ -85,9 +86,7 @@ public final class PanelController {
         cards.getChildren().add(bar);
         List<String> shown = preference.shown(DEFAULT_SHOWN).stream().filter(available::containsKey).toList();
         if (shown.isEmpty()) {
-            Label empty = new Label(messages.get("panel.empty"));
-            empty.setWrapText(true);
-            empty.getStyleClass().add("uk-muted");
+            Label empty = new MutedLabel(messages.get("panel.empty"), true);
             cards.getChildren().add(empty);
             return;
         }

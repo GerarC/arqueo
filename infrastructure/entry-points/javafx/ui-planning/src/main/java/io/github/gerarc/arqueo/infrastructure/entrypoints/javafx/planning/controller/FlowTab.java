@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
@@ -8,7 +9,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.model.
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.model.PlanningTab;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.presenter.GetFlowDiagramPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.viewmodel.FlowVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.component.ReportPage;
+import io.github.gerarc.arqueo.uikit.component.template.ReportPage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.MoneyFormat;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
@@ -96,8 +97,7 @@ public final class FlowTab implements PlanningTab, FlowView {
         nodes.add(totals);
         nodes.add(new Card(messages.get("planning.flow.title"), chart));
         if (flow.deficit()) {
-            Label note = new Label(messages.get("planning.flow.deficitNote"));
-            note.getStyleClass().add("uk-muted");
+            Label note = new MutedLabel(messages.get("planning.flow.deficitNote"));
             note.setWrapText(true);
             nodes.add(note);
         }

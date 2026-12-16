@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.controller.component.MovementsFilterBar;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.controller.component.MovementsTable;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmodel.AccountRef;
@@ -135,8 +136,7 @@ public final class MovementsController implements View {
         table.node().setItems(movements.rows());
         count.setText(movements.rowCountText());
         totals.getChildren().setAll(movements.totalLines().stream().map(line -> {
-            Label label = new Label(line);
-            label.getStyleClass().add("uk-muted");
+            Label label = new MutedLabel(line);
             return label;
         }).toList());
         notice.getChildren().clear();

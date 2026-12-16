@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller.component.BehaviourCharts;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.mapper.BehaviourMapper;
@@ -10,7 +11,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.viewm
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.component.ReportPage;
+import io.github.gerarc.arqueo.uikit.component.template.ReportPage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.MoneyFormat;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.MoneyParts;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
@@ -108,8 +109,7 @@ public final class BehaviourController implements View {
         for (YearVm year : behaviour.years()) {
             nodes.add(new Card(messages.get("behaviour.card.calendar", year.year()), charts.calendar(year)));
         }
-        Label note = new Label(messages.get("behaviour.note"));
-        note.getStyleClass().add("uk-muted");
+        Label note = new MutedLabel(messages.get("behaviour.note"));
         note.setWrapText(true);
         nodes.add(note);
         page.content().getChildren().setAll(nodes);

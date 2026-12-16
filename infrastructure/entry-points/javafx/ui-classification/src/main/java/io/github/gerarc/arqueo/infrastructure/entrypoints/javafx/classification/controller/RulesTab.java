@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.controller;
 
+import io.github.gerarc.arqueo.uikit.component.organism.ConfirmDialog;
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationRule;
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationRuleDraft;
 import io.github.gerarc.arqueo.domain.classification.model.MatchMode;
@@ -10,15 +12,12 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.viewmodel.RuleVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.viewmodel.UnclassifiedVm;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
-import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
 import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
@@ -61,9 +60,7 @@ final class RulesTab {
 
     Node node() {
         var m = ctx.messages();
-        Label rule = new Label(m.get("classification.rules.rule"));
-        rule.setWrapText(true);
-        rule.getStyleClass().add("uk-muted");
+        Label rule = new MutedLabel(m.get("classification.rules.rule"), true);
         Button add = new Button(m.get("classification.button.add"));
         add.setOnAction(event -> addRule());
         Button edit = new Button(m.get("classification.button.edit"));
@@ -157,12 +154,7 @@ final class RulesTab {
     }
 
     private void deleteRule(RuleVm row) {
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, ctx.messages().get(
-                "classification.rule.deleteConfirm", row.patternText()), ButtonType.OK, ButtonType.CANCEL);
-        confirm.initOwner(ctx.window().get());
-        confirm.setHeaderText(null);
-        DialogFrame.undecorate(confirm);
-        if (confirm.showAndWait().filter(button -> button == ButtonType.OK).isEmpty()) {
+        if (!ConfirmDialog.ask(ctx.window().get(), ctx.messages().get( "classification.rule.deleteConfirm", row.patternText()))) {
             return;
         }
         ctx.presenters().deleteRule().delete(row.id(), id -> ctx.changed().run(), error -> {

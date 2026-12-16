@@ -92,7 +92,7 @@ public final class BehaviourCharts {
         ScrollPane scroll = new ScrollPane(map);
         scroll.setFitToHeight(true);
         scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        scroll.getStyleClass().add("arqueo-summary");
+        scroll.getStyleClass().add("uk-page-scroll");
         return scroll;
     }
 

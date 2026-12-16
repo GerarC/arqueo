@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.CardTitle;
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.DashboardFilter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.MovementExtras;
@@ -76,8 +78,7 @@ public final class MovementFiltersController {
         Button clear = new Button(messages.get("movements.filter.clear"));
         clear.setOnAction(event -> filter.setMovementExtras(MovementExtras.none()));
 
-        Label title = new Label(messages.get("movements.filter.title"));
-        title.getStyleClass().add("uk-card-title");
+        Label title = new CardTitle(messages.get("movements.filter.title"));
         HBox amounts = new HBox(8, min, max);
         HBox.setHgrow(min, Priority.ALWAYS);
         HBox.setHgrow(max, Priority.ALWAYS);
@@ -96,8 +97,7 @@ public final class MovementFiltersController {
     }
 
     private static VBox section(String caption, javafx.scene.Node content) {
-        Label label = new Label(caption);
-        label.getStyleClass().add("uk-muted");
+        Label label = new MutedLabel(caption);
         return new VBox(4, label, content);
     }
 

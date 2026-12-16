@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.controller.component;
 
+import io.github.gerarc.arqueo.uikit.component.atom.SectionTitle;
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.model.TaxTabContext;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.utils.TaxNumbers;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.BracketVm;
@@ -56,11 +58,8 @@ public final class BracketsEditor {
         var m = ctx.messages();
         from.setPromptText(m.get("tax.brackets.from"));
         rate.setPromptText(m.get("tax.brackets.rate"));
-        Label title = new Label(m.get("tax.brackets.title"));
-        title.getStyleClass().add("uk-section-title");
-        Label help = new Label(m.get("tax.brackets.help"));
-        help.setWrapText(true);
-        help.getStyleClass().add("uk-muted");
+        Label title = new SectionTitle(m.get("tax.brackets.title"));
+        Label help = new MutedLabel(m.get("tax.brackets.help"), true);
         Button suggest = new Button(m.get("tax.brackets.suggest"));
         suggest.setOnAction(_ -> ctx.presenter().loadSuggestedBrackets(ctx.year().getAsInt(), ctx.reload(),
                 ctx.onError()));

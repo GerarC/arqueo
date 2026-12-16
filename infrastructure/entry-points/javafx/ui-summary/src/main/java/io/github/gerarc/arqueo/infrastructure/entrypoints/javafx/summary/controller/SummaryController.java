@@ -1,11 +1,12 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.component.ReportPage;
+import io.github.gerarc.arqueo.uikit.component.template.ReportPage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.MoneyFormat;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.controller.component.FlowCharts;
@@ -132,8 +133,7 @@ public final class SummaryController implements View {
                 new Card(messages.get("summary.card.kinds"), tables.kinds(summary, currency)),
                 new Card(messages.get("summary.card.outflows"), tables.ranked(summary.outflows(), currency)),
                 new Card(messages.get("summary.card.inflows"), tables.ranked(summary.inflows(), currency)));
-        Label note = new Label(messages.get("summary.note"));
-        note.getStyleClass().add("uk-muted");
+        Label note = new MutedLabel(messages.get("summary.note"));
         note.setWrapText(true);
         page.content().getChildren().setAll(kpis.build(summary), panels, note);
     }

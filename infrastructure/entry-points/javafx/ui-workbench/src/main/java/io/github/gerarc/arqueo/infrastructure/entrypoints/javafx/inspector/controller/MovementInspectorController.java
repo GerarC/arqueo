@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDetailQuery;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
@@ -59,7 +60,7 @@ public final class MovementInspectorController implements View {
         header.setAlignment(Pos.CENTER_LEFT);
         ScrollPane scroll = new ScrollPane(body);
         scroll.setFitToWidth(true);
-        scroll.getStyleClass().add("arqueo-summary");
+        scroll.getStyleClass().add("uk-page-scroll");
         VBox.setVgrow(scroll, Priority.ALWAYS);
         root.getChildren().addAll(header, scroll);
         root.getStyleClass().addAll("uk-card", "arqueo-inspector");
@@ -115,8 +116,7 @@ public final class MovementInspectorController implements View {
     }
 
     private static Label muted(String text) {
-        Label label = new Label(Objects.requireNonNull(text));
-        label.getStyleClass().add("uk-muted");
+        Label label = new MutedLabel(Objects.requireNonNull(text));
         return label;
     }
 }

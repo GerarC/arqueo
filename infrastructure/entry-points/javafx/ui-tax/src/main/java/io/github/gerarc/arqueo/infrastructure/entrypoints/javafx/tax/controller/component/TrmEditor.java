@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.controller.component;
 
+import io.github.gerarc.arqueo.uikit.component.atom.SectionTitle;
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.model.TaxTabContext;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.utils.TaxNumbers;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.TrmVm;
@@ -55,11 +57,8 @@ public final class TrmEditor {
         code.setPromptText(m.get("tax.trm.currency"));
         code.setPrefColumnCount(5);
         rate.setPromptText(m.get("tax.trm.rate"));
-        Label title = new Label(m.get("tax.trm.title"));
-        title.getStyleClass().add("uk-section-title");
-        Label help = new Label(m.get("tax.trm.help"));
-        help.setWrapText(true);
-        help.getStyleClass().add("uk-muted");
+        Label title = new SectionTitle(m.get("tax.trm.title"));
+        Label help = new MutedLabel(m.get("tax.trm.help"), true);
         HBox form = new HBox(S, code, rate);
         form.setAlignment(Pos.CENTER_LEFT);
         VBox panel = new VBox(S, title, help, form, list);

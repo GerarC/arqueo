@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.classification.model.Category;
 import io.github.gerarc.arqueo.domain.classification.model.ClassifyMovementCommand;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
@@ -49,9 +50,7 @@ final class ClassifyDialog {
         grid.setVgap(8);
         grid.addRow(0, new Label(messages.get("classification.rule.field.type")), type);
         grid.addRow(1, new Label(messages.get("classification.rule.field.category")), category);
-        Label hint = new Label(messages.get("classification.classify.hint"));
-        hint.setWrapText(true);
-        hint.getStyleClass().add("uk-muted");
+        Label hint = new MutedLabel(messages.get("classification.classify.hint"), true);
         VBox content = new VBox(8, hint, grid);
         content.setPadding(new Insets(8, 0, 0, 0));
         dialog.getDialogPane().setContent(content);

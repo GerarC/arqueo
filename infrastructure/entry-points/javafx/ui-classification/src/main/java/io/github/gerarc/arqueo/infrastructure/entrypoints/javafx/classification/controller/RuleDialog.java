@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.classification.model.Category;
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationRuleDraft;
 import io.github.gerarc.arqueo.domain.classification.model.MatchMode;
@@ -93,9 +94,7 @@ final class RuleDialog {
         grid.addRow(6, new Label(messages.get("classification.rule.field.maxAmount")), maxAmount);
         grid.addRow(7, new Label(messages.get("classification.rule.field.day")), day);
         grid.add(enabled, 1, 8);
-        Label hint = new Label(messages.get("classification.rule.hint"));
-        hint.setWrapText(true);
-        hint.getStyleClass().add("uk-muted");
+        Label hint = new MutedLabel(messages.get("classification.rule.hint"), true);
         Button apply = new Button(messages.get("classification.button.applyNow"));
         apply.setOnAction(event -> applyNow.run());
         VBox content = new VBox(8, hint, grid, errorSlot, apply);

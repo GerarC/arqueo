@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.tax.model.TaxBracket;
 import io.github.gerarc.arqueo.domain.tax.model.TaxReport;
 import io.github.gerarc.arqueo.domain.tax.model.TaxReportQuery;
@@ -85,9 +86,7 @@ public final class TaxController {
     }
 
     private void buildWindow() {
-        Label notice = new Label(messages.get("tax.notice"));
-        notice.setWrapText(true);
-        notice.getStyleClass().add("uk-muted");
+        Label notice = new MutedLabel(messages.get("tax.notice"), true);
         window.header(notice).header(topBar())
                 .tab(messages.get("tax.section.filing"), reportTab.filing())
                 .tab(messages.get("tax.section.equity"), reportTab.equity())

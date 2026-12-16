@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller;
 
+import io.github.gerarc.arqueo.uikit.component.organism.MessageDialog;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.mapper.AccountLabelMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.model.UpdateAccountAliasPresenterView;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.presenter.UpdateAccountAliasPresenter;
@@ -8,11 +9,9 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessag
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.AccountNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
-import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
 import io.github.gerarc.arqueo.uikit.component.organism.TextPromptDialog;
 import io.github.gerarc.arqueo.uikit.component.organism.model.TextPromptDialogTexts;
 import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
 import javafx.stage.Window;
 
 import java.util.List;
@@ -73,11 +72,6 @@ public final class AccountAliasController implements UpdateAccountAliasPresenter
 
     @Override
     public void aliasFailed(ErrorVm error) {
-        Alert alert = new Alert(Alert.AlertType.ERROR, codes.describe(error.code(), error.params()), ButtonType.OK);
-        alert.initOwner(owner.get());
-        alert.setTitle(messages.get("alias.error.title"));
-        alert.setHeaderText(null);
-        DialogFrame.undecorate(alert);
-        alert.showAndWait();
+        MessageDialog.show(owner.get(), Alert.AlertType.ERROR, messages.get("alias.error.title"), codes.describe(error.code(), error.params()));
     }
 }

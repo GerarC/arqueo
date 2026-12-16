@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.SectionTitle;
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.tax.model.ParameterStatus;
 import io.github.gerarc.arqueo.domain.tax.model.SetTaxParameterCommand;
 import io.github.gerarc.arqueo.domain.tax.model.TaxBracket;
@@ -60,9 +62,7 @@ final class TaxParametersTab {
 
     Node node() {
         var m = ctx.messages();
-        Label folder = new Label(m.get("tax.parameters.folder", ctx.presenter().folder().toString()));
-        folder.setWrapText(true);
-        folder.getStyleClass().add("uk-muted");
+        Label folder = new MutedLabel(m.get("tax.parameters.folder", ctx.presenter().folder().toString()), true);
         // Three sub-tabs so that no panel is lost below the fold on a small window.
         TabPane inner = new TabPane(
                 padded(new Tab(m.get("tax.parameters.tabValues"), valuesPanel())),
@@ -111,8 +111,7 @@ final class TaxParametersTab {
         empty.setOnAction(_ -> saveParameter(value, status.getValue(), true));
         HBox form = new HBox(S, value, status, new ButtonGroup(save, empty));
         form.setAlignment(Pos.CENTER_LEFT);
-        Label title = new Label(m.get("tax.parameters.title"));
-        title.getStyleClass().add("uk-section-title");
+        Label title = new SectionTitle(m.get("tax.parameters.title"));
         VBox numeric = new VBox(S, title, form, parameters);
         VBox.setVgrow(parameters, Priority.ALWAYS);
         VBox.setVgrow(numeric, Priority.ALWAYS);

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.controller.component;
 
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.uikit.component.atom.Figure;
@@ -84,8 +85,7 @@ public final class AuditPages {
     }
 
     private Label note(String key) {
-        Label note = new Label(messages.get(key));
-        note.getStyleClass().add("uk-muted");
+        Label note = new MutedLabel(messages.get(key));
         note.setWrapText(true);
         return note;
     }

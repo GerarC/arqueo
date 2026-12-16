@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.planning.model.SaveBudgetCommand;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
@@ -95,9 +96,7 @@ final class BudgetDialog {
         grid.setPadding(new Insets(8, 0, 0, 0));
         grid.addRow(0, new Label(messages.get("planning.budget.field.category")), box);
         grid.addRow(1, new Label(messages.get("planning.budget.field.cap", currency.getCurrencyCode())), amount);
-        Label hint = new Label(messages.get("planning.budget.hint"));
-        hint.setWrapText(true);
-        hint.getStyleClass().add("uk-muted");
+        Label hint = new MutedLabel(messages.get("planning.budget.hint"), true);
         VBox content = new VBox(8, hint, grid, errorSlot);
         content.setPrefWidth(FIELD_WIDTH + 140);
         dialog.getDialogPane().setContent(content);
