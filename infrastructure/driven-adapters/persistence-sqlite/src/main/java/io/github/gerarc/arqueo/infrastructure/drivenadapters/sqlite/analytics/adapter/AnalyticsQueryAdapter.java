@@ -2,21 +2,18 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.analytics.a
 
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.analytics.spi.AnalyticsQueryPort;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.analytics.repository.AnalyticsReader;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.analytics.row.FlowRowRecord;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 
 import java.math.BigDecimal;
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.*;
 
-/** SQLite implementation of {@link AnalyticsQueryPort}. One connection per call. */
+/** SQLite implementation of {@link AnalyticsQueryPort}. One handle per call. */
 public final class AnalyticsQueryAdapter implements AnalyticsQueryPort {
 
     private final SqliteDatabase database;
@@ -27,13 +24,9 @@ public final class AnalyticsQueryAdapter implements AnalyticsQueryPort {
 
     @Override
     public List<FlowRow> findFlowRows(Currency currency, DateRange range) {
-        try (Connection connection = database.connect()) {
-            return new AnalyticsReader(connection)
+        return database.jdbi().withHandle(handle -> new AnalyticsReader(handle)
                     .findFlowRows(currency.getCurrencyCode(), range.from().toString(), range.to().toString())
-                    .stream().map(AnalyticsQueryAdapter::toDomain).toList();
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+                    .stream().map(AnalyticsQueryAdapter::toDomain).toList());
     }
 
     private static FlowRow toDomain(FlowRowRecord row) {

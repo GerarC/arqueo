@@ -11,6 +11,8 @@ import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementParseException;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementReconciliationException;
 import io.github.gerarc.arqueo.domain.statement.model.*;
+import io.github.gerarc.arqueo.domain.statement.model.CardFigure;
+import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.model.*;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.BancolombiaCardRows;

@@ -1,8 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.tax.adapter;
 
 import io.github.gerarc.arqueo.domain.shared.model.Money;
-import io.github.gerarc.arqueo.domain.tax.model.TaxEntry;
-import io.github.gerarc.arqueo.domain.tax.model.TaxEntryBlock;
+import io.github.gerarc.arqueo.domain.taxentry.model.TaxEntry;
+import io.github.gerarc.arqueo.domain.taxentry.model.TaxEntryBlock;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.SyntheticData;
 import org.junit.jupiter.api.AfterEach;

@@ -1,7 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.account.adapter;
 
 import io.github.gerarc.arqueo.domain.account.model.AccountSummary;
-import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.adapter.DocumentCommandAdapter;
@@ -51,7 +50,7 @@ class AccountAdapterTest {
                         TransactionType.PURCHASE, null, 1, 1)))));
         commands = new AccountCommandAdapter(database);
         queries = new AccountQueryAdapter(database);
-        accountId = FactIds.account(account());
+        accountId = account().id();
     }
 
     @AfterEach
@@ -133,7 +132,7 @@ class AccountAdapterTest {
     @Test
     void accountExistsIsTrueForALiveAccountAndFalseForAnUnknownOne() {
         assertThat(commands.accountExists(accountId)).isTrue();
-        assertThat(commands.accountExists(FactIds.account(otherAccount()))).isFalse();
+        assertThat(commands.accountExists(otherAccount().id())).isFalse();
     }
 
     @Test

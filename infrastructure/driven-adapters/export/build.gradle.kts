@@ -3,6 +3,7 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":domain"))
+    implementation(project(":features:export:api"))
+    implementation(project(":features:shared:api"))
     implementation(libs.poi.ooxml)
 }

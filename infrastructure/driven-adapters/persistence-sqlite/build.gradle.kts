@@ -3,8 +3,22 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":domain"))
+    implementation(project(":features:shared:api"))
+    implementation(project(":features:account:api"))
+    implementation(project(":features:analytics:api"))
+    implementation(project(":features:audit:api"))
+    implementation(project(":features:certificate:api"))
+    implementation(project(":features:classification:api"))
+    implementation(project(":features:data:api"))
+    implementation(project(":features:importing:api"))
+    implementation(project(":features:keybinding:api"))
+    implementation(project(":features:movement:api"))
+    implementation(project(":features:planning:api"))
+    implementation(project(":features:statement:api"))
+    implementation(project(":features:taxentry:api"))
+    implementation(project(":features:transfer:api"))
     implementation(libs.sqlite.jdbc)
+    implementation(libs.jdbi.core)
     testImplementation(libs.archunit)
 }
 

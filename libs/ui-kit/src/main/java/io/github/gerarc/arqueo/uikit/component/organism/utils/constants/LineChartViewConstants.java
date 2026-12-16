@@ -14,6 +14,9 @@ public final class LineChartViewConstants {
     public static final int MAX_ROWS_IN_TOOLTIP = 3;
 
     /** With more lines than this the legend moves from above the chart to a scrolling column beside it. */
+    /** Most points one line draws; a longer line keeps evenly spaced ones. */
+    public static final int MAX_POINTS = 600;
+
     public static final int MANY_SERIES = 4;
 
     public static final double LEGEND_SIDE_WIDTH = 240;

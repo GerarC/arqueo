@@ -2,18 +2,15 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.ad
 
 import io.github.gerarc.arqueo.domain.transfer.model.TransferMatch;
 import io.github.gerarc.arqueo.domain.transfer.spi.TransferMatchCommandPort;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.repository.TransferMatchRepository;
 
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-/** SQLite implementation of {@link TransferMatchCommandPort}. One connection per call. */
+/** SQLite implementation of {@link TransferMatchCommandPort}. One handle per call. */
 public final class TransferMatchCommandAdapter implements TransferMatchCommandPort {
 
     private final SqliteDatabase database;
@@ -24,23 +21,17 @@ public final class TransferMatchCommandAdapter implements TransferMatchCommandPo
 
     @Override
     public void saveNew(List<TransferMatch> matches, Instant at) {
-        try (Connection connection = database.connect()) {
-            TransferMatchRepository repository = new TransferMatchRepository(connection);
-            Jdbc.inTransaction(connection, () -> {
+        database.jdbi().useHandle(handle -> {
+            TransferMatchRepository repository = new TransferMatchRepository(handle);
+            handle.inTransaction(inner -> {
                 matches.forEach(match -> repository.insert(match, at));
                 return null;
             });
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        });
     }
 
     @Override
     public void markRemoved(UUID matchId, Instant at) {
-        try (Connection connection = database.connect()) {
-            new TransferMatchRepository(connection).markRemoved(matchId, at);
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        database.jdbi().useHandle(handle -> new TransferMatchRepository(handle).markRemoved(matchId, at));
     }
 }

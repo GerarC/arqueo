@@ -1,0 +1,201 @@
+package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller;
+
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
+import io.github.gerarc.arqueo.domain.planning.model.ComparisonMode;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.mapper.ComparisonMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.model.ComparisonView;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.model.PlanningTab;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.presenter.GetPeriodComparisonPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.viewmodel.CategoryChangeVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.viewmodel.ComparisonVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.viewmodel.FigureChangeVm;
+import io.github.gerarc.arqueo.uikit.component.template.ReportPage;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.MoneyFormat;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.MoneyParts;
+import io.github.gerarc.arqueo.uikit.component.atom.DeltaChip;
+import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
+import io.github.gerarc.arqueo.uikit.component.atom.Figure;
+import io.github.gerarc.arqueo.uikit.component.molecule.Card;
+import io.github.gerarc.arqueo.uikit.component.molecule.ResponsiveGrid;
+import io.github.gerarc.arqueo.uikit.component.molecule.SegmentedToggle;
+import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
+import io.github.gerarc.arqueo.uikit.theme.Tone;
+import javafx.geometry.Insets;
+import javafx.scene.Node;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Currency;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.utils.constants.PlanningControllerConstants.GAP;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.utils.constants.PlanningControllerConstants.TILE_MIN_WIDTH;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.utils.constants.PlanningControllerConstants.TOOLBAR_PADDING;
+
+/**
+ * The comparison tab: income, spending, net and costs of the chosen range against an earlier one, and the spending
+ * per category with its change. Green and red only mark the sign of a change.
+ */
+public final class ComparisonTab implements PlanningTab, ComparisonView {
+
+    private final Messages messages;
+    private final DisplayFormats formats;
+    private final CodeMessages codes;
+    private final MoneyFormat money;
+    private final ComparisonMapper mapper;
+    private final GetPeriodComparisonPresenter presenter;
+    private final ReportPage page = new ReportPage();
+    private final VBox root;
+
+    public ComparisonTab(Messages messages, DisplayFormats formats, ComparisonMapper mapper,
+            GetPeriodComparisonPresenter presenter) {
+        this.messages = messages;
+        this.formats = formats;
+        this.codes = new CodeMessages(messages);
+        this.money = new MoneyFormat(formats);
+        this.mapper = mapper;
+        this.presenter = presenter;
+        SegmentedToggle<ComparisonMode> toggle = new SegmentedToggle<>(List.of(ComparisonMode.values()),
+                mode -> messages.get(mode == ComparisonMode.PREVIOUS_PERIOD ? "planning.mode.previous"
+                        : "planning.mode.lastYear"));
+        toggle.selectedProperty().addListener((observable, previous, mode) -> {
+            if (mode != null) {
+                presenter.changeMode(mode);
+            }
+        });
+        VBox bar = new VBox(toggle);
+        bar.setPadding(new Insets(TOOLBAR_PADDING, TOOLBAR_PADDING, 0, TOOLBAR_PADDING));
+        root = new VBox(bar, page.root());
+        VBox.setVgrow(page.root(), javafx.scene.layout.Priority.ALWAYS);
+        page.showPlaceholder(new EmptyState(messages.get("summary.noCurrency")));
+    }
+
+    @Override
+    public String title() {
+        return messages.get("planning.tab.comparison");
+    }
+
+    @Override
+    public Node root() {
+        return root;
+    }
+
+    @Override
+    public void start() {
+        presenter.attach(this, mapper);
+    }
+
+    @Override
+    public void load(Currency currency, DateRange range, Set<UUID> accounts) {
+        presenter.load(currency, range, accounts);
+    }
+
+    @Override
+    public void showLoading() {
+        page.showLoading(messages.get("app.loading"));
+    }
+
+    @Override
+    public void showNoCurrency() {
+        page.showPlaceholder(new EmptyState(messages.get("summary.noCurrency")));
+    }
+
+    @Override
+    public void showError(ErrorVm error) {
+        page.showError(messages.get("planning.loadError", codes.describe(error.code(), error.params())));
+    }
+
+    @Override
+    public void showComparison(ComparisonVm comparison) {
+        page.ready();
+        if (comparison.empty()) {
+            page.content().getChildren().setAll(new EmptyState(messages.get("planning.comparison.empty")));
+            return;
+        }
+        List<Node> nodes = new ArrayList<>();
+        Label heading = new Label(messages.get("planning.comparison.range", comparison.currentRange(),
+                comparison.previousRange()));
+        heading.getStyleClass().add("uk-muted");
+        nodes.add(heading);
+        nodes.add(figures(comparison));
+        if (!comparison.categories().isEmpty()) {
+            nodes.add(new Card(messages.get("planning.card.categories"), categories(comparison)));
+        }
+        page.content().getChildren().setAll(nodes);
+    }
+
+    private ResponsiveGrid figures(ComparisonVm comparison) {
+        ResponsiveGrid grid = new ResponsiveGrid(TILE_MIN_WIDTH, GAP);
+        Currency currency = comparison.currency();
+        for (FigureChangeVm figure : comparison.figures()) {
+            grid.getChildren().add(tile(figure, currency));
+        }
+        grid.getChildren().add(savingsRateTile(comparison));
+        return grid;
+    }
+
+    private Card tile(FigureChangeVm change, Currency currency) {
+        MoneyParts parts = money.parts(BigDecimal.valueOf(change.current()), currency);
+        Figure figure = new Figure(messages.get(change.labelKey()), parts.whole(), parts.fraction()).compact();
+        figure.setTrailing(chip(change.ratio(), change.difference(), change.upIsGood()));
+        Label previous = new MutedLabel(messages.get("planning.previous", money.format(change.previous(), currency)));
+        return new Card(null, new VBox(4, figure, previous));
+    }
+
+    private Card savingsRateTile(ComparisonVm comparison) {
+        Figure figure = new Figure(messages.get("summary.kpi.savingsRate"), percent(comparison.currentSavingsRate()))
+                .compact();
+        if (comparison.currentSavingsRate() != null && comparison.previousSavingsRate() != null) {
+            double points = (comparison.currentSavingsRate() - comparison.previousSavingsRate()) * 100;
+            figure.setTrailing(new DeltaChip(String.format(formats.formatLocale(), "%+.1f %s", points,
+                    messages.get("planning.points")), tone(points, true)));
+        }
+        Label previous = new MutedLabel(messages.get("planning.previous", percent(comparison.previousSavingsRate())));
+        return new Card(null, new VBox(4, figure, previous));
+    }
+
+    private DataTable<CategoryChangeVm> categories(ComparisonVm comparison) {
+        Currency currency = comparison.currency();
+        DataTable<CategoryChangeVm> table = new DataTable<>();
+        table.column(messages.get("planning.column.category"), CategoryChangeVm::label)
+                .column(messages.get("planning.column.current"), row -> money.format(row.current(), currency),
+                        io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption.RIGHT)
+                .column(messages.get("planning.column.previous"), row -> money.format(row.previous(), currency),
+                        io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption.RIGHT)
+                .nodeColumn(messages.get("planning.column.change"),
+                        row -> chip(row.ratio(), row.difference(), false), null,
+                        io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption.RIGHT);
+        table.setItems(comparison.categories());
+        table.setPrefHeight(Math.min(420, 56 + 36.0 * comparison.categories().size()));
+        return table;
+    }
+
+    /** A change as a percentage chip; without an earlier figure there is no percentage to show. */
+    private DeltaChip chip(Double ratio, double difference, boolean upIsGood) {
+        if (ratio == null) {
+            return new DeltaChip(messages.get("planning.delta.noBase"), Tone.NEUTRAL);
+        }
+        return new DeltaChip(String.format(formats.formatLocale(), "%+.1f %%", ratio * 100),
+                tone(difference, upIsGood));
+    }
+
+    private static Tone tone(double change, boolean upIsGood) {
+        if (change == 0) {
+            return Tone.NEUTRAL;
+        }
+        return (change > 0) == upIsGood ? Tone.SUCCESS : Tone.DANGER;
+    }
+
+    private String percent(Double fraction) {
+        return fraction == null ? "-" : String.format(formats.formatLocale(), "%.1f %%", fraction * 100);
+    }
+}

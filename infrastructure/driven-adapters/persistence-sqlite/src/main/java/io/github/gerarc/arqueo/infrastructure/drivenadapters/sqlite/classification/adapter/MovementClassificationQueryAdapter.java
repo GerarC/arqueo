@@ -5,18 +5,15 @@ import io.github.gerarc.arqueo.domain.classification.model.ClassificationSummary
 import io.github.gerarc.arqueo.domain.classification.model.MovementClassification;
 import io.github.gerarc.arqueo.domain.classification.model.UnclassifiedMovement;
 import io.github.gerarc.arqueo.domain.classification.spi.MovementClassificationQueryPort;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.mapper.ClassificationMapper;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.repository.MovementClassificationRepository;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.util.*;
 
-/** SQLite implementation of {@link MovementClassificationQueryPort}. One connection per call. */
+/** SQLite implementation of {@link MovementClassificationQueryPort}. One handle per call. */
 public final class MovementClassificationQueryAdapter implements MovementClassificationQueryPort {
 
     private final SqliteDatabase database;
@@ -28,69 +25,47 @@ public final class MovementClassificationQueryAdapter implements MovementClassif
 
     @Override
     public List<ClassificationCandidate> findRuleCandidates() {
-        try (Connection connection = database.connect()) {
-            return new MovementClassificationRepository(connection).findRuleCandidates().stream()
-                    .map(mapper::toCandidate).toList();
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        return database.jdbi().withHandle(handle -> new MovementClassificationRepository(handle).findRuleCandidates().stream()
+                    .map(mapper::toCandidate).toList());
     }
 
     @Override
     public Map<UUID, MovementClassification> findRuleClassifications() {
-        try (Connection connection = database.connect()) {
+        return database.jdbi().withHandle(handle -> {
             Map<UUID, MovementClassification> result = new HashMap<>();
-            new MovementClassificationRepository(connection).findRuleClassifications().stream()
+            new MovementClassificationRepository(handle).findRuleClassifications().stream()
                     .map(mapper::toRuleClassification)
                     .forEach(classification -> result.put(classification.movementId(), classification));
             return result;
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        });
     }
 
     @Override
     public java.util.Optional<MovementClassification> findManual(UUID movementId) {
-        try (Connection connection = database.connect()) {
-            return new MovementClassificationRepository(connection).findManual(movementId);
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        return database.jdbi().withHandle(handle -> new MovementClassificationRepository(handle).findManual(movementId));
     }
 
     @Override
     public java.util.Optional<MovementClassification> findPlugin(UUID movementId) {
-        try (Connection connection = database.connect()) {
-            return new MovementClassificationRepository(connection).findPlugin(movementId);
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        return database.jdbi().withHandle(handle -> new MovementClassificationRepository(handle).findPlugin(movementId));
     }
 
     @Override
     public boolean movementExists(UUID movementId) {
-        try (Connection connection = database.connect()) {
-            return new MovementClassificationRepository(connection).movementExists(movementId);
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        return database.jdbi().withHandle(handle -> new MovementClassificationRepository(handle).movementExists(movementId));
     }
 
     @Override
     public List<UnclassifiedMovement> findUnclassified(DateRange range) {
-        try (Connection connection = database.connect()) {
-            return new MovementClassificationRepository(connection)
+        return database.jdbi().withHandle(handle -> new MovementClassificationRepository(handle)
                     .findUnclassified(range.from().toString(), range.to().toString()).stream()
-                    .map(mapper::toUnclassified).toList();
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+                    .map(mapper::toUnclassified).toList());
     }
 
     @Override
     public ClassificationSummary summarise() {
-        try (Connection connection = database.connect()) {
-            MovementClassificationRepository repository = new MovementClassificationRepository(connection);
+        return database.jdbi().withHandle(handle -> {
+            MovementClassificationRepository repository = new MovementClassificationRepository(handle);
             Map<TransactionType, Long> byType = new HashMap<>();
             repository.countByType().forEach((type, count) -> byType.put(TransactionType.valueOf(type), count));
             Map<UUID, Long> byCategory = new HashMap<>();
@@ -103,8 +78,6 @@ public final class MovementClassificationQueryAdapter implements MovementClassif
                 }
             }
             return new ClassificationSummary(byType, byCategory, uncategorised);
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        });
     }
 }

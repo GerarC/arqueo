@@ -2,6 +2,11 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.pdfbox.extraction.
 
 import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionException;
 import io.github.gerarc.arqueo.domain.extraction.model.*;
+import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
+import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
+import io.github.gerarc.arqueo.domain.extraction.model.Reason;
+import io.github.gerarc.arqueo.domain.extraction.model.TextLine;
+import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
 import io.github.gerarc.arqueo.domain.extraction.utils.LineGrouper;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;

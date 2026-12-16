@@ -1,10 +1,9 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.repository;
 
+import org.jdbi.v3.core.Handle;
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationRule;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.model.RuleRow;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 
-import java.sql.Connection;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -14,51 +13,37 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.class
 /** SQL of the {@code classification_rule} table. */
 public final class ClassificationRuleRepository {
 
-    private final Connection connection;
+    private final Handle handle;
 
-    public ClassificationRuleRepository(Connection connection) {
-        this.connection = connection;
+    public ClassificationRuleRepository(Handle handle) {
+        this.handle = handle;
     }
 
     /** Inserts a rule (version 1) with its priority. */
     public void insert(ClassificationRule rule, Instant at) {
         String now = at.toString();
-        Jdbc.execute(connection,
-                "INSERT INTO classification_rule (id, priority, enabled, builtin, match_mode, pattern, account_kind,"
+        handle.execute("INSERT INTO classification_rule (id, priority, enabled, builtin, match_mode, pattern, account_kind,"
                         + " institution, sign, transaction_type, category_id, min_amount, max_amount, day_of_month,"
-                        + " created_at, updated_at, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)",
-                rule.id(), rule.priority(), rule.enabled() ? 1 : 0, rule.builtin() ? 1 : 0, rule.matchMode(),
-                rule.pattern(), rule.accountKind().orElse(null), rule.institution().orElse(null), rule.sign(),
-                rule.type().orElse(null), rule.categoryId().orElse(null), rule.minAmount().orElse(null),
-                rule.maxAmount().orElse(null), rule.dayOfMonth().orElse(null), now, now);
+                        + " created_at, updated_at, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)", rule.id(), rule.priority(), rule.enabled() ? 1 : 0, rule.builtin() ? 1 : 0, rule.matchMode(), rule.pattern(), rule.accountKind().orElse(null), rule.institution().orElse(null), rule.sign(), rule.type().orElse(null), rule.categoryId().orElse(null), rule.minAmount().orElse(null), rule.maxAmount().orElse(null), rule.dayOfMonth().orElse(null), now, now);
     }
 
     /** Replaces the editable fields, version + 1. */
     public void update(ClassificationRule rule, Instant at) {
-        Jdbc.execute(connection,
-                "UPDATE classification_rule SET enabled = ?, match_mode = ?, pattern = ?, account_kind = ?,"
+        handle.execute("UPDATE classification_rule SET enabled = ?, match_mode = ?, pattern = ?, account_kind = ?,"
                         + " institution = ?, sign = ?, transaction_type = ?, category_id = ?, min_amount = ?, max_amount = ?,"
-                        + " day_of_month = ?, updated_at = ?, version = version + 1 WHERE id = ? AND deleted_at IS NULL",
-                rule.enabled() ? 1 : 0, rule.matchMode(), rule.pattern(), rule.accountKind().orElse(null),
-                rule.institution().orElse(null), rule.sign(), rule.type().orElse(null),
-                rule.categoryId().orElse(null), rule.minAmount().orElse(null), rule.maxAmount().orElse(null),
-                rule.dayOfMonth().orElse(null), at.toString(), rule.id());
+                        + " day_of_month = ?, updated_at = ?, version = version + 1 WHERE id = ? AND deleted_at IS NULL", rule.enabled() ? 1 : 0, rule.matchMode(), rule.pattern(), rule.accountKind().orElse(null), rule.institution().orElse(null), rule.sign(), rule.type().orElse(null), rule.categoryId().orElse(null), rule.minAmount().orElse(null), rule.maxAmount().orElse(null), rule.dayOfMonth().orElse(null), at.toString(), rule.id());
     }
 
     /** Soft-deletes the rule, version + 1. */
     public void delete(UUID ruleId, Instant at) {
         String now = at.toString();
-        Jdbc.execute(connection,
-                "UPDATE classification_rule SET deleted_at = ?, updated_at = ?, version = version + 1"
-                        + " WHERE id = ? AND deleted_at IS NULL",
-                now, now, ruleId);
+        handle.execute("UPDATE classification_rule SET deleted_at = ?, updated_at = ?, version = version + 1"
+                        + " WHERE id = ? AND deleted_at IS NULL", now, now, ruleId);
     }
 
     public void setPriority(UUID ruleId, int priority, Instant at) {
-        Jdbc.execute(connection,
-                "UPDATE classification_rule SET priority = ?, updated_at = ?, version = version + 1"
-                        + " WHERE id = ? AND deleted_at IS NULL AND priority <> ?",
-                priority, at.toString(), ruleId, priority);
+        handle.execute("UPDATE classification_rule SET priority = ?, updated_at = ?, version = version + 1"
+                        + " WHERE id = ? AND deleted_at IS NULL AND priority <> ?", priority, at.toString(), ruleId, priority);
     }
 
     /**
@@ -67,11 +52,11 @@ public final class ClassificationRuleRepository {
      * wins over a predefined one that matches the same movement.
      */
     public List<RuleRow> findAll() {
-        return Jdbc.query(connection, COLUMNS + " ORDER BY builtin, priority, created_at, id", ClassificationRuleRepository::row);
+        return handle.select(COLUMNS + " ORDER BY builtin, priority, created_at, id").map((rs, ctx) -> row(rs)).list();
     }
 
     public List<RuleRow> find(String id) {
-        return Jdbc.query(connection, COLUMNS + " AND id = ?", ClassificationRuleRepository::row, id);
+        return handle.select(COLUMNS + " AND id = ?", id).map((rs, ctx) -> row(rs)).list();
     }
 
     private static RuleRow row(java.sql.ResultSet rs) throws java.sql.SQLException {

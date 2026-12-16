@@ -1,0 +1,140 @@
+package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.controller;
+
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
+import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+import io.github.gerarc.arqueo.uikit.component.template.ReportPage;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.MoneyFormat;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.controller.component.FlowCharts;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.controller.component.KpiRow;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.controller.component.RankingTables;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.mapper.SummaryMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.RankedVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.View;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.presenter.GetSummaryReportPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmodel.SummaryVm;
+import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
+import io.github.gerarc.arqueo.uikit.component.molecule.Card;
+import io.github.gerarc.arqueo.uikit.component.molecule.ResponsiveGrid;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+
+import java.time.YearMonth;
+import java.util.Currency;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.utils.constants.SummaryControllerConstants.CARD_COLUMNS;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.utils.constants.SummaryControllerConstants.CARD_MIN_WIDTH;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.utils.constants.SummaryControllerConstants.GAP;
+
+/**
+ * The summary view of one currency and range: key figures, charts and ranking tables. It only connects the
+ * {@link GetSummaryReportPresenter} to the pieces that draw each part (see the {@code component} package); the
+ * clicks on charts and tables are passed on to the window through the handlers.
+ */
+public final class SummaryController implements View {
+
+    private final Messages messages;
+    private final CodeMessages codes;
+    private final SummaryMapper mapper;
+    private final GetSummaryReportPresenter presenter;
+    private final ReportPage page = new ReportPage();
+    private final KpiRow kpis;
+    private final FlowCharts charts;
+    private final RankingTables tables;
+    private Consumer<RankedVm> onMovementChosen = ignored -> { };
+    private BiConsumer<YearMonth, FlowKind> onMonthChosen = (month, kind) -> { };
+    private Consumer<FlowKind> onKindChosen = ignored -> { };
+
+    public SummaryController(Messages messages, DisplayFormats formats, SummaryMapper mapper,
+            GetSummaryReportPresenter presenter) {
+        this.messages = messages;
+        this.codes = new CodeMessages(messages);
+        this.mapper = mapper;
+        this.presenter = presenter;
+        MoneyFormat money = new MoneyFormat(formats);
+        // The handlers can be set after construction, so the pieces call through to the current one.
+        this.kpis = new KpiRow(messages, formats, money);
+        this.charts = new FlowCharts(messages, formats, money, (month, kind) -> onMonthChosen.accept(month, kind));
+        this.tables = new RankingTables(messages, money, row -> onMovementChosen.accept(row),
+                kind -> onKindChosen.accept(kind));
+        page.showPlaceholder(new EmptyState(messages.get("summary.noCurrency")));
+    }
+
+    public ScrollPane root() {
+        return page.root();
+    }
+
+    /** What happens when the user chooses a movement of a top list (the window opens the inspector). */
+    public void setOnMovementChosen(Consumer<RankedVm> handler) {
+        this.onMovementChosen = handler;
+    }
+
+    /**
+     * What happens when the user clicks a bar of the monthly chart: the month and the kind of bar (income, expense
+     * or net; null for net).
+     */
+    public void setOnMonthChosen(BiConsumer<YearMonth, FlowKind> handler) {
+        this.onMonthChosen = handler;
+    }
+
+    /** What happens when the user chooses a row of the volume by kind table. */
+    public void setOnKindChosen(Consumer<FlowKind> handler) {
+        this.onKindChosen = handler;
+    }
+
+    /** Connects to the presenter and shows its last answer again. */
+    public void start() {
+        presenter.attach(this, mapper);
+    }
+
+    /** Loads the summary of the currency (null: none chosen) and range. */
+    public void load(Currency currency, DateRange range, Set<UUID> accounts) {
+        presenter.load(currency, range, accounts);
+    }
+
+    @Override
+    public void showLoading() {
+        page.showLoading(messages.get("app.loading"));
+    }
+
+    @Override
+    public void showNoCurrency() {
+        page.showPlaceholder(new EmptyState(messages.get("summary.noCurrency")));
+    }
+
+    @Override
+    public void showError(ErrorVm error) {
+        String text = codes.describe(error.code(), error.params());
+        page.showError(messages.get("summary.loadError", text));
+    }
+
+    @Override
+    public void showSummary(SummaryVm summary) {
+        page.ready();
+        if (summary.empty()) {
+            page.content().getChildren().setAll(new EmptyState(messages.get("summary.empty")));
+            return;
+        }
+        Currency currency = summary.currency();
+        ResponsiveGrid panels = new ResponsiveGrid(CARD_MIN_WIDTH, GAP);
+        panels.maxColumnsProperty().set(CARD_COLUMNS);
+        panels.getChildren().addAll(
+                new Card(messages.get("summary.card.monthly"), charts.monthly(summary, currency)),
+                new Card(messages.get("summary.card.daily"), charts.daily(summary, currency)),
+                new Card(messages.get("summary.card.positions"), charts.positions(summary, currency)),
+                new Card(messages.get("summary.card.kinds"), tables.kinds(summary, currency)),
+                new Card(messages.get("summary.card.outflows"), tables.ranked(summary.outflows(), currency)),
+                new Card(messages.get("summary.card.inflows"), tables.ranked(summary.inflows(), currency)));
+        Label note = new MutedLabel(messages.get("summary.note"));
+        note.setWrapText(true);
+        page.content().getChildren().setAll(kpis.build(summary), panels, note);
+    }
+}

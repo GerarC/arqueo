@@ -5,11 +5,26 @@ plugins {
 // Development tools, not part of the application: each diagnostic is its own small composition root that wires the
 // adapters it needs (through the desktop composition where it imports), so it never ships with the app.
 dependencies {
-    implementation(project(":domain"))
-    implementation(project(":application"))
+    implementation(project(":features:account:api"))
+    implementation(project(":features:analytics:api"))
+    implementation(project(":features:classification:api"))
+    implementation(project(":features:coverage:api"))
+    implementation(project(":features:extraction:api"))
+    implementation(project(":features:importing:api"))
+    implementation(project(":features:statement:api"))
+    implementation(project(":features:transfer:api"))
+    implementation(project(":features:shared:api"))
+    implementation(project(":features:importing:plugin"))
     implementation(project(":infrastructure:driven-adapters:pdf-pdfbox"))
     implementation(project(":infrastructure:driven-adapters:secrets"))
-    implementation(project(":infrastructure:entry-points:javafx"))
+    implementation(project(":infrastructure:entry-points:javafx:app"))
+    implementation(project(":infrastructure:entry-points:javafx:ui-shell"))
+    implementation(project(":infrastructure:entry-points:javafx:ui-core"))
+    implementation(project(":infrastructure:entry-points:javafx:ui-workbench"))
+    implementation(project(":infrastructure:entry-points:javafx:ui-importing"))
+    implementation(project(":infrastructure:entry-points:javafx:ui-keybinding"))
+    implementation(project(":infrastructure:entry-points:javafx:ui-plugins"))
+    implementation(project(":infrastructure:entry-points:javafx:ui-settings"))
 }
 
 // Phase 1 diagnostic: prints the lines of a PDF with word coordinates.

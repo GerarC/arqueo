@@ -1,6 +1,5 @@
 package io.github.gerarc.arqueo.pluginapi.domain.parser.model;
 
-import io.github.gerarc.arqueo.pluginapi.domain.parser.model.LineText;
 
 /**
  * Where a figure was read, so the user can trace it back to the document.

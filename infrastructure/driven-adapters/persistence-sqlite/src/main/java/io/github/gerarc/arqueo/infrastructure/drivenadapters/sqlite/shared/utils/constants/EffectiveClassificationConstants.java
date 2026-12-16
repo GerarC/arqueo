@@ -12,10 +12,12 @@ public final class EffectiveClassificationConstants {
     public static final String JOIN =
             " LEFT JOIN movement_classification mc ON mc.movement_id = m.id AND mc.deleted_at IS NULL";
 
-    /** Whether the movement is one side of an active internal transfer (a boolean expression). */
+    /**
+     * Whether the movement is one side of an active internal transfer (a boolean expression). One lookup per side,
+     * so each uses its own index; a single OR over both columns made SQLite scan the whole table for every movement.
+     */
     public static final String IN_TRANSFER =
-            "EXISTS (SELECT 1 FROM transfer_match t WHERE t.status = 'ACTIVE' AND t.deleted_at IS NULL"
-                    + " AND (t.outflow_movement_id = m.id OR t.inflow_movement_id = m.id))";
+            "(" + matchOn("outflow_movement_id") + " OR " + matchOn("inflow_movement_id") + ")";
 
     /** The effective type (a text expression). */
     public static final String TYPE =
@@ -30,4 +32,9 @@ public final class EffectiveClassificationConstants {
                     + " WHEN " + IN_TRANSFER + " THEN NULL"
                     + " WHEN mc.origin IN ('RULE', 'PLUGIN') THEN mc.category_id"
                     + " ELSE NULL END)";
+
+    private static String matchOn(String column) {
+        return "EXISTS (SELECT 1 FROM transfer_match t WHERE t.status = 'ACTIVE' AND t.deleted_at IS NULL"
+                + " AND t." + column + " = m.id)";
+    }
 }

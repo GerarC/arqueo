@@ -12,6 +12,23 @@ import io.github.gerarc.arqueo.domain.shared.model.SourcedDecimal;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.*;
+import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
+import io.github.gerarc.arqueo.domain.statement.model.AccountStatementSummary;
+import io.github.gerarc.arqueo.domain.statement.model.CardFigure;
+import io.github.gerarc.arqueo.domain.statement.model.CardStatement;
+import io.github.gerarc.arqueo.domain.statement.model.FundFigure;
+import io.github.gerarc.arqueo.domain.statement.model.FundStatement;
+import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
+import io.github.gerarc.arqueo.domain.statement.model.PortfolioFigure;
+import io.github.gerarc.arqueo.domain.statement.model.PortfolioPosition;
+import io.github.gerarc.arqueo.domain.statement.model.PortfolioSnapshot;
+import io.github.gerarc.arqueo.domain.statement.model.PositionKind;
+import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
+import io.github.gerarc.arqueo.domain.statement.model.Statement;
+import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
+import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
+import io.github.gerarc.arqueo.domain.statement.model.Transaction;
+import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.*;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.utils.constants.FigureNames;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.utils.constants.StatementKinds;
@@ -139,7 +156,7 @@ public final class StatementMapper {
     private StatementRows rows(
             DocumentImport imported, ImportedStatement entry, String kind, List<FigureRow> figures) {
         Statement statement = entry.statement();
-        UUID accountId = FactIds.account(statement.account());
+        UUID accountId = statement.account().id();
         UUID statementId = statementId(imported, entry);
         Account account = statement.account();
         AccountRow accountRow = new AccountRow(

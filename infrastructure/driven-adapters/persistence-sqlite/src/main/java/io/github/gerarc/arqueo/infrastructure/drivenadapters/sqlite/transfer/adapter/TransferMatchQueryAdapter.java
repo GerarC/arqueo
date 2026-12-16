@@ -5,18 +5,15 @@ import io.github.gerarc.arqueo.domain.transfer.model.InternalTransferView;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferCandidate;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferPair;
 import io.github.gerarc.arqueo.domain.transfer.spi.TransferMatchQueryPort;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.mapper.TransferMapper;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.repository.TransferMatchRepository;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.transfer.row.ActiveMatchRow;
 
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.*;
 
-/** SQLite implementation of {@link TransferMatchQueryPort}. One connection per call. */
+/** SQLite implementation of {@link TransferMatchQueryPort}. One handle per call. */
 public final class TransferMatchQueryAdapter implements TransferMatchQueryPort {
 
     private final SqliteDatabase database;
@@ -28,30 +25,24 @@ public final class TransferMatchQueryAdapter implements TransferMatchQueryPort {
 
     @Override
     public List<TransferCandidate> findUnmatchedCandidates() {
-        try (Connection connection = database.connect()) {
-            return new TransferMatchRepository(connection).findUnmatchedCandidates().stream()
-                    .map(mapper::toCandidate).toList();
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        return database.jdbi().withHandle(handle -> new TransferMatchRepository(handle).findUnmatchedCandidates().stream()
+                    .map(mapper::toCandidate).toList());
     }
 
     @Override
     public Set<TransferPair> findExistingPairs() {
-        try (Connection connection = database.connect()) {
+        return database.jdbi().withHandle(handle -> {
             Set<TransferPair> pairs = new HashSet<>();
-            new TransferMatchRepository(connection).findAllPairs()
+            new TransferMatchRepository(handle).findAllPairs()
                     .forEach(ids -> pairs.add(mapper.toPair(ids[0], ids[1])));
             return pairs;
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        });
     }
 
     @Override
     public List<InternalTransferView> findActive(OptionalInt year) {
-        try (Connection connection = database.connect()) {
-            TransferMatchRepository repository = new TransferMatchRepository(connection);
+        return database.jdbi().withHandle(handle -> {
+            TransferMatchRepository repository = new TransferMatchRepository(handle);
             List<ActiveMatchRow> rows = year.isPresent()
                     ? repository.findActive(LocalDate.of(year.getAsInt(), 1, 1).toString(),
                             LocalDate.of(year.getAsInt(), 12, 31).toString())
@@ -66,17 +57,11 @@ public final class TransferMatchQueryAdapter implements TransferMatchQueryPort {
                 }
             }
             return views;
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        });
     }
 
     @Override
     public boolean exists(UUID matchId) {
-        try (Connection connection = database.connect()) {
-            return new TransferMatchRepository(connection).activeExists(matchId);
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        return database.jdbi().withHandle(handle -> new TransferMatchRepository(handle).activeExists(matchId));
     }
 }

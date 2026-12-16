@@ -4,14 +4,11 @@ import io.github.gerarc.arqueo.domain.account.model.AccountSummary;
 import io.github.gerarc.arqueo.domain.account.spi.AccountQueryPort;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.account.mapper.AccountMapper;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.account.repository.AccountRepository;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.util.*;
 
-/** SQLite implementation of {@link AccountQueryPort}. One connection per call. */
+/** SQLite implementation of {@link AccountQueryPort}. One handle per call. */
 public final class AccountQueryAdapter implements AccountQueryPort {
 
     private final SqliteDatabase database;
@@ -23,36 +20,30 @@ public final class AccountQueryAdapter implements AccountQueryPort {
 
     @Override
     public Map<UUID, String> findAliases() {
-        try (Connection connection = database.connect()) {
+        return database.jdbi().withHandle(handle -> {
             Map<UUID, String> aliases = new LinkedHashMap<>();
-            new AccountRepository(connection).findAliases()
+            new AccountRepository(handle).findAliases()
                     .forEach((id, alias) -> aliases.put(UUID.fromString(id), alias));
             return aliases;
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        });
     }
 
     @Override
     public Map<UUID, UUID> findLinks() {
-        try (Connection connection = database.connect()) {
+        return database.jdbi().withHandle(handle -> {
             Map<UUID, UUID> links = new LinkedHashMap<>();
-            new AccountRepository(connection).findLinks()
+            new AccountRepository(handle).findLinks()
                     .forEach((id, previous) -> links.put(UUID.fromString(id), UUID.fromString(previous)));
             return links;
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        });
     }
 
     @Override
     public Optional<AccountSummary> findAccount(UUID accountId) {
-        try (Connection connection = database.connect()) {
-            AccountRepository repository = new AccountRepository(connection);
+        return database.jdbi().withHandle(handle -> {
+            AccountRepository repository = new AccountRepository(handle);
             return repository.findAccount(accountId)
                     .map(row -> mapper.toSummary(row, repository.findAlias(accountId), repository.findLink(accountId)));
-        } catch (SQLException e) {
-            throw Jdbc.failure(e);
-        }
+        });
     }
 }

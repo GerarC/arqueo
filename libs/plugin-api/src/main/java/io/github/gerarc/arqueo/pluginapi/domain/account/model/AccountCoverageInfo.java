@@ -1,6 +1,5 @@
 package io.github.gerarc.arqueo.pluginapi.domain.account.model;
 
-import io.github.gerarc.arqueo.pluginapi.domain.account.model.PeriodInfo;
 import java.util.List;
 
 /**

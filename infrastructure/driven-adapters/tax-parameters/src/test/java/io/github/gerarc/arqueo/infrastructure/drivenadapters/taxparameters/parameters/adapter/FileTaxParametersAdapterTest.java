@@ -1,6 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.taxparameters.parameters.adapter;
 
 import io.github.gerarc.arqueo.domain.tax.model.*;
+import io.github.gerarc.arqueo.domain.tax.model.ParameterStatus;
+import io.github.gerarc.arqueo.domain.tax.model.TaxBracket;
+import io.github.gerarc.arqueo.domain.tax.model.TaxParameter;
+import io.github.gerarc.arqueo.domain.tax.model.TaxParameterKey;
+import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
