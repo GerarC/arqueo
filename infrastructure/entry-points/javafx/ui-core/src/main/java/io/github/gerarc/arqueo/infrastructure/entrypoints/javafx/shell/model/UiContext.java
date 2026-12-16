@@ -21,10 +21,12 @@ import java.util.function.Function;
  * @param labels       labels of the domain enumerations
  * @param accountLabel the name to show for an account, if it is known
  * @param categoryNames the categories the window knows and their display names (the classification keeps them current)
- * @param background   where blocking calls run
+ * @param background   where blocking reads run (several at once)
+ * @param writer       where the calls that write run, one at a time
  * @param ui           the UI thread
  * @param host         what the plugin can ask of the window
  */
 public record UiContext(Messages messages, DisplayFormats formats, EnumLabels labels,
-        Function<UUID, Optional<String>> accountLabel, CategoryNames categoryNames, Executor background, Executor ui, UiHost host) {
+        Function<UUID, Optional<String>> accountLabel, CategoryNames categoryNames, Executor background, Executor writer, Executor ui,
+        UiHost host) {
 }

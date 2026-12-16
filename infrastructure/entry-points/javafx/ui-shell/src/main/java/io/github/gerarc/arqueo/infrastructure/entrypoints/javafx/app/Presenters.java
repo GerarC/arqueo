@@ -17,9 +17,10 @@ record Presenters(
         List<UiModuleFactory> uiModules,
         ViewActionRegistrar registerViewAction,
         Executor background,
+        Executor writer,
         Executor ui) {
 
-    static Presenters create(ShellServices composition, Executor background, Executor ui) {
-        return new Presenters(composition, composition.uiModules(), composition::registerViewAction, background, ui);
+    static Presenters create(ShellServices composition, Executor background, Executor writer, Executor ui) {
+        return new Presenters(composition, composition.uiModules(), composition::registerViewAction, background, writer, ui);
     }
 }

@@ -31,7 +31,8 @@ public record WorkbenchPresenters(
         GetMovementDetailPresenter movementDetail,
         ExportMovementsPresenter exportMovements) {
 
-    public static WorkbenchPresenters create(WorkbenchServices composition, Executor background, Executor ui) {
+    public static WorkbenchPresenters create(WorkbenchServices composition, Executor background, Executor writer,
+            Executor ui) {
         return new WorkbenchPresenters(
                 new ListYearsPresenter(composition.listYears(), background, ui),
                 new GetYearOverviewPresenter(composition.yearOverview(), background, ui),
@@ -39,8 +40,8 @@ public record WorkbenchPresenters(
                 new QueryMovementsPresenter(composition.queryMovements(), background, ui),
                 new GetBalanceHistoryPresenter(composition.balanceHistory(), background, ui),
                 new GetAccountDocumentsPresenter(composition.yearOverview(), background, ui),
-                new UpdateAccountAliasPresenter(composition.updateAccountAlias(), background, ui),
-                new LinkPreviousAccountPresenter(composition.linkPreviousAccount(), background, ui),
+                new UpdateAccountAliasPresenter(composition.updateAccountAlias(), writer, ui),
+                new LinkPreviousAccountPresenter(composition.linkPreviousAccount(), writer, ui),
                 new ListAvailableCurrenciesPresenter(composition.listYears(), composition.yearOverview(), background, ui),
                 new GetMovementDetailPresenter(composition.movementDetail(), background, ui),
                 new ExportMovementsPresenter(composition.listAllMovements(), composition.exportTable(), background,

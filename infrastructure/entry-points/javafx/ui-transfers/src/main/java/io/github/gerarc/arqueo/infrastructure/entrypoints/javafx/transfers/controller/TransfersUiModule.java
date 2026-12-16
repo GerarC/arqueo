@@ -29,7 +29,7 @@ public final class TransfersUiModule implements UiModule {
         this.window = new InternalTransfersController(ui.messages(),
                 new ListInternalTransfersPresenter(list, ui.background(), ui.ui()),
                 new DetectInternalTransfersPresenter(detect, ui.background(), ui.ui()),
-                new RemoveInternalTransferPresenter(remove, ui.background(), ui.ui()),
+                new RemoveInternalTransferPresenter(remove, ui.writer(), ui.ui()),
                 new InternalTransferMapper(ui.messages(), ui.formats(), ui.accountLabel()), ui.host()::owner);
         window.onMatchesChanged(ui.host()::dataChanged);
     }

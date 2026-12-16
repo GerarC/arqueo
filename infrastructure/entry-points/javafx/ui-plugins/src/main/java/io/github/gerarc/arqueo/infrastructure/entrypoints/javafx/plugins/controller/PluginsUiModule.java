@@ -56,7 +56,7 @@ public final class PluginsUiModule implements UiModule {
 
     public PluginsUiModule(UiContext ui) {
         this.ui = ui;
-        this.plugins = PluginPresenters.create(ui.host().service(UserPluginServices.class), ui.background(), ui.ui());
+        this.plugins = PluginPresenters.create(ui.host().service(UserPluginServices.class), ui.background(), ui.writer(), ui.ui());
         this.manager = new PluginsController(ui.messages(), plugins, ui.host()::owner);
         this.panelView = new PanelController(ui.messages(), plugins.panel(), panelPreference, ui.host()::owner);
         this.panelContribution = new ViewContribution(PanelConstants.VIEW_ID, ui.messages().get("panel.title"),

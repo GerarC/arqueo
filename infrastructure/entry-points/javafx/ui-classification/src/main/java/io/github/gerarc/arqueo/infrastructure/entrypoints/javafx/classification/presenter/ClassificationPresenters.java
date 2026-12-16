@@ -37,17 +37,17 @@ public record ClassificationPresenters(
             CreateCategoryServicePort createCategoryPort,
             ClassifyMovementServicePort classifyMovementPort,
             ListUnclassifiedMovementsServicePort listUnclassifiedPort,
-            Executor background, Executor ui) {
+            Executor background, Executor writer, Executor ui) {
         return new ClassificationPresenters(
                 new ListClassificationRulesPresenter(listRulesPort, background, ui),
-                new CreateClassificationRulePresenter(createRulePort, background, ui),
-                new UpdateClassificationRulePresenter(updateRulePort, background, ui),
-                new DeleteClassificationRulePresenter(deleteRulePort, background, ui),
-                new ReorderClassificationRulesPresenter(reorderRulesPort, background, ui),
-                new ApplyClassificationRulesPresenter(applyRulesPort, background, ui),
+                new CreateClassificationRulePresenter(createRulePort, writer, ui),
+                new UpdateClassificationRulePresenter(updateRulePort, writer, ui),
+                new DeleteClassificationRulePresenter(deleteRulePort, writer, ui),
+                new ReorderClassificationRulesPresenter(reorderRulesPort, writer, ui),
+                new ApplyClassificationRulesPresenter(applyRulesPort, writer, ui),
                 new ListCategoriesPresenter(listCategoriesPort, background, ui),
-                new CreateCategoryPresenter(createCategoryPort, background, ui),
-                new ClassifyMovementPresenter(classifyMovementPort, background, ui),
+                new CreateCategoryPresenter(createCategoryPort, writer, ui),
+                new ClassifyMovementPresenter(classifyMovementPort, writer, ui),
                 new ListUnclassifiedMovementsPresenter(listUnclassifiedPort, background, ui));
     }
 }

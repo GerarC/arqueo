@@ -32,7 +32,7 @@ public final class KeybindingUiModule implements UiModule {
         UserPluginServices services = ui.host().service(UserPluginServices.class);
         this.presenters = new KeybindingPresenters(
                 new ListKeybindingsPresenter(services.listKeybindings(), ui.background(), ui.ui()),
-                new ChangeKeybindingsPresenter(services.setKeybinding(), services.resetKeybindings(), ui.background(),
+                new ChangeKeybindingsPresenter(services.setKeybinding(), services.resetKeybindings(), ui.writer(),
                         ui.ui()),
                 services.pluginActionHandlers());
         this.shortcuts = new ShortcutBinder(this::handlers, presenters.list());

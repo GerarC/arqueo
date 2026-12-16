@@ -42,8 +42,8 @@ public final class PlanningUiModule implements UiModule {
                 new BudgetsTab(ui.messages(), ui.formats(),
                         new BudgetsMapper(ui.messages(), ui.formats().formatLocale()),
                         new ListBudgetProgressPresenter(progress, categories, ui.background(), ui.ui()),
-                        new SaveBudgetPresenter(save, ui.background(), ui.ui()),
-                        new DeleteBudgetPresenter(delete, ui.background(), ui.ui()), ui.host()::owner),
+                        new SaveBudgetPresenter(save, ui.writer(), ui.ui()),
+                        new DeleteBudgetPresenter(delete, ui.writer(), ui.ui()), ui.host()::owner),
                 new FlowTab(ui.messages(), money, new FlowMapper(ui.messages(), money),
                         new GetFlowDiagramPresenter(flow, categories, ui.background(), ui.ui()))));
     }

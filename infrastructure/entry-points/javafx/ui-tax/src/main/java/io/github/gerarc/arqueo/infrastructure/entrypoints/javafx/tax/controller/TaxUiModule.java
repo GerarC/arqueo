@@ -33,7 +33,7 @@ public final class TaxUiModule implements UiModule {
     public TaxUiModule(GetTaxReportServicePort report, SetTaxParameterServicePort setParameter, SetTaxBracketsServicePort setBrackets, LoadSuggestedTaxBracketsServicePort suggestedBrackets, SetTrmServicePort setTrm, ImportIncomeCertificateServicePort importCertificate, AddTaxEntryServicePort addEntry, UpdateTaxEntryServicePort updateEntry, RemoveTaxEntryServicePort removeEntry, ExportTableServicePort exporter, Path folder, UiContext ui) {
         this.ui = ui;
         TaxPresenter presenter = new TaxPresenter(report, setParameter, setBrackets, suggestedBrackets, setTrm,
-                importCertificate, addEntry, updateEntry, removeEntry, exporter, folder, ui.background(), ui.ui());
+                importCertificate, addEntry, updateEntry, removeEntry, exporter, folder, ui.writer(), ui.ui());
         this.window = new TaxController(ui.messages(), new TaxMapper(ui.messages(), ui.formats(), ui.accountLabel()),
                 presenter, ui.host()::owner);
     }

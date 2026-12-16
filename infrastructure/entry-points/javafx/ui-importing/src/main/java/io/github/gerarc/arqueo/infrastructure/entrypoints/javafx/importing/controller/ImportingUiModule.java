@@ -30,7 +30,7 @@ public final class ImportingUiModule implements UiModule {
     public ImportingUiModule(ImportStatementsServicePort service, UiContext ui) {
         this.ui = ui;
         this.bar = new ImportBarController(ui.messages(),
-                new ImportStatementsPresenter(service, ui.background(), ui.ui()), ui.host()::owner);
+                new ImportStatementsPresenter(service, ui.writer(), ui.ui()), ui.host()::owner);
     }
 
     /** The import area, for the developer tools that import through the window. */

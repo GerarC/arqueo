@@ -39,7 +39,7 @@ public final class ClassificationUiModule implements UiModule {
     public ClassificationUiModule(ListClassificationRulesServicePort listRules, CreateClassificationRuleServicePort createRule, UpdateClassificationRuleServicePort updateRule, DeleteClassificationRuleServicePort deleteRule, ReorderClassificationRulesServicePort reorderRules, ApplyClassificationRulesServicePort applyRules, ListCategoriesServicePort listCategories, CreateCategoryServicePort createCategory, ClassifyMovementServicePort classifyMovement, ListUnclassifiedMovementsServicePort listUnclassified, UiContext ui) {
         this.ui = ui;
         ClassificationPresenters presenters = ClassificationPresenters.create(listRules, createRule, updateRule, deleteRule, reorderRules, applyRules, listCategories, createCategory, classifyMovement, listUnclassified,
-                ui.background(), ui.ui());
+                ui.background(), ui.writer(), ui.ui());
         this.window = new ClassificationController(ui.messages(), ui.labels(), presenters,
                 new ClassificationMapper(ui.messages(), ui.formats(), ui.labels(), ui.categoryNames(), ui.accountLabel()),
                 new ClassificationErrors(ui.messages()), ui.categoryNames(), ui.host()::owner);

@@ -47,19 +47,20 @@ public record PluginPresenters(ListPluginsPresenter list, SetPluginApprovalPrese
         Supplier<List<io.github.gerarc.arqueo.pluginapi.domain.status.model.BoundStatusItem>> statusItems,
         io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.presenter.PanelPresenter panel) {
 
-    public static PluginPresenters create(UserPluginServices composition, Executor background, Executor ui) {
+    public static PluginPresenters create(UserPluginServices composition, Executor background, Executor writer,
+            Executor ui) {
         return new PluginPresenters(
                 new ListPluginsPresenter(composition.listPlugins(), background, ui),
-                new SetPluginApprovalPresenter(composition.setPluginApproval(), background, ui),
-                new RescanPluginsPresenter(composition.rescanPlugins(), background, ui),
-                new UndoPluginChangesPresenter(composition.undoActorChanges(), background, ui),
-                new ImportPluginFilePresenter(composition.importFile(), background, ui),
+                new SetPluginApprovalPresenter(composition.setPluginApproval(), writer, ui),
+                new RescanPluginsPresenter(composition.rescanPlugins(), writer, ui),
+                new UndoPluginChangesPresenter(composition.undoActorChanges(), writer, ui),
+                new ImportPluginFilePresenter(composition.importFile(), writer, ui),
                 composition::pluginImporters, composition::pluginExporters,
                 composition::onPluginNotice, composition.pluginDirectory(), composition::pluginViews, composition::addPluginListener,
                 composition.notifyViewOpened()::notifyViewOpened,
                 new ListPluginChangesPresenter(composition.listChanges(), background, ui),
                 new PendingPluginWritesPresenter(composition.listPendingWrites(), composition.confirmPendingWrite(),
-                        background, ui),
+                        writer, ui),
                 composition::onPendingWritesChange, composition.bulkWritePreference()::threshold,
                 composition.bulkWritePreference()::save, composition::pluginSettingsSections,
                 composition::pluginStatusItems,

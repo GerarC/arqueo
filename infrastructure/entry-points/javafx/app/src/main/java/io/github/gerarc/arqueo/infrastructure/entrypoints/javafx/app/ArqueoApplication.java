@@ -86,9 +86,9 @@ public final class ArqueoApplication extends Application {
                     new FxPasswordPrompter(() -> stage, () -> new Messages(language)));
             composition = new ArqueoComposition(database, passwords, !options.demo() || options.pluginDev().isPresent(),
                     options.pluginDev().map(io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.DevPluginFolder::new));
-            presenters = Presenters.create(composition, executors.background(), executors.ui());
+            presenters = Presenters.create(composition, executors.background(), executors.writer(), executors.ui());
             workbenchState = new WorkbenchState(selection, filter,
-                    WorkbenchPresenters.create(composition, executors.background(), executors.ui()));
+                    WorkbenchPresenters.create(composition, executors.background(), executors.writer(), executors.ui()));
             PluginThemes.sync(composition.pluginThemes());
             ArqueoComposition started = composition;
             started.addPluginListener(() -> javafx.application.Platform.runLater(
