@@ -32,6 +32,7 @@ import java.util.function.Function;
 
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.LineChartViewConstants.LEGEND_SIDE_WIDTH;
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.LineChartViewConstants.MANY_SERIES;
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.LineChartViewConstants.MAX_POINTS;
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.LineChartViewConstants.MAX_ROWS_IN_TOOLTIP;
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.LineChartViewConstants.TOOLTIP_OFFSET;
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.S;
@@ -185,9 +186,13 @@ public final class LineChartView extends VBox {
             LineChartViewSeries line = lines.get(lineIndex);
             XYChart.Series<Number, Number> series = new XYChart.Series<>();
             series.setName(line.name());
-            for (Point point : line.points()) {
-                series.getData().add(new XYChart.Data<>(point.date().toEpochDay(), point.value()));
+            // One change for all the points: adding them one by one makes the series recount itself every time.
+            List<Point> points = thinned(line.points());
+            List<XYChart.Data<Number, Number>> data = new ArrayList<>(points.size());
+            for (Point point : points) {
+                data.add(new XYChart.Data<>(point.date().toEpochDay(), point.value()));
             }
+            series.getData().setAll(data);
             String[] style = SeriesStyle.classes(null, lineIndex);
             series.nodeProperty().addListener((observable, previous, node) -> {
                 if (node != null) {
@@ -198,6 +203,19 @@ public final class LineChartView extends VBox {
             shownIndexes.add(index);
             chart.getData().add(series);
         }
+    }
+
+    /** A line with more points than the chart can tell apart keeps evenly spaced ones, and always the last. */
+    private static List<Point> thinned(List<Point> points) {
+        if (points.size() <= MAX_POINTS) {
+            return points;
+        }
+        double step = (points.size() - 1) / (double) (MAX_POINTS - 1);
+        List<Point> kept = new ArrayList<>(MAX_POINTS);
+        for (int index = 0; index < MAX_POINTS; index++) {
+            kept.add(points.get((int) Math.round(index * step)));
+        }
+        return kept;
     }
 
     /** Hides or shows a line from the legend; the last visible line cannot be hidden. */
