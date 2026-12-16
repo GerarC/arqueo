@@ -142,6 +142,7 @@ public final class StatementMapper {
                 position.label(),
                 position.quantity().map(BigDecimal::toPlainString).orElse(null),
                 position.unitPrice().map(price -> price.amount().toPlainString()).orElse(null),
+                position.costPrice().map(price -> price.amount().toPlainString()).orElse(null),
                 position.acquiredOn().map(LocalDate::toString).orElse(null),
                 position.value().amount().toPlainString(),
                 position.value().currency().getCurrencyCode(),
@@ -343,6 +344,7 @@ public final class StatementMapper {
                     row.label(),
                     Optional.ofNullable(row.quantity()).map(BigDecimal::new),
                     Optional.ofNullable(row.unitPrice()).map(price -> money(price, row.currency())),
+                    Optional.ofNullable(row.costPrice()).map(price -> money(price, row.currency())),
                     Optional.ofNullable(row.acquiredOn()).map(LocalDate::parse),
                     value,
                     new SourceRef(sha, row.page(), row.line())));

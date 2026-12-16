@@ -80,11 +80,11 @@ public final class AcciYValPortfolioPages {
         CashAccount cash = read.cash();
         positions.add(new PortfolioPosition(PositionKind.CASH_ACCOUNT,
                 LAST4_MASK + cash.code().substring(Math.max(0, cash.code().length() - LAST4)), Optional.empty(),
-                Optional.empty(), Optional.empty(), cash.total(), cash.source()));
+                Optional.empty(), Optional.empty(), Optional.empty(), cash.total(), cash.source()));
         positions.addAll(read.equities());
         for (FundRow fund : read.funds()) {
             positions.add(new PortfolioPosition(PositionKind.FUND, fund.name(), Optional.empty(), Optional.empty(),
-                    Optional.empty(), fund.balance(), fund.source()));
+                    Optional.empty(), Optional.empty(), fund.balance(), fund.source()));
         }
         reconcile(figures, read, funds);
         Account account = Account.identify(INSTITUTION, AccountKind.BROKERAGE, cash.code());
@@ -368,7 +368,7 @@ public final class AcciYValPortfolioPages {
         return result;
     }
 
-    /** One equity row: the ticker, the acquisition date, the quantity, then "$ price" and "$ value" pairs. */
+    /** One equity row: the ticker, the acquisition date, the quantity, then three "$ amount" pairs: cost price, price at the date and value. */
     private static PortfolioPosition equityPosition(List<Token> row, String sha) {
         NumberedLine line = row.getFirst().line();
         int date = dateIndex(row);
@@ -384,7 +384,8 @@ public final class AcciYValPortfolioPages {
         List<Money> amounts = pairs(row, firstPesos(row));
         requireAmounts(amounts, EQUITY_AMOUNTS, line);
         return new PortfolioPosition(PositionKind.EQUITY, row.getFirst().text(), Optional.of(quantity),
-                Optional.of(amounts.get(1)), Optional.of(acquired), amounts.get(2), row.getFirst().source(sha));
+                Optional.of(amounts.get(1)), Optional.of(amounts.get(0)), Optional.of(acquired), amounts.get(2),
+                row.getFirst().source(sha));
     }
 
     /** Index of the first date cell after the ticker; -1 when the row has none. */

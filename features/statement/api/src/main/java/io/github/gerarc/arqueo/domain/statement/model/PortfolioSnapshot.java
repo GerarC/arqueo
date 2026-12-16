@@ -48,7 +48,8 @@ public record PortfolioSnapshot(
         Currency currency = figures.get(PortfolioFigure.TOTAL_PORTFOLIO).money().currency();
         boolean mixed = figures.values().stream().anyMatch(f -> !f.money().currency().equals(currency))
                 || positions.stream().anyMatch(p -> !p.value().currency().equals(currency)
-                        || p.unitPrice().filter(price -> !price.currency().equals(currency)).isPresent());
+                        || p.unitPrice().filter(price -> !price.currency().equals(currency)).isPresent()
+                        || p.costPrice().filter(price -> !price.currency().equals(currency)).isPresent());
         if (mixed) {
             throw new IllegalArgumentException("a portfolio snapshot must use a single currency");
         }
