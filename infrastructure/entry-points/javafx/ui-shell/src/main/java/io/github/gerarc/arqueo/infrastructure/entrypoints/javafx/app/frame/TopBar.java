@@ -1,8 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiMenuEntry;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiTopBarItem;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.controller.ImportBarController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.controller.PrivacyController;
 import io.github.gerarc.arqueo.uikit.component.molecule.SearchLauncher;
 import io.github.gerarc.arqueo.uikit.component.molecule.WindowControls;
 import javafx.geometry.Pos;
@@ -26,12 +29,14 @@ import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstan
  */
 public final class TopBar {
 
+    /** The tools menu sits here: items before it come before the menu, the others after. */
+    public static final int TOOLS_ORDER = 50;
+
     private TopBar() {
     }
 
-    public static Region build(Messages messages, String windowTitle, Region healthPill, PrivacyController privacy,
-            ImportBarController importBar, ObservableValue<String> searchHint, Runnable openPalette, Runnable openTransfers,
-            Runnable openClassification, Runnable openTax, Runnable openSettings, Stage stage) {
+    public static Region build(Messages messages, String windowTitle, Region healthPill, List<UiTopBarItem> items,
+            MenuButton tools, ObservableValue<String> searchHint, Runnable openPalette, Stage stage) {
         Label title = new Label(windowTitle);
         title.getStyleClass().add("uk-app-title");
         title.setMinWidth(TITLE_MIN_WIDTH);
@@ -41,33 +46,36 @@ public final class TopBar {
         search.setPrefWidth(SEARCH_PREF_WIDTH);
         search.setMaxWidth(SEARCH_MAX_WIDTH);
 
-        Node importMenu = importBar.toolbarMenu();
-        importMenu.getStyleClass().add("accent");
-        MenuButton tools = tools(messages, openTransfers, openClassification, openTax, openSettings);
         WindowControls controls = new WindowControls(stage, messages.get("window.minimize"),
                 messages.get("window.maximize"), messages.get("window.restore"), messages.get("window.close"));
+        List<Node> actions = new ArrayList<>();
+        items.stream().filter(item -> item.order() < TOOLS_ORDER).sorted(Comparator.comparingInt(UiTopBarItem::order))
+                .forEach(item -> actions.add(item.node()));
+        actions.add(tools);
+        items.stream().filter(item -> item.order() >= TOOLS_ORDER).sorted(Comparator.comparingInt(UiTopBarItem::order))
+                .forEach(item -> actions.add(item.node()));
         // Only the title and the search shrink in a narrow window; the actions always show their whole text.
-        keepWidth(healthPill, (Region) importMenu, tools, privacy.button(), controls);
+        keepWidth(healthPill);
+        actions.stream().filter(Region.class::isInstance).map(Region.class::cast).forEach(node -> keepWidth(node));
+        keepWidth(controls);
 
-        HBox bar = new HBox(M, title, grow(), search, grow(), healthPill, importMenu, tools, privacy.button(),
-                controls);
+        HBox bar = new HBox(M, title, grow(), search, grow(), healthPill);
+        bar.getChildren().addAll(actions);
+        bar.getChildren().add(controls);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.getStyleClass().addAll("uk-toolbar", "arqueo-top-bar");
         return bar;
     }
 
-    /** The three work windows share one menu instead of three buttons that would not fit a narrow window. */
-    private static MenuButton tools(Messages messages, Runnable openTransfers, Runnable openClassification,
-            Runnable openTax, Runnable openSettings) {
-        MenuItem transfers = new MenuItem(messages.get("transfers.action.open"));
-        transfers.setOnAction(event -> openTransfers.run());
-        MenuItem classification = new MenuItem(messages.get("classification.action.open"));
-        classification.setOnAction(event -> openClassification.run());
-        MenuItem tax = new MenuItem(messages.get("tax.action.open"));
-        tax.setOnAction(event -> openTax.run());
-        MenuItem settings = new MenuItem(messages.get("settings.action.open"));
-        settings.setOnAction(event -> openSettings.run());
-        return new MenuButton(messages.get("toolbar.tools"), null, transfers, classification, tax, settings);
+    /** The work windows and Settings share one menu instead of buttons that would not fit a narrow window. */
+    public static MenuButton tools(Messages messages, List<UiMenuEntry> entries) {
+        MenuButton menu = new MenuButton(messages.get("toolbar.tools"));
+        entries.stream().sorted(Comparator.comparingInt(UiMenuEntry::order)).forEach(entry -> {
+            MenuItem item = new MenuItem(entry.title());
+            item.setOnAction(event -> entry.action().run());
+            menu.getItems().add(item);
+        });
+        return menu;
     }
 
     private static void keepWidth(Region... nodes) {

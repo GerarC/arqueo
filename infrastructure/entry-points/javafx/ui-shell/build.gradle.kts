@@ -20,7 +20,6 @@ dependencies {
     implementation(project(":features:shared:api"))
     implementation(project(":features:statement:api"))
     implementation(project(":infrastructure:entry-points:javafx:ui-core"))
-    implementation(project(":infrastructure:entry-points:javafx:ui-importing"))
     implementation(project(":infrastructure:entry-points:javafx:ui-keybinding"))
     implementation(project(":infrastructure:entry-points:javafx:ui-plugins"))
     implementation(project(":infrastructure:entry-points:javafx:ui-settings"))

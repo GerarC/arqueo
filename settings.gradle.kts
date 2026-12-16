@@ -67,6 +67,7 @@ include(
     "infrastructure:entry-points:javafx:ui-keybinding",
     "infrastructure:entry-points:javafx:ui-plugins",
     "infrastructure:entry-points:javafx:ui-settings",
+    "infrastructure:entry-points:javafx:ui-privacy",
     "infrastructure:entry-points:javafx:ui-shell",
     "infrastructure:entry-points:javafx:ui-audit",
     "infrastructure:entry-points:javafx:ui-summary",

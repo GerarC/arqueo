@@ -60,6 +60,7 @@ dependencies {
     implementation(project(":infrastructure:entry-points:javafx:ui-core"))
     implementation(project(":infrastructure:entry-points:javafx:ui-workbench"))
     implementation(project(":infrastructure:entry-points:javafx:ui-importing"))
+    runtimeOnly(project(":infrastructure:entry-points:javafx:ui-privacy"))
     implementation(project(":infrastructure:entry-points:javafx:ui-keybinding"))
     implementation(project(":infrastructure:entry-points:javafx:ui-plugins"))
     implementation(project(":infrastructure:entry-points:javafx:ui-settings"))

@@ -25,6 +25,9 @@ public interface UiHost {
     /** Something every view shows may have changed (a rule, a transfer): read it all again. */
     void dataChanged();
 
+    /** Statements were imported: every view that depends on what is stored reads it again. */
+    void importFinished();
+
     /** Shows the detail of one movement in the inspector. */
     void inspect(UUID movementId, UUID accountId, LocalDate date);
 

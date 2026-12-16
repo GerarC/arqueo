@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.controller;
 
+import java.util.List;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiSettingsSection;
 import io.github.gerarc.arqueo.uikit.util.convert.OptionConverter;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.ThemeLabels;
@@ -40,15 +42,16 @@ public final class SettingsController {
     /**
      * @param current          the language of the window now
      * @param onLanguageChosen what happens when another language is chosen
-     * @param privacyEnabled   the privacy mode, shared with the toggle of the top bar
+     * @param sections         the cards the UI plugins add to the general tab
  * @param panelEnabled     whether "My panel" is on now
  * @param onPanelChosen    what happens when the user turns it on or off
      * @param plugins          the content of the Plugins tab
      * @param keybindings      the content of the Shortcuts tab
      */
     public SettingsController(Messages messages, EnumLabels labels, SupportedLanguage current,
-            Consumer<SupportedLanguage> onLanguageChosen, BooleanProperty privacyEnabled, boolean panelEnabled,
-            Consumer<Boolean> onPanelChosen, Runnable openClassification, Node plugins, Node keybindings, Supplier<Window> owner) {
+            Consumer<SupportedLanguage> onLanguageChosen, boolean panelEnabled,
+            Consumer<Boolean> onPanelChosen, List<UiSettingsSection> sections, Node plugins, Node keybindings,
+            Supplier<Window> owner) {
         ComboBox<ThemeVariant> theme = new ComboBox<>();
         theme.getItems().setAll(ThemeManager.instance().available());
         theme.setConverter(new OptionConverter<>(value -> value == null ? "" : ThemeLabels.theme(messages, value)));
@@ -72,14 +75,6 @@ public final class SettingsController {
             }
         });
 
-        ToggleButton privacy = new ToggleButton(messages.get("settings.privacy.toggle"));
-        privacy.selectedProperty().bindBidirectional(privacyEnabled);
-        Label privacyNote = wrapped(messages.get("settings.privacy.note"));
-
-        Button classification = new Button(messages.get("classification.action.open"));
-        classification.setOnAction(event -> openClassification.run());
-        Label classificationNote = wrapped(messages.get("settings.classification.note"));
-
         javafx.scene.control.CheckBox panel = new javafx.scene.control.CheckBox(messages.get("settings.panel.toggle"));
         panel.setSelected(panelEnabled);
         panel.selectedProperty().addListener((observable, before, now) -> onPanelChosen.accept(now));
@@ -88,10 +83,9 @@ public final class SettingsController {
         VBox general = new VBox(GAP,
                 new Card(messages.get("settings.theme.title"), theme),
                 new Card(messages.get("settings.language.title"), language),
-                new Card(messages.get("settings.privacy.title"), new VBox(8, privacy, privacyNote)),
-                new Card(messages.get("settings.panel.title"), new VBox(8, panel, panelNote)),
-                new Card(messages.get("settings.classification.title"),
-                        new VBox(8, classification, classificationNote)));
+                new Card(messages.get("settings.panel.title"), new VBox(8, panel, panelNote)));
+        sections.stream().sorted(java.util.Comparator.comparingInt(UiSettingsSection::order))
+                .forEach(section -> general.getChildren().add(new Card(section.title(), section.content().get())));
         window = new ToolWindow(new ToolWindowTexts(messages.get("settings.window.title"),
                 new FramedWindowTexts(messages.get("window.minimize"), messages.get("window.maximize"),
                         messages.get("window.restore"), messages.get("window.close"))), owner, WIDTH, HEIGHT)

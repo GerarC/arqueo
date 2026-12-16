@@ -20,7 +20,6 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.Shell
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.ViewActionRegistrar;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.presenter.GetAccountDocumentsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.presenter.ListAvailableCurrenciesPresenter;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.presenter.ImportStatementsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.presenter.GetMovementDetailPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter.ExportMovementsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter.QueryMovementsPresenter;
@@ -43,7 +42,6 @@ record Presenters(
         GetAccountDocumentsPresenter documents,
         UpdateAccountAliasPresenter alias,
         LinkPreviousAccountPresenter link,
-        ImportStatementsPresenter importing,
         ListAvailableCurrenciesPresenter currencies,
         GetMovementDetailPresenter movementDetail,
         ExportMovementsPresenter exportMovements,
@@ -64,7 +62,6 @@ record Presenters(
                 new GetAccountDocumentsPresenter(composition.yearOverview(), background, ui),
                 new UpdateAccountAliasPresenter(composition.updateAccountAlias(), background, ui),
                 new LinkPreviousAccountPresenter(composition.linkPreviousAccount(), background, ui),
-                new ImportStatementsPresenter(composition.importStatements(), background, ui),
                 new ListAvailableCurrenciesPresenter(composition.listYears(), composition.yearOverview(), background, ui),
                 new GetMovementDetailPresenter(composition.movementDetail(), background, ui),
                 new ExportMovementsPresenter(composition.listAllMovements(), composition.exportTable(), background,

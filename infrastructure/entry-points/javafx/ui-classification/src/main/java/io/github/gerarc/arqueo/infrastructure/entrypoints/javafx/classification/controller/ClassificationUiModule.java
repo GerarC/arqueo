@@ -1,5 +1,10 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.controller;
 
+import javafx.scene.layout.VBox;
+import javafx.scene.control.Button;
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiSettingsSection;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiMenuEntry;
 import io.github.gerarc.arqueo.domain.classification.api.ApplyClassificationRulesServicePort;
 import io.github.gerarc.arqueo.domain.classification.api.ClassifyMovementServicePort;
 import io.github.gerarc.arqueo.domain.classification.api.CreateCategoryServicePort;
@@ -26,11 +31,13 @@ import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classifi
 
 /** The classification window (rules and categories): an action other parts of the window can run. */
 public final class ClassificationUiModule implements UiModule {
+    private final UiContext ui;
 
     private final ClassificationController window;
     private final UiHost host;
 
     public ClassificationUiModule(ListClassificationRulesServicePort listRules, CreateClassificationRuleServicePort createRule, UpdateClassificationRuleServicePort updateRule, DeleteClassificationRuleServicePort deleteRule, ReorderClassificationRulesServicePort reorderRules, ApplyClassificationRulesServicePort applyRules, ListCategoriesServicePort listCategories, CreateCategoryServicePort createCategory, ClassifyMovementServicePort classifyMovement, ListUnclassifiedMovementsServicePort listUnclassified, UiContext ui) {
+        this.ui = ui;
         ClassificationPresenters presenters = ClassificationPresenters.create(listRules, createRule, updateRule, deleteRule, reorderRules, applyRules, listCategories, createCategory, classifyMovement, listUnclassified,
                 ui.background(), ui.ui());
         this.window = new ClassificationController(ui.messages(), ui.labels(), presenters,
@@ -48,6 +55,20 @@ public final class ClassificationUiModule implements UiModule {
     @Override
     public Map<String, Runnable> actions() {
         return Map.of(ACTION, window::open);
+    }
+
+    @Override
+    public List<UiMenuEntry> toolsMenu() {
+        return List.of(new UiMenuEntry(20, ui.messages().get("classification.action.open"), window::open));
+    }
+
+    @Override
+    public List<UiSettingsSection> settingsSections() {
+        return List.of(new UiSettingsSection(50, ui.messages().get("settings.classification.title"), () -> {
+            Button open = new Button(ui.messages().get("classification.action.open"));
+            open.setOnAction(event -> window.open());
+            return new VBox(8, open, new MutedLabel(ui.messages().get("settings.classification.note"), true));
+        }));
     }
 
     @Override

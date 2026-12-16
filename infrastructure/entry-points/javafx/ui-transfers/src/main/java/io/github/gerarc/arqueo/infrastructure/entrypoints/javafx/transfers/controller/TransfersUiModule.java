@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.controller;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiMenuEntry;
 import io.github.gerarc.arqueo.domain.transfer.api.DetectInternalTransfersServicePort;
 import io.github.gerarc.arqueo.domain.transfer.api.ListInternalTransfersServicePort;
 import io.github.gerarc.arqueo.domain.transfer.api.RemoveInternalTransferServicePort;
@@ -19,10 +20,12 @@ import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfer
 
 /** The internal transfers window: an action other parts of the window can run. */
 public final class TransfersUiModule implements UiModule {
+    private final UiContext ui;
 
     private final InternalTransfersController window;
 
     public TransfersUiModule(ListInternalTransfersServicePort list, DetectInternalTransfersServicePort detect, RemoveInternalTransferServicePort remove, UiContext ui) {
+        this.ui = ui;
         this.window = new InternalTransfersController(ui.messages(),
                 new ListInternalTransfersPresenter(list, ui.background(), ui.ui()),
                 new DetectInternalTransfersPresenter(detect, ui.background(), ui.ui()),
@@ -39,6 +42,11 @@ public final class TransfersUiModule implements UiModule {
     @Override
     public Map<String, Runnable> actions() {
         return Map.of(ACTION, window::open);
+    }
+
+    @Override
+    public List<UiMenuEntry> toolsMenu() {
+        return List.of(new UiMenuEntry(10, ui.messages().get("transfers.action.open"), window::open));
     }
 
     @Override

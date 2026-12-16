@@ -1,38 +1,19 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
-import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDetailQuery;
-import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.AccountAliasController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.AccountLinkController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.AccountViewController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.mapper.AccountLabelMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmodel.AccountRef;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.CrossFilter;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.PaletteCommands;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.PanelLayout;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.controller.KeybindingsController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.controller.ShortcutBinder;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.SidePanels;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.TopBar;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.ViewScope;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.ViewSwitcher;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.constants.UiViewIds;
-import io.github.gerarc.arqueo.uikit.util.icon.Icon;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.*;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.PluginViewHost;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.ViewPrinter;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiContext;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiViewSlot;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiScope;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UiHost;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UiModule;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.controller.BalanceChartController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.mapper.BalanceMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.CategoryNames;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.LayoutPreference;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.ThemePreference;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.controller.DocumentsController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.mapper.DocumentsMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.ActiveFiltersController;
@@ -40,12 +21,12 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.control
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.MovementFiltersController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.DashboardFilter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.MovementExtras;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.RangeKind;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.*;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.controller.ImportBarController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.mapper.ImportResultMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.model.Observed;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.controller.MovementInspectorController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.mapper.MovementDetailMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.controller.KeybindingsController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.controller.ShortcutBinder;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.controller.MovementsController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.mapper.MovementExportMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.mapper.MovementRowMapper;
@@ -57,28 +38,30 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.mapp
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.AccountNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.InstitutionNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.NavNode;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.RangeKind;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.YearNode;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.controller.PluginsController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.SelectionState;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavigationVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.controller.YearOverviewController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.mapper.YearOverviewMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.controller.PrivacyController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.controller.PluginsController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.controller.SettingsController;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.CategoryNames;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiContext;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiMenuEntry;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiScope;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiTopBarItem;
+import io.github.gerarc.arqueo.uikit.component.organism.model.Command;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiViewSlot;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UiHost;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UiModule;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.constants.UiViewIds;
 import io.github.gerarc.arqueo.uikit.component.atom.Badge;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
-import io.github.gerarc.arqueo.uikit.component.atom.IconButton;
 import io.github.gerarc.arqueo.uikit.component.molecule.DropOverlay;
-import io.github.gerarc.arqueo.uikit.component.molecule.NavMenu;
 import io.github.gerarc.arqueo.uikit.component.molecule.ToastHost;
-import io.github.gerarc.arqueo.uikit.component.molecule.WindowControls;
 import io.github.gerarc.arqueo.uikit.component.organism.CommandPalette;
-import io.github.gerarc.arqueo.uikit.component.organism.model.Command;
 import io.github.gerarc.arqueo.uikit.component.template.AppShell;
-import io.github.gerarc.arqueo.uikit.theme.ThemeManager;
-import io.github.gerarc.arqueo.uikit.theme.ThemeVariant;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import io.github.gerarc.arqueo.uikit.util.dnd.FileDrop;
 import io.github.gerarc.arqueo.uikit.util.icon.Icon;
@@ -87,36 +70,23 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.Separator;
 import javafx.scene.control.Tooltip;
-import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyCodeCombination;
-import javafx.scene.input.KeyCombination;
-import javafx.scene.layout.*;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
 import java.nio.file.Path;
 import java.time.Clock;
-import java.time.LocalDate;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_LEFT_PANEL;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_PALETTE;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_PRIVACY;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_RIGHT_PANEL;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_SETTINGS;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.PLUGIN_VIEW_ACTION_PREFIX;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.VIEW_ACTION_PREFIX;
-
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.constants.MainWindowConstants.NARROW_WIDTH;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.constants.MainWindowConstants.RAIL_WIDTH;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.*;
 
 /**
  * The one window of the application, built in code so every text goes through the message bundles: toolbar,
@@ -130,7 +100,6 @@ final class MainWindow implements UiHost {
     private final SelectionState selection;
     private final Parent root;
     private final Presenters presenters;
-    private final ImportBarController importBar;
     private final DashboardFilter filter;
     private final FilterPanelController filterPanel;
     private final MovementFiltersController movementFilters;
@@ -168,7 +137,6 @@ final class MainWindow implements UiHost {
     private final io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.controller.PluginStatusItems pluginStatus =
             new io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.controller.PluginStatusItems();
     private final javafx.scene.layout.HBox healthArea = new javafx.scene.layout.HBox(6, healthPill, pluginStatus.root());
-    private final PrivacyController privacy;
     private final ToastHost toasts = new ToastHost();
     private final CommandPalette palette;
     private PaletteCommands paletteCommands;
@@ -224,9 +192,15 @@ final class MainWindow implements UiHost {
             });
             uiActions.putAll(module.actions());
         }
+        List<UiTopBarItem> topBarItems = uiModules.stream().flatMap(module -> module.topBar().stream()).toList();
+        List<UiMenuEntry> toolEntries = new ArrayList<>(
+                uiModules.stream().flatMap(module -> module.toolsMenu().stream()).toList());
+        Node bottomBar = uiModules.stream().map(UiModule::bottomBar).flatMap(Optional::stream).findFirst()
+                .orElseGet(Region::new);
+        List<Consumer<List<Path>>> fileDrops = uiModules.stream().map(UiModule::fileDrop)
+                .filter(Objects::nonNull).toList();
+        List<Command> moduleCommands = uiModules.stream().flatMap(module -> module.commands().stream()).toList();
 
-        importBar = new ImportBarController(messages, presenters.importing(), this::ownerWindow);
-        privacy = new PrivacyController(messages);
         pluginsView = new PluginsController(messages, presenters.plugins(), this::ownerWindow);
         panelPreference = new io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.PanelPreference();
         panelView = new io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.controller.PanelController(
@@ -240,9 +214,11 @@ final class MainWindow implements UiHost {
         presenters.plugins().views().get().forEach(view -> pluginViewHosts.put(view, new PluginViewHost(view, messages)));
         shortcuts = new ShortcutBinder(this::shortcutHandlers, presenters.keybindings().list());
         keybindingsView = new KeybindingsController(messages, presenters.keybindings(), shortcuts::reload);
-        settingsView = new SettingsController(messages, labels, current, onLanguageChosen, privacy.enabledProperty(),
+        settingsView = new SettingsController(messages, labels, current, onLanguageChosen,
                 panelPreference.enabled(), this::panelToggled,
-                () -> open("classification"), pluginsView.root(), keybindingsView.root(), this::ownerWindow);
+                uiModules.stream().flatMap(module -> module.settingsSections().stream()).toList(),
+                pluginsView.root(), keybindingsView.root(), this::ownerWindow);
+        toolEntries.add(new UiMenuEntry(40, messages.get("settings.action.open"), settingsView::open));
         movementFilters = new MovementFiltersController(messages, labels, filter);
         filterPanel = new FilterPanelController(messages, filter, () -> panels.right(false),
                 this::clearAllFilters, movementFilters.root());
@@ -280,25 +256,25 @@ final class MainWindow implements UiHost {
         });
         crossFilter = new CrossFilter(inspector, filter, scope, navigation, switcher, accountView, yearView,
                 combinedMovements, accountMovements);
-        Region bar = TopBar.build(messages, windowTitle(demo), healthArea, privacy, importBar, shortcuts.paletteHint(), this::openPalette,
-                () -> open("transfers"), () -> open("classification"), () -> open("tax"), settingsView::open, stage);
+        Region bar = TopBar.build(messages, windowTitle(demo), healthArea, topBarItems, TopBar.tools(messages, toolEntries),
+                shortcuts.paletteHint(), this::openPalette, stage);
         AppShell shell = new AppShell(bar, SidePanels.navigationPanel(messages, switcher, navigation, panels),
                 SidePanels.leftRail(messages, switcher, panels), center(), filterPanel.root(),
-                SidePanels.rightRail(messages, panels, activeFilters), importBar.root());
+                SidePanels.rightRail(messages, panels, activeFilters),
+                bottomBar instanceof Region region ? region : new StackPane(bottomBar));
         DropOverlay overlay = new DropOverlay(messages.get("import.dropOverlay"));
         StackPane stack = overlay.over(shell);
         StackPane.setAlignment(toasts, Pos.BOTTOM_RIGHT);
         palette = new CommandPalette(messages.get("palette.prompt"), messages.get("palette.empty"));
         stack.getChildren().addAll(toasts, palette);
-        FileDrop.install(stack, overlay, importBar::dropped);
+        FileDrop.install(stack, overlay, paths -> fileDrops.forEach(drop -> drop.accept(paths)));
         stack.getStyleClass().add("arqueo-window-root");
         WindowChrome.install(stage, stack, bar);
         root = stack;
-        privacy.attach(stack);
-        paletteCommands = new PaletteCommands(messages, toasts, switcher, privacy, panels, importBar,
-                activeFilters, () -> open("transfers"), () -> open("classification"), () -> open("tax"), settingsView::open,
-                this::printView,
-                this::suggestAliases, this::movementsExport, this::pluginImportCommands);
+        uiModules.forEach(module -> module.attach(stack));
+        paletteCommands = new PaletteCommands(messages, toasts, switcher, panels, activeFilters, settingsView::open,
+                this::printView, this::suggestAliases, this::movementsExport,
+                () -> moreCommands(moduleCommands, toolEntries));
         panels.install(shell, stack);
         shortcuts.attach(stack);
 
@@ -311,7 +287,6 @@ final class MainWindow implements UiHost {
         linkDialog.start();
         uiModules.forEach(UiModule::start);
         inspector.start();
-        importBar.start(new ImportResultMapper(messages, formats, labels, codes), this::importFinished);
         // The views obey the global filter: they get its current state now and every later change.
         applyFilter();
         filter.addChangeListener(this::applyFilter);
@@ -404,6 +379,16 @@ final class MainWindow implements UiHost {
                         Tone.DANGER);
             }
         });
+    }
+
+    /** The commands the UI plugins add to the palette: their own commands, the tools menu and the importers of plugins. */
+    private List<Command> moreCommands(List<Command> moduleCommands, List<UiMenuEntry> toolEntries) {
+        List<Command> more = new ArrayList<>(moduleCommands);
+        String actions = messages.get("palette.group.action");
+        toolEntries.stream().sorted(Comparator.comparingInt(UiMenuEntry::order))
+                .forEach(entry -> more.add(new Command(actions, entry.title(), entry.action())));
+        more.addAll(pluginImportCommands());
+        return more;
     }
 
     /** One palette command per file format the running plugins can import. */
@@ -533,8 +518,8 @@ final class MainWindow implements UiHost {
         handlers.put(ACTION_PALETTE, this::openPalette);
         handlers.put(ACTION_LEFT_PANEL, panels::toggleLeft);
         handlers.put(ACTION_RIGHT_PANEL, panels::toggleRight);
-        handlers.put(ACTION_SETTINGS, () -> settingsView.open());
-        handlers.put(ACTION_PRIVACY, () -> privacy.enabledProperty().set(!privacy.enabledProperty().get()));
+        handlers.put(ACTION_SETTINGS, settingsView::open);
+        handlers.putAll(uiActions);
         for (UiViewSlot view : switcher.views()) {
             handlers.put(VIEW_ACTION_PREFIX + view.id(), () -> switcher.select(view.id()));
         }
@@ -544,7 +529,7 @@ final class MainWindow implements UiHost {
         presenters.keybindings().pluginHandlers().forEach((id, handler) -> handlers.put(id, () -> {
             try {
                 handler.run();
-            } catch (RuntimeException | LinkageError e) {
+            } catch (RuntimeException | LinkageError _) {
                 toasts.show(messages.get("plugin.action.failed", id), Tone.WARNING);
             }
         }));
@@ -714,7 +699,8 @@ final class MainWindow implements UiHost {
     }
 
     /** After an import: reloads the navigation and the data of what is selected (it may have new statements). */
-    private void importFinished() {
+    @Override
+    public void importFinished() {
         navigationRefresh = new CompletableFuture<>();
         navigation.load();
         refreshCurrencies();
@@ -730,16 +716,14 @@ final class MainWindow implements UiHost {
         }
     }
 
-    /**
-     * Imports the paths through the window's own import area and completes, after the navigation was refreshed,
-     * with what that area showed (exceptionally when the import failed).
-     */
-    CompletableFuture<Observed> importAndAwait(List<Path> paths) {
-        return importBar.importAndObserve(paths).thenComposeAsync(observed -> {
-            CompletableFuture<Void> refreshed = navigationRefresh == null
-                    ? CompletableFuture.completedFuture(null) : navigationRefresh;
-            return refreshed.thenApply(ignored -> observed);
-        }, javafx.application.Platform::runLater);
+    /** The module of that class, when a UI plugin of it is running (developer tools reach modules through this). */
+    <T extends UiModule> Optional<T> module(Class<T> type) {
+        return uiModules.stream().filter(type::isInstance).map(type::cast).findFirst();
+    }
+
+    /** Completes when the navigation refresh that followed the last import is over. */
+    CompletableFuture<Void> navigationRefreshed() {
+        return navigationRefresh == null ? CompletableFuture.completedFuture(null) : navigationRefresh;
     }
 
     private List<AccountNode> allAccounts() {

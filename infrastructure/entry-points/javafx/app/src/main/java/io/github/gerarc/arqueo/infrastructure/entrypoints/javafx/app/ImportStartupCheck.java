@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.controller.ImportingUiModule;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.model.Observed;
 
 import java.io.IOException;
@@ -34,7 +35,10 @@ final class ImportStartupCheck {
         } catch (IOException e) {
             return CompletableFuture.failedFuture(new UncheckedIOException(e));
         }
-        return window.importAndAwait(List.of(emptyFolder, textFile))
+        return window.module(ImportingUiModule.class).orElseThrow()
+                .bar().importAndObserve(List.of(emptyFolder, textFile))
+                .thenComposeAsync(observed -> window.navigationRefreshed().thenApply(ignored -> observed),
+                        javafx.application.Platform::runLater)
                 .thenAccept(observed -> verify(observed, messages))
                 .whenComplete((ignored, error) -> delete(root, emptyFolder, textFile));
     }
