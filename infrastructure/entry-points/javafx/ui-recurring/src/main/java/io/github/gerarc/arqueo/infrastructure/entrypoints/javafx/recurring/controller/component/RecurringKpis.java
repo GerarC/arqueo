@@ -5,8 +5,8 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.viewmodel.RecurringVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.MoneyFormat;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.MoneyParts;
-import io.github.gerarc.arqueo.uikit.component.atom.Figure;
 import io.github.gerarc.arqueo.uikit.component.molecule.Card;
+import io.github.gerarc.arqueo.uikit.component.molecule.MetricTile;
 import io.github.gerarc.arqueo.uikit.component.molecule.ResponsiveGrid;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 
@@ -29,20 +29,16 @@ public final class RecurringKpis {
 
     public ResponsiveGrid build(RecurringVm recurring, ProjectionVm projection) {
         Currency currency = recurring.currency();
-        ResponsiveGrid grid = new ResponsiveGrid(KPI_MIN_WIDTH, L);
-        grid.getChildren().addAll(
-                new Card(null, new Figure(messages.get("recurring.kpi.count"),
-                        String.valueOf(recurring.payments().size())).compact()),
+        return MetricTile.row(KPI_MIN_WIDTH, L,
+                MetricTile.text(messages.get("recurring.kpi.count"), String.valueOf(recurring.payments().size()), null),
                 amount("recurring.kpi.starting", recurring.startingBalance(), currency),
                 amount("recurring.kpi.minimum", projection.minimum(), currency),
-                new Card(null, new Figure(messages.get("recurring.kpi.negativeDays"),
-                        String.valueOf(projection.negativeDays())).compact(),
-                        projection.negativeDays() == 0 ? Tone.SUCCESS : Tone.DANGER));
-        return grid;
+                MetricTile.text(messages.get("recurring.kpi.negativeDays"), String.valueOf(projection.negativeDays()),
+                        null, projection.negativeDays() == 0 ? Tone.SUCCESS : Tone.DANGER));
     }
 
     private Card amount(String labelKey, BigDecimal value, Currency currency) {
         MoneyParts parts = money.parts(value, currency);
-        return new Card(null, new Figure(messages.get(labelKey), parts.whole(), parts.fraction()).compact());
+        return MetricTile.amount(messages.get(labelKey), parts.whole(), parts.fraction(), null, null);
     }
 }

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller;
 
+import io.github.gerarc.arqueo.uikit.util.node.Nodes;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.DashboardFilter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.MovementExtras;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.RangeKind;
@@ -104,8 +105,7 @@ public final class ActiveFiltersController {
             root.getChildren().add(0, new Label(messages.get("filters.chip.active")));
             root.getChildren().add(clearAll);
         }
-        root.setVisible(any);
-        root.setManaged(any);
+        Nodes.show(root, any);
         count.set((int) root.getChildren().stream().filter(Chip.class::isInstance).count());
     }
 

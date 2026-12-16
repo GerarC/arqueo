@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.controller;
 
+import io.github.gerarc.arqueo.uikit.util.node.Nodes;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.keybinding.exception.InvalidKeybindingException;
 import io.github.gerarc.arqueo.domain.keybinding.model.KeybindingEntry;
@@ -65,8 +66,7 @@ public final class KeybindingsController {
         this.onChanged = onChanged;
         Label note = new MutedLabel(messages.get("settings.keybindings.note"), true);
         problem.setWrapText(true);
-        problem.setManaged(false);
-        problem.setVisible(false);
+        Nodes.show(problem, false);
         problem.setStyle("-fx-text-fill: -color-danger-fg;");
         Button resetAll = new Button(messages.get("settings.keybindings.resetAll"));
         resetAll.setOnAction(event -> presenters.changes().reset(Optional.empty(), this::changed, this::fail));
@@ -162,8 +162,7 @@ public final class KeybindingsController {
     }
 
     private void changed() {
-        problem.setVisible(false);
-        problem.setManaged(false);
+        Nodes.show(problem, false);
         onChanged.run();
         refresh();
     }
@@ -179,7 +178,6 @@ public final class KeybindingsController {
             text = codes.describe(error.code(), error.params());
         }
         problem.setText(text);
-        problem.setVisible(true);
-        problem.setManaged(true);
+        Nodes.show(problem, true);
     }
 }

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.component;
 
+import io.github.gerarc.arqueo.uikit.util.node.Nodes;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.AccountNode;
 import javafx.geometry.Pos;
@@ -87,8 +88,7 @@ public final class AccountHeader {
     }
 
     private static void show(Label label, boolean visible) {
-        label.setManaged(visible);
-        label.setVisible(visible);
+        Nodes.show(label, visible);
     }
 
     /** The technical name of an aliased account (the tooltip is "alias (technical)"); empty without an alias. */

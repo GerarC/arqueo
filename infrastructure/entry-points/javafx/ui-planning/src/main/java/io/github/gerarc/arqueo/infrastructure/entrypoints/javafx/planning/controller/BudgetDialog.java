@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller;
 
+import io.github.gerarc.arqueo.uikit.util.convert.OptionConverter;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.planning.model.SaveBudgetCommand;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
@@ -22,7 +23,6 @@ import javafx.scene.control.TextFormatter;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
-import javafx.util.StringConverter;
 
 import java.math.BigDecimal;
 import java.util.Currency;
@@ -70,17 +70,7 @@ final class BudgetDialog {
 
         ComboBox<CategoryOptionVm> box = new ComboBox<>();
         box.getItems().setAll(categories);
-        box.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(CategoryOptionVm option) {
-                return option == null ? "" : option.label();
-            }
-
-            @Override
-            public CategoryOptionVm fromString(String text) {
-                return null;
-            }
-        });
+        box.setConverter(new OptionConverter<>(option -> option == null ? "" : option.label()));
         category.flatMap(id -> categories.stream().filter(option -> option.id().equals(id)).findFirst())
                 .ifPresent(box::setValue);
         box.setDisable(category.isPresent());

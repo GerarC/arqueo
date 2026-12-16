@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.component;
+package io.github.gerarc.arqueo.uikit.component.molecule;
 
 import io.github.gerarc.arqueo.uikit.component.atom.CardTitle;
 import io.github.gerarc.arqueo.uikit.component.atom.IconButton;
@@ -12,9 +12,9 @@ import javafx.scene.layout.Region;
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.S;
 
 /** The title of the filter panel with the button that folds it. */
-public final class FilterPanelHeader extends HBox {
+public final class PanelHeader extends HBox {
 
-    public FilterPanelHeader(String title, String collapseTooltip, Runnable collapse) {
+    public PanelHeader(String title, String collapseTooltip, Runnable collapse) {
         super(S);
         setAlignment(Pos.CENTER_LEFT);
         Label label = new CardTitle(title);

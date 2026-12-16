@@ -3,8 +3,8 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.contro
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.DashboardFilter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.RangeKind;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.component.CurrencyBox;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.component.FilterPanelHeader;
+import io.github.gerarc.arqueo.uikit.component.molecule.CurrencyBox;
+import io.github.gerarc.arqueo.uikit.component.molecule.PanelHeader;
 import io.github.gerarc.arqueo.uikit.component.molecule.FormRow;
 import io.github.gerarc.arqueo.uikit.component.molecule.DateRangePicker;
 import io.github.gerarc.arqueo.uikit.component.molecule.SearchField;
@@ -81,7 +81,7 @@ public final class FilterPanelController {
             }
         });
 
-        FilterPanelHeader header = new FilterPanelHeader(messages.get("filters.panel.title"),
+        PanelHeader header = new PanelHeader(messages.get("filters.panel.title"),
                 messages.get("panel.right.collapse"), collapse);
 
         Button clear = new Button(messages.get("filters.chip.clearAll"));

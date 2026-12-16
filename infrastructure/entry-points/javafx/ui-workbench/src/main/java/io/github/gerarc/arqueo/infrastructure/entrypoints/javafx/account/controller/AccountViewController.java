@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller;
 
+import io.github.gerarc.arqueo.uikit.component.molecule.TabbedPane;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.component.AccountHeader;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.controller.BalanceChartController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.controller.DocumentsController;
@@ -36,7 +37,7 @@ public final class AccountViewController {
     private final DocumentsController documents;
     private final BalanceChartController balance;
     private final AccountHeader header;
-    private final TabPane tabs = new TabPane();
+    private final TabbedPane tabs = new TabbedPane();
     private final VBox root = new VBox(S);
     private AccountNode current;
     private AccountNode documentsLoaded;
@@ -53,11 +54,9 @@ public final class AccountViewController {
         this.balance = balance;
         this.header = new AccountHeader(messages, onRename, onLink, previousLabel);
 
-        Tab movementsTab = new Tab(messages.get("tabs.account.movements"), padded(movements.root()));
-        Tab documentsTab = new Tab(messages.get("tabs.account.documents"), padded(documents.root()));
-        Tab chartTab = new Tab(messages.get("tabs.account.balanceChart"), padded(balance.root()));
-        tabs.getTabs().addAll(movementsTab, documentsTab, chartTab);
-        tabs.getTabs().forEach(tab -> tab.setClosable(false));
+        tabs.tab(messages.get("tabs.account.movements"), movements.root());
+        tabs.tab(messages.get("tabs.account.documents"), documents.root());
+        tabs.tab(messages.get("tabs.account.balanceChart"), balance.root());
         tabs.getSelectionModel().select(Math.min(selection.accountTab(), tabs.getTabs().size() - 1));
         tabs.getSelectionModel().selectedIndexProperty().addListener((_, _, index) -> {
             selection.accountTab(index.intValue());
@@ -151,10 +150,5 @@ public final class AccountViewController {
             }
             balanceStale = false;
         }
-    }
-
-    private static Region padded(Region content) {
-        content.setPadding(new Insets(M, 0, 0, 0));
-        return content;
     }
 }

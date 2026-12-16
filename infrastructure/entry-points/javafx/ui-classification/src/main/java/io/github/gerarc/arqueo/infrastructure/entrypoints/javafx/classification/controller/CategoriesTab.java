@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.controller;
 
+import io.github.gerarc.arqueo.uikit.util.convert.OptionConverter;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.classification.model.CategoryKind;
 import io.github.gerarc.arqueo.domain.classification.model.CreateCategoryCommand;
@@ -17,7 +18,6 @@ import javafx.scene.control.TextFormatter;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
-import javafx.util.StringConverter;
 
 import java.util.List;
 
@@ -51,17 +51,7 @@ final class CategoriesTab {
                 change.getControlNewText().length() <= MAX_CATEGORY_NAME ? change : null));
         ComboBox<CategoryKind> kind = new ComboBox<>();
         kind.getItems().setAll(CategoryKind.values());
-        kind.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(CategoryKind value) {
-                return value == null ? "" : ctx.mapper().kind(value);
-            }
-
-            @Override
-            public CategoryKind fromString(String text) {
-                return null;
-            }
-        });
+        kind.setConverter(new OptionConverter<>(value -> value == null ? "" : ctx.mapper().kind(value)));
         kind.setValue(CategoryKind.EXPENSE);
         Button create = new Button(m.get("classification.category.create"));
         create.setOnAction(event -> ctx.presenters().createCategory().create(

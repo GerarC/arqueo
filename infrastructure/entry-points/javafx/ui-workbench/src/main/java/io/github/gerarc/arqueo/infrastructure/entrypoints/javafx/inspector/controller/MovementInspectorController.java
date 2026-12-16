@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.controller;
 
+import io.github.gerarc.arqueo.uikit.util.node.Nodes;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDetailQuery;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
@@ -67,8 +68,7 @@ public final class MovementInspectorController implements View {
         root.setPrefWidth(WIDTH);
         root.setMinWidth(WIDTH);
         root.setMaxWidth(WIDTH);
-        root.setVisible(false);
-        root.setManaged(false);
+        Nodes.show(root, false);
     }
 
     /** The panel, to be laid over the centre of the window. */
@@ -83,15 +83,13 @@ public final class MovementInspectorController implements View {
 
     /** Opens the panel on a movement. */
     public void inspect(MovementDetailQuery query) {
-        root.setVisible(true);
-        root.setManaged(true);
+        Nodes.show(root, true);
         presenter.load(query);
     }
 
     public void hide() {
         presenter.clear();
-        root.setVisible(false);
-        root.setManaged(false);
+        Nodes.show(root, false);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.controller;
 
+import io.github.gerarc.arqueo.uikit.util.convert.OptionConverter;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.ViewModeLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.ThemePreference;
@@ -17,7 +18,6 @@ import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
-import javafx.util.StringConverter;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -51,17 +51,7 @@ public final class SettingsController {
             Consumer<Boolean> onPanelChosen, Runnable openClassification, Node plugins, Node keybindings, Supplier<Window> owner) {
         ComboBox<ThemeVariant> theme = new ComboBox<>();
         theme.getItems().setAll(ThemeManager.instance().available());
-        theme.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(ThemeVariant value) {
-                return value == null ? "" : ViewModeLabels.theme(messages, value);
-            }
-
-            @Override
-            public ThemeVariant fromString(String text) {
-                return null;
-            }
-        });
+        theme.setConverter(new OptionConverter<>(value -> value == null ? "" : ViewModeLabels.theme(messages, value)));
         theme.setPrefWidth(CONTROL_WIDTH);
         theme.setValue(ThemeManager.instance().current());
         theme.valueProperty().addListener((observable, previous, chosen) -> {
@@ -73,17 +63,7 @@ public final class SettingsController {
 
         ComboBox<SupportedLanguage> language = new ComboBox<>();
         language.getItems().setAll(SupportedLanguage.values());
-        language.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(SupportedLanguage value) {
-                return value == null ? "" : labels.language(value);
-            }
-
-            @Override
-            public SupportedLanguage fromString(String text) {
-                return null;
-            }
-        });
+        language.setConverter(new OptionConverter<>(value -> value == null ? "" : labels.language(value)));
         language.setPrefWidth(CONTROL_WIDTH);
         language.setValue(current);
         language.valueProperty().addListener((observable, previous, chosen) -> {

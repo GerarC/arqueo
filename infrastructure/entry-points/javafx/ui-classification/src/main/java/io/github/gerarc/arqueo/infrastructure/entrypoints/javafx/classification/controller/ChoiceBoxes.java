@@ -1,12 +1,12 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.controller;
 
+import io.github.gerarc.arqueo.uikit.util.convert.OptionConverter;
 import io.github.gerarc.arqueo.domain.classification.model.Category;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.CategoryNames;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import javafx.scene.control.ComboBox;
-import javafx.util.StringConverter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,18 +31,7 @@ final class ChoiceBoxes {
         }
         ComboBox<Optional<TransactionType>> box = new ComboBox<>();
         box.getItems().setAll(items);
-        box.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(Optional<TransactionType> value) {
-                return value == null || value.isEmpty() ? messages.get("classification.choice.none")
-                        : labels.transactionType(value.get());
-            }
-
-            @Override
-            public Optional<TransactionType> fromString(String text) {
-                return Optional.empty();
-            }
-        });
+        box.setConverter(new OptionConverter<>(value -> value == null || value.isEmpty() ? messages.get("classification.choice.none") : labels.transactionType(value.get())));
         box.setValue(selected);
         return box;
     }
@@ -55,18 +44,7 @@ final class ChoiceBoxes {
         names.all().forEach(category -> items.add(Optional.of(category)));
         ComboBox<Optional<Category>> box = new ComboBox<>();
         box.getItems().setAll(items);
-        box.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(Optional<Category> value) {
-                return value == null || value.isEmpty() ? messages.get("classification.choice.none")
-                        : names.display(value.get());
-            }
-
-            @Override
-            public Optional<Category> fromString(String text) {
-                return Optional.empty();
-            }
-        });
+        box.setConverter(new OptionConverter<>(value -> value == null || value.isEmpty() ? messages.get("classification.choice.none") : names.display(value.get())));
         box.setValue(items.stream()
                 .filter(item -> item.map(Category::id).equals(selected))
                 .findFirst().orElse(Optional.empty()));

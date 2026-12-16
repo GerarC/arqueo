@@ -5,8 +5,8 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.viewmodel.ProfileVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.MoneyFormat;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.MoneyParts;
-import io.github.gerarc.arqueo.uikit.component.atom.Figure;
 import io.github.gerarc.arqueo.uikit.component.molecule.Card;
+import io.github.gerarc.arqueo.uikit.component.molecule.MetricTile;
 import io.github.gerarc.arqueo.uikit.component.molecule.ResponsiveGrid;
 import javafx.scene.Node;
 
@@ -57,24 +57,21 @@ public final class ProfileTiles {
                 amount("profile.kpi.costs", profile.totalCosts(), currency),
                 text("profile.kpi.costsShare", percent(profile.costsShare())));
         profile.costs().forEach(line -> grid.getChildren().add(
-                tile(new Figure(line.label(), parts(line.amount(), currency).whole(),
-                        parts(line.amount(), currency).fraction()))));
+                amountTile(line.label(), parts(line.amount(), currency))));
         return new Card(messages.get("profile.card.costs"), grid);
     }
 
     private ResponsiveGrid row(Node... tiles) {
-        ResponsiveGrid grid = new ResponsiveGrid(TILE_MIN_WIDTH, GAP);
-        grid.getChildren().addAll(tiles);
-        return grid;
+        return MetricTile.row(TILE_MIN_WIDTH, GAP, tiles);
     }
 
-    private Node tile(Figure figure) {
-        return new Card(null, figure.compact());
+    private Node amountTile(String label, MoneyParts parts) {
+        return MetricTile.amount(label, parts.whole(), parts.fraction(), null, null);
     }
 
     private Node amount(String labelKey, double value, Currency currency) {
         MoneyParts parts = parts(value, currency);
-        return tile(new Figure(messages.get(labelKey), parts.whole(), parts.fraction()));
+        return amountTile(messages.get(labelKey), parts);
     }
 
     private Node amountOrDash(String labelKey, Double value, Currency currency) {
@@ -82,7 +79,7 @@ public final class ProfileTiles {
     }
 
     private Node text(String labelKey, String value) {
-        return tile(new Figure(messages.get(labelKey), value));
+        return MetricTile.text(messages.get(labelKey), value, null);
     }
 
     private MoneyParts parts(double value, Currency currency) {

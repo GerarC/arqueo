@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame;
 
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.constants.MainWindowConstants.RAIL_WIDTH;
 
+import io.github.gerarc.arqueo.uikit.util.node.Nodes;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.BuiltInTarget;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.PluginTarget;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.ViewMode;
@@ -119,7 +120,6 @@ public final class SidePanels {
 
     private static void showCount(Label badge, int count) {
         badge.setText(String.valueOf(count));
-        badge.setVisible(count > 0);
-        badge.setManaged(count > 0);
+        Nodes.show(badge, count > 0);
     }
 }

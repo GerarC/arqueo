@@ -1,7 +1,9 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.controller;
 
+import io.github.gerarc.arqueo.uikit.util.convert.OptionConverter;
 import io.github.gerarc.arqueo.uikit.component.atom.SectionTitle;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
+import io.github.gerarc.arqueo.uikit.component.molecule.TabbedPane;
 import io.github.gerarc.arqueo.domain.tax.model.ParameterStatus;
 import io.github.gerarc.arqueo.domain.tax.model.SetTaxParameterCommand;
 import io.github.gerarc.arqueo.domain.tax.model.TaxBracket;
@@ -27,7 +29,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.util.StringConverter;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -64,20 +65,14 @@ final class TaxParametersTab {
         var m = ctx.messages();
         Label folder = new MutedLabel(m.get("tax.parameters.folder", ctx.presenter().folder().toString()), true);
         // Three sub-tabs so that no panel is lost below the fold on a small window.
-        TabPane inner = new TabPane(
-                padded(new Tab(m.get("tax.parameters.tabValues"), valuesPanel())),
-                padded(new Tab(m.get("tax.parameters.tabTable"), brackets.node())),
-                padded(new Tab(m.get("tax.parameters.tabTrm"), trm.node())));
-        inner.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+        TabbedPane inner = new TabbedPane();
+        inner.tab(m.get("tax.parameters.tabValues"), valuesPanel());
+        inner.tab(m.get("tax.parameters.tabTable"), brackets.node());
+        inner.tab(m.get("tax.parameters.tabTrm"), trm.node());
         VBox.setVgrow(inner, Priority.ALWAYS);
         VBox box = new VBox(S, folder, inner);
         box.setPadding(new Insets(M, 0, 0, 0));
         return box;
-    }
-
-    private static Tab padded(Tab tab) {
-        ((Region) tab.getContent()).setPadding(new Insets(M, 0, 0, 0));
-        return tab;
     }
 
     private Node valuesPanel() {
@@ -91,17 +86,7 @@ final class TaxParametersTab {
         ComboBox<ParameterStatus> status = new ComboBox<>();
         status.getItems().addAll(ParameterStatus.CONFIRMED, ParameterStatus.UNCONFIRMED);
         status.setValue(ParameterStatus.CONFIRMED);
-        status.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(ParameterStatus item) {
-                return item == null ? "" : ctx.mapper().statusLabel(item);
-            }
-
-            @Override
-            public ParameterStatus fromString(String text) {
-                return null;
-            }
-        });
+        status.setConverter(new OptionConverter<>(item -> item == null ? "" : ctx.mapper().statusLabel(item)));
         Button save = new Button(m.get("tax.parameters.save"));
         Button empty = new Button(m.get("tax.parameters.empty.button"));
         for (Button button : List.of(save, empty)) {

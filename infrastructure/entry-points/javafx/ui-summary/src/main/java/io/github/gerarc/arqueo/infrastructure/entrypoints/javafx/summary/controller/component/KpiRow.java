@@ -7,9 +7,8 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmode
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.InsightsVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmodel.SummaryVm;
 import io.github.gerarc.arqueo.uikit.component.atom.DeltaChip;
-import io.github.gerarc.arqueo.uikit.component.atom.Figure;
 import io.github.gerarc.arqueo.uikit.component.molecule.Card;
-import io.github.gerarc.arqueo.uikit.component.molecule.ResponsiveGrid;
+import io.github.gerarc.arqueo.uikit.component.molecule.MetricTile;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
 import javafx.scene.Node;
@@ -36,28 +35,26 @@ public final class KpiRow {
     public Node build(SummaryVm summary) {
         Currency currency = summary.currency();
         InsightsVm insights = summary.insights();
-        ResponsiveGrid row = new ResponsiveGrid(KPI_MIN_WIDTH, GAP);
-        row.getChildren().addAll(
+        return MetricTile.row(KPI_MIN_WIDTH, GAP,
                 amountTile("summary.kpi.income", summary.income(), currency, insights.incomeChangePercent(), true),
                 amountTile("summary.kpi.expense", summary.expense(), currency, insights.expenseChangePercent(), false),
                 amountTile("summary.kpi.net", summary.net(), currency, insights.netChangePercent(), true),
                 savingsRateTile(insights.savingsRatePercent()),
                 internalTile(summary.internalCount()));
-        return row;
     }
 
     /** An amount with, beside it, how much it changed in the last month against the one before (when known). */
     private Card amountTile(String labelKey, BigDecimal value, Currency currency, Double changePercent,
             boolean upIsGood) {
         MoneyParts parts = money.parts(value, currency);
-        Figure figure = new Figure(messages.get(labelKey), parts.whole(), parts.fraction()).compact();
+        Node trailing = null;
         if (changePercent != null) {
             DeltaChip chip = new DeltaChip(String.format(formats.formatLocale(), "%+.1f %%", changePercent),
                     changeTone(changePercent, upIsGood));
             QuickTooltip.install(chip, messages.get("summary.change.tooltip"));
-            figure.setTrailing(chip);
+            trailing = chip;
         }
-        return new Card(null, figure);
+        return MetricTile.amount(messages.get(labelKey), parts.whole(), parts.fraction(), trailing, null);
     }
 
     private static Tone changeTone(double changePercent, boolean upIsGood) {
@@ -69,14 +66,11 @@ public final class KpiRow {
 
     private Card savingsRateTile(Double ratePercent) {
         String text = ratePercent == null ? "-" : String.format(formats.formatLocale(), "%.1f %%", ratePercent);
-        Card card = new Card(null, new Figure(messages.get("summary.kpi.savingsRate"), text).compact());
-        QuickTooltip.install(card, messages.get("summary.savingsRate.tooltip"));
-        return card;
+        return MetricTile.text(messages.get("summary.kpi.savingsRate"), text, messages.get("summary.savingsRate.tooltip"));
     }
 
     private Card internalTile(int count) {
-        Card card = new Card(null, new Figure(messages.get("summary.kpi.internal"), String.valueOf(count)).compact());
-        QuickTooltip.install(card, messages.get("summary.internal.tooltip"));
-        return card;
+        return MetricTile.text(messages.get("summary.kpi.internal"), String.valueOf(count),
+                messages.get("summary.internal.tooltip"));
     }
 }

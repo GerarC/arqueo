@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame;
 
+import io.github.gerarc.arqueo.uikit.util.node.Nodes;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.ViewMode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.ActiveFiltersController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.MovementFiltersController;
@@ -79,8 +80,7 @@ public final class ViewScope {
         activeFilters.setScope(current == ViewMode.ACCOUNTS ? null : text);
         // The movement filters only mean something while a movements table can be on screen.
         boolean movementsPossible = current == ViewMode.ACCOUNTS;
-        movementFilters.root().setVisible(movementsPossible);
-        movementFilters.root().setManaged(movementsPossible);
+        Nodes.show(movementFilters.root(), movementsPossible);
     }
 
     /** Reloads the views when the selection of the tree changed the accounts they are limited to. */

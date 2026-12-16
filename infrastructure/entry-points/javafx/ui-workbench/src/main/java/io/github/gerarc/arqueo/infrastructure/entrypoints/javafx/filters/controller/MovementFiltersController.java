@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller;
 
+import io.github.gerarc.arqueo.uikit.util.convert.OptionConverter;
 import io.github.gerarc.arqueo.uikit.component.atom.CardTitle;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
@@ -12,7 +13,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.util.StringConverter;
 
 import java.math.BigDecimal;
 import java.util.Set;
@@ -39,17 +39,7 @@ public final class MovementFiltersController {
 
         type.getItems().add(null);
         type.getItems().addAll(TransactionType.values());
-        type.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(TransactionType value) {
-                return value == null ? messages.get("movements.filter.allTypes") : labels.transactionType(value);
-            }
-
-            @Override
-            public TransactionType fromString(String text) {
-                return null;
-            }
-        });
+        type.setConverter(new OptionConverter<>(value -> value == null ? messages.get("movements.filter.allTypes") : labels.transactionType(value)));
         type.setMaxWidth(Double.MAX_VALUE);
         type.valueProperty().addListener((observable, previous, chosen) -> {
             if (!syncing) {

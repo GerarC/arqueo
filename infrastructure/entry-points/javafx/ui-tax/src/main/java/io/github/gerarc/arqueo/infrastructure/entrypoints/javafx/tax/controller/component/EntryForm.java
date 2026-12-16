@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.controller.component;
 
+import io.github.gerarc.arqueo.uikit.util.node.Nodes;
+import io.github.gerarc.arqueo.uikit.util.convert.OptionConverter;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.taxentry.model.AddTaxEntryCommand;
 import io.github.gerarc.arqueo.domain.taxentry.model.TaxEntryBlock;
@@ -17,7 +19,6 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
-import javafx.util.StringConverter;
 
 import java.math.BigDecimal;
 import java.util.Currency;
@@ -99,17 +100,7 @@ public final class EntryForm {
     private void initBlockBox() {
         blockBox.getItems().addAll(TaxEntryBlock.values());
         blockBox.setValue(TaxEntryBlock.LABOR_INCOME);
-        blockBox.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(TaxEntryBlock value) {
-                return value == null ? "" : ctx.mapper().blockLabel(value);
-            }
-
-            @Override
-            public TaxEntryBlock fromString(String text) {
-                return null;
-            }
-        });
+        blockBox.setConverter(new OptionConverter<>(value -> value == null ? "" : ctx.mapper().blockLabel(value)));
         blockHint.setWrapText(true);
         blockHint.getStyleClass().add("uk-muted");
         blockBox.valueProperty().addListener((_, _, block) -> blockHint.setText(hint(block)));
@@ -123,8 +114,7 @@ public final class EntryForm {
     private void refreshState() {
         boolean editing = editingId != null;
         submit.setText(ctx.messages().get(editing ? "tax.entries.save" : "tax.entries.add"));
-        cancelEdit.setVisible(editing);
-        cancelEdit.setManaged(editing);
+        Nodes.show(cancelEdit, editing);
     }
 
     private void submitEntry() {

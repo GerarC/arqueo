@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.component;
+package io.github.gerarc.arqueo.uikit.component.molecule;
 
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Tooltip;
