@@ -28,8 +28,15 @@ public final class NetWorthCalculator {
         Currency currency = query.currency();
         Map<UUID, List<StatementOverview>> byAccount = getAccountsFromOverview(query, overviews, currency);
         List<NetWorthPoint> points = new ArrayList<>();
-        for (YearMonth month = YearMonth.from(query.range().from()); !month.isAfter(YearMonth.from(query.range().to()));
-                month = month.plusMonths(1)) {
+        // The domain has no open ends, so "everything" starts in 1900: no month before the first closing balance has a
+        // point, so the walk starts there.
+        Optional<LocalDate> firstBalance = byAccount.values().stream().flatMap(List::stream)
+                .map(statement -> statement.period().to()).min(Comparator.naturalOrder());
+        if (firstBalance.isEmpty()) {
+            return points;
+        }
+        LocalDate from = query.range().from().isAfter(firstBalance.get()) ? query.range().from() : firstBalance.get();
+        for (YearMonth month = YearMonth.from(from); !month.isAfter(YearMonth.from(query.range().to())); month = month.plusMonths(1)) {
             LocalDate cutoff = month.atEndOfMonth().isAfter(query.range().to()) ? query.range().to()
                     : month.atEndOfMonth();
             pointAt(month, cutoff, byAccount, currency).ifPresent(points::add);

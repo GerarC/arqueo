@@ -13,8 +13,10 @@ import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.*;
 
 import static io.github.gerarc.arqueo.domain.profile.utils.constants.ProfileCalculatorConstants.COST_TYPES;
@@ -28,6 +30,15 @@ public final class ProfileCalculator {
 
     public static FinancialProfile calculate(SummaryQuery query, List<FlowRow> rows,
             List<StatementOverview> overviews) {
+        return calculate(query, rows, overviews, query.range().to());
+    }
+
+    /**
+     * Like the version without the date, but the net worth is carried forward only up to {@code netWorthEnd}: a range
+     * that has no end ("everything") reaches the year 2100, and a position is not drawn for months that have not come.
+     */
+    public static FinancialProfile calculate(SummaryQuery query, List<FlowRow> rows,
+            List<StatementOverview> overviews, LocalDate netWorthEnd) {
         Money zero = Money.zero(query.currency());
         SummaryReport summary = SummaryCalculator.calculate(query, rows);
         Money spent = summary.totals().expense().negate();
@@ -50,7 +61,15 @@ public final class ProfileCalculator {
 
         return new FinancialProfile(query.currency(), query.range(), summary.totals(), summary.savingsRate(),
                 average, byCategory(expenses, spent), costLines, totalCosts,
-                NetWorthCalculator.calculate(query, overviews));
+                NetWorthCalculator.calculate(withEnd(query, netWorthEnd), overviews));
+    }
+
+    private static SummaryQuery withEnd(SummaryQuery query, LocalDate end) {
+        DateRange range = query.range();
+        if (!end.isBefore(range.to()) || end.isBefore(range.from())) {
+            return query;
+        }
+        return new SummaryQuery(query.currency(), new DateRange(range.from(), end), query.accounts());
     }
 
     private static List<CategorySpend> byCategory(List<FlowRow> expenses, Money spent) {
