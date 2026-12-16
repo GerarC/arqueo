@@ -30,8 +30,7 @@ public final class ViewSwitcher {
     private final List<PluginTarget> plugins = new ArrayList<>();
     private final List<Runnable> pluginListeners = new ArrayList<>();
     private ViewTarget target;
-    private String viewId = UiViewIds.ACCOUNTS;
-    private List<Node> accountsCenter = List.of();
+    private String viewId;
 
     /**
      * @param views what the UI plugins offer, with the accounts view among them (its root is not used: the accounts
@@ -53,11 +52,19 @@ public final class ViewSwitcher {
         });
         pluginViews.stream().map(PluginTarget::new).forEach(plugins::add);
         items.addAll(plugins);
-        this.target = modules.get(UiViewIds.ACCOUNTS);
+        this.target = modules.containsKey(UiViewIds.ACCOUNTS) ? modules.get(UiViewIds.ACCOUNTS)
+                : modules.values().stream().findFirst().orElse(null);
         this.menu = new NavMenu<>(items, item -> switch (item) {
             case ModuleTarget module -> module.slot().title();
             case PluginTarget plugin -> plugin.view().title();
         });
+        if (target != null) {
+            viewId = ((ModuleTarget) target).slot().id();
+            menu.select(target);
+            centerHost.getChildren().setAll(rootOfCurrent());
+        } else {
+            viewId = UiViewIds.ACCOUNTS;
+        }
         menu.selectedProperty().addListener((observable, previous, chosen) -> chosen(chosen));
     }
 
@@ -129,21 +136,9 @@ public final class ViewSwitcher {
         plugins.stream().filter(plugin -> plugin.view() == view).findFirst().ifPresent(menu::select);
     }
 
-    /** What is on screen: the whole centre for the accounts content, the root of the view otherwise. */
+    /** What is on screen: the root of the view the menu has chosen. */
     public Node current() {
-        return UiViewIds.ACCOUNTS.equals(viewId) ? centerHost : rootOfCurrent();
-    }
-
-    /**
-     * The selection of the tree changed what the accounts content is. It updates that content, but when another view
-     * is on screen the centre keeps showing it.
-     */
-    public void showAccountsContent(Node content) {
-        centerHost.getChildren().setAll(content);
-        if (!UiViewIds.ACCOUNTS.equals(viewId)) {
-            accountsCenter = List.copyOf(centerHost.getChildren());
-            centerHost.getChildren().setAll(rootOfCurrent());
-        }
+        return rootOfCurrent();
     }
 
     private Node rootOfCurrent() {
@@ -153,26 +148,20 @@ public final class ViewSwitcher {
         };
     }
 
-    /** Swaps the centre between the accounts content and a view, keeping what the accounts content was. */
+    /** Shows the root of the chosen view in the centre. */
     private void chosen(ViewTarget chosen) {
         if (chosen == null || chosen.equals(target)) {
             return;
         }
-        boolean leavingAccounts = UiViewIds.ACCOUNTS.equals(viewId);
         target = chosen;
         viewId = switch (chosen) {
             case ModuleTarget module -> module.slot().id();
             case PluginTarget plugin -> plugin.view().id();
         };
         onModeChanged.run();
-        if (UiViewIds.ACCOUNTS.equals(viewId)) {
-            centerHost.getChildren().setAll(accountsCenter);
-            return;
-        }
-        if (leavingAccounts) {
-            accountsCenter = List.copyOf(centerHost.getChildren());
-        }
         centerHost.getChildren().setAll(rootOfCurrent());
-        reloadViews.run();
+        if (!UiViewIds.ACCOUNTS.equals(viewId)) {
+            reloadViews.run();
+        }
     }
 }

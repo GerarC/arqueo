@@ -1,5 +1,6 @@
-package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame;
+package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.workbench.utils;
 
+import java.util.function.Consumer;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.AccountViewController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.constants.UiViewIds;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.DashboardFilter;
@@ -20,21 +21,21 @@ public final class CrossFilter {
     private final DashboardFilter filter;
     private final ViewScope scope;
     private final NavigationController navigation;
-    private final ViewSwitcher switcher;
+    private final Consumer<String> showView;
     private final AccountViewController accountView;
     private final YearOverviewController yearView;
     private final MovementsController combinedMovements;
     private final MovementsController accountMovements;
 
     public CrossFilter(MovementInspectorController inspector, DashboardFilter filter, ViewScope scope,
-            NavigationController navigation, ViewSwitcher switcher, AccountViewController accountView,
+            NavigationController navigation, Consumer<String> showView, AccountViewController accountView,
             YearOverviewController yearView, MovementsController combinedMovements,
             MovementsController accountMovements) {
         this.inspector = inspector;
         this.filter = filter;
         this.scope = scope;
         this.navigation = navigation;
-        this.switcher = switcher;
+        this.showView = showView;
         this.accountView = accountView;
         this.yearView = yearView;
         this.combinedMovements = combinedMovements;
@@ -52,7 +53,7 @@ public final class CrossFilter {
         if (scope.shown() == null || scope.shown().year() != from.getYear()) {
             navigation.select(new YearNode(from.getYear()));
         }
-        switcher.select(UiViewIds.ACCOUNTS);
+        showView.accept(UiViewIds.ACCOUNTS);
         if (scope.shown() instanceof AccountNode) {
             accountView.showMovementsTab();
         } else {

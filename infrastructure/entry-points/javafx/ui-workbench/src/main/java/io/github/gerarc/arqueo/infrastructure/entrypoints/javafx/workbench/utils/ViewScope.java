@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame;
+package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.workbench.utils;
 
 import io.github.gerarc.arqueo.uikit.util.node.Nodes;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.constants.UiViewIds;

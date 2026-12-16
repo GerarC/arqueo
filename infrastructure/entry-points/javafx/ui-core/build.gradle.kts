@@ -14,6 +14,8 @@ dependencies {
     api(project(":libs:plugin-api-ui"))
     api(project(":features:analytics:api"))
     api(project(":features:classification:api"))
+    api(project(":features:coverage:api"))
+    api(project(":features:export:api"))
     api(project(":features:extraction:api"))
     api(project(":features:importing:api"))
     api(project(":features:movement:api"))

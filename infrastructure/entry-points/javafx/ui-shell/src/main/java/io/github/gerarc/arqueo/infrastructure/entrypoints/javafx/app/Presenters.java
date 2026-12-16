@@ -1,19 +1,9 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
 
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.presenter.LinkPreviousAccountPresenter;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.presenter.UpdateAccountAliasPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UiModuleFactory;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.presenter.GetBalanceHistoryPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.ShellServices;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.ViewActionRegistrar;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.presenter.GetAccountDocumentsPresenter;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.presenter.ListAvailableCurrenciesPresenter;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.presenter.GetMovementDetailPresenter;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter.ExportMovementsPresenter;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter.QueryMovementsPresenter;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.ListYearsPresenter;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.presenter.GetYearOverviewPresenter;
 
 import java.util.List;
 import java.util.concurrent.Executor;
@@ -23,17 +13,6 @@ import java.util.concurrent.Executor;
  * the same presenters, which show their last answers and filters again.
  */
 record Presenters(
-        ListYearsPresenter listYears,
-        GetYearOverviewPresenter yearOverview,
-        QueryMovementsPresenter combinedMovements,
-        QueryMovementsPresenter accountMovements,
-        GetBalanceHistoryPresenter balance,
-        GetAccountDocumentsPresenter documents,
-        UpdateAccountAliasPresenter alias,
-        LinkPreviousAccountPresenter link,
-        ListAvailableCurrenciesPresenter currencies,
-        GetMovementDetailPresenter movementDetail,
-        ExportMovementsPresenter exportMovements,
         ShellServices services,
         List<UiModuleFactory> uiModules,
         ViewActionRegistrar registerViewAction,
@@ -41,20 +20,6 @@ record Presenters(
         Executor ui) {
 
     static Presenters create(ShellServices composition, Executor background, Executor ui) {
-        return new Presenters(
-                new ListYearsPresenter(composition.listYears(), background, ui),
-                new GetYearOverviewPresenter(composition.yearOverview(), background, ui),
-                new QueryMovementsPresenter(composition.queryMovements(), background, ui),
-                new QueryMovementsPresenter(composition.queryMovements(), background, ui),
-                new GetBalanceHistoryPresenter(composition.balanceHistory(), background, ui),
-                new GetAccountDocumentsPresenter(composition.yearOverview(), background, ui),
-                new UpdateAccountAliasPresenter(composition.updateAccountAlias(), background, ui),
-                new LinkPreviousAccountPresenter(composition.linkPreviousAccount(), background, ui),
-                new ListAvailableCurrenciesPresenter(composition.listYears(), composition.yearOverview(), background, ui),
-                new GetMovementDetailPresenter(composition.movementDetail(), background, ui),
-                new ExportMovementsPresenter(composition.listAllMovements(), composition.exportTable(), background,
-                        ui),
-                composition,
-                composition.uiModules(), composition::registerViewAction, background, ui);
+        return new Presenters(composition, composition.uiModules(), composition::registerViewAction, background, ui);
     }
 }

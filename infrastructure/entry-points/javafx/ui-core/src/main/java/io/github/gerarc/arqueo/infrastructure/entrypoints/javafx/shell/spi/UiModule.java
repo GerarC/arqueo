@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiSidePanel;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiMenuEntry;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiScope;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiSettingsPage;
@@ -35,6 +36,26 @@ public interface UiModule {
     /** Whether the module reads its data on every change of the scope, even when none of its views is on screen. */
     default boolean eager() {
         return false;
+    }
+
+    /** What this module puts in the left panel under the view menu; nothing by default. */
+    default Optional<Node> sidebar() {
+        return Optional.empty();
+    }
+
+    /** The panel this module puts at the right edge; none by default. */
+    default Optional<UiSidePanel> rightPanel() {
+        return Optional.empty();
+    }
+
+    /** What this module shows above the centre; nothing by default. */
+    default Optional<Node> workspaceHeader() {
+        return Optional.empty();
+    }
+
+    /** What this module slides over the centre (a detail sheet); nothing by default. */
+    default Optional<Node> overlay() {
+        return Optional.empty();
     }
 
     /** Controls this module puts in the top bar; none by default. */
@@ -96,6 +117,10 @@ public interface UiModule {
 
     /** Connects the module to its data; called once the window is built. */
     default void start() {
+    }
+
+    /** Every module started: read the first data and connect what listens to the others. */
+    default void ready() {
     }
 
     /** The scope changed (or a view of this module came on screen): read the data again. */

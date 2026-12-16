@@ -793,7 +793,8 @@ public final class ArqueoComposition implements io.github.gerarc.arqueo.infrastr
     @Override
     public <T> T uiService(Class<T> type) {
         Object service;
-        if (type == io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UserPluginServices.class) {
+        if (type == io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UserPluginServices.class
+                || type == io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.WorkbenchServices.class) {
             service = this;
         } else {
             throw new IllegalArgumentException("No UI service " + type.getName());

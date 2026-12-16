@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame;
 
+import javafx.scene.Node;
+import java.util.List;
+import javafx.beans.value.ObservableValue;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.constants.MainWindowConstants.RAIL_WIDTH;
 
 import io.github.gerarc.arqueo.uikit.util.node.Nodes;
@@ -9,9 +12,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiV
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.ViewTarget;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.PluginViewHost;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.ThemeLabels;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.ActiveFiltersController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.controller.NavigationController;
 import io.github.gerarc.arqueo.uikit.component.atom.IconButton;
 import io.github.gerarc.arqueo.uikit.util.icon.Icon;
 import java.util.LinkedHashMap;
@@ -31,10 +32,8 @@ public final class SidePanels {
     private SidePanels() {
     }
 
-    public static Region navigationPanel(Messages messages, ViewSwitcher switcher, NavigationController navigation,
+    public static Region navigationPanel(Messages messages, ViewSwitcher switcher, List<Node> sidebar,
             PanelLayout panels) {
-        Label heading = new Label(messages.get("sidebar.title"));
-        heading.getStyleClass().addAll("uk-muted", "arqueo-sidebar-title");
         Label viewsHeading = new Label(messages.get("sidebar.views"));
         viewsHeading.getStyleClass().addAll("uk-muted", "arqueo-sidebar-title");
         Region headerSpacer = new Region();
@@ -43,8 +42,8 @@ public final class SidePanels {
         fold.setOnAction(event -> panels.left(false));
         HBox viewsHeader = new HBox(8, viewsHeading, headerSpacer, fold);
         viewsHeader.setAlignment(Pos.CENTER_LEFT);
-        VBox nav = new VBox(8, viewsHeader, switcher.menu(), new Separator(), heading, navigation.root());
-        VBox.setVgrow(navigation.root(), Priority.ALWAYS);
+        VBox nav = new VBox(8, viewsHeader, switcher.menu(), new Separator());
+        nav.getChildren().addAll(sidebar);
         nav.getStyleClass().add("uk-side-panel");
         nav.setMinWidth(200);
         nav.setPrefWidth(272);
@@ -96,15 +95,15 @@ public final class SidePanels {
     }
 
     /** What stays at the right edge while the filters panel is folded: an unfold button with the filter count. */
-    public static Region rightRail(Messages messages, PanelLayout panels, ActiveFiltersController activeFilters) {
+    public static Region rightRail(Messages messages, PanelLayout panels, ObservableValue<Number> filterCount) {
         IconButton unfold = new IconButton(Icon.FILTERS, messages.get("panel.right.expand"));
         unfold.setOnAction(event -> panels.right(true));
         Label badge = new Label();
         badge.getStyleClass().add("uk-rail-badge");
         badge.setMouseTransparent(true);
         StackPane.setAlignment(badge, Pos.TOP_RIGHT);
-        activeFilters.countProperty().addListener((observable, previous, count) -> showCount(badge, count.intValue()));
-        showCount(badge, activeFilters.countProperty().get());
+        filterCount.addListener((observable, previous, count) -> showCount(badge, count.intValue()));
+        showCount(badge, filterCount.getValue().intValue());
         VBox rail = new VBox(4, new StackPane(unfold, badge));
         rail.getStyleClass().addAll("uk-rail", "uk-rail-right");
         fixWidth(rail);

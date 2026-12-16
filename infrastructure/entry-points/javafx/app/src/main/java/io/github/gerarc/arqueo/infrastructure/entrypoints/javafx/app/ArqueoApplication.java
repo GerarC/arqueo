@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.workbench.controller.WorkbenchUiModule;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.workbench.model.WorkbenchState;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.workbench.presenter.WorkbenchPresenters;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.secrets.pdfpassword.adapter.ChainedPdfPasswordProvider;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.ArqueoComposition;
@@ -51,6 +54,7 @@ public final class ArqueoApplication extends Application {
     private final CompletableFuture<Void> firstLayout = new CompletableFuture<>();
     private final SelectionState selection = new SelectionState();
     private final DashboardFilter filter = new DashboardFilter(Clock.systemDefaultZone());
+    private WorkbenchState workbenchState;
 
     private LaunchOptions options;
     private Optional<ScreenshotRequest> screenshot = Optional.empty();
@@ -83,6 +87,8 @@ public final class ArqueoApplication extends Application {
             composition = new ArqueoComposition(database, passwords, !options.demo() || options.pluginDev().isPresent(),
                     options.pluginDev().map(io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.DevPluginFolder::new));
             presenters = Presenters.create(composition, executors.background(), executors.ui());
+            workbenchState = new WorkbenchState(selection, filter,
+                    WorkbenchPresenters.create(composition, executors.background(), executors.ui()));
             PluginThemes.sync(composition.pluginThemes());
             ArqueoComposition started = composition;
             started.addPluginListener(() -> javafx.application.Platform.runLater(
@@ -133,11 +139,15 @@ public final class ArqueoApplication extends Application {
 
     // -------------------------------------------------------------------------------- state
 
+    private WorkbenchUiModule workbench() {
+        return window.module(WorkbenchUiModule.class).orElseThrow();
+    }
+
     private MainWindow buildWindow() {
         Messages messages = new Messages(language);
         DisplayFormats formats = DisplayFormats.forLanguage(language, Locale.getDefault());
         return new MainWindow(messages, formats, options.demo(), language, this::switchLanguage, presenters,
-                selection, filter, stage);
+                java.util.Map.of(WorkbenchState.class, workbenchState), stage);
     }
 
     /** Rebuilds the whole window in the new language and gives it the state it already had. */
@@ -158,12 +168,12 @@ public final class ArqueoApplication extends Application {
         applyRequestedSize();
         Executor settled = CompletableFuture.delayedExecutor(SCREENSHOT_SETTLE_MILLIS, TimeUnit.MILLISECONDS,
                 executors.ui());
-        window.navigationLoaded()
+        workbench().navigationLoaded()
                 .thenComposeAsync(ignored -> "year".equals(System.getenv("ARQUEO_SCOPE"))
                         ? selectFirstYear() : selectFirstYearAndAccount(), executors.ui())
                 .thenRunAsync(() -> {
                     if (System.getenv("ARQUEO_CLEAR_FILTERS") != null) {
-                        window.clearAllFilters();
+                        workbench().clearAllFilters();
                     }
                     window.selectView(request.view());
                     if (System.getenv("ARQUEO_PLUGIN_VIEW") != null) {
@@ -173,7 +183,7 @@ public final class ArqueoApplication extends Application {
                 .thenRunAsync(() -> { }, settled)
                 .thenRunAsync(() -> {
                     if (System.getenv("ARQUEO_INSPECT") != null) {
-                        window.selectFirstMovement();
+                        workbench().selectFirstMovement();
                     }
                     if ("settings".equalsIgnoreCase(System.getenv("ARQUEO_WINDOW"))) {
                         var settings = window.module(io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.controller.SettingsUiModule.class)
@@ -229,7 +239,7 @@ public final class ArqueoApplication extends Application {
             }
         };
         pulse.start();
-        CompletableFuture.allOf(firstLayout, window.navigationLoaded())
+        CompletableFuture.allOf(firstLayout, workbench().navigationLoaded())
                 .thenComposeAsync(ignored -> selectFirstYearAndAccount(), executors.ui())
                 .thenComposeAsync(ignored -> checkImport(), executors.ui())
                 .orTimeout(CHECK_TIMEOUT_SECONDS, TimeUnit.SECONDS)
@@ -246,31 +256,31 @@ public final class ArqueoApplication extends Application {
 
     /** Developer screenshots only: selects the first year, so the views cover all its accounts. */
     private CompletableFuture<Void> selectFirstYear() {
-        return window.firstYear().map(year -> window.selectAndAwait(year).<Void>thenApply(ignored -> null))
+        return workbench().firstYear().map(year -> workbench().selectAndAwait(year).<Void>thenApply(ignored -> null))
                 .orElseGet(() -> CompletableFuture.completedFuture(null));
     }
 
     /** Runs on the FX thread. An empty database has nothing to select and passes with a note. */
     private CompletableFuture<Void> selectFirstYearAndAccount() {
-        Optional<YearNode> year = window.firstYear();
+        Optional<YearNode> year = workbench().firstYear();
         if (year.isEmpty()) {
             System.out.println("Startup check note: the database has no years to select.");
             return CompletableFuture.completedFuture(null);
         }
-        return window.selectAndAwait(year.get()).thenComposeAsync(ignored -> {
-            Optional<InstitutionNode> institution = window.firstInstitution(year.get().year());
+        return workbench().selectAndAwait(year.get()).thenComposeAsync(ignored -> {
+            Optional<InstitutionNode> institution = workbench().firstInstitution(year.get().year());
             if (institution.isEmpty()) {
                 return CompletableFuture.failedFuture(new IllegalStateException("The first year has no institution"));
             }
-            return window.selectAndAwait(institution.get()).thenComposeAsync(answered -> {
-                Optional<AccountNode> account = window.firstAccount(year.get().year(),
+            return workbench().selectAndAwait(institution.get()).thenComposeAsync(answered -> {
+                Optional<AccountNode> account = workbench().firstAccount(year.get().year(),
                         institution.get().institutionCode());
                 if (account.isEmpty()) {
                     return CompletableFuture.failedFuture(
                             new IllegalStateException("The first institution has no account"));
                 }
-                return window.selectAndAwait(account.get())
-                        .thenComposeAsync(done -> window.checkAccountTabs(), executors.ui());
+                return workbench().selectAndAwait(account.get())
+                        .thenComposeAsync(done -> workbench().checkAccountTabs(), executors.ui());
             }, executors.ui());
         }, executors.ui());
     }

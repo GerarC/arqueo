@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiScope;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiSettingsSection;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiSettingsPage;
@@ -70,5 +71,16 @@ public interface UiHost {
 
     /** The views of the user plugins changed: the menu lists them again. */
     void pluginViewsChanged();
-}
 
+    /** The scope of the views changed (the filters, the selection): the window loads what obeys it. */
+    void scopeChanged(UiScope scope);
+
+    /** The id of the view on screen (that of the plugin view when a user plugin's view is). */
+    String viewId();
+
+    /** Shows the view with that id, as if the user had chosen it in the menu. */
+    void showView(String viewId);
+
+    /** Folds the right panel. */
+    void foldRightPanel();
+}
