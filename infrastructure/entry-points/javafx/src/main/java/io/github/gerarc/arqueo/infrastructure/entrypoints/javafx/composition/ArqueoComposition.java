@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition;
 
-import io.github.gerarc.arqueo.application.account.usecase.LinkPreviousAccountUseCase;
-import io.github.gerarc.arqueo.application.account.usecase.UpdateAccountAliasUseCase;
 import io.github.gerarc.arqueo.application.analytics.usecase.GetBehaviourReportUseCase;
 import io.github.gerarc.arqueo.application.analytics.usecase.GetRecurringReportUseCase;
 import io.github.gerarc.arqueo.application.analytics.usecase.GetSummaryReportUseCase;
@@ -64,7 +62,6 @@ import io.github.gerarc.arqueo.domain.classification.api.SeedDefaultClassificati
 import io.github.gerarc.arqueo.domain.classification.api.UpdateClassificationRuleServicePort;
 import io.github.gerarc.arqueo.domain.data.api.ConfirmPendingWriteServicePort;
 import io.github.gerarc.arqueo.domain.data.api.ListPendingWritesServicePort;
-import io.github.gerarc.arqueo.application.account.utils.AccountAliasWriter;
 import io.github.gerarc.arqueo.application.classification.utils.CategoryWriter;
 import io.github.gerarc.arqueo.application.classification.utils.RuleWriter;
 import io.github.gerarc.arqueo.domain.data.api.DeleteEntityServicePort;
@@ -442,13 +439,13 @@ public final class ArqueoComposition {
         // Writes go through the use cases that own the rules, are logged per plugin and can be undone per plugin.
         ChangeLogCommandPort changeLogCommands = systemKernel.service(ChangeLogCommandPort.class);
         ChangeLogQueryPort changeLogQueries = systemKernel.service(ChangeLogQueryPort.class);
-        UpdateAccountAliasServicePort aliasWriter = new UpdateAccountAliasUseCase(accountCommands, accountQueries,
-                ClockPort.system());
-        List<EntityWriter> writers = List.of(new MovementWriter(classifyMovement, classificationQueries),
+        UpdateAccountAliasServicePort aliasWriter = systemKernel.service(UpdateAccountAliasServicePort.class);
+        List<EntityWriter> writers = new ArrayList<>(List.of(new MovementWriter(classifyMovement, classificationQueries),
                 new CategoryWriter(createCategory, listCategories),
                 new RuleWriter(createClassificationRule, updateClassificationRule, deleteClassificationRule,
-                        listClassificationRules),
-                new AccountAliasWriter(aliasWriter, accountQueries));
+                        listClassificationRules)));
+        // The writers other plugins contribute (the accounts plugin brings the alias writer).
+        writers.addAll(systemKernel.contributions(io.github.gerarc.arqueo.domain.data.utils.constants.DataExtensionPoints.ENTITY_WRITER));
         DatabaseBackupPort backups = systemKernel.service(DatabaseBackupPort.class);
         SaveEntityServicePort saveEntity = new SaveEntityUseCase(writers, changeLogCommands, ClockPort.system(), publisher,
                 changeLogQueries, backups);
@@ -533,8 +530,8 @@ public final class ArqueoComposition {
                 applyClassificationRules, publisher);
         this.coverage = new GetCoverageReportUseCase(statementQueries, documentQueries);
         this.balanceHistory = new GetBalanceHistoryUseCase(movementQueries, statementQueries);
-        this.updateAccountAlias = new UpdateAccountAliasUseCase(accountCommands, accountQueries, ClockPort.system());
-        this.linkPreviousAccount = new LinkPreviousAccountUseCase(accountCommands, accountQueries, ClockPort.system());
+        this.updateAccountAlias = aliasWriter;
+        this.linkPreviousAccount = systemKernel.service(LinkPreviousAccountServicePort.class);
         this.listInternalTransfers = new ListInternalTransfersUseCase(transferQueries);
         this.removeInternalTransfer =
                 new RemoveInternalTransferUseCase(transferCommands, transferQueries, ClockPort.system());

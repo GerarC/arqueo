@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition;
 
 import io.github.gerarc.arqueo.domain.shared.model.StorageLocation;
+import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
 import io.github.gerarc.arqueo.kernel.plugin.PluginKernel;
 import io.github.gerarc.arqueo.kernelapi.plugin.model.PluginState;
 import io.github.gerarc.arqueo.kernelapi.plugin.model.PluginStatus;
@@ -22,6 +23,7 @@ final class SystemKernel {
     static PluginKernel start(StorageLocation storage) {
         PluginKernel kernel = discovered();
         kernel.provideHostService(StorageLocation.class, storage);
+        kernel.provideHostService(ClockPort.class, ClockPort.system());
         List<PluginStatus> failed = kernel.startAll().stream()
                 .filter(status -> status.state() != PluginState.RUNNING).toList();
         failed.forEach(status -> LOG.log(System.Logger.Level.ERROR, "System plugin {0} is {1}: {2} {3}",
