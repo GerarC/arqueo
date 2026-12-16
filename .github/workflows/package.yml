@@ -119,10 +119,29 @@ jobs:
     permissions:
       contents: write
     steps:
+      # The whole history is needed to list the commits since the previous release.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
+      - name: Write the release notes from the commits
+        run: |
+          PREVIOUS=$(git describe --tags --abbrev=0 --match 'v*' HEAD 2>/dev/null || true)
+          if [ -n "$PREVIOUS" ]; then RANGE="${PREVIOUS}..HEAD"; else RANGE="HEAD"; fi
+          {
+            echo "## Changes"
+            echo
+            git log "$RANGE" --no-merges --reverse --format='- %s (%h)'
+            if [ -n "$PREVIOUS" ]; then
+              echo
+              echo "**Full changelog**: https://github.com/${GITHUB_REPOSITORY}/compare/${PREVIOUS}...v${VERSION}"
+            fi
+          } > release-notes.md
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
       - name: Create the release and its tag
         env:
           GH_TOKEN: ${{ github.token }}
@@ -135,5 +154,5 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Arqueo ${VERSION}" \
-            --generate-notes \
+            --notes-file ../release-notes.md \
             --latest
