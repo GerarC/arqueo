@@ -488,8 +488,8 @@ public final class ArqueoComposition {
             return realRescan.rescanPlugins();
         } : realRescan;
         this.importStatements = new ImportStatementsUseCase(
-                new PdfFileSourceAdapter(),
-                new PdfBoxTextExtractor(),
+                systemKernel.service(io.github.gerarc.arqueo.domain.importing.spi.DocumentFileSource.class),
+                systemKernel.service(io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor.class),
                 passwords,
                 new StatementParserRegistry(pluginParsers::parsers),
                 documentCommands,
@@ -519,22 +519,20 @@ public final class ArqueoComposition {
         this.recurringReport = systemKernel.service(GetRecurringReportServicePort.class);
         this.movementDetail = systemKernel.service(GetMovementDetailServicePort.class);
         this.listAllMovements = systemKernel.service(ListAllMovementsServicePort.class);
-        CsvTableExportAdapter csv = new CsvTableExportAdapter();
-        XlsxTableExportAdapter xlsx = new XlsxTableExportAdapter();
-        // The file extension the user chose decides the writer; the adapters do not know each other.
+        io.github.gerarc.arqueo.domain.export.spi.TableExportPort tableExport =
+                systemKernel.service(io.github.gerarc.arqueo.domain.export.spi.TableExportPort.class);
         this.exportTable = new ExportTableUseCase((target, table) -> {
             var plugin = pluginExporters.forFile(target.getFileName().toString());
             if (plugin.isPresent()) {
                 writeWithPlugin(plugin.get(), target, table);
-            } else if (target.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".xlsx")) {
-                xlsx.write(target, table);
             } else {
-                csv.write(target, table);
+                tableExport.write(target, table);
             }
         });
 
         this.taxDirectory = databaseFile.toAbsolutePath().getParent().resolve("tax");
-        FileTaxParametersAdapter taxFiles = new FileTaxParametersAdapter(taxDirectory);
+        io.github.gerarc.arqueo.domain.tax.spi.TaxParametersPort taxFiles =
+                systemKernel.service(io.github.gerarc.arqueo.domain.tax.spi.TaxParametersPort.class);
         TaxEntryQueryPort taxEntryQueries = systemKernel.service(TaxEntryQueryPort.class);
         TaxEntryCommandPort taxEntryCommands = systemKernel.service(TaxEntryCommandPort.class);
         IncomeCertificateQueryPort certificateQueries = systemKernel.service(IncomeCertificateQueryPort.class);
@@ -546,8 +544,9 @@ public final class ArqueoComposition {
         this.updateTaxEntry = systemKernel.service(UpdateTaxEntryServicePort.class);
         this.setTaxBrackets = new SetTaxBracketsUseCase(taxFiles);
         this.setTrm = new SetTrmUseCase(taxFiles);
-        this.importIncomeCertificate = new ImportIncomeCertificateUseCase(new PdfBoxTextExtractor(),
-                new Form220Parser(), taxEntryQueries, taxEntryCommands, certificateCommands, ClockPort.system());
+        this.importIncomeCertificate = new ImportIncomeCertificateUseCase(
+                systemKernel.service(io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor.class),
+                systemKernel.service(io.github.gerarc.arqueo.domain.certificate.spi.IncomeCertificateParser.class), taxEntryQueries, taxEntryCommands, certificateCommands, ClockPort.system());
         this.loadSuggestedBrackets = new LoadSuggestedTaxBracketsUseCase(taxFiles, setTaxBrackets);
         this.taxReport = new GetTaxReportUseCase(taxParameters,
                 new EvaluateFilingObligationUseCase(statementQueries, analyticsQueries, taxEntryQueries, taxFiles),
@@ -562,14 +561,13 @@ public final class ArqueoComposition {
 
     /** The parsers that come with the application. */
     public static StatementParserRegistry parserRegistry() {
-        PluginKernel kernel = SystemKernel.startOnly("parsers-nu");
+        PluginKernel kernel = SystemKernel.startOnly("parsers-nu", "parsers-bancolombia", "parsers-accival");
         return new StatementParserRegistry(() -> bundledParsers(kernel));
     }
 
     /** Parsers not yet moved to system plugins, then the ones the running system plugins contributed. */
     private static List<StatementParser> bundledParsers(PluginKernel kernel) {
-        List<StatementParser> all = new ArrayList<>(List.of(new BancolombiaSavingsParser(), new BancolombiaCardParser(),
-                new BancolombiaLegacyCardParser(), new BancolombiaFundParser(), new AcciValUnifiedParser()));
+        List<StatementParser> all = new ArrayList<>();
         all.addAll(kernel.service(StatementParserCatalog.class).parsers());
         return all;
     }

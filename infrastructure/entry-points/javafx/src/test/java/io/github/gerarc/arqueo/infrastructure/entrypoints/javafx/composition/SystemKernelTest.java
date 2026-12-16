@@ -26,7 +26,7 @@ class SystemKernelTest {
     @Test
     void stoppingTheStatementsPluginTakesTheParserPluginsWithIt() {
         try (PluginKernel kernel = SystemKernel.start(new StorageLocation(java.nio.file.Path.of("build", "tmp", "system-kernel-test", "arqueo.db")))) {
-            assertThat(kernel.stop("statements")).extracting(s -> s.id()).containsExactly("parsers-nu", "statements");
+            assertThat(kernel.stop("statements")).extracting(s -> s.id()).containsExactlyInAnyOrder("parsers-nu", "parsers-bancolombia", "parsers-accival", "statements");
         }
     }
 }

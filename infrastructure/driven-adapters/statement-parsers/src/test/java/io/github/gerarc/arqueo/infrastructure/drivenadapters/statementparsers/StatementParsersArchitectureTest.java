@@ -31,7 +31,7 @@ class StatementParsersArchitectureTest {
         classes().that().resideInAPackage(PARSERS)
                 .should().onlyDependOnClassesThat().resideInAnyPackage(
                         PARSERS,
-                        "io.github.gerarc.arqueo.domain..",
+                        "io.github.gerarc.arqueo.domain..", "io.github.gerarc.arqueo.kernelapi..",
                         "java.lang..", "java.util..", "java.math..", "java.time..",
                         "java.text..", "java.io..", "java.nio..", "java.security..")
                 .check(parserClasses);

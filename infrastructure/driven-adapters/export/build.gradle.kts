@@ -4,5 +4,6 @@ plugins {
 
 dependencies {
     implementation(project(":domain"))
+    implementation(project(":libs:kernel-api"))
     implementation(libs.poi.ooxml)
 }
