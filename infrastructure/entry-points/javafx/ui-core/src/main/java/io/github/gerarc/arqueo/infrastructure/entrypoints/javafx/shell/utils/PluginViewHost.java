@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils;
+package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils;
 
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;

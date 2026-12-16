@@ -23,7 +23,6 @@ public final class PaletteCommands {
     private final ViewSwitcher switcher;
     private final PanelLayout panels;
     private final ActiveFiltersController activeFilters;
-    private final Runnable openSettings;
     private final Runnable print;
     private final Runnable suggestAliases;
     private final Supplier<Optional<Runnable>> exportMovements;
@@ -33,14 +32,13 @@ public final class PaletteCommands {
      * @param more          commands of plugins and other late additions */
     public PaletteCommands(Messages messages, ToastHost toasts, ViewSwitcher switcher,
             PanelLayout panels, ActiveFiltersController activeFilters,
-            Runnable openSettings, Runnable print,
+            Runnable print,
             Runnable suggestAliases, Supplier<Optional<Runnable>> exportMovements, Supplier<List<Command>> more) {
         this.messages = messages;
         this.toasts = toasts;
         this.switcher = switcher;
         this.panels = panels;
         this.activeFilters = activeFilters;
-        this.openSettings = openSettings;
         this.print = print;
         this.suggestAliases = suggestAliases;
         this.exportMovements = exportMovements;
@@ -63,7 +61,6 @@ public final class PaletteCommands {
         commands.add(new Command(actions, messages.get("filters.chip.clearAll"), activeFilters::clearAll));
         exportMovements.get().ifPresent(export ->
                 commands.add(new Command(actions, messages.get("export.csv"), export)));
-        commands.add(new Command(actions, messages.get("settings.action.open"), openSettings));
         commands.add(new Command(actions, messages.get("palette.print"), print));
         commands.add(new Command(actions, messages.get("palette.suggestAliases"), suggestAliases));
         for (ThemeVariant variant : ThemeManager.instance().available()) {

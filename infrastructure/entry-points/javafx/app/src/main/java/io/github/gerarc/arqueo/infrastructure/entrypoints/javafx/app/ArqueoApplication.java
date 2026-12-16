@@ -176,7 +176,10 @@ public final class ArqueoApplication extends Application {
                         window.selectFirstMovement();
                     }
                     if ("settings".equalsIgnoreCase(System.getenv("ARQUEO_WINDOW"))) {
-                        settingsStage = window.openSettingsForScreenshot();
+                        var settings = window.module(io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.controller.SettingsUiModule.class)
+                                .orElseThrow();
+                        settings.open();
+                        settingsStage = settings.stage();
                     }
                 }, executors.ui())
                 .thenRunAsync(() -> { }, settled)

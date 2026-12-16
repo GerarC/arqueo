@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.controller;
 
 import java.util.List;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiSettingsPage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiSettingsSection;
 import io.github.gerarc.arqueo.uikit.util.convert.OptionConverter;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
@@ -43,14 +44,10 @@ public final class SettingsController {
      * @param current          the language of the window now
      * @param onLanguageChosen what happens when another language is chosen
      * @param sections         the cards the UI plugins add to the general tab
- * @param panelEnabled     whether "My panel" is on now
- * @param onPanelChosen    what happens when the user turns it on or off
-     * @param plugins          the content of the Plugins tab
-     * @param keybindings      the content of the Shortcuts tab
+     * @param pages            the tabs the UI plugins add after the general one
      */
     public SettingsController(Messages messages, EnumLabels labels, SupportedLanguage current,
-            Consumer<SupportedLanguage> onLanguageChosen, boolean panelEnabled,
-            Consumer<Boolean> onPanelChosen, List<UiSettingsSection> sections, Node plugins, Node keybindings,
+            Consumer<SupportedLanguage> onLanguageChosen, List<UiSettingsSection> sections, List<UiSettingsPage> pages,
             Supplier<Window> owner) {
         ComboBox<ThemeVariant> theme = new ComboBox<>();
         theme.getItems().setAll(ThemeManager.instance().available());
@@ -75,24 +72,20 @@ public final class SettingsController {
             }
         });
 
-        javafx.scene.control.CheckBox panel = new javafx.scene.control.CheckBox(messages.get("settings.panel.toggle"));
-        panel.setSelected(panelEnabled);
-        panel.selectedProperty().addListener((observable, before, now) -> onPanelChosen.accept(now));
-        Label panelNote = wrapped(messages.get("settings.panel.note"));
-
         VBox general = new VBox(GAP,
                 new Card(messages.get("settings.theme.title"), theme),
-                new Card(messages.get("settings.language.title"), language),
-                new Card(messages.get("settings.panel.title"), new VBox(8, panel, panelNote)));
+                new Card(messages.get("settings.language.title"), language));
         sections.stream().sorted(java.util.Comparator.comparingInt(UiSettingsSection::order))
                 .forEach(section -> general.getChildren().add(new Card(section.title(), section.content().get())));
-        window = new ToolWindow(new ToolWindowTexts(messages.get("settings.window.title"),
+        ToolWindow built = new ToolWindow(new ToolWindowTexts(messages.get("settings.window.title"),
                 new FramedWindowTexts(messages.get("window.minimize"), messages.get("window.maximize"),
                         messages.get("window.restore"), messages.get("window.close"))), owner, WIDTH, HEIGHT)
-                .tab(messages.get("settings.tab.general"), page(general))
-                .tab(messages.get("settings.tab.plugins"), page(new Card(messages.get("settings.plugins.title"), plugins)))
-                .tab(messages.get("settings.tab.shortcuts"),
-                        page(new Card(messages.get("settings.shortcuts.title"), keybindings)));
+                .tab(messages.get("settings.tab.general"), page(general));
+        for (UiSettingsPage extra : pages.stream()
+                .sorted(java.util.Comparator.comparingInt(UiSettingsPage::order)).toList()) {
+            built = built.tab(extra.tabTitle(), page(new Card(extra.title(), extra.content().get())));
+        }
+        window = built;
     }
 
     /** Opens the window, or brings it to the front. */

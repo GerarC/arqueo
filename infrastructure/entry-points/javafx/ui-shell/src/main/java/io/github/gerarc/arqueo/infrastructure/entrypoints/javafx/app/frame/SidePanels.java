@@ -7,7 +7,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.Modul
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.PluginTarget;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiViewSlot;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.ViewTarget;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.PluginViewHost;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.PluginViewHost;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.ThemeLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.ActiveFiltersController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;

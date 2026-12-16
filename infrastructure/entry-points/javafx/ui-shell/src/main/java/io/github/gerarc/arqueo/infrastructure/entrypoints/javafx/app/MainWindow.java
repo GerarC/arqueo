@@ -1,5 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
+import java.util.function.Supplier;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.value.ObservableValue;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiSettingsSection;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiSettingsPage;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDetailQuery;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
@@ -10,7 +16,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.control
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.mapper.AccountLabelMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.viewmodel.AccountRef;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.*;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.PluginViewHost;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.PluginViewHost;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.ViewPrinter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.controller.BalanceChartController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.mapper.BalanceMapper;
@@ -25,8 +31,6 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.R
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.*;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.controller.MovementInspectorController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.mapper.MovementDetailMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.controller.KeybindingsController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.controller.ShortcutBinder;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.controller.MovementsController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.mapper.MovementExportMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.mapper.MovementRowMapper;
@@ -43,8 +47,6 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.pres
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.viewmodel.NavigationVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.controller.YearOverviewController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.mapper.YearOverviewMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.controller.PluginsController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.controller.SettingsController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.CategoryNames;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiContext;
@@ -86,7 +88,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.*;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.constants.UiActionIds.*;
 
 /**
  * The one window of the application, built in code so every text goes through the message bundles: toolbar,
@@ -103,13 +105,6 @@ final class MainWindow implements UiHost {
     private final DashboardFilter filter;
     private final FilterPanelController filterPanel;
     private final MovementFiltersController movementFilters;
-    private final SettingsController settingsView;
-    private final PluginsController pluginsView;
-    private final ShortcutBinder shortcuts;
-    /** One host per view contribution, kept while the plugin runs so its view keeps its state. */
-    private final Map<io.github.gerarc.arqueo.pluginapi.infrastructure.entrypoints.javafx.view.model.ViewContribution,
-            PluginViewHost> pluginViewHosts = new LinkedHashMap<>();
-    private final KeybindingsController keybindingsView;
     private final PanelLayout panels = new PanelLayout();
     private final ViewSwitcher switcher;
     private final ViewScope scope;
@@ -130,13 +125,10 @@ final class MainWindow implements UiHost {
     private final Map<String, Runnable> uiActions = new HashMap<>();
     /** Holds the health pill; a tone change builds a new badge instead of restyling the old one. */
     private final StackPane healthPill = new StackPane();
-    private final io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.PanelPreference panelPreference;
-    private final io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.controller.PanelController panelView;
-    private final io.github.gerarc.arqueo.pluginapi.infrastructure.entrypoints.javafx.view.model.ViewContribution panelContribution;
-    /** The status items plugins contribute, shown beside the health pill. */
-    private final io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.controller.PluginStatusItems pluginStatus =
-            new io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.controller.PluginStatusItems();
-    private final javafx.scene.layout.HBox healthArea = new javafx.scene.layout.HBox(6, healthPill, pluginStatus.root());
+    private final SupportedLanguage language;
+    private final Consumer<SupportedLanguage> onLanguageChosen;
+    /** The user plugin views come from the modules, so the menu always lists the running ones. */
+    private final Supplier<List<PluginViewHost>> pluginViewHosts;
     private final ToastHost toasts = new ToastHost();
     private final CommandPalette palette;
     private PaletteCommands paletteCommands;
@@ -149,6 +141,8 @@ final class MainWindow implements UiHost {
             Consumer<SupportedLanguage> onLanguageChosen, Presenters presenters, SelectionState selection,
             DashboardFilter filter, Stage stage) {
         this.messages = messages;
+        this.language = current;
+        this.onLanguageChosen = onLanguageChosen;
         this.filter = filter;
         this.labels = new EnumLabels(messages);
         this.selection = selection;
@@ -199,26 +193,8 @@ final class MainWindow implements UiHost {
                 .orElseGet(Region::new);
         List<Consumer<List<Path>>> fileDrops = uiModules.stream().map(UiModule::fileDrop)
                 .filter(Objects::nonNull).toList();
-        List<Command> moduleCommands = uiModules.stream().flatMap(module -> module.commands().stream()).toList();
 
-        pluginsView = new PluginsController(messages, presenters.plugins(), this::ownerWindow);
-        panelPreference = new io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.PanelPreference();
-        panelView = new io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.controller.PanelController(
-                messages, presenters.plugins().panel(), panelPreference, this::ownerWindow);
-        panelContribution = new io.github.gerarc.arqueo.pluginapi.infrastructure.entrypoints.javafx.view.model.ViewContribution(
-                io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.utils.constants.PanelConstants.VIEW_ID,
-                messages.get("panel.title"), panelView::root);
-        if (panelPreference.enabled()) {
-            pluginViewHosts.put(panelContribution, new PluginViewHost(panelContribution, messages));
-        }
-        presenters.plugins().views().get().forEach(view -> pluginViewHosts.put(view, new PluginViewHost(view, messages)));
-        shortcuts = new ShortcutBinder(this::shortcutHandlers, presenters.keybindings().list());
-        keybindingsView = new KeybindingsController(messages, presenters.keybindings(), shortcuts::reload);
-        settingsView = new SettingsController(messages, labels, current, onLanguageChosen,
-                panelPreference.enabled(), this::panelToggled,
-                uiModules.stream().flatMap(module -> module.settingsSections().stream()).toList(),
-                pluginsView.root(), keybindingsView.root(), this::ownerWindow);
-        toolEntries.add(new UiMenuEntry(40, messages.get("settings.action.open"), settingsView::open));
+        pluginViewHosts = () -> uiModules.stream().flatMap(module -> module.pluginViews().stream()).toList();
         movementFilters = new MovementFiltersController(messages, labels, filter);
         filterPanel = new FilterPanelController(messages, filter, () -> panels.right(false),
                 this::clearAllFilters, movementFilters.root());
@@ -236,28 +212,22 @@ final class MainWindow implements UiHost {
         allViews.add(new UiViewSlot(UiViewIds.ACCOUNTS, messages.get("view.mode.accounts"), Icon.ACCOUNTS, 0,
                 () -> centerHost));
         switcher = new ViewSwitcher(messages, centerHost, allViews, this::updateScopeLabel, this::reloadSummary,
-                List.copyOf(pluginViewHosts.values()));
+                pluginViewHosts.get());
         List<UiViewSlot> menuOrder = switcher.views();
         for (int position = 0; position < menuOrder.size(); position++) {
-            presenters.registerViewAction().register(VIEW_ACTION_PREFIX + menuOrder.get(position).id(),
+            presenters.registerViewAction().register(VIEW_PREFIX + menuOrder.get(position).id(),
                     menuOrder.get(position).title(), position);
         }
-        presenters.plugins().onNotice().accept(notice -> javafx.application.Platform.runLater(() -> toasts.show(
-                messages.get("plugins.notice", notice.pluginId(), notice.message()), switch (notice.level()) {
-                    case "ERROR" -> Tone.DANGER;
-                    case "WARNING" -> Tone.WARNING;
-                    default -> Tone.NEUTRAL;
-                })));
-        presenters.plugins().onChange().accept(() -> javafx.application.Platform.runLater(this::pluginsChanged));
-        pluginStatus.show(presenters.plugins().statusItems().get());
         scope = new ViewScope(messages, navigation, activeFilters, movementFilters, switcher::viewId, accounts -> {
             loadEagerModules(accounts);
             reloadSummary();
         });
         crossFilter = new CrossFilter(inspector, filter, scope, navigation, switcher, accountView, yearView,
                 combinedMovements, accountMovements);
-        Region bar = TopBar.build(messages, windowTitle(demo), healthArea, topBarItems, TopBar.tools(messages, toolEntries),
-                shortcuts.paletteHint(), this::openPalette, stage);
+        ObservableValue<String> paletteHint = uiModules.stream().map(UiModule::paletteHint).flatMap(Optional::stream)
+                .findFirst().orElseGet(() -> new SimpleStringProperty(""));
+        Region bar = TopBar.build(messages, windowTitle(demo), healthPill, topBarItems, TopBar.tools(messages, toolEntries),
+                paletteHint, this::openPalette, stage);
         AppShell shell = new AppShell(bar, SidePanels.navigationPanel(messages, switcher, navigation, panels),
                 SidePanels.leftRail(messages, switcher, panels), center(), filterPanel.root(),
                 SidePanels.rightRail(messages, panels, activeFilters),
@@ -272,11 +242,10 @@ final class MainWindow implements UiHost {
         WindowChrome.install(stage, stack, bar);
         root = stack;
         uiModules.forEach(module -> module.attach(stack));
-        paletteCommands = new PaletteCommands(messages, toasts, switcher, panels, activeFilters, settingsView::open,
+        paletteCommands = new PaletteCommands(messages, toasts, switcher, panels, activeFilters,
                 this::printView, this::suggestAliases, this::movementsExport,
-                () -> moreCommands(moduleCommands, toolEntries));
+                () -> moreCommands(toolEntries));
         panels.install(shell, stack);
-        shortcuts.attach(stack);
 
         combinedMovements.start();
         accountMovements.start();
@@ -333,8 +302,8 @@ final class MainWindow implements UiHost {
     private void updateScopeLabel() {
         scope.updateLabel();
         // Plugins that listen are told which view the user opened (only its id).
-        presenters.plugins().viewOpened().accept(switcher.plugin().map(PluginViewHost::id)
-                .orElse(switcher.viewId()));
+        String opened = switcher.plugin().map(PluginViewHost::id).orElse(switcher.viewId());
+        uiModules.forEach(module -> module.viewShown(opened));
     }
 
     /**
@@ -350,7 +319,7 @@ final class MainWindow implements UiHost {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(messages.get("export.chooser.title"));
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(messages.get("export.chooser.csv"), "*.csv"));
-        presenters.plugins().exporters().get().forEach(exporter -> chooser.getExtensionFilters().add(
+        presenters.services().pluginExporters().forEach(exporter -> chooser.getExtensionFilters().add(
                 new FileChooser.ExtensionFilter(exporter.label(), "*." + exporter.extension())));
         chooser.setInitialFileName(messages.get("export.movements.fileName"));
         java.io.File chosen = chooser.showSaveDialog(ownerWindow());
@@ -362,7 +331,7 @@ final class MainWindow implements UiHost {
                 : chooser.getSelectedExtensionFilter().getExtensions().getFirst().substring(2);
         String lowerName = chosen.getName().toLowerCase(java.util.Locale.ROOT);
         Path target = lowerName.endsWith("." + chosenExtension) || lowerName.endsWith(".csv")
-                || presenters.plugins().exporters().get().stream().anyMatch(e -> lowerName.endsWith("." + e.extension()))
+                || presenters.services().pluginExporters().stream().anyMatch(e -> lowerName.endsWith("." + e.extension()))
                 ? chosen.toPath() : chosen.toPath().resolveSibling(chosen.getName() + "." + chosenExtension);
         CodeMessages codes = new CodeMessages(messages);
         MovementExportMapper mapper = new MovementExportMapper(messages, labels,
@@ -382,49 +351,12 @@ final class MainWindow implements UiHost {
     }
 
     /** The commands the UI plugins add to the palette: their own commands, the tools menu and the importers of plugins. */
-    private List<Command> moreCommands(List<Command> moduleCommands, List<UiMenuEntry> toolEntries) {
-        List<Command> more = new ArrayList<>(moduleCommands);
+    private List<Command> moreCommands(List<UiMenuEntry> toolEntries) {
+        List<Command> more = new ArrayList<>(uiModules.stream().flatMap(module -> module.commands().stream()).toList());
         String actions = messages.get("palette.group.action");
         toolEntries.stream().sorted(Comparator.comparingInt(UiMenuEntry::order))
                 .forEach(entry -> more.add(new Command(actions, entry.title(), entry.action())));
-        more.addAll(pluginImportCommands());
         return more;
-    }
-
-    /** One palette command per file format the running plugins can import. */
-    private java.util.List<io.github.gerarc.arqueo.uikit.component.organism.model.Command> pluginImportCommands() {
-        String group = messages.get("palette.group.action");
-        return presenters.plugins().importers().get().stream().map(importer ->
-                new io.github.gerarc.arqueo.uikit.component.organism.model.Command(group,
-                        messages.get("plugins.import.command", importer.label()), () -> importWithPlugin(importer)))
-                .toList();
-    }
-
-    private void importWithPlugin(io.github.gerarc.arqueo.domain.importing.model.ImporterInfo importer) {
-        FileChooser chooser = new FileChooser();
-        chooser.setTitle(messages.get("plugins.import.chooser", importer.label()));
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(importer.label(), "*." + importer.extension()));
-        java.io.File chosen = chooser.showOpenDialog(ownerWindow());
-        if (chosen == null) {
-            return;
-        }
-        CodeMessages codes = new CodeMessages(messages);
-        presenters.plugins().importFile().importFile(importer.id(), chosen.toPath(), result -> {
-            switch (result) {
-                case io.github.gerarc.arqueo.domain.importing.model.Imported imported -> {
-                    toasts.show(messages.get("plugins.import.done", imported.newMovements()), Tone.SUCCESS);
-                    importFinished();
-                }
-                case io.github.gerarc.arqueo.domain.importing.model.AlreadyImported ignored ->
-                        toasts.show(messages.get("plugins.import.already"), Tone.WARNING);
-                case io.github.gerarc.arqueo.domain.importing.model.Failed failed ->
-                        toasts.show(messages.get("plugins.import.failed", codes.describe(failed.code(), failed.params())),
-                                Tone.DANGER);
-                default -> toasts.show(messages.get("plugins.import.failed", result.getClass().getSimpleName()),
-                        Tone.DANGER);
-            }
-        }, error -> toasts.show(messages.get("plugins.import.failed", codes.describe(error.code(), error.params())),
-                Tone.DANGER));
     }
 
     private void inspectRow(MovementRowVm row) {
@@ -512,27 +444,20 @@ final class MainWindow implements UiHost {
 
     // ------------------------------------------------------------------------ startup check
 
-    /** What each shortcut action does in this window; the actions themselves are registered with the presenters. */
-    private Map<String, Runnable> shortcutHandlers() {
+    /** What each shortcut action does in this window: its own actions and those of the modules. */
+    @Override
+    public Map<String, Runnable> actions() {
         Map<String, Runnable> handlers = new HashMap<>();
-        handlers.put(ACTION_PALETTE, this::openPalette);
-        handlers.put(ACTION_LEFT_PANEL, panels::toggleLeft);
-        handlers.put(ACTION_RIGHT_PANEL, panels::toggleRight);
-        handlers.put(ACTION_SETTINGS, settingsView::open);
+        handlers.put(PALETTE, this::openPalette);
+        handlers.put(LEFT_PANEL, panels::toggleLeft);
+        handlers.put(RIGHT_PANEL, panels::toggleRight);
         handlers.putAll(uiActions);
         for (UiViewSlot view : switcher.views()) {
-            handlers.put(VIEW_ACTION_PREFIX + view.id(), () -> switcher.select(view.id()));
+            handlers.put(VIEW_PREFIX + view.id(), () -> switcher.select(view.id()));
         }
-        for (PluginViewHost view : pluginViewHosts.values()) {
-            handlers.put(PLUGIN_VIEW_ACTION_PREFIX + view.id(), () -> switcher.select(view));
+        for (PluginViewHost view : pluginViewHosts.get()) {
+            handlers.put(PLUGIN_VIEW_PREFIX + view.id(), () -> switcher.select(view));
         }
-        presenters.keybindings().pluginHandlers().forEach((id, handler) -> handlers.put(id, () -> {
-            try {
-                handler.run();
-            } catch (RuntimeException | LinkageError _) {
-                toasts.show(messages.get("plugin.action.failed", id), Tone.WARNING);
-            }
-        }));
         return handlers;
     }
 
@@ -547,38 +472,44 @@ final class MainWindow implements UiHost {
 
     /** Developer screenshots: shows the plugin view with that id. */
     void selectPluginView(String id) {
-        pluginViewHosts.values().stream().filter(view -> view.id().equals(id)).findFirst().ifPresent(switcher::select);
+        pluginViewHosts.get().stream().filter(view -> view.id().equals(id)).findFirst().ifPresent(switcher::select);
     }
 
-    /**
-     * Plugins started or stopped: the views of the stopped ones leave the menu (if one was on screen the accounts view
-     * comes back), the new ones are listed, and the shortcuts are bound again.
-     */
-    private void pluginsChanged() {
-        pluginStatus.show(presenters.plugins().statusItems().get());
-        var views = new java.util.ArrayList<>(presenters.plugins().views().get());
-        if (panelPreference.enabled()) {
-            views.add(panelContribution);
-        }
-        pluginViewHosts.keySet().removeIf(view -> !views.contains(view));
-        views.forEach(view -> pluginViewHosts.computeIfAbsent(view, added -> new PluginViewHost(added, messages)));
-        if (panelPreference.enabled()) {
-            panelView.refresh();
-        }
-        switcher.setPlugins(List.copyOf(pluginViewHosts.values()));
-        shortcuts.reload();
+    /** The user plugins started or stopped: the modules refresh what depends on them, then the menu lists the views. */
+    @Override
+    public void pluginViewsChanged() {
+        uiModules.forEach(UiModule::pluginsChanged);
+        switcher.setPlugins(pluginViewHosts.get());
     }
 
-    /** The user turned "My panel" on or off in Settings. */
-    private void panelToggled(boolean enabled) {
-        panelPreference.setEnabled(enabled);
-        pluginsChanged();
+    @Override
+    public <T> T service(Class<T> type) {
+        return presenters.services().uiService(type);
     }
 
-    /** Developer screenshots: opens the Settings window and returns its stage. */
-    javafx.stage.Stage openSettingsForScreenshot() {
-        settingsView.open();
-        return settingsView.window().stage();
+    @Override
+    public SupportedLanguage language() {
+        return language;
+    }
+
+    @Override
+    public void chooseLanguage(SupportedLanguage chosen) {
+        onLanguageChosen.accept(chosen);
+    }
+
+    @Override
+    public List<UiSettingsSection> settingsSections() {
+        return uiModules.stream().flatMap(module -> module.settingsSections().stream()).toList();
+    }
+
+    @Override
+    public List<UiSettingsPage> settingsPages() {
+        return uiModules.stream().flatMap(module -> module.settingsPages().stream()).toList();
+    }
+
+    @Override
+    public void toast(String text, Tone tone) {
+        toasts.show(text, tone);
     }
 
     /** Developer screenshots: opens the inspector on the first movement of the account in view. */
@@ -717,7 +648,8 @@ final class MainWindow implements UiHost {
     }
 
     /** The module of that class, when a UI plugin of it is running (developer tools reach modules through this). */
-    <T extends UiModule> Optional<T> module(Class<T> type) {
+    @Override
+    public <T extends UiModule> Optional<T> module(Class<T> type) {
         return uiModules.stream().filter(type::isInstance).map(type::cast).findFirst();
     }
 

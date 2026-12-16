@@ -8,6 +8,10 @@ base.archivesName = "ui-core"
 
 dependencies {
     api(project(":features:account:api"))
+    api(project(":features:data:api"))
+    api(project(":features:keybinding:api"))
+    api(project(":features:plugin:api"))
+    api(project(":libs:plugin-api-ui"))
     api(project(":features:analytics:api"))
     api(project(":features:classification:api"))
     api(project(":features:extraction:api"))

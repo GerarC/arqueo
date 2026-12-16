@@ -10,6 +10,7 @@ dependencies {
     implementation(project(":features:data:api"))
     implementation(project(":features:importing:api"))
     implementation(project(":features:plugin:api"))
+    implementation(project(":features:shared:api"))
     implementation(project(":infrastructure:entry-points:javafx:ui-core"))
     implementation(project(":libs:plugin-api"))
     implementation(project(":libs:plugin-api-ui"))

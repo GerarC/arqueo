@@ -789,4 +789,15 @@ public final class ArqueoComposition implements io.github.gerarc.arqueo.infrastr
     public UpdateClassificationRuleServicePort updateClassificationRule() {
         return updateClassificationRule;
     }
+
+    @Override
+    public <T> T uiService(Class<T> type) {
+        Object service;
+        if (type == io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UserPluginServices.class) {
+            service = this;
+        } else {
+            throw new IllegalArgumentException("No UI service " + type.getName());
+        }
+        return type.cast(service);
+    }
 }

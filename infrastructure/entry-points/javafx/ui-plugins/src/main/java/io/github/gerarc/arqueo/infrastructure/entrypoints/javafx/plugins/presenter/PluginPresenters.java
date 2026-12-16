@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.presenter;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.presenter.PanelPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UserPluginServices;
 import io.github.gerarc.arqueo.pluginapi.infrastructure.entrypoints.javafx.view.model.ViewContribution;
 
 import java.nio.file.Path;
@@ -45,4 +47,23 @@ public record PluginPresenters(ListPluginsPresenter list, SetPluginApprovalPrese
         Supplier<List<io.github.gerarc.arqueo.pluginapi.domain.status.model.BoundStatusItem>> statusItems,
         io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.presenter.PanelPresenter panel) {
 
+    public static PluginPresenters create(UserPluginServices composition, Executor background, Executor ui) {
+        return new PluginPresenters(
+                new ListPluginsPresenter(composition.listPlugins(), background, ui),
+                new SetPluginApprovalPresenter(composition.setPluginApproval(), background, ui),
+                new RescanPluginsPresenter(composition.rescanPlugins(), background, ui),
+                new UndoPluginChangesPresenter(composition.undoActorChanges(), background, ui),
+                new ImportPluginFilePresenter(composition.importFile(), background, ui),
+                composition::pluginImporters, composition::pluginExporters,
+                composition::onPluginNotice, composition.pluginDirectory(), composition::pluginViews, composition::addPluginListener,
+                composition.notifyViewOpened()::notifyViewOpened,
+                new ListPluginChangesPresenter(composition.listChanges(), background, ui),
+                new PendingPluginWritesPresenter(composition.listPendingWrites(), composition.confirmPendingWrite(),
+                        background, ui),
+                composition::onPendingWritesChange, composition.bulkWritePreference()::threshold,
+                composition.bulkWritePreference()::save, composition::pluginSettingsSections,
+                composition::pluginStatusItems,
+                new io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.presenter.PanelPresenter(composition::pluginWidgets, composition.panelData(),
+                        composition::panelCurrency));
+    }
 }

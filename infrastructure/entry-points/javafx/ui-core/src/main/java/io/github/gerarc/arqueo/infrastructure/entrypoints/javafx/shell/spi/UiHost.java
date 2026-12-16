@@ -1,5 +1,12 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi;
 
+import io.github.gerarc.arqueo.uikit.theme.Tone;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiSettingsSection;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiSettingsPage;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
+import java.util.Optional;
+import java.util.Map;
+import java.util.List;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import javafx.stage.Window;
 
@@ -36,4 +43,32 @@ public interface UiHost {
 
     /** Goes to the movements of the current range of the given kind. */
     void drillDown(FlowKind kind);
+
+    /** A service the window offers its UI plugins (the user-plugin runtime, the shortcut use cases). */
+    <T> T service(Class<T> type);
+
+    /** The UI module of that class, when it is running in this window. */
+    <T extends UiModule> Optional<T> module(Class<T> type);
+
+    /** Everything a shortcut or a palette entry can run now, by action id: the window's own and those of the modules. */
+    Map<String, Runnable> actions();
+
+    /** The language of the window. */
+    SupportedLanguage language();
+
+    /** Asks for another language; the window is built again. */
+    void chooseLanguage(SupportedLanguage language);
+
+    /** The cards the modules add to the general tab of Settings. */
+    List<UiSettingsSection> settingsSections();
+
+    /** The tabs the modules add to Settings. */
+    List<UiSettingsPage> settingsPages();
+
+    /** Shows a short message that goes away by itself. */
+    void toast(String text, Tone tone);
+
+    /** The views of the user plugins changed: the menu lists them again. */
+    void pluginViewsChanged();
 }
+

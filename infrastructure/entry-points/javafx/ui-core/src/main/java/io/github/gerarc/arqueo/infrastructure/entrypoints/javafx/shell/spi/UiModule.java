@@ -13,6 +13,7 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 
 import java.nio.file.Path;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.PluginViewHost;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -84,15 +85,22 @@ public interface UiModule {
     default void viewShown(String viewId) {
     }
 
+    /** Views of user plugins this module lists in the menu after the built-in ones; none by default. */
+    default List<PluginViewHost> pluginViews() {
+        return List.of();
+    }
+
     /** The user plugins started or stopped: whatever depends on them reads them again. */
     default void pluginsChanged() {
     }
 
     /** Connects the module to its data; called once the window is built. */
-    void start();
+    default void start() {
+    }
 
     /** The scope changed (or a view of this module came on screen): read the data again. */
-    void load(UiScope scope);
+    default void load(UiScope scope) {
+    }
 
     /** Something the views show may have changed (an import, a rule): read the same scope again. */
     default void refresh() {
