@@ -5,6 +5,7 @@ import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import io.github.gerarc.arqueo.pluginapi.domain.event.model.ArqueoEvent;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.RequiresPermission;
+import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.RequiresScope;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
 import org.junit.jupiter.api.Test;
 
@@ -37,9 +38,10 @@ class PluginApiArchitectureTest {
     }
 
     @Test
-    void everyPortAPluginCallsNamesThePermissionItNeeds() {
+    void everyPortAPluginCallsNamesThePermissionOrScopeItNeeds() {
         classes().that().haveSimpleNameEndingWith("ServicePort")
                 .should().beAnnotatedWith(RequiresPermission.class)
+                .orShould().beAnnotatedWith(RequiresScope.class)
                 .check(CLASSES);
     }
 

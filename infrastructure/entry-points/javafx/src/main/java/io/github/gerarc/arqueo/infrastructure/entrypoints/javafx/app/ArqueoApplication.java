@@ -80,7 +80,8 @@ public final class ArqueoApplication extends Application {
             // The chain remembers passwords that worked during this session and asks in a dialog.
             PdfPasswordProvider passwords = ChainedPdfPasswordProvider.fromEnvironment(
                     new FxPasswordPrompter(() -> stage, () -> new Messages(language)));
-            composition = new ArqueoComposition(database, passwords, !options.demo());
+            composition = new ArqueoComposition(database, passwords, !options.demo() || options.pluginDev().isPresent(),
+                    options.pluginDev().map(io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.DevPluginFolder::new));
             presenters = Presenters.create(composition, executors.background(), executors.ui());
             PluginThemes.sync(composition.pluginThemes());
             ArqueoComposition started = composition;
@@ -106,6 +107,7 @@ public final class ArqueoApplication extends Application {
             stage.show();
             log.log(System.Logger.Level.INFO, "Window shown");
             window.loadNavigation();
+            composition.announceStarted();
             if (screenshot.isPresent()) {
                 runScreenshot(screenshot.get());
             } else if (options.checkStartup()) {
@@ -119,6 +121,13 @@ public final class ArqueoApplication extends Application {
     @Override
     public void stop() {
         log.log(System.Logger.Level.INFO, "Arqueo shutting down");
+        if (composition != null) {
+            try {
+                composition.announceClosing();
+            } catch (RuntimeException e) {
+                log.log(System.Logger.Level.WARNING, "A plugin failed while closing", e);
+            }
+        }
         executors.close();
     }
 

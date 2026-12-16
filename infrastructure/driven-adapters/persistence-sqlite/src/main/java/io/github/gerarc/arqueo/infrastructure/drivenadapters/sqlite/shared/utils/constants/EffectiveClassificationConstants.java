@@ -21,13 +21,13 @@ public final class EffectiveClassificationConstants {
     public static final String TYPE =
             "(CASE WHEN mc.origin = 'MANUAL' AND mc.transaction_type IS NOT NULL THEN mc.transaction_type"
                     + " WHEN " + IN_TRANSFER + " THEN 'INTERNAL_TRANSFER'"
-                    + " WHEN mc.origin = 'RULE' AND mc.transaction_type IS NOT NULL THEN mc.transaction_type"
+                    + " WHEN mc.origin IN ('RULE', 'PLUGIN') AND mc.transaction_type IS NOT NULL THEN mc.transaction_type"
                     + " ELSE m.type END)";
 
     /** The effective category id, or null when the movement has none (a text expression). */
     public static final String CATEGORY =
             "(CASE WHEN mc.origin = 'MANUAL' AND mc.category_id IS NOT NULL THEN mc.category_id"
                     + " WHEN " + IN_TRANSFER + " THEN NULL"
-                    + " WHEN mc.origin = 'RULE' THEN mc.category_id"
+                    + " WHEN mc.origin IN ('RULE', 'PLUGIN') THEN mc.category_id"
                     + " ELSE NULL END)";
 }

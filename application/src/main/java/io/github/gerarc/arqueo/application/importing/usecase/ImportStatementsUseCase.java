@@ -119,6 +119,7 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
                 result = importFile(file);
             }
             results.add(result);
+            announce(result);
             logOutcome(position, listed.size(), result, millisSince(fileStart));
             int number = position;
             notifyListener(() -> listener.fileFinished(number, file.path(), result));
@@ -135,6 +136,23 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
             log.log(System.Logger.Level.WARNING, "An import listener failed", e);
         }
         return report;
+    }
+
+    /** Tells plugins what happened to one file; a failing listener never stops the batch. */
+    private void announce(FileImportResult result) {
+        try {
+            switch (result) {
+                case Imported imported -> events.publish(new StatementImportedEvent(
+                        imported.account().institution().code(), imported.period().from(), imported.period().to(),
+                        imported.newMovements()));
+                case Failed failed -> events.publish(new StatementRejectedEvent(failed.code()));
+                case Unsupported _ -> events.publish(new StatementRejectedEvent(NO_PARSER_CODE));
+                default -> {
+                }
+            }
+        } catch (RuntimeException e) {
+            log.log(System.Logger.Level.WARNING, "An import listener failed", e);
+        }
     }
 
     private static String sha8Of(FileImportResult result) {

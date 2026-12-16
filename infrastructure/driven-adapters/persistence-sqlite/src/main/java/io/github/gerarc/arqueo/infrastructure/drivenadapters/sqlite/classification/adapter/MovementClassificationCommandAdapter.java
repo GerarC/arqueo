@@ -47,6 +47,24 @@ public final class MovementClassificationCommandAdapter implements MovementClass
     }
 
     @Override
+    public void savePlugin(MovementClassification classification, Instant at) {
+        try (Connection connection = database.connect()) {
+            new MovementClassificationRepository(connection).upsertPlugin(classification, at);
+        } catch (SQLException e) {
+            throw Jdbc.failure(e);
+        }
+    }
+
+    @Override
+    public void clearPlugin(UUID movementId, Instant at) {
+        try (Connection connection = database.connect()) {
+            new MovementClassificationRepository(connection).clearPlugin(movementId, at);
+        } catch (SQLException e) {
+            throw Jdbc.failure(e);
+        }
+    }
+
+    @Override
     public void clearManual(UUID movementId, Instant at) {
         try (Connection connection = database.connect()) {
             new MovementClassificationRepository(connection).clearManual(movementId, at);

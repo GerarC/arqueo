@@ -15,12 +15,26 @@ tasks.jar {
     archiveFileName = "arqueo-example-plugin.jar"
     manifest {
         attributes(
-            "Arqueo-Plugin-Api" to "2",
+            "Arqueo-Plugin-Api" to "3",
             "Arqueo-Plugin-Class" to "io.github.gerarc.arqueo.example.ExamplePlugin",
             "Arqueo-Plugin-Name" to "Arqueo example plugin",
             "Arqueo-Plugin-Version" to project.version.toString().ifBlank { "0.1" },
             "Arqueo-Plugin-Permissions" to "READ_ACCOUNTS",
         )
+    }
+}
+
+// The folder a user drops into the plugins folder: plugin.json (the manifest) next to the JAR.
+//   ./gradlew :plugins:example:pluginFolder   ->   plugins/example/build/plugin/arqueo-example/
+tasks.register<Sync>("pluginFolder") {
+    dependsOn(tasks.jar)
+    from(tasks.jar)
+    into(layout.buildDirectory.dir("plugin/arqueo-example"))
+    val version = project.version.toString().ifBlank { "0.1" }
+    doLast {
+        destinationDir.resolve("plugin.json").writeText(
+            "{\"id\":\"arqueo-example\",\"name\":\"Arqueo example plugin\",\"version\":\"$version\",\"api\":\"3\"," +
+                "\"class\":\"io.github.gerarc.arqueo.example.ExamplePlugin\",\"permissions\":[\"READ_ACCOUNTS\"],\"scopes\":[]}")
     }
 }
 

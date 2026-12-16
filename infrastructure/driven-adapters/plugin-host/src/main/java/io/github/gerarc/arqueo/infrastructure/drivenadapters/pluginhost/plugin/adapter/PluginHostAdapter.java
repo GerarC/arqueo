@@ -6,10 +6,13 @@ import io.github.gerarc.arqueo.domain.plugin.spi.PluginCatalogPort;
 import io.github.gerarc.arqueo.domain.plugin.spi.PluginRuntimePort;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
 import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.RequiresPermission;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.Dependencies;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.PluginServices;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.Found;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.LoadedPlugin;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PluginLoadResult;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.PortGrant;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.model.ScopedPortGrant;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.ApprovalFile;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.ContractPorts;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.FileHashes;
@@ -24,7 +27,6 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -32,11 +34,11 @@ import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiFunction;
 import java.util.stream.Stream;
 
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.JAR_SUFFIX;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.SETTINGS_FOLDER;
-import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.SETTINGS_SUFFIX;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.DATA_FOLDER;
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants.PluginHostConstants.SETTINGS_FILE;
 
 /**
  * Reads the plugins folder and runs the approved plugins. With no folder (demo mode, tests) there are no plugins and
@@ -52,13 +54,16 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
 
     private final Optional<Path> directory;
     private final Map<Class<?>, PortGrant> grants = new HashMap<>();
+    private final Map<Class<?>, ScopedPortGrant> scopedGrants = new HashMap<>();
     private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
     /** What was found, by file name (so the plugins keep the folder order). */
     private final SortedMap<String, Found> found = new TreeMap<>();
+    private final PluginServices services = new PluginServices();
     private Map<String, Set<String>> reservedIds = Map.of();
 
     public PluginHostAdapter(Optional<Path> directory) {
         this.directory = directory;
+        services.onCutOff(this::cutOff);
     }
 
     /**
@@ -71,6 +76,20 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
         Class<?> type = ContractPorts.portOf(port);
         RequiresPermission required = type.getAnnotation(RequiresPermission.class);
         grants.put(type, new PortGrant(required.value(), port));
+    }
+
+    /**
+     * Offers a port whose answers depend on the scopes of the plugin that asks: every plugin that declared a scope
+     * starting with the prefix gets its own instance, built by the factory from its id and the scopes it declared.
+     */
+    public synchronized <T> void offerScoped(Class<T> type, String scopePrefix,
+            BiFunction<String, Set<String>, T> factory) {
+        scopedGrants.put(type, new ScopedPortGrant(scopePrefix, factory::apply));
+    }
+
+    /** Where the notices plugins ask to show go (on the thread of the plugin that sent them). */
+    public void onNotice(java.util.function.Consumer<io.github.gerarc.arqueo.domain.plugin.model.PluginNotice> sink) {
+        services.onNotice(Objects.requireNonNull(sink, "sink"));
     }
 
     /** Called after plugins were started or stopped, on the thread that changed them. */
@@ -116,7 +135,7 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
             for (Map.Entry<String, Found> entry : List.copyOf(found.entrySet())) {
                 Found plugin = entry.getValue();
                 if (plugin.plugin().info().sha256().equals(sha256) && plugin.plugin().running().isEmpty()) {
-                    LoadedPlugin loaded = new PluginJarLoader(takenIds(), grants, reservedIds.keySet(), this::settingsOf).load(plugin.jar(), sha256, true);
+                    LoadedPlugin loaded = new PluginJarLoader(takenIds(), grants, scopedGrants, reservedIds.keySet(), this::settingsOf, services).load(plugin.jar(), sha256, true);
                     found.put(entry.getKey(), new Found(plugin.jar(), loaded));
                     logStatus(loaded);
                     started = true;
@@ -139,10 +158,41 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
                     stopped |= plugin.plugin().running().isPresent();
                 }
             }
+            stopped |= stopOrphans();
         }
         if (stopped) {
             changed();
         }
+    }
+
+    /**
+     * A plugin was cut off for failing or for taking too long: it is stopped for good (its code is unloaded) and listed as
+     * failed with the reason, still approved, so the user can start it again from Settings.
+     */
+    private void cutOff(String pluginId, String reason) {
+        // On a thread of its own: the plugin's own threads are shut down while it is stopped.
+        Thread thread = new Thread(() -> {
+            boolean stopped = false;
+            synchronized (this) {
+                for (Map.Entry<String, Found> entry : List.copyOf(found.entrySet())) {
+                    LoadedPlugin plugin = entry.getValue().plugin();
+                    if (plugin.info().fileName().equals(pluginId) && plugin.running().isPresent()) {
+                        PluginJarLoader.stop(plugin.running().get());
+                        PluginInfo info = plugin.info();
+                        log.log(System.Logger.Level.WARNING, "Plugin {0}: cut off ({1})", pluginId, reason);
+                        found.put(entry.getKey(), new Found(entry.getValue().jar(), new LoadedPlugin(new PluginInfo(
+                                info.fileName(), info.sha256(), info.name(), info.version(), PluginStatus.FAILED, true,
+                                info.permissions(), List.of(), Optional.of(reason)))));
+                        stopped = true;
+                    }
+                }
+            }
+            if (stopped) {
+                changed();
+            }
+        }, "arqueo-plugin-cutoff");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     @Override
@@ -161,7 +211,7 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
         Map<String, Path> jars = new HashMap<>();
         Map<String, String> hashes = new HashMap<>();
         if (directory.isPresent() && Files.isDirectory(directory.get())) {
-            for (Path jar : jars(directory.get())) {
+            for (Path jar : folders(directory.get())) {
                 try {
                     String name = jar.getFileName().toString();
                     hashes.put(name, FileHashes.sha256(jar));
@@ -178,9 +228,10 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
                 found.remove(name);
             }
         }
+        stopOrphans();
         Map<String, String> approved = directory.map(folder -> new ApprovalFile(folder).read()).orElse(Map.of());
-        PluginJarLoader loader = new PluginJarLoader(takenIds(), grants, reservedIds.keySet(), this::settingsOf);
-        for (Map.Entry<String, Path> jar : new TreeMap<>(jars).entrySet()) {
+        PluginJarLoader loader = new PluginJarLoader(takenIds(), grants, scopedGrants, reservedIds.keySet(), this::settingsOf, services);
+        for (Map.Entry<String, Path> jar : loadOrder(jars)) {
             if (!found.containsKey(jar.getKey())) {
                 String sha256 = hashes.get(jar.getKey());
                 LoadedPlugin loaded = loader.load(jar.getValue(), sha256, approved.containsKey(sha256));
@@ -191,12 +242,57 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
     }
 
     /**
-     * The settings of the plugin with that entry class, in the settings folder inside the plugins folder. They are
-     * bound to the entry class, so they survive a new version of the plugin file.
+     * The folders in the order to load them: a plugin comes after the ones it names in {@code requires} or
+     * {@code optional}, otherwise by id. A cycle or a missing dependency does not reorder anything: the plugin that
+     * needs a missing one fails when it loads.
      */
-    private PluginSettings settingsOf(String entryClass) {
-        String name = entryClass.replaceAll("[^A-Za-z0-9._$-]", "_");
-        return new PluginSettingsFile(directory.orElseThrow().resolve(SETTINGS_FOLDER).resolve(name + SETTINGS_SUFFIX));
+    private static List<Map.Entry<String, Path>> loadOrder(Map<String, Path> folders) {
+        List<Map.Entry<String, Path>> ordered = new java.util.ArrayList<>();
+        Set<String> visited = new HashSet<>();
+        for (Map.Entry<String, Path> entry : new TreeMap<>(folders).entrySet()) {
+            visit(entry, folders, visited, ordered);
+        }
+        return ordered;
+    }
+
+    private static void visit(Map.Entry<String, Path> entry, Map<String, Path> folders, Set<String> visited,
+            List<Map.Entry<String, Path>> ordered) {
+        if (!visited.add(entry.getKey())) {
+            return;
+        }
+        Dependencies dependencies = PluginJarLoader.dependenciesOf(entry.getValue());
+        Stream.concat(dependencies.required().stream(), dependencies.optional().stream()).sorted()
+                .filter(folders::containsKey)
+                .forEach(id -> visit(Map.entry(id, folders.get(id)), folders, visited, ordered));
+        ordered.add(entry);
+    }
+
+    /** Stops the running plugins whose required plugins are no longer running; true when any stopped. */
+    private boolean stopOrphans() {
+        boolean any = false;
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (Map.Entry<String, Found> entry : List.copyOf(found.entrySet())) {
+                Found plugin = entry.getValue();
+                if (plugin.plugin().running().isPresent() && PluginJarLoader.dependenciesOf(plugin.jar()).required()
+                        .stream().anyMatch(id -> !services.isRunning(id))) {
+                    found.put(entry.getKey(), new Found(plugin.jar(), stopped(plugin.plugin())));
+                    changed = true;
+                    any = true;
+                }
+            }
+        }
+        return any;
+    }
+
+    /**
+     * The settings of the plugin with that id, in its own folder of the data folder next to the plugins folder, so two
+     * plugins can never share them. They survive a new version of the plugin.
+     */
+    private PluginSettings settingsOf(String id) {
+        return new PluginSettingsFile(directory.orElseThrow().toAbsolutePath().getParent().resolve(DATA_FOLDER)
+                .resolve(id).resolve(SETTINGS_FILE));
     }
 
     /** The ids that are taken now: the reserved ones and those of the running plugins. */
@@ -234,10 +330,10 @@ public final class PluginHostAdapter implements PluginCatalogPort, PluginRuntime
         }
     }
 
-    private static List<Path> jars(Path directory) {
+    /** The plugin folders: every folder directly inside the plugins folder. */
+    private static List<Path> folders(Path directory) {
         try (Stream<Path> files = Files.list(directory)) {
-            return files.filter(Files::isRegularFile)
-                    .filter(file -> file.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(JAR_SUFFIX))
+            return files.filter(Files::isDirectory)
                     .sorted(Comparator.comparing(file -> file.getFileName().toString()))
                     .toList();
         } catch (IOException _) {

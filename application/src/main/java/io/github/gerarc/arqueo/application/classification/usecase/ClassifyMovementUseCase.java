@@ -45,15 +45,25 @@ public final class ClassifyMovementUseCase implements ClassifyMovementServicePor
         }
         log.log(System.Logger.Level.DEBUG, "Classifying movement {0} (clear: {1})", command.movementId(),
                 command.clears());
+        boolean byPlugin = command.origin() == ClassificationOrigin.PLUGIN;
         if (command.clears()) {
-            commands.clearManual(command.movementId(), clock.now());
+            if (byPlugin) {
+                commands.clearPlugin(command.movementId(), clock.now());
+            } else {
+                commands.clearManual(command.movementId(), clock.now());
+            }
             apply.applyClassificationRules();
             return;
         }
         if (command.categoryId().isPresent() && !categories.exists(command.categoryId().get())) {
             throw new CategoryNotFoundException(command.categoryId().get());
         }
-        commands.saveManual(new MovementClassification(command.movementId(), command.type(), command.categoryId(),
-                ClassificationOrigin.MANUAL, Optional.empty()), clock.now());
+        MovementClassification classification = new MovementClassification(command.movementId(), command.type(),
+                command.categoryId(), command.origin(), Optional.empty());
+        if (byPlugin) {
+            commands.savePlugin(classification, clock.now());
+        } else {
+            commands.saveManual(classification, clock.now());
+        }
     }
 }

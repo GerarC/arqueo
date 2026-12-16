@@ -6,7 +6,7 @@ for screens,
 it, so a plugin compiles against these two small modules alone. The contract version is `2`
 (`PluginApiConstants.API_VERSION`); it goes up whenever a change could break a plugin built for the previous one.
 Version `2` moved `ParserContribution` from `parser.spi` to `parser.model` and added `ArqueoPlugin.unregister()`:
-rebuild a plugin made for `1` against the new contract and set `Arqueo-Plugin-Api` to `2`.
+rebuild a plugin made for an older contract against the new one and set `api` in `plugin.json` to the new number (today `3`).
 
 ## How the contract is organised
 
@@ -135,6 +135,17 @@ context.contribute(new EventSubscription<>("myplugin.imports", ImportFinished.cl
 | Event (`io.github.gerarc.arqueo.pluginapi.domain...model`)                 | Permission     | When                                                               |
 |----------------------------------------------------------------------------|----------------|--------------------------------------------------------------------|
 | `importing.ImportFinished(imported, alreadyImported, failed, unsupported)` | `READ_IMPORTS` | An import of statements ended and its data is stored. Counts only. |
+| `importing.StatementImported(institution, from, to, newMovements)` | `READ_IMPORTS` | One file was imported. |
+| `importing.StatementRejected(code)` | `READ_IMPORTS` | One file was not imported; the code says why, never text of the file. |
+| `data.EntityChanged(entity, entityId, operation, actor)` | `READ_CHANGES` | A row of an editable entity changed (not told to the plugin that made the change). |
+| `data.ClassificationRulesApplied(matched, written, cleared)` | `READ_CHANGES` | The classification rules ran and changed something. |
+| `event.AppLifecycle(closing)` | `READ_LIFECYCLE` | Arqueo started, or is about to close (best effort: a closing plugin may be stopped before it runs). |
+| `event.ViewOpened(viewId)` | `READ_LIFECYCLE` | The user opened a view: a built-in name (`accounts`, `summary`, ...) or the id of a plugin view. Only the id. |
+| `planning.BudgetExceeded(budgetId, categoryId, month, currency, spent, cap)` | `READ_REPORTS` | A monthly budget crossed its cap after an import, a rule run or a change of a movement. Told once per crossing, not again while it stays over; what was over when Arqueo started is not told. |
+
+**Chains.** A change a plugin makes while reacting to an event causes new events (for example `EntityChanged`). Such a
+chain is cut at depth 3: the application's own event is depth 0, what a plugin's reaction causes is 1, what that causes
+is 2, and a third step is not delivered (it is logged). So two plugins that answer each other cannot loop for ever.
 
 The listener runs on the thread where the event happened, never on the JavaFX thread: return quickly. One that throws
 is logged and never affects Arqueo or the other listeners. A subscription whose permission you did not declare, or to
@@ -180,6 +191,7 @@ A declaration of what the plugin needs. It is what the user reads before approvi
 | `READ_ACCOUNTS`  | Read accounts and the periods their statements cover.                    |
 | `READ_REPORTS`   | Read computed reports (the summary).                                     |
 | `READ_IMPORTS`   | Be told when an import ends, with its counts (no file names or content). |
+| `READ_LIFECYCLE` | Be told when Arqueo starts and is about to close. |
 
 ## `Platform`
 

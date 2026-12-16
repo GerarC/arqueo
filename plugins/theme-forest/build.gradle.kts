@@ -12,12 +12,26 @@ tasks.jar {
     archiveFileName = "arqueo-theme-forest.jar"
     manifest {
         attributes(
-            "Arqueo-Plugin-Api" to "2",
+            "Arqueo-Plugin-Api" to "3",
             "Arqueo-Plugin-Class" to "io.github.gerarc.arqueo.plugins.forest.ForestPlugin",
             "Arqueo-Plugin-Name" to "Forest theme",
             "Arqueo-Plugin-Version" to "0.1",
             "Arqueo-Plugin-Permissions" to "",
         )
+    }
+}
+
+// The folder a user drops into the plugins folder: plugin.json (the manifest) next to the JAR.
+//   ./gradlew :plugins:theme-forest:pluginFolder   ->   plugins/theme-forest/build/plugin/arqueo-theme-forest/
+tasks.register<Sync>("pluginFolder") {
+    dependsOn(tasks.jar)
+    from(tasks.jar)
+    into(layout.buildDirectory.dir("plugin/arqueo-theme-forest"))
+    val version = "0.1"
+    doLast {
+        destinationDir.resolve("plugin.json").writeText(
+            "{\"id\":\"arqueo-theme-forest\",\"name\":\"Forest theme\",\"version\":\"$version\",\"api\":\"3\"," +
+                "\"class\":\"io.github.gerarc.arqueo.plugins.forest.ForestPlugin\",\"permissions\":[],\"scopes\":[]}")
     }
 }
 
