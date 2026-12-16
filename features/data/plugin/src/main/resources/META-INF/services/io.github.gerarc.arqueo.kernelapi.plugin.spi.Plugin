@@ -1,2 +1,3 @@
 io.github.gerarc.arqueo.application.data.plugin.EventsPlugin
 io.github.gerarc.arqueo.application.data.plugin.DataPlugin
+io.github.gerarc.arqueo.application.data.plugin.DataWritesPlugin

@@ -20,8 +20,10 @@ final class SystemKernel {
      * Discovers and starts every bundled plugin on top of the services this program owns. A bundled plugin that does
      * not start is a defect, so the first failure is rethrown with its original cause.
      */
-    static PluginKernel start(StorageLocation storage) {
+    /** The same, with the objects only the running program can build (the password prompt, the user's settings...). */
+    static PluginKernel start(StorageLocation storage, java.util.function.Consumer<PluginKernel> hostServices) {
         PluginKernel kernel = discovered();
+        hostServices.accept(kernel);
         kernel.provideHostService(StorageLocation.class, storage);
         kernel.provideHostService(ClockPort.class, ClockPort.system());
         List<PluginStatus> failed = kernel.startAll().stream()

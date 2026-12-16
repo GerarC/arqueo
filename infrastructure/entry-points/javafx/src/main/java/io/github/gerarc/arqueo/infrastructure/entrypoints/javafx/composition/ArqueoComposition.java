@@ -194,6 +194,8 @@ import io.github.gerarc.arqueo.domain.tax.api.GetTaxSimulationServicePort;
 import io.github.gerarc.arqueo.domain.data.api.PutPluginRecordServicePort;
 import io.github.gerarc.arqueo.domain.data.api.ListPluginRecordsServicePort;
 import io.github.gerarc.arqueo.domain.data.api.DeletePluginRecordServicePort;
+import io.github.gerarc.arqueo.domain.importing.api.ImportFileServicePort;
+import io.github.gerarc.arqueo.domain.plugin.api.NotifyViewOpenedServicePort;
 import io.github.gerarc.arqueo.kernel.plugin.PluginKernel;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter.PluginApprovalCommandAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter.PluginHostAdapter;
@@ -340,7 +342,24 @@ public final class ArqueoComposition {
     public ArqueoComposition(Path databaseFile, PdfPasswordProvider passwords, boolean externalPlugins,
             Optional<io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.DevPluginFolder> devPlugin) {
         // The bundled plugins run on a kernel started first; the storage ports come from the persistence plugin.
-        this.systemKernel = SystemKernel.start(new StorageLocation(databaseFile));
+        java.util.concurrent.atomic.AtomicReference<PluginKernel> kernelHolder = new java.util.concurrent.atomic.AtomicReference<>();
+        ParserContributionHandler pluginParsers = new ParserContributionHandler(() -> bundledParsers(kernelHolder.get()));
+        PendingWrites held = new PendingWrites();
+        this.pendingWrites = held;
+        this.bulkWritePreference = new io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.BulkWritePreference();
+        // The objects only this program can build; the bundled plugins ask for them like any other service.
+        this.systemKernel = SystemKernel.start(new StorageLocation(databaseFile), host -> {
+            host.provideHostService(io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider.class, passwords);
+            host.provideHostService(KeybindingRegistry.class, keybindingRegistry);
+            host.provideHostService(PendingWrites.class, held);
+            host.provideHostService(io.github.gerarc.arqueo.domain.data.spi.BulkWriteThresholdPort.class,
+                    bulkWritePreference::threshold);
+            host.provideHostService(io.github.gerarc.arqueo.domain.importing.spi.StatementParserSource.class,
+                    pluginParsers::parsers);
+            host.provideHostService(io.github.gerarc.arqueo.domain.importing.spi.StatementImporterSource.class,
+                    pluginImporters::importers);
+        });
+        kernelHolder.set(systemKernel);
         DocumentCommandPort documentCommands = systemKernel.service(DocumentCommandPort.class);
         DocumentQueryPort documentQueries = systemKernel.service(DocumentQueryPort.class);
         StatementQueryPort statementQueries = systemKernel.service(StatementQueryPort.class);
@@ -409,8 +428,8 @@ public final class ArqueoComposition {
         // The data catalog: one instance per plugin, built from the scopes it declared and checked on every call.
         List<EntitySource> catalog = systemKernel.contributions(
                 io.github.gerarc.arqueo.domain.data.utils.constants.DataExtensionPoints.ENTITY_SOURCE);
-        DescribeEntitiesServicePort describeEntities = new DescribeEntitiesUseCase(catalog);
-        QueryEntitiesServicePort queryEntities = new QueryEntitiesUseCase(catalog);
+        DescribeEntitiesServicePort describeEntities = systemKernel.service(DescribeEntitiesServicePort.class);
+        QueryEntitiesServicePort queryEntities = systemKernel.service(QueryEntitiesServicePort.class);
         this.panelData = new QueryDataController(describeEntities, queryEntities,
                 io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.utils.constants.PanelConstants.SCOPES)::query;
         this.panelCurrencies = currencies;
@@ -427,22 +446,15 @@ public final class ArqueoComposition {
         List<EntityWriter> writers = systemKernel.contributions(
                 io.github.gerarc.arqueo.domain.data.utils.constants.DataExtensionPoints.ENTITY_WRITER);
         DatabaseBackupPort backups = systemKernel.service(DatabaseBackupPort.class);
-        SaveEntityServicePort saveEntity = new SaveEntityUseCase(writers, changeLogCommands, ClockPort.system(), publisher,
-                changeLogQueries, backups);
-        DeleteEntityServicePort deleteEntity = new DeleteEntityUseCase(writers, changeLogCommands, ClockPort.system(),
-                publisher, changeLogQueries, backups);
+        SaveEntityServicePort saveEntity = systemKernel.service(SaveEntityServicePort.class);
+        DeleteEntityServicePort deleteEntity = systemKernel.service(DeleteEntityServicePort.class);
         // A batch bigger than the user's threshold waits for the user in Settings.
-        PendingWrites held = new PendingWrites();
-        this.pendingWrites = held;
-        this.bulkWritePreference = new io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.BulkWritePreference();
-        SaveEntitiesUseCase saveEntitiesUseCase = new SaveEntitiesUseCase(writers, changeLogCommands,
-                ClockPort.system(), publisher, changeLogQueries, backups, bulkWritePreference::threshold, held);
+        SaveEntitiesServicePort saveEntitiesUseCase = systemKernel.service(SaveEntitiesServicePort.class);
         SaveEntitiesServicePort saveEntities = saveEntitiesUseCase;
-        this.listPendingWrites = new ListPendingWritesUseCase(held);
-        this.confirmPendingWrite = new ConfirmPendingWriteUseCase(held, saveEntitiesUseCase);
-        this.notifyViewOpened = new io.github.gerarc.arqueo.application.plugin.usecase.NotifyViewOpenedUseCase(publisher);
-        this.undoActorChanges = new UndoActorChangesUseCase(writers, changeLogQueries, changeLogCommands,
-                ClockPort.system());
+        this.listPendingWrites = systemKernel.service(ListPendingWritesServicePort.class);
+        this.confirmPendingWrite = systemKernel.service(ConfirmPendingWriteServicePort.class);
+        this.notifyViewOpened = systemKernel.service(NotifyViewOpenedServicePort.class);
+        this.undoActorChanges = systemKernel.service(UndoActorChangesServicePort.class);
         this.listChanges = systemKernel.service(ListChangesServicePort.class);
         pluginHost.offerScoped(SaveDataServicePort.class, SCOPE_DATA_PREFIX,
                 (id, scopes) -> new SaveDataController(saveEntity, id, scopes));
@@ -464,7 +476,6 @@ public final class ArqueoComposition {
                         .PluginStoreController(putRecord, listRecords, deleteRecord, id, scopes));
         BuiltInActions.all().forEach(keybindingRegistry::register);
         // Each kind of contribution has its own handler; a new kind is one more handler in this list.
-        ParserContributionHandler pluginParsers = new ParserContributionHandler(() -> bundledParsers(systemKernel));
         this.pluginActions = new ActionContributionHandler(keybindingRegistry);
         this.pluginViews = new ViewContributionHandler(keybindingRegistry);
         this.pluginWidgets = new WidgetContributionHandler();
@@ -481,10 +492,9 @@ public final class ArqueoComposition {
         this.listPlugins = new ListPluginsUseCase(pluginHost);
         KeybindingQueryPort keybindingQueries = systemKernel.service(KeybindingQueryPort.class);
         KeybindingCommandPort keybindingCommands = systemKernel.service(KeybindingCommandPort.class);
-        this.listKeybindings = new ListKeybindingsUseCase(keybindingRegistry, keybindingQueries);
-        this.setKeybinding = new SetKeybindingUseCase(keybindingRegistry, keybindingQueries, keybindingCommands,
-                ClockPort.system());
-        this.resetKeybindings = new ResetKeybindingsUseCase(keybindingCommands, ClockPort.system());
+        this.listKeybindings = systemKernel.service(ListKeybindingsServicePort.class);
+        this.setKeybinding = systemKernel.service(SetKeybindingServicePort.class);
+        this.resetKeybindings = systemKernel.service(ResetKeybindingsServicePort.class);
         this.setPluginApproval = new SetPluginApprovalUseCase(pluginHost,
                 new PluginApprovalCommandAdapter(pluginDirectory), pluginHost);
         RescanPluginsServicePort realRescan = new RescanPluginsUseCase(pluginHost, pluginHost);
@@ -493,19 +503,8 @@ public final class ArqueoComposition {
             devPlugin.get().sync();
             return realRescan.rescanPlugins();
         } : realRescan;
-        this.importStatements = new ImportStatementsUseCase(
-                systemKernel.service(io.github.gerarc.arqueo.domain.importing.spi.DocumentFileSource.class),
-                systemKernel.service(io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor.class),
-                passwords,
-                new StatementParserRegistry(pluginParsers::parsers),
-                documentCommands,
-                ClockPort.system(),
-                detectInternalTransfers,
-                applyClassificationRules,
-                publisher);
-        this.importFile = new io.github.gerarc.arqueo.application.importing.usecase.ImportFileUseCase(
-                pluginImporters::importers, documentCommands, ClockPort.system(), detectInternalTransfers,
-                applyClassificationRules, publisher);
+        this.importStatements = systemKernel.service(ImportStatementsServicePort.class);
+        this.importFile = systemKernel.service(ImportFileServicePort.class);
         this.coverage = systemKernel.service(GetCoverageReportServicePort.class);
         this.balanceHistory = systemKernel.service(GetBalanceHistoryServicePort.class);
         this.updateAccountAlias = aliasWriter;
