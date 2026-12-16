@@ -1,10 +1,12 @@
-package io.github.gerarc.arqueo.application.shared.kernel.event;
+package io.github.gerarc.arqueo.application.shared.handler;
+
+import io.github.gerarc.arqueo.application.shared.utils.models.Subscription;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-import static io.github.gerarc.arqueo.application.shared.kernel.plugin.utils.constants.KernelConstants.MAX_EVENT_DEPTH;
+import static io.github.gerarc.arqueo.application.shared.utils.constants.KernelConstants.MAX_EVENT_DEPTH;
 
 /**
  * Delivers events to subscribers on the publisher's thread. A subscriber that throws never affects the publisher or

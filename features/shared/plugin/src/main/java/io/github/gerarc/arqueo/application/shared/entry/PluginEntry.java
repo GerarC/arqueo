@@ -1,38 +1,38 @@
-package io.github.gerarc.arqueo.application.shared.kernel.plugin;
+package io.github.gerarc.arqueo.application.shared.entry;
 
 import io.github.gerarc.arqueo.domain.shared.model.PluginStatus;
 import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 
 /** A registered plugin and its current status. */
-final class PluginEntry {
+public final class PluginEntry {
 
     private final Plugin plugin;
     private PluginStatus status;
     private Throwable failure;
 
-    PluginEntry(Plugin plugin) {
+    public PluginEntry(Plugin plugin) {
         this.plugin = plugin;
         this.status = PluginStatus.stopped(plugin.descriptor().id());
     }
 
-    Plugin plugin() {
+    public Plugin plugin() {
         return plugin;
     }
 
-    PluginStatus status() {
+    public PluginStatus status() {
         return status;
     }
 
-    void status(PluginStatus status) {
+    public void status(PluginStatus status) {
         this.status = status;
     }
 
     /** Why the plugin failed to start, when the cause was an exception. */
-    Throwable failure() {
+    public Throwable failure() {
         return failure;
     }
 
-    void failure(Throwable failure) {
+    public void failure(Throwable failure) {
         this.failure = failure;
     }
 }

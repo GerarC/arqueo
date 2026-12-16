@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.application.shared.kernel.plugin.utils.constants;
+package io.github.gerarc.arqueo.application.shared.utils.constants;
 
 /** Constants of the kernel. */
 public final class KernelConstants {

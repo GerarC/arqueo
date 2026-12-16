@@ -2,7 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition;
 
 import io.github.gerarc.arqueo.domain.shared.model.StorageLocation;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
-import io.github.gerarc.arqueo.application.shared.kernel.plugin.PluginKernel;
+import io.github.gerarc.arqueo.application.shared.usecase.PluginKernel;
 import io.github.gerarc.arqueo.domain.shared.model.PluginState;
 import io.github.gerarc.arqueo.domain.shared.model.PluginStatus;
 

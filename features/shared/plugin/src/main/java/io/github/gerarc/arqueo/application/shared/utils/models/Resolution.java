@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.application.shared.kernel.plugin;
+package io.github.gerarc.arqueo.application.shared.utils.models;
 
 import io.github.gerarc.arqueo.domain.shared.model.PluginStatus;
 

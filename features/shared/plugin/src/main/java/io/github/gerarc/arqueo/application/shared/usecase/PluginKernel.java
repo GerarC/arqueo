@@ -1,10 +1,13 @@
-package io.github.gerarc.arqueo.application.shared.kernel.plugin;
+package io.github.gerarc.arqueo.application.shared.usecase;
 
-import io.github.gerarc.arqueo.application.shared.kernel.event.EventBus;
-import io.github.gerarc.arqueo.application.shared.kernel.extension.ExtensionRegistry;
-import io.github.gerarc.arqueo.application.shared.kernel.service.PassThroughServicePolicy;
-import io.github.gerarc.arqueo.application.shared.kernel.service.Provided;
-import io.github.gerarc.arqueo.application.shared.kernel.service.ServiceRegistry;
+import io.github.gerarc.arqueo.application.shared.handler.DependencyResolver;
+import io.github.gerarc.arqueo.application.shared.handler.EventBus;
+import io.github.gerarc.arqueo.application.shared.handler.ExtensionRegistry;
+import io.github.gerarc.arqueo.application.shared.utils.contexts.KernelPluginContext;
+import io.github.gerarc.arqueo.application.shared.entry.PluginEntry;
+import io.github.gerarc.arqueo.application.shared.utils.models.Provided;
+import io.github.gerarc.arqueo.application.shared.utils.models.Resolution;
+import io.github.gerarc.arqueo.application.shared.handler.ServiceRegistry;
 import io.github.gerarc.arqueo.domain.shared.model.ExtensionPoint;
 import io.github.gerarc.arqueo.domain.shared.exception.KernelException;
 import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
@@ -15,7 +18,6 @@ import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 import io.github.gerarc.arqueo.domain.shared.spi.ServicePolicy;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -25,8 +27,8 @@ import java.util.Optional;
 import java.util.ServiceConfigurationError;
 import java.util.ServiceLoader;
 
-import static io.github.gerarc.arqueo.application.shared.kernel.plugin.utils.constants.KernelConstants.HOST_ID;
-import static io.github.gerarc.arqueo.application.shared.kernel.plugin.utils.constants.KernelConstants.LOGGER_NAME;
+import static io.github.gerarc.arqueo.application.shared.utils.constants.KernelConstants.HOST_ID;
+import static io.github.gerarc.arqueo.application.shared.utils.constants.KernelConstants.LOGGER_NAME;
 import static io.github.gerarc.arqueo.domain.shared.utils.constants.KernelErrorCodes.DEPENDENCY_FAILED;
 import static io.github.gerarc.arqueo.domain.shared.utils.constants.KernelErrorCodes.DUPLICATE_PLUGIN;
 import static io.github.gerarc.arqueo.domain.shared.utils.constants.KernelErrorCodes.SERVICE_MISSING;
@@ -48,10 +50,6 @@ public final class PluginKernel implements AutoCloseable {
     private final Map<String, PluginEntry> entries = new LinkedHashMap<>();
     private final List<String> startOrder = new ArrayList<>();
     private final DependencyResolver resolver = new DependencyResolver();
-
-    public PluginKernel() {
-        policies.put(TrustLevel.SYSTEM, new PassThroughServicePolicy());
-    }
 
     /** Sets what the kernel puts around the services handed to plugins of one trust level. */
     public synchronized void setServicePolicy(TrustLevel trust, ServicePolicy policy) {
@@ -161,8 +159,7 @@ public final class PluginKernel implements AutoCloseable {
     /** Stops every running plugin, the last started first. */
     @Override
     public synchronized void close() {
-        List<String> reversed = new ArrayList<>(startOrder);
-        Collections.reverse(reversed);
+        List<String> reversed = new ArrayList<>(startOrder).reversed();
         for (String id : reversed) {
             PluginEntry entry = entries.get(id);
             if (entry != null && entry.status().state() == PluginState.RUNNING) {

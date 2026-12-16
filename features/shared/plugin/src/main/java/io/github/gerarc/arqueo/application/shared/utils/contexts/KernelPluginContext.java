@@ -1,9 +1,9 @@
-package io.github.gerarc.arqueo.application.shared.kernel.plugin;
+package io.github.gerarc.arqueo.application.shared.utils.contexts;
 
-import io.github.gerarc.arqueo.application.shared.kernel.event.EventBus;
-import io.github.gerarc.arqueo.application.shared.kernel.extension.ExtensionRegistry;
-import io.github.gerarc.arqueo.application.shared.kernel.service.Provided;
-import io.github.gerarc.arqueo.application.shared.kernel.service.ServiceRegistry;
+import io.github.gerarc.arqueo.application.shared.handler.EventBus;
+import io.github.gerarc.arqueo.application.shared.handler.ExtensionRegistry;
+import io.github.gerarc.arqueo.application.shared.utils.models.Provided;
+import io.github.gerarc.arqueo.application.shared.handler.ServiceRegistry;
 import io.github.gerarc.arqueo.domain.shared.model.ExtensionPoint;
 import io.github.gerarc.arqueo.domain.shared.spi.ContributionListener;
 import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
@@ -17,13 +17,13 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-import static io.github.gerarc.arqueo.application.shared.kernel.plugin.utils.constants.KernelConstants.HOST_ID;
+import static io.github.gerarc.arqueo.application.shared.utils.constants.KernelConstants.HOST_ID;
 import static io.github.gerarc.arqueo.domain.shared.utils.constants.KernelErrorCodes.SERVICE_DENIED;
 import static io.github.gerarc.arqueo.domain.shared.utils.constants.KernelErrorCodes.SERVICE_MISSING;
 import static io.github.gerarc.arqueo.domain.shared.utils.constants.KernelErrorCodes.SERVICE_NOT_DECLARED;
 
 /** The context one plugin gets: the typed gateway to services, extension points and events, tagged with its id. */
-final class KernelPluginContext implements PluginContext {
+public final class KernelPluginContext implements PluginContext {
 
     private final PluginDescriptor descriptor;
     private final ServiceRegistry services;
@@ -31,7 +31,7 @@ final class KernelPluginContext implements PluginContext {
     private final EventBus events;
     private final Map<TrustLevel, ServicePolicy> policies;
 
-    KernelPluginContext(PluginDescriptor descriptor, ServiceRegistry services, ExtensionRegistry extensions,
+    public KernelPluginContext(PluginDescriptor descriptor, ServiceRegistry services, ExtensionRegistry extensions,
                         EventBus events, Map<TrustLevel, ServicePolicy> policies) {
         this.descriptor = descriptor;
         this.services = services;
@@ -67,11 +67,16 @@ final class KernelPluginContext implements PluginContext {
         if (!declared) {
             throw new KernelException(SERVICE_NOT_DECLARED, descriptor.id() + " does not name " + provider + " for " + type.getName());
         }
+        T service = type.cast(provided.get().service());
         ServicePolicy policy = policies.get(descriptor.trust());
-        if (policy == null) {
-            throw new KernelException(SERVICE_DENIED, "no policy for " + descriptor.trust() + " plugins");
+        if (policy != null) {
+            return Optional.of(policy.apply(descriptor, type, service));
         }
-        return Optional.of(policy.apply(descriptor, type, type.cast(provided.get().service())));
+        // No policy set: bundled plugins get the service itself; any other level is denied until a policy is set.
+        if (descriptor.trust() == TrustLevel.SYSTEM) {
+            return Optional.of(service);
+        }
+        throw new KernelException(SERVICE_DENIED, "no policy for " + descriptor.trust() + " plugins");
     }
 
     @Override

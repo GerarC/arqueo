@@ -1,5 +1,6 @@
-package io.github.gerarc.arqueo.application.shared.kernel.plugin;
+package io.github.gerarc.arqueo.application.shared.handler;
 
+import io.github.gerarc.arqueo.application.shared.utils.models.Resolution;
 import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
 import io.github.gerarc.arqueo.domain.shared.model.PluginStatus;
 

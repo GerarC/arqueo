@@ -1,5 +1,7 @@
-package io.github.gerarc.arqueo.application.shared.kernel.extension;
+package io.github.gerarc.arqueo.application.shared.handler;
 
+import io.github.gerarc.arqueo.application.shared.entry.ListenerEntry;
+import io.github.gerarc.arqueo.application.shared.utils.models.Contribution;
 import io.github.gerarc.arqueo.domain.shared.model.ExtensionPoint;
 import io.github.gerarc.arqueo.domain.shared.spi.ContributionListener;
 import io.github.gerarc.arqueo.domain.shared.exception.KernelException;

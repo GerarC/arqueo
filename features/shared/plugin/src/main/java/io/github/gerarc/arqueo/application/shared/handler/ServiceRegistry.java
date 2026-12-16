@@ -1,5 +1,6 @@
-package io.github.gerarc.arqueo.application.shared.kernel.service;
+package io.github.gerarc.arqueo.application.shared.handler;
 
+import io.github.gerarc.arqueo.application.shared.utils.models.Provided;
 import io.github.gerarc.arqueo.domain.shared.exception.KernelException;
 
 import java.util.ArrayList;

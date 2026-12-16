@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.application.shared.kernel.event;
+package io.github.gerarc.arqueo.application.shared.utils.models;
 
 import java.util.function.Consumer;
 

@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.application.shared.kernel;
+package io.github.gerarc.arqueo.application.shared;
 
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
@@ -32,8 +32,8 @@ class KernelArchitectureTest {
 
     @Test
     void theEngineDependsOnlyOnThePlatformAndThePluginContracts() {
-        classes().that().resideInAPackage("..application.shared.kernel..")
-                .should().onlyDependOnClassesThat(resideInAPackage("..application.shared.kernel..")
+        classes().that().resideInAPackage("..application.shared..")
+                .should().onlyDependOnClassesThat(resideInAPackage("..application.shared..")
                         .or(resideInAPackage("java.."))
                         .or(A_CONTRACT))
                 .check(CLASSES);
@@ -49,7 +49,7 @@ class KernelArchitectureTest {
     @Test
     void theContractsNeverDependOnTheEngine() {
         classes().that(A_CONTRACT)
-                .should().onlyDependOnClassesThat(DescribedPredicate.not(resideInAPackage("..application.shared.kernel..")))
+                .should().onlyDependOnClassesThat(DescribedPredicate.not(resideInAPackage("..application.shared..")))
                 .check(CLASSES);
     }
 

@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.application.shared.kernel.extension;
+package io.github.gerarc.arqueo.application.shared.entry;
 
 import io.github.gerarc.arqueo.domain.shared.spi.ContributionListener;
 

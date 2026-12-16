@@ -115,7 +115,7 @@ import io.github.gerarc.arqueo.domain.data.api.ListPluginRecordsServicePort;
 import io.github.gerarc.arqueo.domain.data.api.DeletePluginRecordServicePort;
 import io.github.gerarc.arqueo.domain.importing.api.ImportFileServicePort;
 import io.github.gerarc.arqueo.domain.plugin.api.NotifyViewOpenedServicePort;
-import io.github.gerarc.arqueo.application.shared.kernel.plugin.PluginKernel;
+import io.github.gerarc.arqueo.application.shared.usecase.PluginKernel;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter.PluginApprovalCommandAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter.PluginHostAdapter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.plugin.utils.PluginGateway;
