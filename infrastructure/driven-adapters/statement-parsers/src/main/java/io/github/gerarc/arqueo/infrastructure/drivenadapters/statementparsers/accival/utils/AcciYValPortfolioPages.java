@@ -66,7 +66,7 @@ public final class AcciYValPortfolioPages {
             List<NumberedLine> lines = DocumentLines.ofPage(page);
             if (summary == null && pageHas(lines, KEY_TITLE, KEY_TOTAL)) {
                 summary = lines;
-            } else if (detail == null && pageHas(lines, KEY_AVAILABLE_CASH, KEY_TRUST)) {
+            } else if (detail == null && pageHas(lines, KEY_AVAILABLE_CASH)) {
                 detail = lines;
             }
         }
@@ -246,7 +246,8 @@ public final class AcciYValPortfolioPages {
             }
         }
         for (Section section : Section.values()) {
-            if (!at.containsKey(section)) {
+            // The fund section is not printed when the investor holds no fund.
+            if (section != Section.FUNDS && !at.containsKey(section)) {
                 throw new StatementParseException(SUMMARY_FIELD_MISSING, 0, 0,
                         Map.of(KEY_FIELD, section.figure.name()));
             }
@@ -255,7 +256,8 @@ public final class AcciYValPortfolioPages {
                 cashAccounts(sectionTokens(lines, at, consumed, Section.CASH, CASH_HEADER), sha));
         List<PortfolioPosition> equities = equities(
                 sectionTokens(lines, at, consumed, Section.EQUITY, EQUITY_HEADER), sha);
-        List<FundRow> funds = funds(sectionTokens(lines, at, consumed, Section.FUNDS, FUND_HEADER), sha);
+        List<FundRow> funds = at.containsKey(Section.FUNDS)
+                ? funds(sectionTokens(lines, at, consumed, Section.FUNDS, FUND_HEADER), sha) : List.of();
         return new Detail(totals, cash, equities, funds);
     }
 

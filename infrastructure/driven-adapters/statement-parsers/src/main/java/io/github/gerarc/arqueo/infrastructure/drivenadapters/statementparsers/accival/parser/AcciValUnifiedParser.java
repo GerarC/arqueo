@@ -82,9 +82,7 @@ public final class AcciValUnifiedParser implements StatementParser {
                 statements.add(statement(sha, AcciYValFundPage.read(lines, sha)));
             }
         }
-        if (statements.isEmpty()) {
-            throw new StatementParseException("summaryNotFound", 0, 0);
-        }
+        // A statement with no fund page (cash and shares only) is valid: the portfolio pages reconcile it alone.
         List<FundStatement> funds = statements.stream().map(FundStatement.class::cast).toList();
         List<Statement> result = new ArrayList<>();
         result.add(AcciYValPortfolioPages.read(document.pages(), sha, funds));
