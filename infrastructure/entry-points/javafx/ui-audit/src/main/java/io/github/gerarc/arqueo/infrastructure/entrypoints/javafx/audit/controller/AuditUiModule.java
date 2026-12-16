@@ -19,13 +19,21 @@ import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.ut
 /** The audit views of one window: three views fed by one report, plus the health pill and the badges of the menu. */
 public final class AuditUiModule implements UiModule {
 
+    /** The audit reads every document, so it has its own thread and the other views do not wait for it. */
+    private static final java.util.concurrent.Executor AUDIT_THREAD = java.util.concurrent.Executors
+            .newSingleThreadExecutor(task -> {
+                Thread thread = new Thread(task, "arqueo-audit");
+                thread.setDaemon(true);
+                return thread;
+            });
+
     private final UiContext ui;
     private final GetAuditReportPresenter presenter;
     private final AuditViewsController views;
 
     public AuditUiModule(GetAuditReportServicePort report, UiContext ui) {
         this.ui = ui;
-        this.presenter = new GetAuditReportPresenter(report, ui.background(), ui.ui());
+        this.presenter = new GetAuditReportPresenter(report, AUDIT_THREAD, ui.ui());
         this.views = new AuditViewsController(ui.messages(),
                 new AuditMapper(ui.messages(), ui.formats(), ui.labels(), ui.accountLabel()), presenter,
                 () -> ui.host().open("transfers"), this::reported);

@@ -25,6 +25,7 @@ public final class GetAuditReportPresenter {
     private Set<UUID> accounts = Set.of();
     private AuditReport last;
     private long request;
+    private boolean inFlight;
 
     public GetAuditReportPresenter(GetAuditReportServicePort service, Executor background, Executor ui) {
         this.service = Objects.requireNonNull(service, "service");
@@ -43,9 +44,14 @@ public final class GetAuditReportPresenter {
 
     /** Loads the audit of the range, limited to the accounts (empty: every account). */
     public void load(DateRange newRange, Set<UUID> newAccounts) {
+        Set<UUID> copy = Set.copyOf(newAccounts);
+        // The window asks on every change of the scope; the same question is not worth reading again.
+        boolean same = newRange.equals(range) && copy.equals(accounts) && (last != null || inFlight);
         this.range = newRange;
-        this.accounts = Set.copyOf(newAccounts);
-        run();
+        this.accounts = copy;
+        if (!same) {
+            run();
+        }
     }
 
     /** Loads the same range again (after an import or a change of transfer matches). */
@@ -60,14 +66,17 @@ public final class GetAuditReportPresenter {
         }
         DateRange asked = range;
         Set<UUID> askedAccounts = accounts;
+        inFlight = true;
         view.showLoading();
         BackgroundCalls.run(background, ui, () -> service.getAuditReport(asked, askedAccounts), report -> {
             if (mine == request) {
+                inFlight = false;
                 last = report;
                 view.showReport(mapper.map(report));
             }
         }, error -> {
             if (mine == request) {
+                inFlight = false;
                 view.showError(ErrorMapper.toErrorVm(error));
             }
         });
