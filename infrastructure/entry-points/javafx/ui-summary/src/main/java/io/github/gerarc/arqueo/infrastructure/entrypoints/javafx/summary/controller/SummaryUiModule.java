@@ -39,6 +39,12 @@ public final class SummaryUiModule implements UiModule {
         view.start();
     }
 
+    /** Reads on every change of the scope, so the answer is ready when the user opens the view. */
+    @Override
+    public boolean eager() {
+        return true;
+    }
+
     @Override
     public void load(UiScope scope) {
         view.load(scope.currency(), scope.range(), scope.accounts());
