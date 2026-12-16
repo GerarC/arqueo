@@ -21,9 +21,11 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.ServiceConfigurationError;
 import java.util.ServiceLoader;
 
+import static io.github.gerarc.arqueo.kernel.plugin.utils.constants.KernelConstants.HOST_ID;
 import static io.github.gerarc.arqueo.kernel.plugin.utils.constants.KernelConstants.LOGGER_NAME;
 import static io.github.gerarc.arqueo.kernelapi.plugin.utils.constants.KernelErrorCodes.DEPENDENCY_FAILED;
 import static io.github.gerarc.arqueo.kernelapi.plugin.utils.constants.KernelErrorCodes.DUPLICATE_PLUGIN;
@@ -54,6 +56,14 @@ public final class PluginKernel implements AutoCloseable {
     /** Sets what the kernel puts around the services handed to plugins of one trust level. */
     public synchronized void setServicePolicy(TrustLevel trust, ServicePolicy policy) {
         policies.put(trust, policy);
+    }
+
+    /**
+     * Offers a service that belongs to the program that owns the kernel (where the database file is, how to ask for a
+     * password). Every plugin may use host services without naming a provider.
+     */
+    public <T> void provideHostService(Class<T> type, T service) {
+        services.registerHost(HOST_ID, type, service);
     }
 
     /** Makes a plugin known to the kernel (stopped until started). */
@@ -115,6 +125,11 @@ public final class PluginKernel implements AutoCloseable {
         List<PluginStatus> stopped = new ArrayList<>();
         stopWithDependents(entry, stopped);
         return stopped;
+    }
+
+    /** The exception that made a plugin fail to start, when there was one. */
+    public synchronized Optional<Throwable> failureOf(String id) {
+        return Optional.ofNullable(entry(id).failure());
     }
 
     /** The status of every registered plugin, in registration order. */
@@ -206,6 +221,7 @@ public final class PluginKernel implements AutoCloseable {
         } catch (Exception | LinkageError e) {
             log.log(System.Logger.Level.ERROR, "Plugin " + d.id() + " failed to start", e);
             release(entry);
+            entry.failure(e);
             entry.status(PluginStatus.failed(d.id(), START_FAILED, String.valueOf(e.getMessage())));
         }
         return entry.status();

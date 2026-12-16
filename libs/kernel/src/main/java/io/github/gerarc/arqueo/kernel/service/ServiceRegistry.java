@@ -16,11 +16,20 @@ public final class ServiceRegistry {
 
     private final Map<Class<?>, Provided> byType = new HashMap<>();
 
-    /** Registers a service; the type must be an interface nobody provides yet. */
+    /** Registers a service of a plugin; the type must be an interface nobody provides yet (policies wrap interfaces). */
     public synchronized <T> void register(String pluginId, Class<T> type, T service) {
         if (!type.isInterface()) {
             throw new KernelException(SERVICE_NOT_INTERFACE, type.getName());
         }
+        registerAny(pluginId, type, service);
+    }
+
+    /** Registers a service of the host program, which may be of any type (a value such as where the database is). */
+    public synchronized <T> void registerHost(String hostId, Class<T> type, T service) {
+        registerAny(hostId, type, service);
+    }
+
+    private <T> void registerAny(String pluginId, Class<T> type, T service) {
         Provided existing = byType.get(type);
         if (existing != null) {
             throw new KernelException(SERVICE_DUPLICATE, type.getName() + " is already provided by " + existing.pluginId());

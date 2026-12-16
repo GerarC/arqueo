@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import static io.github.gerarc.arqueo.kernel.plugin.utils.constants.KernelConstants.HOST_ID;
 import static io.github.gerarc.arqueo.kernelapi.plugin.utils.constants.KernelErrorCodes.SERVICE_DENIED;
 import static io.github.gerarc.arqueo.kernelapi.plugin.utils.constants.KernelErrorCodes.SERVICE_MISSING;
 import static io.github.gerarc.arqueo.kernelapi.plugin.utils.constants.KernelErrorCodes.SERVICE_NOT_DECLARED;
@@ -61,7 +62,7 @@ final class KernelPluginContext implements PluginContext {
             return Optional.empty();
         }
         String provider = provided.get().pluginId();
-        boolean declared = provider.equals(descriptor.id()) || descriptor.requires().contains(provider)
+        boolean declared = provider.equals(descriptor.id()) || provider.equals(HOST_ID) || descriptor.requires().contains(provider)
                 || descriptor.optional().contains(provider);
         if (!declared) {
             throw new KernelException(SERVICE_NOT_DECLARED, descriptor.id() + " does not name " + provider + " for " + type.getName());

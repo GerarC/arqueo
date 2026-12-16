@@ -8,6 +8,7 @@ final class PluginEntry {
 
     private final Plugin plugin;
     private PluginStatus status;
+    private Throwable failure;
 
     PluginEntry(Plugin plugin) {
         this.plugin = plugin;
@@ -24,5 +25,14 @@ final class PluginEntry {
 
     void status(PluginStatus status) {
         this.status = status;
+    }
+
+    /** Why the plugin failed to start, when the cause was an exception. */
+    Throwable failure() {
+        return failure;
+    }
+
+    void failure(Throwable failure) {
+        this.failure = failure;
     }
 }
