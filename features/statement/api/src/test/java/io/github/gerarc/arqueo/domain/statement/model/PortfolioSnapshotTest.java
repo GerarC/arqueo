@@ -41,7 +41,7 @@ class PortfolioSnapshotTest {
 
     private static PortfolioPosition position(Money value, Optional<Money> unitPrice) {
         return new PortfolioPosition(PositionKind.EQUITY, "EJEMPLO", Optional.of(new java.math.BigDecimal("10")),
-                unitPrice, Optional.of(LocalDate.of(2025, 11, 3)), value, new SourceRef(SHA, 2, 4));
+                unitPrice, Optional.of(unitPrice.orElse(value)), Optional.of(LocalDate.of(2025, 11, 3)), value, new SourceRef(SHA, 2, 4));
     }
 
     private static PortfolioSnapshot snapshot(LocalDate period, LocalDate asOf,
@@ -60,8 +60,9 @@ class PortfolioSnapshotTest {
         PortfolioSnapshot snapshot = valid();
 
         assertThat(snapshot.transactions()).isEmpty();
-        assertThat(snapshot.closingBalance()).isEqualTo(new SourcedMoney(cop("123450.00"), SOURCE));
-        assertThat(snapshot.closingBalance()).isEqualTo(snapshot.figures().get(PortfolioFigure.TOTAL_PORTFOLIO));
+        // The total portfolio (123450) without the collective funds (1000), which are accounts of their own.
+        assertThat(snapshot.closingBalance()).isEqualTo(new SourcedMoney(cop("122450.00"), SOURCE));
+        assertThat(snapshot.figures().get(PortfolioFigure.TOTAL_PORTFOLIO).money()).isEqualTo(cop("123450.00"));
         assertThat(snapshot.institution()).isEqualTo(new Institution("example-broker"));
         assertThat(snapshot.currency()).isEqualTo(cop("0").currency());
     }
@@ -145,7 +146,7 @@ class PortfolioSnapshotTest {
     @Test
     void aPositionWithoutItsOptionalDetailsIsAccepted() {
         PortfolioPosition bare = new PortfolioPosition(PositionKind.CASH_ACCOUNT, "Cuenta Ejemplo",
-                Optional.empty(), Optional.empty(), Optional.empty(), cop("700.00"), new SourceRef(SHA, 2, 9));
+                Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), cop("700.00"), new SourceRef(SHA, 2, 9));
 
         PortfolioSnapshot snapshot = snapshot(LocalDate.of(2026, 3, 1), AS_OF, allFigures(), List.of(bare));
 

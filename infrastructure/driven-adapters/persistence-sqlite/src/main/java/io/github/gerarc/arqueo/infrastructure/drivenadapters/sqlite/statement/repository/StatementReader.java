@@ -49,11 +49,11 @@ public final class StatementReader {
 
     /** The positions of a portfolio snapshot, in document order (none for other statements). */
     public List<PositionRow> findPositions(String statementId) {
-        return handle.select("SELECT id, statement_id, ordinal, kind, label, quantity, unit_price, acquired_on, amount,"
-                        + " currency, page, line FROM portfolio_position"
+        return handle.select("SELECT id, statement_id, ordinal, kind, label, quantity, unit_price, cost_price, acquired_on,"
+                        + " amount, currency, page, line FROM portfolio_position"
                         + " WHERE statement_id = ? AND deleted_at IS NULL ORDER BY ordinal", statementId).map((rs, ctx) -> new PositionRow(rs.getString(1), rs.getString(2), rs.getInt(3), rs.getString(4),
                         rs.getString(5), rs.getString(6), rs.getString(7), rs.getString(8), rs.getString(9),
-                        rs.getString(10), rs.getInt(11), rs.getInt(12))).list();
+                        rs.getString(10), rs.getString(11), rs.getInt(12), rs.getInt(13))).list();
     }
 
     /** The key columns of the movements a statement lists, in document order. */

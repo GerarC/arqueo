@@ -11,6 +11,7 @@ dependencies {
     implementation(project(":features:coverage:api"))
     implementation(project(":features:extraction:api"))
     implementation(project(":features:importing:api"))
+    implementation(project(":features:portfolio:api"))
     implementation(project(":features:statement:api"))
     implementation(project(":features:transfer:api"))
     implementation(project(":features:shared:api"))

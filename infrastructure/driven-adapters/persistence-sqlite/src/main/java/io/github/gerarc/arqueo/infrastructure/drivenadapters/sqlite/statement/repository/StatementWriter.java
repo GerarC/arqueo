@@ -67,8 +67,8 @@ public final class StatementWriter {
 
     private void insertPosition(PositionRow row, String now) {
         handle.execute("INSERT INTO portfolio_position (id, statement_id, ordinal, kind, label, quantity, unit_price,"
-                        + " acquired_on, amount, currency, page, line, created_at, updated_at, version)"
-                        + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1) ON CONFLICT DO NOTHING", row.id(), row.statementId(), row.ordinal(), row.kind(), row.label(), row.quantity(), row.unitPrice(), row.acquiredOn(), row.amount(), row.currency(), row.page(), row.line(), now, now);
+                        + " cost_price, acquired_on, amount, currency, page, line, created_at, updated_at, version)"
+                        + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1) ON CONFLICT DO NOTHING", row.id(), row.statementId(), row.ordinal(), row.kind(), row.label(), row.quantity(), row.unitPrice(), row.costPrice(), row.acquiredOn(), row.amount(), row.currency(), row.page(), row.line(), now, now);
     }
 
     private int insertMovement(MovementRow row, String now) {

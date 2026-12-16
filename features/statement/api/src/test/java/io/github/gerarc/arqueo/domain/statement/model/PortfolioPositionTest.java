@@ -18,7 +18,7 @@ class PortfolioPositionTest {
 
     private static PortfolioPosition withLabel(String label) {
         return new PortfolioPosition(PositionKind.FUND, label, Optional.empty(), Optional.empty(),
-                Optional.empty(), VALUE, SOURCE);
+                Optional.empty(), Optional.empty(), VALUE, SOURCE);
     }
 
     @Test

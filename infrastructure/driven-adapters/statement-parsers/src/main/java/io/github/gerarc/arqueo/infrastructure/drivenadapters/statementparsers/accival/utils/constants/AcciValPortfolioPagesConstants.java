@@ -28,8 +28,6 @@ public final class AcciValPortfolioPagesConstants {
 
     public static final String KEY_AVAILABLE_CASH = TextNormalizer.key("Saldo Disponible");
 
-    public static final String KEY_TRUST = TextNormalizer.key("Fideicomiso");
-
     public static final String KEY_DE = TextNormalizer.key("de");
 
     public static final Map<String, PortfolioFigure> FIGURE_LABELS = Map.ofEntries(

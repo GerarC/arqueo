@@ -10,12 +10,13 @@ public final class UiViewIds {
     public static final String BEHAVIOUR = "behaviour";
     public static final String RECURRING = "recurring";
     public static final String PROFILE = "profile";
+    public static final String PORTFOLIO = "portfolio";
     public static final String PLANNING = "planning";
     public static final String DOCUMENTS = "documents";
     public static final String RECONCILIATION = "reconciliation";
     public static final String AUDIT = "audit";
-    public static final Set<String> RESERVED = Set.of(ACCOUNTS, SUMMARY, BEHAVIOUR, RECURRING, PROFILE, PLANNING,
-            DOCUMENTS, RECONCILIATION, AUDIT);
+    public static final Set<String> RESERVED = Set.of(ACCOUNTS, SUMMARY, BEHAVIOUR, RECURRING, PROFILE, PORTFOLIO,
+            PLANNING, DOCUMENTS, RECONCILIATION, AUDIT);
 
     private UiViewIds() {
     }
