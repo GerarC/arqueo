@@ -2,8 +2,10 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.arch;
 
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.Jdbc;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.SyntheticData;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -16,8 +18,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** Keeps every table owned and every foreign key pointing only to tables of owners below it. */
 class TableOwnershipTest {
 
-    @TempDir
-    Path dir;
+    private Path dir;
+
+    @BeforeEach
+    void createFolder() {
+        dir = SyntheticData.newWorkingDirectory();
+    }
+
+    @AfterEach
+    void removeFolder() {
+        SyntheticData.removeWorkingDirectory(dir);
+    }
 
     private List<String> tables(Connection connection) {
         return Jdbc.query(connection, "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"

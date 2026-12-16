@@ -3,10 +3,11 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.pluginschem
 import io.github.gerarc.arqueo.domain.shared.model.SchemaMigration;
 import io.github.gerarc.arqueo.domain.shared.spi.PluginDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.pluginschema.adapter.PluginSchemaAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.SyntheticData;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -22,15 +23,20 @@ class PluginSchemaAdapterTest {
     private static final SchemaMigration ADD_COLUMN =
             new SchemaMigration(2, "pinned", "ALTER TABLE note ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0;");
 
-    @TempDir
-    Path dir;
+    private Path dir;
     private SqliteDatabase application;
     private PluginSchemaAdapter schemas;
 
     @BeforeEach
     void openApplicationDatabase() {
+        dir = SyntheticData.newWorkingDirectory();
         application = SqliteDatabase.open(dir.resolve("arqueo.db"));
         schemas = new PluginSchemaAdapter(application, dir.resolve("schemas"), dir.resolve("backups"));
+    }
+
+    @AfterEach
+    void removeFolder() {
+        SyntheticData.removeWorkingDirectory(dir);
     }
 
     @Test
