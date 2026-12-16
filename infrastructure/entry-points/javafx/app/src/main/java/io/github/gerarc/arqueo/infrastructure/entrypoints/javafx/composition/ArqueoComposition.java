@@ -209,6 +209,11 @@ public final class ArqueoComposition implements ShellServices {
     // ------------------------------------------------------------------------------- the workbench
 
     @Override
+    public GetCoverageReportServicePort coverageReport() {
+        return service(GetCoverageReportServicePort.class);
+    }
+
+    @Override
     public GetBalanceHistoryServicePort balanceHistory() {
         return service(GetBalanceHistoryServicePort.class);
     }

@@ -42,7 +42,7 @@ public record WorkbenchPresenters(
                 new GetAccountDocumentsPresenter(composition.yearOverview(), background, ui),
                 new UpdateAccountAliasPresenter(composition.updateAccountAlias(), writer, ui),
                 new LinkPreviousAccountPresenter(composition.linkPreviousAccount(), writer, ui),
-                new ListAvailableCurrenciesPresenter(composition.listYears(), composition.yearOverview(), background, ui),
+                new ListAvailableCurrenciesPresenter(composition.coverageReport(), background, ui),
                 new GetMovementDetailPresenter(composition.movementDetail(), background, ui),
                 new ExportMovementsPresenter(composition.listAllMovements(), composition.exportTable(), background,
                         ui));

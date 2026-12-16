@@ -31,6 +31,7 @@ public final class GetFinancialProfilePresenter {
     private Set<UUID> accounts = Set.of();
     private Loaded last;
     private long request;
+    private SummaryQuery inFlight;
 
     public GetFinancialProfilePresenter(GetFinancialProfileServicePort service, ListCategoriesServicePort categories,
             Executor background, Executor ui) {
@@ -54,6 +55,11 @@ public final class GetFinancialProfilePresenter {
         this.accounts = Set.copyOf(newAccounts);
         this.currency = newCurrency;
         this.range = newRange;
+        // The scope often changes twice in a row to the same value while the first answer is still on its way.
+        if (currency != null && range != null && view != null
+                && new SummaryQuery(currency, range, accounts).equals(inFlight)) {
+            return;
+        }
         run();
     }
 
@@ -69,19 +75,23 @@ public final class GetFinancialProfilePresenter {
         }
         if (currency == null || range == null) {
             last = null;
+            inFlight = null;
             view.showNoCurrency();
             return;
         }
         SummaryQuery query = new SummaryQuery(currency, range, accounts);
+        inFlight = query;
         view.showLoading();
         BackgroundCalls.run(background, ui,
                 () -> new Loaded(service.getFinancialProfile(query), categories.listCategories()), loaded -> {
                     if (mine == request) {
+                        inFlight = null;
                         last = loaded;
                         view.showProfile(mapper.map(loaded.profile(), loaded.categories()));
                     }
                 }, error -> {
                     if (mine == request) {
+                        inFlight = null;
                         view.showError(ErrorMapper.toErrorVm(error));
                     }
                 });

@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi;
 
 import io.github.gerarc.arqueo.domain.account.api.LinkPreviousAccountServicePort;
 import io.github.gerarc.arqueo.domain.account.api.UpdateAccountAliasServicePort;
+import io.github.gerarc.arqueo.domain.coverage.api.GetCoverageReportServicePort;
 import io.github.gerarc.arqueo.domain.coverage.api.GetYearOverviewServicePort;
 import io.github.gerarc.arqueo.domain.coverage.api.ListYearsServicePort;
 import io.github.gerarc.arqueo.domain.export.api.ExportTableServicePort;
@@ -30,4 +31,6 @@ public interface WorkbenchServices {
     UpdateAccountAliasServicePort updateAccountAlias();
 
     GetYearOverviewServicePort yearOverview();
+
+    GetCoverageReportServicePort coverageReport();
 }

@@ -28,6 +28,7 @@ public final class GetSummaryReportPresenter {
     private Set<UUID> accounts = Set.of();
     private SummaryReport last;
     private long request;
+    private SummaryQuery inFlight;
 
     public GetSummaryReportPresenter(GetSummaryReportServicePort service, Executor background, Executor ui) {
         this.service = Objects.requireNonNull(service, "service");
@@ -49,6 +50,11 @@ public final class GetSummaryReportPresenter {
         this.accounts = Set.copyOf(newAccounts);
         this.currency = newCurrency;
         this.range = newRange;
+        // The scope often changes twice in a row to the same value while the first answer is still on its way.
+        if (currency != null && range != null && view != null
+                && new SummaryQuery(currency, range, accounts).equals(inFlight)) {
+            return;
+        }
         run();
     }
 
@@ -64,18 +70,22 @@ public final class GetSummaryReportPresenter {
         }
         if (currency == null || range == null) {
             last = null;
+            inFlight = null;
             view.showNoCurrency();
             return;
         }
         SummaryQuery query = new SummaryQuery(currency, range, accounts);
+        inFlight = query;
         view.showLoading();
         BackgroundCalls.run(background, ui, () -> service.getSummaryReport(query), report -> {
             if (mine == request) {
+                inFlight = null;
                 last = report;
                 view.showSummary(mapper.map(report));
             }
         }, error -> {
             if (mine == request) {
+                inFlight = null;
                 view.showError(ErrorMapper.toErrorVm(error));
             }
         });

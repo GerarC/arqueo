@@ -64,6 +64,29 @@ public final class ArqueoApplication extends Application {
     private SupportedLanguage language;
     private MainWindow window;
     private Presenters presenters;
+    private volatile RuntimeException initFailure;
+
+    /**
+     * Opens the database and starts the kernel while the toolkit is still starting: the launcher thread is idle until
+     * {@link #start}, and none of this needs the UI thread.
+     */
+    @Override
+    public void init() {
+        try {
+            options = LaunchOptions.parse(getParameters().getRaw());
+            language = options.language().orElseGet(SupportedLanguage::fromSystem);
+            Path database = options.demo()
+                    ? DemoDatabase.createSeeded()
+                    : options.database().orElseGet(AppDataDirectory::forCurrentSystem);
+            // The chain remembers passwords that worked during this session and asks in a dialog.
+            PdfPasswordProvider passwords = ChainedPdfPasswordProvider.fromEnvironment(
+                    new FxPasswordPrompter(() -> stage, () -> new Messages(language)));
+            composition = new ArqueoComposition(database, passwords, !options.demo() || options.pluginDev().isPresent(),
+                    options.pluginDev().map(io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.DevPluginFolder::new));
+        } catch (RuntimeException e) {
+            initFailure = e;
+        }
+    }
 
     @Override
     public void start(Stage primaryStage) {
@@ -76,16 +99,9 @@ public final class ArqueoApplication extends Application {
         });
         try {
             log.log(System.Logger.Level.INFO, "Log directory: {0}", AppDataDirectory.logDirectoryForCurrentSystem());
-            options = LaunchOptions.parse(getParameters().getRaw());
-            language = options.language().orElseGet(SupportedLanguage::fromSystem);
-            Path database = options.demo()
-                    ? DemoDatabase.createSeeded()
-                    : options.database().orElseGet(AppDataDirectory::forCurrentSystem);
-            // The chain remembers passwords that worked during this session and asks in a dialog.
-            PdfPasswordProvider passwords = ChainedPdfPasswordProvider.fromEnvironment(
-                    new FxPasswordPrompter(() -> stage, () -> new Messages(language)));
-            composition = new ArqueoComposition(database, passwords, !options.demo() || options.pluginDev().isPresent(),
-                    options.pluginDev().map(io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.DevPluginFolder::new));
+            if (initFailure != null) {
+                throw initFailure;
+            }
             presenters = Presenters.create(composition, executors.background(), executors.writer(), executors.ui());
             workbenchState = new WorkbenchState(selection, filter,
                     WorkbenchPresenters.create(composition, executors.background(), executors.writer(), executors.ui()));
