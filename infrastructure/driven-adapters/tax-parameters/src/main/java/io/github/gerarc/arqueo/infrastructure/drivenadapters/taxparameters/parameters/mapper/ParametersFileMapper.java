@@ -2,6 +2,11 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.taxparameters.para
 
 import io.github.gerarc.arqueo.domain.tax.model.*;
 
+import io.github.gerarc.arqueo.domain.tax.model.ParameterStatus;
+import io.github.gerarc.arqueo.domain.tax.model.TaxBracket;
+import io.github.gerarc.arqueo.domain.tax.model.TaxParameter;
+import io.github.gerarc.arqueo.domain.tax.model.TaxParameterKey;
+import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.StringReader;

@@ -1,6 +1,13 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.mapper;
 
 import io.github.gerarc.arqueo.domain.analytics.model.*;
+import io.github.gerarc.arqueo.domain.analytics.model.AccountPosition;
+import io.github.gerarc.arqueo.domain.analytics.model.DailyFlow;
+import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
+import io.github.gerarc.arqueo.domain.analytics.model.KindVolume;
+import io.github.gerarc.arqueo.domain.analytics.model.MonthlyFlow;
+import io.github.gerarc.arqueo.domain.analytics.model.RankedMovement;
+import io.github.gerarc.arqueo.domain.analytics.model.SummaryReport;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.*;

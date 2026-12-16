@@ -1,6 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter;
 
 import io.github.gerarc.arqueo.application.movement.utils.MovementTotalsCalculator;
+import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
+import io.github.gerarc.arqueo.domain.movement.model.MovementFilter;
+import io.github.gerarc.arqueo.domain.movement.model.MovementList;
+import io.github.gerarc.arqueo.domain.movement.model.MovementQuery;
+import io.github.gerarc.arqueo.domain.movement.model.MovementView;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.api.QueryMovementsServicePort;
 import io.github.gerarc.arqueo.domain.movement.model.*;

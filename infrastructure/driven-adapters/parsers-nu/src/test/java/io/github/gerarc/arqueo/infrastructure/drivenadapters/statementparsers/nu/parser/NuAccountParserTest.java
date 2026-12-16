@@ -1,6 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.parser;
 
 import io.github.gerarc.arqueo.domain.extraction.model.*;
+import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
+import io.github.gerarc.arqueo.domain.extraction.model.NumberedLine;
+import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
+import io.github.gerarc.arqueo.domain.extraction.model.TextLine;
+import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
 import io.github.gerarc.arqueo.domain.extraction.utils.DocumentLines;
 import io.github.gerarc.arqueo.domain.extraction.utils.LineGrouper;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
@@ -9,6 +14,12 @@ import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementParseException;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementReconciliationException;
 import io.github.gerarc.arqueo.domain.statement.model.*;
+import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
+import io.github.gerarc.arqueo.domain.statement.model.Check;
+import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
+import io.github.gerarc.arqueo.domain.statement.model.Statement;
+import io.github.gerarc.arqueo.domain.statement.model.Transaction;
+import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants.NuAccountParserConstants;
 import io.github.gerarc.arqueo.tools.fixtures.FixtureJson;
 import org.junit.jupiter.api.BeforeAll;

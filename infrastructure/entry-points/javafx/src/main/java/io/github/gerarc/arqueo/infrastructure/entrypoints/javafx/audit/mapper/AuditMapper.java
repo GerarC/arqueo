@@ -1,6 +1,13 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.mapper;
 
 import io.github.gerarc.arqueo.domain.audit.model.*;
+import io.github.gerarc.arqueo.domain.audit.model.AuditDocument;
+import io.github.gerarc.arqueo.domain.audit.model.AuditIssue;
+import io.github.gerarc.arqueo.domain.audit.model.AuditReport;
+import io.github.gerarc.arqueo.domain.audit.model.BalanceJump;
+import io.github.gerarc.arqueo.domain.audit.model.DuplicateGroup;
+import io.github.gerarc.arqueo.domain.audit.model.FlaggedMovement;
+import io.github.gerarc.arqueo.domain.audit.model.StatementCheck;
 import io.github.gerarc.arqueo.domain.importing.model.Severity;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.*;

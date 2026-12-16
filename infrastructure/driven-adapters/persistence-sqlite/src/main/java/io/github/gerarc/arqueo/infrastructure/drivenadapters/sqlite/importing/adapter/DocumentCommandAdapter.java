@@ -1,6 +1,12 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.adapter;
 
 import io.github.gerarc.arqueo.domain.importing.model.*;
+import io.github.gerarc.arqueo.domain.importing.model.DocumentImport;
+import io.github.gerarc.arqueo.domain.importing.model.DocumentRejection;
+import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
+import io.github.gerarc.arqueo.domain.importing.model.ImportCounts;
+import io.github.gerarc.arqueo.domain.importing.model.KnownDocument;
+import io.github.gerarc.arqueo.domain.importing.model.OverlappingStatement;
 import io.github.gerarc.arqueo.domain.importing.spi.DocumentCommandPort;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;

@@ -1,6 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.adapter;
 
 import io.github.gerarc.arqueo.domain.importing.model.*;
+import io.github.gerarc.arqueo.domain.importing.model.DocumentImport;
+import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue;
+import io.github.gerarc.arqueo.domain.importing.model.ImportCounts;
+import io.github.gerarc.arqueo.domain.importing.model.ImportedStatement;
+import io.github.gerarc.arqueo.domain.importing.model.Severity;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
 import io.github.gerarc.arqueo.domain.statement.model.MovementKey;

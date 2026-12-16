@@ -5,6 +5,13 @@ import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementParseException;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementReconciliationException;
 import io.github.gerarc.arqueo.domain.statement.model.*;
+import io.github.gerarc.arqueo.domain.statement.model.Check;
+import io.github.gerarc.arqueo.domain.statement.model.FundStatement;
+import io.github.gerarc.arqueo.domain.statement.model.PortfolioFigure;
+import io.github.gerarc.arqueo.domain.statement.model.PortfolioSnapshot;
+import io.github.gerarc.arqueo.domain.statement.model.PositionKind;
+import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
+import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
