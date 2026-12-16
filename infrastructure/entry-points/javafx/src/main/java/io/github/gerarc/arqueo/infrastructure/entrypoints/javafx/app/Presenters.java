@@ -2,7 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.presenter.LinkPreviousAccountPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.presenter.UpdateAccountAliasPresenter;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.presenter.GetAuditReportPresenter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UiModuleFactory;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.presenter.GetBalanceHistoryPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.presenter.GetBehaviourReportPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.presenter.ClassificationPresenters;
@@ -30,6 +30,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.prese
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.presenter.ListInternalTransfersPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.presenter.RemoveInternalTransferPresenter;
 
+import java.util.List;
 import java.util.concurrent.Executor;
 
 /**
@@ -51,7 +52,6 @@ record Presenters(
         RemoveInternalTransferPresenter transfersRemove,
         ListAvailableCurrenciesPresenter currencies,
         GetSummaryReportPresenter summary,
-        GetAuditReportPresenter audit,
         GetBehaviourReportPresenter behaviour,
         GetFinancialProfilePresenter profile,
         GetPeriodComparisonPresenter planningComparison,
@@ -65,7 +65,10 @@ record Presenters(
         ClassificationPresenters classification,
         PluginPresenters plugins,
         KeybindingPresenters keybindings,
-        TaxPresenter tax) {
+        TaxPresenter tax,
+        List<UiModuleFactory> uiModules,
+        Executor background,
+        Executor ui) {
 
     static Presenters create(ArqueoComposition composition, Executor background, Executor ui) {
         return new Presenters(
@@ -83,7 +86,6 @@ record Presenters(
                 new RemoveInternalTransferPresenter(composition.removeInternalTransfer(), background, ui),
                 new ListAvailableCurrenciesPresenter(composition.listYears(), composition.yearOverview(), background, ui),
                 new GetSummaryReportPresenter(composition.summaryReport(), background, ui),
-                new GetAuditReportPresenter(composition.auditReport(), background, ui),
                 new GetBehaviourReportPresenter(composition.behaviourReport(), background, ui),
                 new GetFinancialProfilePresenter(composition.financialProfile(), composition.listCategories(),
                         background, ui),
@@ -104,6 +106,7 @@ record Presenters(
                 new TaxPresenter(composition.taxReport(), composition.setTaxParameter(),
                         composition.setTaxBrackets(), composition.loadSuggestedBrackets(), composition.setTrm(), composition.importIncomeCertificate(), composition.addTaxEntry(),
                         composition.updateTaxEntry(), composition.removeTaxEntry(), composition.exportTable(), composition.taxDirectory(), background,
-                        ui));
+                        ui),
+                composition.uiModules(), background, ui);
     }
 }

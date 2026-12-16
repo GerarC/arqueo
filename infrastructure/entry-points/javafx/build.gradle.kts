@@ -57,6 +57,7 @@ dependencies {
     implementation(project(":libs:plugin-api"))
     implementation(project(":libs:plugin-api-ui"))
     implementation(project(":infrastructure:entry-points:ui-shell"))
+    runtimeOnly(project(":infrastructure:entry-points:ui-audit"))
     implementation(project(":libs:ui-kit"))
     // Logging backend: the code logs through System.Logger; this is the only module that knows logback.
     implementation(libs.logback.classic)

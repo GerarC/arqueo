@@ -23,9 +23,9 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.ViewM
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.PluginViewHost;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.ViewModeLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.ViewPrinter;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.controller.AuditViewsController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.mapper.AuditMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiContext;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiViewSlot;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UiModule;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.controller.BalanceChartController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.mapper.BalanceMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller.BehaviourController;
@@ -180,7 +180,8 @@ final class MainWindow {
     private final ClassificationController classificationWindow;
     private final TaxController taxWindow;
     private final SummaryController summaryView;
-    private final AuditViewsController auditViews;
+    private final List<UiModule> uiModules;
+    private final Map<String, UiViewSlot> uiViews = new HashMap<>();
     private final BehaviourController behaviourView;
     private final RecurringController recurringView;
     private final ProfileController profileView;
@@ -267,8 +268,10 @@ final class MainWindow {
                 new FlowTab(messages, new MoneyFormat(formats), new FlowMapper(messages, new MoneyFormat(formats)),
                         presenters.flowDiagram())));
         showHealth(messages.get("health.checking"), Tone.NEUTRAL);
-        auditViews = new AuditViewsController(messages, new AuditMapper(messages, formats, labels, this::accountLabel),
-                presenters.audit(), transfersWindow::open, this::healthChanged);
+        UiContext uiContext = new UiContext(messages, formats, labels, this::accountLabel, presenters.background(),
+                presenters.ui(), transfersWindow::open, this::healthChanged, this::badgeChanged);
+        uiModules = presenters.uiModules().stream().map(factory -> factory.create(uiContext)).toList();
+        uiModules.forEach(module -> module.views().forEach(view -> uiViews.put(view.id(), view)));
 
         importBar = new ImportBarController(messages, presenters.importing(), this::ownerWindow);
         privacy = new PrivacyController(messages);
@@ -312,7 +315,7 @@ final class MainWindow {
         presenters.plugins().onChange().accept(() -> javafx.application.Platform.runLater(this::pluginsChanged));
         pluginStatus.show(presenters.plugins().statusItems().get());
         scope = new ViewScope(messages, navigation, activeFilters, movementFilters, switcher::mode, accounts -> {
-            presenters.audit().load(filter.toDateRange(), accounts);
+            uiModules.forEach(module -> module.load(filter.toDateRange(), accounts));
             reloadSummary();
         });
         crossFilter = new CrossFilter(inspector, filter, scope, navigation, switcher, accountView, yearView,
@@ -361,7 +364,7 @@ final class MainWindow {
         linkDialog.start();
         transfersWindow.start();
         summaryView.start();
-        auditViews.start();
+        uiModules.forEach(UiModule::start);
         inspector.start();
         behaviourView.start();
         recurringView.start();
@@ -408,7 +411,7 @@ final class MainWindow {
         presenters.balance().setGlobalRange(range);
         Currency currency = filter.currencyProperty().get();
         balanceChart.preferCurrency(currency == null ? null : currency.getCurrencyCode());
-        presenters.audit().load(range, scope.accounts());
+        uiModules.forEach(module -> module.load(range, scope.accounts()));
         reloadSummary();
     }
 
@@ -509,12 +512,23 @@ final class MainWindow {
     }
 
     /** Shows the state of the data in the health pill and the badge of the Audit view. */
-    private void healthChanged(AuditVm report) {
-        int alerts = report.alerts();
+    private void healthChanged(int alerts, boolean severe) {
         showHealth(alerts == 0 ? messages.get("health.ok") : messages.get("health.alerts", alerts),
-                alerts == 0 ? Tone.SUCCESS : report.severe() ? Tone.DANGER : Tone.WARNING);
-        switcher.setBadge(ViewMode.AUDIT, alerts == 0 ? null : String.valueOf(alerts));
-        switcher.setBadge(ViewMode.DOCUMENTS, String.valueOf(report.documents().size()));
+                alerts == 0 ? Tone.SUCCESS : severe ? Tone.DANGER : Tone.WARNING);
+    }
+
+    /** A UI plugin sets or clears the badge of the menu entry with that id. */
+    private void badgeChanged(String entry, String text) {
+        switcher.setBadge(ViewMode.valueOf(entry.toUpperCase(Locale.ROOT)), text);
+    }
+
+    /** The root of a view a UI plugin contributed. */
+    private Node uiViewRoot(ViewMode viewMode) {
+        UiViewSlot slot = uiViews.get(viewMode.name().toLowerCase(Locale.ROOT));
+        if (slot == null) {
+            throw new IllegalStateException("no UI plugin contributed the view " + viewMode);
+        }
+        return slot.root().get();
     }
 
     private void showHealth(String text, Tone tone) {
@@ -548,9 +562,7 @@ final class MainWindow {
             case RECURRING -> recurringView.root();
             case PROFILE -> profileView.root();
             case PLANNING -> planningView.root();
-            case DOCUMENTS -> auditViews.documentsRoot();
-            case RECONCILIATION -> auditViews.reconciliationRoot();
-            case AUDIT -> auditViews.auditRoot();
+            case DOCUMENTS, RECONCILIATION, AUDIT -> uiViewRoot(viewMode);
             case ACCOUNTS, PLUGIN -> throw new IllegalArgumentException("not a view of the global filter: " + viewMode);
         };
     }
@@ -749,7 +761,7 @@ final class MainWindow {
         navigation.load();
         refreshCurrencies();
         reloadSummary();
-        presenters.audit().refresh();
+        uiModules.forEach(UiModule::refresh);
         NavNode shown = scope.shown();
         if (shown instanceof YearNode || shown instanceof InstitutionNode) {
             yearView.reload();

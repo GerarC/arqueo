@@ -49,7 +49,6 @@ import io.github.gerarc.arqueo.domain.account.api.UpdateAccountAliasServicePort;
 import io.github.gerarc.arqueo.domain.analytics.api.GetBehaviourReportServicePort;
 import io.github.gerarc.arqueo.domain.analytics.api.GetRecurringReportServicePort;
 import io.github.gerarc.arqueo.domain.analytics.api.GetSummaryReportServicePort;
-import io.github.gerarc.arqueo.domain.audit.api.GetAuditReportServicePort;
 import io.github.gerarc.arqueo.domain.certificate.api.ImportIncomeCertificateServicePort;
 import io.github.gerarc.arqueo.domain.coverage.api.GetCoverageReportServicePort;
 import io.github.gerarc.arqueo.domain.coverage.api.GetYearOverviewServicePort;
@@ -160,7 +159,6 @@ public final class ArqueoComposition {
     private final ListInternalTransfersServicePort listInternalTransfers;
     private final RemoveInternalTransferServicePort removeInternalTransfer;
     private final GetSummaryReportServicePort summaryReport;
-    private final GetAuditReportServicePort auditReport;
     private final GetBehaviourReportServicePort behaviourReport;
     private final GetFinancialProfileServicePort financialProfile;
     private final GetPeriodComparisonServicePort periodComparison;
@@ -463,7 +461,6 @@ public final class ArqueoComposition {
         this.importIncomeCertificate = systemKernel.service(ImportIncomeCertificateServicePort.class);
         this.loadSuggestedBrackets = systemKernel.service(LoadSuggestedTaxBracketsServicePort.class);
         this.taxReport = systemKernel.service(GetTaxReportServicePort.class);
-        this.auditReport = systemKernel.service(GetAuditReportServicePort.class);
         log.log(System.Logger.Level.INFO, "Wiring done");
     }
 
@@ -783,8 +780,10 @@ public final class ArqueoComposition {
         return deleteBudget;
     }
 
-    public GetAuditReportServicePort auditReport() {
-        return auditReport;
+    /** The views the UI plugins contribute; the window builds them for itself. */
+    public java.util.List<io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UiModuleFactory> uiModules() {
+        return systemKernel.contributions(
+                io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.constants.UiExtensionPoints.MODULE);
     }
 
     public GetSummaryReportServicePort summaryReport() {

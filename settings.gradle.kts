@@ -62,6 +62,7 @@ include(
     "infrastructure:driven-adapters:tax-parameters",
     "infrastructure:driven-adapters:export",
     "infrastructure:entry-points:ui-shell",
+    "infrastructure:entry-points:ui-audit",
     "infrastructure:entry-points:javafx",
     "infrastructure:entry-points:plugin-gateway",
     "libs:ui-kit",

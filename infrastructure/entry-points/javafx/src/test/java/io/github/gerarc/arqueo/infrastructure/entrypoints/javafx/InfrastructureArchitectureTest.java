@@ -28,6 +28,8 @@ class InfrastructureArchitectureTest {
     private static final String ENTRY_POINTS = "io.github.gerarc.arqueo.infrastructure.entrypoints..";
     private static final String COMPOSITION = "io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition..";
     private static final String PLUGIN_GATEWAY = "io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway..";
+    // The entry class of a UI plugin (UiAuditPlugin...) is the composition of its module: it implements the kernel Plugin spi.
+    private static final String UI_PLUGIN = "io.github.gerarc.arqueo.infrastructure.entrypoints.javafx..plugin..";
     private static final String LAUNCHER = "io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app..";
     private static final String DOMAIN_SPI = "io.github.gerarc.arqueo.domain..spi..";
     private static final String DRIVEN_PREFIX = "io.github.gerarc.arqueo.infrastructure.drivenadapters.";
@@ -97,9 +99,9 @@ class InfrastructureArchitectureTest {
 
     @Test
     void entryPointsOutsideTheCompositionRootUseNeitherSpiPortsNorDrivenAdapters() {
-        // Only the composition root and the launcher wire adapters to ports; everything else drives use cases.
+        // Only the composition root, the launcher and the UI plugin entry classes wire adapters to ports; everything else drives use cases.
         noClasses().that().resideInAPackage(ENTRY_POINTS)
-                .and().resideOutsideOfPackages(COMPOSITION, LAUNCHER)
+                .and().resideOutsideOfPackages(COMPOSITION, LAUNCHER, UI_PLUGIN)
                 .should().dependOnClassesThat().resideInAnyPackage(DOMAIN_SPI, DRIVEN)
                 .check(classes);
     }
