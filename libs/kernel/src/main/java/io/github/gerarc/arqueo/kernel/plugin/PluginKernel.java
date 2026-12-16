@@ -148,6 +148,11 @@ public final class PluginKernel implements AutoCloseable {
         return extensions.contributions(point);
     }
 
+    /** Lets the host program listen to events the plugins publish (to bridge them to older machinery). */
+    public <E> void subscribe(Class<E> eventType, java.util.function.Consumer<E> listener) {
+        events.subscribe(HOST_ID, eventType, listener);
+    }
+
     /** Publishes an event as the host. */
     public void publish(Object event) {
         events.publish(event);

@@ -10,5 +10,6 @@ dependencies {
     api(project(":features:taxentry:api"))
     implementation(project(":features:coverage:api"))
     implementation(project(":features:data:api"))
+    implementation(project(":libs:kernel-api"))
     implementation(project(":shared-kernel"))
 }

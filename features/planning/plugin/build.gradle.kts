@@ -10,9 +10,11 @@ dependencies {
     api(project(":features:planning:api"))
     implementation(project(":features:analytics:api"))
     implementation(project(":features:classification:api"))
+    implementation(project(":features:coverage:api"))
     implementation(project(":features:data:api"))
     implementation(project(":features:importing:api"))
     implementation(project(":features:profile:api"))
+    implementation(project(":libs:kernel-api"))
     implementation(project(":shared-kernel"))
     testImplementation(project(":features:statement:api"))
 }

@@ -90,13 +90,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.data.uti
 import io.github.gerarc.arqueo.pluginapi.domain.data.api.SaveDataServicePort;
 import io.github.gerarc.arqueo.application.data.usecase.DescribeEntitiesUseCase;
 import io.github.gerarc.arqueo.application.data.usecase.QueryEntitiesUseCase;
-import io.github.gerarc.arqueo.application.coverage.utils.AccountEntitySource;
-import io.github.gerarc.arqueo.application.classification.utils.CategoryEntitySource;
-import io.github.gerarc.arqueo.application.classification.utils.RuleEntitySource;
-import io.github.gerarc.arqueo.application.transfer.utils.TransferEntitySource;
-import io.github.gerarc.arqueo.application.coverage.utils.StatementEntitySource;
 import io.github.gerarc.arqueo.domain.data.spi.EntitySource;
-import io.github.gerarc.arqueo.application.movement.utils.MovementEntitySource;
 import io.github.gerarc.arqueo.domain.data.api.DescribeEntitiesServicePort;
 import io.github.gerarc.arqueo.domain.data.api.QueryEntitiesServicePort;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.data.controller.QueryDataController;
@@ -191,6 +185,7 @@ import io.github.gerarc.arqueo.domain.taxentry.spi.TaxEntryQueryPort;
 import io.github.gerarc.arqueo.domain.transfer.spi.TransferMatchCommandPort;
 import io.github.gerarc.arqueo.domain.transfer.spi.TransferMatchQueryPort;
 import io.github.gerarc.arqueo.domain.shared.model.StorageLocation;
+import io.github.gerarc.arqueo.domain.taxentry.api.ListTaxEntriesServicePort;
 import io.github.gerarc.arqueo.kernel.plugin.PluginKernel;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter.PluginApprovalCommandAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter.PluginHostAdapter;
@@ -358,10 +353,10 @@ public final class ArqueoComposition {
         // Every event goes through the budget watch, which passes it to the plugins and adds BudgetExceeded after the
         // ones that can change what was spent.
         ListBudgetProgressServicePort watchedBudgets =
-                new ListBudgetProgressUseCase(systemKernel.service(BudgetQueryPort.class), systemKernel.service(AnalyticsQueryPort.class));
+                systemKernel.service(ListBudgetProgressServicePort.class);
         // The currencies of the accounts that have documents: what the budget and summary datasets are split by.
         java.util.function.Supplier<java.util.Set<java.util.Currency>> currencies =
-                () -> new GetCoverageReportUseCase(statementQueries, documentQueries).getCoverageReport()
+                () -> systemKernel.service(GetCoverageReportServicePort.class).getCoverageReport()
                         .accounts().stream()
                         .map(io.github.gerarc.arqueo.domain.coverage.model.AccountCoverage::currency)
                         .collect(java.util.stream.Collectors.toSet());
@@ -374,58 +369,38 @@ public final class ArqueoComposition {
                             return thread;
                         }));
         this.events = publisher;
-        this.applyClassificationRules = new ApplyClassificationRulesUseCase(ruleQueries, classificationQueries,
-                classificationCommands, ClockPort.system(), publisher);
-        this.classifyMovement = new ClassifyMovementUseCase(classificationCommands, classificationQueries,
-                categoryQueries, applyClassificationRules, ClockPort.system());
-        this.createCategory = new CreateCategoryUseCase(categoryCommands, ClockPort.system());
-        this.createClassificationRule = new CreateClassificationRuleUseCase(ruleCommands, ruleQueries,
-                categoryQueries, applyClassificationRules, ClockPort.system());
-        this.updateClassificationRule = new UpdateClassificationRuleUseCase(ruleCommands, ruleQueries,
-                categoryQueries, applyClassificationRules, ClockPort.system());
-        this.deleteClassificationRule = new DeleteClassificationRuleUseCase(ruleCommands, ruleQueries,
-                applyClassificationRules, ClockPort.system());
-        this.reorderClassificationRules = new ReorderClassificationRulesUseCase(ruleCommands, ruleQueries,
-                applyClassificationRules, ClockPort.system());
-        this.listClassificationRules = new ListClassificationRulesUseCase(ruleQueries);
-        this.listCategories = new ListCategoriesUseCase(categoryQueries);
-        this.listUnclassifiedMovements = new ListUnclassifiedMovementsUseCase(classificationQueries);
-        this.getClassificationSummary = new GetClassificationSummaryUseCase(classificationQueries);
-        this.seedDefaultClassification = new SeedDefaultClassificationUseCase(categoryQueries,
-                systemKernel.service(DefaultClassificationCommandPort.class), applyClassificationRules, ClockPort.system());
-        // The predefined categories and rules are inserted once, the first time this database is opened.
-        seedDefaultClassification.seedDefaultClassification();
+        // What bundled plugins publish on the kernel bus still reaches the user plugins through the older publisher.
+        systemKernel.subscribe(io.github.gerarc.arqueo.domain.shared.model.DomainEvent.class, publisher::publish);
+        this.applyClassificationRules = systemKernel.service(ApplyClassificationRulesServicePort.class);
+        this.classifyMovement = systemKernel.service(ClassifyMovementServicePort.class);
+        this.createCategory = systemKernel.service(CreateCategoryServicePort.class);
+        this.createClassificationRule = systemKernel.service(CreateClassificationRuleServicePort.class);
+        this.updateClassificationRule = systemKernel.service(UpdateClassificationRuleServicePort.class);
+        this.deleteClassificationRule = systemKernel.service(DeleteClassificationRuleServicePort.class);
+        this.reorderClassificationRules = systemKernel.service(ReorderClassificationRulesServicePort.class);
+        this.listClassificationRules = systemKernel.service(ListClassificationRulesServicePort.class);
+        this.listCategories = systemKernel.service(ListCategoriesServicePort.class);
+        this.listUnclassifiedMovements = systemKernel.service(ListUnclassifiedMovementsServicePort.class);
+        this.getClassificationSummary = systemKernel.service(GetClassificationSummaryServicePort.class);
+        this.seedDefaultClassification = systemKernel.service(SeedDefaultClassificationServicePort.class);
         this.detectInternalTransfers =
-                new DetectInternalTransfersUseCase(transferCommands, transferQueries, ClockPort.system());
+                systemKernel.service(DetectInternalTransfersServicePort.class);
         this.pluginDirectory = devPlugin.isPresent() ? devPlugin.map(
                         io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.DevPluginFolder::pluginsDirectory)
                 : externalPlugins
                 ? Optional.of(databaseFile.toAbsolutePath().getParent().resolve("plugins")) : Optional.empty();
         // The read-only ports plugins may ask for; they only depend on query adapters, so they exist before the plugins load.
-        this.listYears = new ListYearsUseCase(statementQueries, accountQueries);
-        this.yearOverview = new GetYearOverviewUseCase(statementQueries, documentQueries, accountQueries);
-        this.queryMovements = new QueryMovementsUseCase(movementQueries);
+        this.listYears = systemKernel.service(ListYearsServicePort.class);
+        this.yearOverview = systemKernel.service(GetYearOverviewServicePort.class);
+        this.queryMovements = systemKernel.service(QueryMovementsServicePort.class);
         AnalyticsQueryPort analyticsQueries = systemKernel.service(AnalyticsQueryPort.class);
-        this.summaryReport = new GetSummaryReportUseCase(analyticsQueries);
+        this.summaryReport = systemKernel.service(GetSummaryReportServicePort.class);
         this.pluginHost = new PluginHostAdapter(pluginDirectory);
         // What a plugin can reach is the contract's read ports, served by the plugin gateway from the use cases.
         new PluginGateway(queryMovements, listYears, yearOverview, summaryReport).ports().forEach(pluginHost::offer);
         // The data catalog: one instance per plugin, built from the scopes it declared and checked on every call.
-        List<EntitySource> catalog = List.of(new MovementEntitySource(new ListAllMovementsUseCase(movementQueries)),
-                new CategoryEntitySource(listCategories),
-                new AccountEntitySource(new GetCoverageReportUseCase(statementQueries, documentQueries)),
-                new StatementEntitySource(new GetCoverageReportUseCase(statementQueries, documentQueries)),
-                new RuleEntitySource(listClassificationRules),
-                new io.github.gerarc.arqueo.application.planning.utils.BudgetEntitySource(watchedBudgets, currencies,
-                        ClockPort.system()),
-                new io.github.gerarc.arqueo.application.coverage.utils.DocumentEntitySource(
-                        new GetCoverageReportUseCase(statementQueries, documentQueries)),
-                new io.github.gerarc.arqueo.application.analytics.utils.SummaryEntitySource(summaryReport, currencies),
-                new io.github.gerarc.arqueo.application.coverage.utils.CoverageEntitySource(
-                        new GetCoverageReportUseCase(statementQueries, documentQueries)),
-                new TransferEntitySource(new ListInternalTransfersUseCase(transferQueries)),
-                new io.github.gerarc.arqueo.application.taxentry.utils.TaxEntryEntitySource(listYears,
-                        new ListTaxEntriesUseCase(systemKernel.service(TaxEntryQueryPort.class))));
+        List<EntitySource> catalog = systemKernel.contributions(
+                io.github.gerarc.arqueo.domain.data.utils.constants.DataExtensionPoints.ENTITY_SOURCE);
         DescribeEntitiesServicePort describeEntities = new DescribeEntitiesUseCase(catalog);
         QueryEntitiesServicePort queryEntities = new QueryEntitiesUseCase(catalog);
         this.panelData = new QueryDataController(describeEntities, queryEntities,
@@ -440,12 +415,9 @@ public final class ArqueoComposition {
         ChangeLogCommandPort changeLogCommands = systemKernel.service(ChangeLogCommandPort.class);
         ChangeLogQueryPort changeLogQueries = systemKernel.service(ChangeLogQueryPort.class);
         UpdateAccountAliasServicePort aliasWriter = systemKernel.service(UpdateAccountAliasServicePort.class);
-        List<EntityWriter> writers = new ArrayList<>(List.of(new MovementWriter(classifyMovement, classificationQueries),
-                new CategoryWriter(createCategory, listCategories),
-                new RuleWriter(createClassificationRule, updateClassificationRule, deleteClassificationRule,
-                        listClassificationRules)));
-        // The writers other plugins contribute (the accounts plugin brings the alias writer).
-        writers.addAll(systemKernel.contributions(io.github.gerarc.arqueo.domain.data.utils.constants.DataExtensionPoints.ENTITY_WRITER));
+        // Every writable entity is a contribution of the plugin that owns it.
+        List<EntityWriter> writers = systemKernel.contributions(
+                io.github.gerarc.arqueo.domain.data.utils.constants.DataExtensionPoints.ENTITY_WRITER);
         DatabaseBackupPort backups = systemKernel.service(DatabaseBackupPort.class);
         SaveEntityServicePort saveEntity = new SaveEntityUseCase(writers, changeLogCommands, ClockPort.system(), publisher,
                 changeLogQueries, backups);
@@ -528,25 +500,25 @@ public final class ArqueoComposition {
         this.importFile = new io.github.gerarc.arqueo.application.importing.usecase.ImportFileUseCase(
                 pluginImporters::importers, documentCommands, ClockPort.system(), detectInternalTransfers,
                 applyClassificationRules, publisher);
-        this.coverage = new GetCoverageReportUseCase(statementQueries, documentQueries);
-        this.balanceHistory = new GetBalanceHistoryUseCase(movementQueries, statementQueries);
+        this.coverage = systemKernel.service(GetCoverageReportServicePort.class);
+        this.balanceHistory = systemKernel.service(GetBalanceHistoryServicePort.class);
         this.updateAccountAlias = aliasWriter;
         this.linkPreviousAccount = systemKernel.service(LinkPreviousAccountServicePort.class);
-        this.listInternalTransfers = new ListInternalTransfersUseCase(transferQueries);
+        this.listInternalTransfers = systemKernel.service(ListInternalTransfersServicePort.class);
         this.removeInternalTransfer =
-                new RemoveInternalTransferUseCase(transferCommands, transferQueries, ClockPort.system());
-        this.behaviourReport = new GetBehaviourReportUseCase(analyticsQueries);
-        this.financialProfile = new GetFinancialProfileUseCase(analyticsQueries, statementQueries);
-        this.periodComparison = new GetPeriodComparisonUseCase(analyticsQueries);
-        this.flowDiagram = new GetFlowDiagramUseCase(analyticsQueries);
+                systemKernel.service(RemoveInternalTransferServicePort.class);
+        this.behaviourReport = systemKernel.service(GetBehaviourReportServicePort.class);
+        this.financialProfile = systemKernel.service(GetFinancialProfileServicePort.class);
+        this.periodComparison = systemKernel.service(GetPeriodComparisonServicePort.class);
+        this.flowDiagram = systemKernel.service(GetFlowDiagramServicePort.class);
         BudgetQueryPort budgetQueries = systemKernel.service(BudgetQueryPort.class);
         BudgetCommandPort budgetCommands = systemKernel.service(BudgetCommandPort.class);
-        this.budgetProgress = new ListBudgetProgressUseCase(budgetQueries, analyticsQueries);
-        this.saveBudget = new SaveBudgetUseCase(budgetCommands, categoryQueries, ClockPort.system());
-        this.deleteBudget = new DeleteBudgetUseCase(budgetCommands, ClockPort.system());
-        this.recurringReport = new GetRecurringReportUseCase(analyticsQueries, statementQueries);
-        this.movementDetail = new GetMovementDetailUseCase(movementQueries, analyticsQueries);
-        this.listAllMovements = new ListAllMovementsUseCase(movementQueries);
+        this.budgetProgress = systemKernel.service(ListBudgetProgressServicePort.class);
+        this.saveBudget = systemKernel.service(SaveBudgetServicePort.class);
+        this.deleteBudget = systemKernel.service(DeleteBudgetServicePort.class);
+        this.recurringReport = systemKernel.service(GetRecurringReportServicePort.class);
+        this.movementDetail = systemKernel.service(GetMovementDetailServicePort.class);
+        this.listAllMovements = systemKernel.service(ListAllMovementsServicePort.class);
         CsvTableExportAdapter csv = new CsvTableExportAdapter();
         XlsxTableExportAdapter xlsx = new XlsxTableExportAdapter();
         // The file extension the user chose decides the writer; the adapters do not know each other.
@@ -569,9 +541,9 @@ public final class ArqueoComposition {
         IncomeCertificateCommandPort certificateCommands = systemKernel.service(IncomeCertificateCommandPort.class);
         this.taxParameters = new GetTaxParametersUseCase(taxFiles);
         this.setTaxParameter = new SetTaxParameterUseCase(taxFiles);
-        this.addTaxEntry = new AddTaxEntryUseCase(taxEntryCommands, ClockPort.system());
-        this.removeTaxEntry = new RemoveTaxEntryUseCase(taxEntryCommands, ClockPort.system());
-        this.updateTaxEntry = new UpdateTaxEntryUseCase(taxEntryCommands, ClockPort.system());
+        this.addTaxEntry = systemKernel.service(AddTaxEntryServicePort.class);
+        this.removeTaxEntry = systemKernel.service(RemoveTaxEntryServicePort.class);
+        this.updateTaxEntry = systemKernel.service(UpdateTaxEntryServicePort.class);
         this.setTaxBrackets = new SetTaxBracketsUseCase(taxFiles);
         this.setTrm = new SetTrmUseCase(taxFiles);
         this.importIncomeCertificate = new ImportIncomeCertificateUseCase(new PdfBoxTextExtractor(),
@@ -582,10 +554,9 @@ public final class ArqueoComposition {
                 new GetEquityReportUseCase(statementQueries, taxEntryQueries, taxFiles),
                 new GetTaxIncomeReportUseCase(statementQueries, analyticsQueries, taxEntryQueries, taxFiles),
                 new GetTaxSimulationUseCase(statementQueries, analyticsQueries, taxEntryQueries, taxFiles),
-                new ListTaxEntriesUseCase(taxEntryQueries),
+                systemKernel.service(ListTaxEntriesServicePort.class),
                 new GetPayrollCrossChecksUseCase(certificateQueries, analyticsQueries));
-        this.auditReport = new GetAuditReportUseCase(systemKernel.service(AuditQueryPort.class), statementQueries,
-                movementQueries);
+        this.auditReport = systemKernel.service(GetAuditReportServicePort.class);
         log.log(System.Logger.Level.INFO, "Wiring done");
     }
 

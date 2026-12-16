@@ -11,6 +11,7 @@ dependencies {
     implementation(project(":features:account:api"))
     implementation(project(":features:movement:api"))
     implementation(project(":features:statement:api"))
+    implementation(project(":libs:kernel-api"))
     implementation(project(":shared-kernel"))
     testImplementation(project(":features:importing:api"))
 }
