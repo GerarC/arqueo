@@ -130,7 +130,10 @@ class AccionesYValoresUnifiedParserTest {
         assertThat(snapshot.account().kind()).isEqualTo(AccountKind.BROKERAGE);
         assertThat(snapshot.asOf()).isEqualTo(LocalDate.of(2026, 10, 31));
         assertThat(snapshot.period().from()).isEqualTo(LocalDate.of(2026, 10, 1));
-        assertThat(snapshot.closingBalance().money().amount()).isEqualByComparingTo("321400.00");
+        assertThat(snapshot.figures().get(PortfolioFigure.TOTAL_PORTFOLIO).money().amount())
+                .isEqualByComparingTo("321400.00");
+        // The funds are accounts of their own, so the brokerage account keeps the total without them.
+        assertThat(snapshot.closingBalance().money().amount()).isEqualByComparingTo("70000.00");
         assertThat(snapshot.figures().get(PortfolioFigure.COLLECTIVE_FUNDS).money().amount())
                 .isEqualByComparingTo("251400.00");
         assertThat(snapshot.positions()).extracting(p -> p.kind())

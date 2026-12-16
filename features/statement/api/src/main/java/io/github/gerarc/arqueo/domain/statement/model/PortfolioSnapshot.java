@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.domain.statement.model;
 
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
+import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 
 import java.time.LocalDate;
@@ -64,10 +65,16 @@ public record PortfolioSnapshot(
         return List.of();
     }
 
-    /** The total portfolio. */
+    /**
+     * What the brokerage account itself holds: the total portfolio without the collective funds. Every fund has its
+     * own account and statement, so counting it here as well would count it twice in the equity and the net worth.
+     * The total portfolio stays in {@link #figures()}.
+     */
     @Override
     public SourcedMoney closingBalance() {
-        return figures.get(PortfolioFigure.TOTAL_PORTFOLIO);
+        SourcedMoney total = figures.get(PortfolioFigure.TOTAL_PORTFOLIO);
+        Money funds = figures.get(PortfolioFigure.COLLECTIVE_FUNDS).money();
+        return new SourcedMoney(total.money().minus(funds), total.source());
     }
 
     @Override

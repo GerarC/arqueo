@@ -143,14 +143,15 @@ class PortfolioSnapshotRoundTripTest {
     }
 
     @Test
-    void theOverviewOfASnapshotHasAnEmptyOpeningBalanceAndTheTotalAsItsClosingBalance() {
+    void theOverviewOfASnapshotHasAnEmptyOpeningBalanceAndTheTotalWithoutFundsAsItsClosingBalance() {
         SqliteDatabase database = saveSnapshot(snapshot());
 
         List<StatementOverview> overviews = new StatementQueryAdapter(database).findOverviews();
 
         assertThat(overviews).singleElement().satisfies(overview -> {
             assertThat(overview.openingBalance()).isEmpty();
-            assertThat(overview.closingBalance().money()).isEqualTo(cop("123450.00"));
+            // The total portfolio (123450) without the collective funds (1000).
+            assertThat(overview.closingBalance().money()).isEqualTo(cop("122450.00"));
             assertThat(overview.period()).isEqualTo(MARCH_TO_THE_15TH);
             assertThat(overview.account()).isEqualTo(BROKER);
         });

@@ -60,8 +60,9 @@ class PortfolioSnapshotTest {
         PortfolioSnapshot snapshot = valid();
 
         assertThat(snapshot.transactions()).isEmpty();
-        assertThat(snapshot.closingBalance()).isEqualTo(new SourcedMoney(cop("123450.00"), SOURCE));
-        assertThat(snapshot.closingBalance()).isEqualTo(snapshot.figures().get(PortfolioFigure.TOTAL_PORTFOLIO));
+        // The total portfolio (123450) without the collective funds (1000), which are accounts of their own.
+        assertThat(snapshot.closingBalance()).isEqualTo(new SourcedMoney(cop("122450.00"), SOURCE));
+        assertThat(snapshot.figures().get(PortfolioFigure.TOTAL_PORTFOLIO).money()).isEqualTo(cop("123450.00"));
         assertThat(snapshot.institution()).isEqualTo(new Institution("example-broker"));
         assertThat(snapshot.currency()).isEqualTo(cop("0").currency());
     }

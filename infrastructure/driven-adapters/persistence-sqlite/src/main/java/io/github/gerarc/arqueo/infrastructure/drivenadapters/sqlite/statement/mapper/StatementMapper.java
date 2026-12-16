@@ -113,8 +113,9 @@ public final class StatementMapper {
     }
 
     /**
-     * A snapshot has no opening balance and no movements. The total portfolio is stored twice: as the closing
-     * balance and under its {@code PORTFOLIO_} name. The positions go to their own table, in order.
+     * A snapshot has no opening balance and no movements. The closing balance is what the brokerage account
+     * itself holds (the total without the funds, which are accounts of their own); the whole total is stored under
+     * its {@code PORTFOLIO_} name. The positions go to their own table, in order.
      */
     private StatementRows portfolioRows(
             DocumentImport imported, ImportedStatement entry, PortfolioSnapshot statement) {
