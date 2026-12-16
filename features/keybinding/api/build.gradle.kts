@@ -7,5 +7,5 @@ group = "io.github.gerarc.arqueo.features.keybinding"
 base.archivesName = "features-keybinding-api"
 
 dependencies {
-    api(project(":shared-kernel"))
+    api(project(":features:shared:api"))
 }

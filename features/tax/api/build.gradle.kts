@@ -8,5 +8,5 @@ base.archivesName = "features-tax-api"
 
 dependencies {
     api(project(":features:taxentry:api"))
-    api(project(":shared-kernel"))
+    api(project(":features:shared:api"))
 }

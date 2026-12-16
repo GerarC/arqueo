@@ -9,5 +9,5 @@ base.archivesName = "features-movement-api"
 dependencies {
     api(project(":features:analytics:api"))
     api(project(":features:statement:api"))
-    api(project(":shared-kernel"))
+    api(project(":features:shared:api"))
 }

@@ -13,7 +13,7 @@ dependencies {
     implementation(project(":features:planning:api"))
     implementation(project(":features:plugin:api"))
     implementation(project(":features:statement:api"))
-    implementation(project(":shared-kernel"))
+    implementation(project(":features:shared:api"))
     implementation(project(":libs:plugin-api"))
     implementation(project(":libs:plugin-runner"))
     // Test-only: a plugin with a view loads a class of the JavaFX extension of the contract.

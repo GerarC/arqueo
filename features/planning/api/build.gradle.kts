@@ -8,5 +8,5 @@ base.archivesName = "features-planning-api"
 
 dependencies {
     api(project(":features:analytics:api"))
-    api(project(":shared-kernel"))
+    api(project(":features:shared:api"))
 }

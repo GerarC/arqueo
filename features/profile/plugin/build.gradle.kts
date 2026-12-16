@@ -10,5 +10,5 @@ dependencies {
     api(project(":features:profile:api"))
     implementation(project(":features:analytics:api"))
     implementation(project(":features:statement:api"))
-    implementation(project(":libs:kernel-api"))
+    implementation(project(":kernel:api"))
 }

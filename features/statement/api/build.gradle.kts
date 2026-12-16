@@ -9,6 +9,6 @@ base.archivesName = "features-statement-api"
 dependencies {
     api(project(":features:account:api"))
     api(project(":features:extraction:api"))
-    api(project(":libs:kernel-api"))
-    api(project(":shared-kernel"))
+    api(project(":kernel:api"))
+    api(project(":features:shared:api"))
 }

@@ -7,5 +7,5 @@ group = "io.github.gerarc.arqueo.features.plugin"
 base.archivesName = "features-plugin-api"
 
 dependencies {
-    api(project(":shared-kernel"))
+    api(project(":features:shared:api"))
 }

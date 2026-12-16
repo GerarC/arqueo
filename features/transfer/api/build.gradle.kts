@@ -8,5 +8,5 @@ base.archivesName = "features-transfer-api"
 
 dependencies {
     api(project(":features:movement:api"))
-    api(project(":shared-kernel"))
+    api(project(":features:shared:api"))
 }

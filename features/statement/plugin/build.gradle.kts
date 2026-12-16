@@ -8,5 +8,5 @@ base.archivesName = "features-statement-plugin"
 
 dependencies {
     api(project(":features:statement:api"))
-    implementation(project(":libs:kernel-api"))
+    implementation(project(":kernel:api"))
 }

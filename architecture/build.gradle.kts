@@ -42,7 +42,7 @@ dependencies {
     testImplementation(project(":features:tax:plugin"))
     testImplementation(project(":features:taxentry:plugin"))
     testImplementation(project(":features:transfer:plugin"))
-    testImplementation(project(":shared-kernel"))
-    testImplementation(project(":libs:kernel-api"))
+    testImplementation(project(":features:shared:api"))
+    testImplementation(project(":kernel:api"))
     testImplementation(libs.archunit)
 }

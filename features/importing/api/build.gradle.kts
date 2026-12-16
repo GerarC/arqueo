@@ -9,5 +9,5 @@ base.archivesName = "features-importing-api"
 dependencies {
     api(project(":features:account:api"))
     api(project(":features:statement:api"))
-    api(project(":shared-kernel"))
+    api(project(":features:shared:api"))
 }

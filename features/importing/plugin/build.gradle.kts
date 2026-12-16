@@ -12,7 +12,7 @@ dependencies {
     implementation(project(":features:extraction:api"))
     implementation(project(":features:statement:api"))
     implementation(project(":features:transfer:api"))
-    implementation(project(":libs:kernel-api"))
-    implementation(project(":shared-kernel"))
+    implementation(project(":kernel:api"))
+    implementation(project(":features:shared:api"))
     testImplementation(project(":features:account:api"))
 }

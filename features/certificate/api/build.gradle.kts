@@ -8,5 +8,5 @@ base.archivesName = "features-certificate-api"
 
 dependencies {
     api(project(":features:extraction:api"))
-    api(project(":shared-kernel"))
+    api(project(":features:shared:api"))
 }

@@ -13,7 +13,7 @@ dependencies {
     implementation(project(":features:importing:api"))
     implementation(project(":features:statement:api"))
     implementation(project(":features:transfer:api"))
-    implementation(project(":shared-kernel"))
+    implementation(project(":features:shared:api"))
     implementation(project(":features:importing:plugin"))
     implementation(project(":infrastructure:driven-adapters:pdf-pdfbox"))
     implementation(project(":infrastructure:driven-adapters:secrets"))
