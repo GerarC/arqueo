@@ -28,4 +28,38 @@ class EventBusAdapterTest {
 
         assertThat(told).containsExactly(new ImportFinished(0, 1, 0, 0));
     }
+
+    @Test
+    void anErrorInAListenerDoesNotEscapeTheBus() {
+        EventBusAdapter bus = new EventBusAdapter();
+        List<ImportFinished> told = new ArrayList<>();
+        bus.subscribe(List.of(
+                new EventSubscription<>("synthetic.overflowing", ImportFinished.class, event -> {
+                    throw new StackOverflowError();
+                }),
+                new EventSubscription<>("synthetic.counting", ImportFinished.class, told::add)));
+
+        bus.publish(new ImportEnded(new ImportReport(List.of(new AlreadyImported("a".repeat(64))))));
+
+        assertThat(told).hasSize(1);
+    }
+
+    @Test
+    void anEventCausedByPluginsReactingToEachOtherStopsAtDepthThree() {
+        EventBusAdapter bus = new EventBusAdapter();
+        List<Integer> depths = new ArrayList<>();
+        ImportEnded ended = new ImportEnded(new ImportReport(List.of(new AlreadyImported("a".repeat(64)))));
+        // A plugin that reacts to every event by causing another one, the way its callback runs: one step deeper.
+        bus.subscribe(List.of(new EventSubscription<>("synthetic.looping", ImportFinished.class, event -> {
+            int depth = io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.event.utils.EventChain
+                    .deliveringDepth();
+            depths.add(depth);
+            io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.event.utils.EventChain.running(depth,
+                    () -> bus.publish(ended));
+        })));
+
+        bus.publish(ended);
+
+        assertThat(depths).containsExactly(0, 1, 2);
+    }
 }

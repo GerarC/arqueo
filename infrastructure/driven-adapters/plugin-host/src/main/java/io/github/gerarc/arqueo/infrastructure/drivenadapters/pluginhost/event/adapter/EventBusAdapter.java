@@ -3,6 +3,7 @@ package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.event.a
 import io.github.gerarc.arqueo.domain.shared.model.DomainEvent;
 import io.github.gerarc.arqueo.domain.shared.spi.EventPublisherPort;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.event.mapper.PluginEventMapper;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.event.utils.EventChain;
 import io.github.gerarc.arqueo.pluginapi.domain.event.model.ArqueoEvent;
 import io.github.gerarc.arqueo.pluginapi.domain.event.model.EventSubscription;
 
@@ -12,7 +13,7 @@ import java.util.Optional;
 /**
  * The event bus between the application and the plugins: an event the application publishes is turned into the
  * contract's event and given to every subscription of its type. The subscriptions are replaced as a whole when
- * plugins start or stop. A subscription that fails is logged and the others are still told.
+ * plugins start or stop. A subscription that fails (an {@link Error} included, a plugin must never abort an import) is logged and the others are still told.
  */
 public final class EventBusAdapter implements EventPublisherPort {
 
@@ -31,12 +32,20 @@ public final class EventBusAdapter implements EventPublisherPort {
         if (contractEvent.isEmpty()) {
             return;
         }
-        for (EventSubscription<?> subscription : subscriptions) {
-            try {
-                subscription.deliver(contractEvent.get());
-            } catch (Exception | LinkageError e) {
-                log.log(System.Logger.Level.WARNING, "A plugin event listener failed: " + subscription.id(), e);
-            }
+        int depth = EventChain.depthOfPublished();
+        if (!EventChain.deliverable(depth)) {
+            log.log(System.Logger.Level.WARNING, "An event caused by plugins reacting to each other was dropped at depth {0}: {1}",
+                    depth, contractEvent.get().getClass().getSimpleName());
+            return;
         }
+        EventChain.delivering(depth, () -> {
+            for (EventSubscription<?> subscription : subscriptions) {
+                try {
+                    subscription.deliver(contractEvent.get());
+                } catch (Throwable e) {
+                    log.log(System.Logger.Level.WARNING, "A plugin event listener failed: " + subscription.id(), e);
+                }
+            }
+        });
     }
 }

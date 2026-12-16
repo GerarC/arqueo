@@ -55,7 +55,21 @@ class LaunchOptionsTest {
         LaunchOptions options = LaunchOptions.parse(List.of("--lang", "es", "--check-startup", "--demo"));
 
         assertThat(options).isEqualTo(new LaunchOptions(Optional.empty(), true,
-                Optional.of(SupportedLanguage.SPANISH), true));
+                Optional.of(SupportedLanguage.SPANISH), true, Optional.empty()));
+    }
+
+    @Test
+    void pluginDevTakesAFolderAndImpliesDemoData() {
+        LaunchOptions options = LaunchOptions.parse(List.of("--plugin-dev", "my-plugin"));
+
+        assertThat(options.pluginDev()).contains(java.nio.file.Path.of("my-plugin"));
+        assertThat(options.demo()).isTrue();
+    }
+
+    @Test
+    void pluginDevCannotBeCombinedWithAnExplicitDatabase() {
+        assertThatThrownBy(() -> LaunchOptions.parse(List.of("--plugin-dev", "my-plugin", "--db", "synthetic.db")))
+                .isInstanceOf(InvalidOptionsException.class);
     }
 
     @Test

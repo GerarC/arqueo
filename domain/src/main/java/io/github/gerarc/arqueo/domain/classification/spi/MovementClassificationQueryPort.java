@@ -13,13 +13,19 @@ import java.util.UUID;
 /** Pure reads of the classification of movements. */
 public interface MovementClassificationQueryPort {
 
-    /** The live movements the rules may classify: every one that has no manual classification. */
+    /** The live movements the rules may classify: every one that has no manual or plugin classification. */
     List<ClassificationCandidate> findRuleCandidates();
 
     /** The classifications that come from a rule, by movement. */
     Map<UUID, MovementClassification> findRuleClassifications();
 
     boolean movementExists(UUID movementId);
+
+    /** The classification the user (or a plugin acting for the user) gave to the movement, when there is one. */
+    java.util.Optional<MovementClassification> findManual(UUID movementId);
+
+    /** The classification a plugin gave to the movement, when there is one. */
+    java.util.Optional<MovementClassification> findPlugin(UUID movementId);
 
     /** Live movements of the range with a live source whose effective type is unclassified, newest first. */
     List<UnclassifiedMovement> findUnclassified(DateRange range);

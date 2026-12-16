@@ -86,4 +86,32 @@ class ManualClassificationPrecedenceTest {
         assertThat(queries.findRuleCandidates()).extracting(ClassificationCandidate::movementId)
                 .contains(movementId).hasSize(2);
     }
+
+    @Test
+    void aPluginClassificationLeavesTheRulesAloneAndLosesToTheUsersOwnOne() {
+        UUID movementId = queries.findRuleCandidates().getFirst().movementId();
+        MovementClassification byPlugin = new MovementClassification(movementId, Optional.of(TransactionType.PURCHASE),
+                Optional.empty(), ClassificationOrigin.PLUGIN, Optional.empty());
+
+        commands.savePlugin(byPlugin, AT);
+
+        assertThat(queries.findPlugin(movementId)).isPresent();
+        assertThat(queries.findRuleCandidates()).extracting(ClassificationCandidate::movementId)
+                .doesNotContain(movementId);
+
+        commands.saveManual(new MovementClassification(movementId, Optional.of(TransactionType.UNCLASSIFIED),
+                Optional.empty(), ClassificationOrigin.MANUAL, Optional.empty()), AT.plusSeconds(1));
+        commands.savePlugin(byPlugin, AT.plusSeconds(2));
+
+        assertThat(queries.findPlugin(movementId)).isEmpty();
+        assertThat(queries.findManual(movementId)).isPresent();
+
+        commands.clearManual(movementId, AT.plusSeconds(3));
+        commands.savePlugin(byPlugin, AT.plusSeconds(4));
+        commands.clearPlugin(movementId, AT.plusSeconds(5));
+
+        assertThat(queries.findPlugin(movementId)).isEmpty();
+        assertThat(queries.findRuleCandidates()).extracting(ClassificationCandidate::movementId)
+                .contains(movementId);
+    }
 }

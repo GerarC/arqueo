@@ -12,12 +12,26 @@ tasks.jar {
     archiveFileName = "arqueo-copy-date.jar"
     manifest {
         attributes(
-            "Arqueo-Plugin-Api" to "2",
+            "Arqueo-Plugin-Api" to "3",
             "Arqueo-Plugin-Class" to "io.github.gerarc.arqueo.plugins.copydate.CopyDatePlugin",
             "Arqueo-Plugin-Name" to "Copy today's date",
             "Arqueo-Plugin-Version" to "0.1",
             "Arqueo-Plugin-Permissions" to "",
         )
+    }
+}
+
+// The folder a user drops into the plugins folder: plugin.json (the manifest) next to the JAR.
+//   ./gradlew :plugins:copy-date:pluginFolder   ->   plugins/copy-date/build/plugin/arqueo-copy-date/
+tasks.register<Sync>("pluginFolder") {
+    dependsOn(tasks.jar)
+    from(tasks.jar)
+    into(layout.buildDirectory.dir("plugin/arqueo-copy-date"))
+    val version = "0.1"
+    doLast {
+        destinationDir.resolve("plugin.json").writeText(
+            "{\"id\":\"arqueo-copy-date\",\"name\":\"Copy today's date\",\"version\":\"$version\",\"api\":\"3\"," +
+                "\"class\":\"io.github.gerarc.arqueo.plugins.copydate.CopyDatePlugin\",\"permissions\":[],\"scopes\":[]}")
     }
 }
 

@@ -44,10 +44,13 @@ public final class PluginJars {
                 + "}\n";
     }
 
-    /** A JAR with the compiled entry class and these manifest attributes; returns its path inside {@code folder}. */
+    /**
+     * A plugin folder named after {@code fileName} (without {@code .jar}) inside {@code folder}: a JAR with the
+     * compiled entry class and a {@code plugin.json} made from these manifest attributes. Returns the plugin folder.
+     */
     public static Path build(Path folder, String fileName, String source, Map<String, String> manifest) {
         try {
-            Path work = Files.createTempDirectory(folder, "build");
+            Path work = Files.createTempDirectory("arqueo-plugin-build");
             Path src = work.resolve("synthetic/Entry.java");
             Files.createDirectories(src.getParent());
             Files.writeString(src, source, StandardCharsets.UTF_8);
@@ -60,7 +63,10 @@ public final class PluginJars {
             Manifest jarManifest = new Manifest();
             jarManifest.getMainAttributes().put(Attributes.Name.MANIFEST_VERSION, "1.0");
             manifest.forEach((name, value) -> jarManifest.getMainAttributes().putValue(name, value));
-            Path jar = folder.resolve(fileName);
+            String id = fileName.endsWith(".jar") ? fileName.substring(0, fileName.length() - 4) : fileName;
+            Path pluginFolder = folder.resolve(id);
+            Files.createDirectories(pluginFolder);
+            Path jar = pluginFolder.resolve("plugin.jar");
             try (OutputStream out = Files.newOutputStream(jar); JarOutputStream jarOut = new JarOutputStream(out, jarManifest)) {
                 try (Stream<Path> files = Files.walk(work)) {
                     for (Path file : files.filter(f -> f.toString().endsWith(".class")).toList()) {
@@ -70,9 +76,31 @@ public final class PluginJars {
                     }
                 }
             }
-            return jar;
+            Files.writeString(pluginFolder.resolve("plugin.json"), json(id, manifest), StandardCharsets.UTF_8);
+            return pluginFolder;
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    private static String json(String id, Map<String, String> manifest) {
+        StringBuilder json = new StringBuilder("{\"id\":\"" + id + "\"");
+        Map<String, String> keys = Map.of("Arqueo-Plugin-Api", "api", "Arqueo-Plugin-Class", "class",
+                "Arqueo-Plugin-Name", "name", "Arqueo-Plugin-Version", "version", "Arqueo-Plugin-Isolation", "isolation");
+        keys.forEach((attribute, key) -> {
+            if (manifest.containsKey(attribute)) {
+                json.append(",\"").append(key).append("\":\"").append(manifest.get(attribute)).append('"');
+            }
+        });
+        Map<String, String> lists = Map.of("Arqueo-Plugin-Permissions", "permissions", "Arqueo-Plugin-Scopes", "scopes",
+                "Arqueo-Plugin-Requires", "requires", "Arqueo-Plugin-Optional", "optional");
+        lists.forEach((attribute, key) -> {
+            if (manifest.containsKey(attribute)) {
+                String items = String.join(",", java.util.Arrays.stream(manifest.get(attribute).split(","))
+                        .filter(item -> !item.isBlank()).map(item -> "\"" + item.strip() + "\"").toList());
+                json.append(",\"").append(key).append("\":[").append(items).append(']');
+            }
+        });
+        return json.append('}').toString();
     }
 }

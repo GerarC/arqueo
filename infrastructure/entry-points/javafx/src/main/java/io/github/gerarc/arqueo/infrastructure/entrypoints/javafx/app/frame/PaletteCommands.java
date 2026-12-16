@@ -34,12 +34,14 @@ public final class PaletteCommands {
     private final Runnable print;
     private final Runnable suggestAliases;
     private final Supplier<Optional<Runnable>> exportMovements;
+    private final Supplier<List<Command>> more;
 
-    /** @param exportMovements the export of the movements on screen, empty when none is on screen */
+    /** @param exportMovements the export of the movements on screen, empty when none is on screen
+     * @param more          commands of plugins and other late additions */
     public PaletteCommands(Messages messages, ToastHost toasts, ViewSwitcher switcher, PrivacyController privacy,
             PanelLayout panels, ImportBarController importBar, ActiveFiltersController activeFilters,
             Runnable openTransfers, Runnable openClassification, Runnable openTax, Runnable openSettings, Runnable print,
-            Runnable suggestAliases, Supplier<Optional<Runnable>> exportMovements) {
+            Runnable suggestAliases, Supplier<Optional<Runnable>> exportMovements, Supplier<List<Command>> more) {
         this.messages = messages;
         this.toasts = toasts;
         this.switcher = switcher;
@@ -54,6 +56,7 @@ public final class PaletteCommands {
         this.print = print;
         this.suggestAliases = suggestAliases;
         this.exportMovements = exportMovements;
+        this.more = more;
     }
 
     public List<Command> commands() {
@@ -89,6 +92,7 @@ public final class PaletteCommands {
                 toasts.show(messages.get("palette.theme.done", ViewModeLabels.theme(messages, variant)), Tone.SUCCESS);
             }));
         }
+        commands.addAll(more.get());
         return commands;
     }
 }

@@ -16,6 +16,8 @@ import java.util.Optional;
  *   <li>{@code --db <file>}: use this database file instead of the default one.
  *   <li>{@code --demo}: use a temporary database filled with invented data (the real one is never opened).
  *   <li>{@code --lang en|es}: UI language instead of the operating system one.
+ *   <li>{@code --plugin-dev <folder>}: run on demo data with this plugin folder loaded and approved for this run only;
+ *       "Look again" in Settings picks up a rebuild.
  *   <li>{@code --check-startup}: open the window, wait for the first layout and the first data load, then exit.
  * </ul>
  *
@@ -23,30 +25,37 @@ import java.util.Optional;
  * @param demo         whether to use demo data
  * @param language     explicit UI language, if any
  * @param checkStartup whether to exit by itself once the window is up
+ * @param pluginDev    the plugin folder under development, if any (implies demo data)
  */
 public record LaunchOptions(Optional<Path> database, boolean demo, Optional<SupportedLanguage> language,
-        boolean checkStartup) {
+        boolean checkStartup,
+        Optional<Path> pluginDev) {
 
     public static LaunchOptions parse(List<String> args) {
         Optional<Path> database = Optional.empty();
         boolean demo = false;
         Optional<SupportedLanguage> language = Optional.empty();
         boolean checkStartup = false;
+        Optional<Path> pluginDev = Optional.empty();
         for (int i = 0; i < args.size(); i++) {
             String arg = args.get(i);
             switch (arg) {
                 case "--demo" -> demo = true;
                 case "--check-startup" -> checkStartup = true;
+                case "--plugin-dev" -> {
+                    pluginDev = Optional.of(path(valueOf(args, ++i, arg)));
+                    demo = true;
+                }
                 case "--db" -> database = Optional.of(path(valueOf(args, ++i, arg)));
                 case "--lang" -> language = Optional.of(language(valueOf(args, ++i, arg)));
                 default -> throw new InvalidOptionsException("Unknown option: " + arg
-                        + " (expected --db <file>, --demo, --lang en|es, --check-startup)");
+                        + " (expected --db <file>, --demo, --lang en|es, --plugin-dev <folder>, --check-startup)");
             }
         }
         if (demo && database.isPresent()) {
             throw new InvalidOptionsException("--demo and --db cannot be used together");
         }
-        return new LaunchOptions(database, demo, language, checkStartup);
+        return new LaunchOptions(database, demo, language, checkStartup, pluginDev);
     }
 
     private static String valueOf(List<String> args, int index, String option) {

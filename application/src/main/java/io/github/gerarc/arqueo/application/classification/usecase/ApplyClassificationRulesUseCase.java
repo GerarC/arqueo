@@ -8,6 +8,8 @@ import io.github.gerarc.arqueo.domain.classification.spi.MovementClassificationC
 import io.github.gerarc.arqueo.domain.classification.spi.MovementClassificationQueryPort;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
 
+import io.github.gerarc.arqueo.domain.classification.model.ClassificationRulesAppliedEvent;
+import io.github.gerarc.arqueo.domain.shared.spi.EventPublisherPort;
 import java.util.*;
 
 /**
@@ -24,8 +26,17 @@ public final class ApplyClassificationRulesUseCase implements ApplyClassificatio
     private final MovementClassificationCommandPort commands;
     private final ClockPort clock;
 
+    private final EventPublisherPort events;
+
     public ApplyClassificationRulesUseCase(ClassificationRuleQueryPort rules, MovementClassificationQueryPort queries,
             MovementClassificationCommandPort commands, ClockPort clock) {
+        this(rules, queries, commands, clock, EventPublisherPort.none());
+    }
+
+    /** @param events told when the rules changed something; a failure there never fails the call */
+    public ApplyClassificationRulesUseCase(ClassificationRuleQueryPort rules, MovementClassificationQueryPort queries,
+            MovementClassificationCommandPort commands, ClockPort clock, EventPublisherPort events) {
+        this.events = Objects.requireNonNull(events, "events");
         this.rules = Objects.requireNonNull(rules, "rules");
         this.queries = Objects.requireNonNull(queries, "queries");
         this.commands = Objects.requireNonNull(commands, "commands");
@@ -60,6 +71,13 @@ public final class ApplyClassificationRulesUseCase implements ApplyClassificatio
         }
         log.log(System.Logger.Level.INFO, "Classification rules applied: {0} matched, {1} written, {2} cleared",
                 desired.size(), upserts.size(), clears.size());
+        if (!upserts.isEmpty() || !clears.isEmpty()) {
+            try {
+                events.publish(new ClassificationRulesAppliedEvent(desired.size(), upserts.size(), clears.size()));
+            } catch (RuntimeException e) {
+                log.log(System.Logger.Level.WARNING, "An event listener failed", e);
+            }
+        }
         return new ApplyResult(desired.size(), upserts.size(), clears.size());
     }
 }

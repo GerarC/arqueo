@@ -187,6 +187,13 @@ final class MainWindow {
     private final PlanningController planningView;
     /** Holds the health pill; a tone change builds a new badge instead of restyling the old one. */
     private final StackPane healthPill = new StackPane();
+    private final io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.PanelPreference panelPreference;
+    private final io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.controller.PanelController panelView;
+    private final io.github.gerarc.arqueo.pluginapi.infrastructure.entrypoints.javafx.view.model.ViewContribution panelContribution;
+    /** The status items plugins contribute, shown beside the health pill. */
+    private final io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.controller.PluginStatusItems pluginStatus =
+            new io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.controller.PluginStatusItems();
+    private final javafx.scene.layout.HBox healthArea = new javafx.scene.layout.HBox(6, healthPill, pluginStatus.root());
     private final PrivacyController privacy;
     private final ToastHost toasts = new ToastHost();
     private final CommandPalette palette;
@@ -266,10 +273,20 @@ final class MainWindow {
         importBar = new ImportBarController(messages, presenters.importing(), this::ownerWindow);
         privacy = new PrivacyController(messages);
         pluginsView = new PluginsController(messages, presenters.plugins(), this::ownerWindow);
+        panelPreference = new io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.PanelPreference();
+        panelView = new io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.controller.PanelController(
+                messages, presenters.plugins().panel(), panelPreference, this::ownerWindow);
+        panelContribution = new io.github.gerarc.arqueo.pluginapi.infrastructure.entrypoints.javafx.view.model.ViewContribution(
+                io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.utils.constants.PanelConstants.VIEW_ID,
+                messages.get("panel.title"), panelView::root);
+        if (panelPreference.enabled()) {
+            pluginViewHosts.put(panelContribution, new PluginViewHost(panelContribution, messages));
+        }
         presenters.plugins().views().get().forEach(view -> pluginViewHosts.put(view, new PluginViewHost(view, messages)));
         shortcuts = new ShortcutBinder(this::shortcutHandlers, presenters.keybindings().list());
         keybindingsView = new KeybindingsController(messages, presenters.keybindings(), shortcuts::reload);
         settingsView = new SettingsController(messages, labels, current, onLanguageChosen, privacy.enabledProperty(),
+                panelPreference.enabled(), this::panelToggled,
                 classificationWindow::open, pluginsView.root(), keybindingsView.root(), this::ownerWindow);
         movementFilters = new MovementFiltersController(messages, labels, filter);
         filterPanel = new FilterPanelController(messages, filter, () -> panels.right(false),
@@ -286,7 +303,14 @@ final class MainWindow {
         centerHost.getChildren().add(new EmptyState(messages.get("center.selectHint")));
         switcher = new ViewSwitcher(messages, centerHost, this::viewRoot, this::updateScopeLabel, this::reloadSummary,
                 List.copyOf(pluginViewHosts.values()));
+        presenters.plugins().onNotice().accept(notice -> javafx.application.Platform.runLater(() -> toasts.show(
+                messages.get("plugins.notice", notice.pluginId(), notice.message()), switch (notice.level()) {
+                    case "ERROR" -> Tone.DANGER;
+                    case "WARNING" -> Tone.WARNING;
+                    default -> Tone.NEUTRAL;
+                })));
         presenters.plugins().onChange().accept(() -> javafx.application.Platform.runLater(this::pluginsChanged));
+        pluginStatus.show(presenters.plugins().statusItems().get());
         scope = new ViewScope(messages, navigation, activeFilters, movementFilters, switcher::mode, accounts -> {
             presenters.audit().load(filter.toDateRange(), accounts);
             reloadSummary();
@@ -306,7 +330,7 @@ final class MainWindow {
                 crossFilter.toMovements(filter.toDateRange().from(), filter.toDateRange().to(), kind);
             }
         });
-        Region bar = TopBar.build(messages, windowTitle(demo), healthPill, privacy, importBar, shortcuts.paletteHint(), this::openPalette,
+        Region bar = TopBar.build(messages, windowTitle(demo), healthArea, privacy, importBar, shortcuts.paletteHint(), this::openPalette,
                 transfersWindow::open, classificationWindow::open, taxWindow::open, settingsView::open, stage);
         AppShell shell = new AppShell(bar, SidePanels.navigationPanel(messages, switcher, navigation, panels),
                 SidePanels.leftRail(messages, switcher, panels), center(), filterPanel.root(),
@@ -324,7 +348,7 @@ final class MainWindow {
         paletteCommands = new PaletteCommands(messages, toasts, switcher, privacy, panels, importBar,
                 activeFilters, transfersWindow::open, classificationWindow::open, taxWindow::open, settingsView::open,
                 this::printView,
-                this::suggestAliases, this::movementsExport);
+                this::suggestAliases, this::movementsExport, this::pluginImportCommands);
         panels.install(shell, stack);
         shortcuts.attach(stack);
 
@@ -390,6 +414,9 @@ final class MainWindow {
 
     private void updateScopeLabel() {
         scope.updateLabel();
+        // Plugins that listen are told which view the user opened (only its id).
+        presenters.plugins().viewOpened().accept(switcher.plugin().map(PluginViewHost::id)
+                .orElse(switcher.mode().name().toLowerCase(java.util.Locale.ROOT)));
     }
 
     /**
@@ -405,13 +432,20 @@ final class MainWindow {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(messages.get("export.chooser.title"));
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(messages.get("export.chooser.csv"), "*.csv"));
-        chooser.setInitialFileName(messages.get("export.movements.fileName") + ".csv");
+        presenters.plugins().exporters().get().forEach(exporter -> chooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter(exporter.label(), "*." + exporter.extension())));
+        chooser.setInitialFileName(messages.get("export.movements.fileName"));
         java.io.File chosen = chooser.showSaveDialog(ownerWindow());
         if (chosen == null) {
             return;
         }
-        Path target = chosen.toPath().getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".csv")
-                ? chosen.toPath() : chosen.toPath().resolveSibling(chosen.getName() + ".csv");
+        // The format is the one of the filter the user picked, unless the name already ends with a known extension.
+        String chosenExtension = chooser.getSelectedExtensionFilter() == null ? "csv"
+                : chooser.getSelectedExtensionFilter().getExtensions().getFirst().substring(2);
+        String lowerName = chosen.getName().toLowerCase(java.util.Locale.ROOT);
+        Path target = lowerName.endsWith("." + chosenExtension) || lowerName.endsWith(".csv")
+                || presenters.plugins().exporters().get().stream().anyMatch(e -> lowerName.endsWith("." + e.extension()))
+                ? chosen.toPath() : chosen.toPath().resolveSibling(chosen.getName() + "." + chosenExtension);
         CodeMessages codes = new CodeMessages(messages);
         MovementExportMapper mapper = new MovementExportMapper(messages, labels,
                 id -> accountLabel(id).orElse(messages.get("transfers.account.unknown")));
@@ -427,6 +461,42 @@ final class MainWindow {
                         Tone.DANGER);
             }
         });
+    }
+
+    /** One palette command per file format the running plugins can import. */
+    private java.util.List<io.github.gerarc.arqueo.uikit.component.organism.model.Command> pluginImportCommands() {
+        String group = messages.get("palette.group.action");
+        return presenters.plugins().importers().get().stream().map(importer ->
+                new io.github.gerarc.arqueo.uikit.component.organism.model.Command(group,
+                        messages.get("plugins.import.command", importer.label()), () -> importWithPlugin(importer)))
+                .toList();
+    }
+
+    private void importWithPlugin(io.github.gerarc.arqueo.domain.importing.model.ImporterInfo importer) {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle(messages.get("plugins.import.chooser", importer.label()));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(importer.label(), "*." + importer.extension()));
+        java.io.File chosen = chooser.showOpenDialog(ownerWindow());
+        if (chosen == null) {
+            return;
+        }
+        CodeMessages codes = new CodeMessages(messages);
+        presenters.plugins().importFile().importFile(importer.id(), chosen.toPath(), result -> {
+            switch (result) {
+                case io.github.gerarc.arqueo.domain.importing.model.Imported imported -> {
+                    toasts.show(messages.get("plugins.import.done", imported.newMovements()), Tone.SUCCESS);
+                    importFinished();
+                }
+                case io.github.gerarc.arqueo.domain.importing.model.AlreadyImported ignored ->
+                        toasts.show(messages.get("plugins.import.already"), Tone.WARNING);
+                case io.github.gerarc.arqueo.domain.importing.model.Failed failed ->
+                        toasts.show(messages.get("plugins.import.failed", codes.describe(failed.code(), failed.params())),
+                                Tone.DANGER);
+                default -> toasts.show(messages.get("plugins.import.failed", result.getClass().getSimpleName()),
+                        Tone.DANGER);
+            }
+        }, error -> toasts.show(messages.get("plugins.import.failed", codes.describe(error.code(), error.params())),
+                Tone.DANGER));
     }
 
     private void inspectRow(MovementRowVm row) {
@@ -530,11 +600,24 @@ final class MainWindow {
      * comes back), the new ones are listed, and the shortcuts are bound again.
      */
     private void pluginsChanged() {
-        var views = presenters.plugins().views().get();
+        pluginStatus.show(presenters.plugins().statusItems().get());
+        var views = new java.util.ArrayList<>(presenters.plugins().views().get());
+        if (panelPreference.enabled()) {
+            views.add(panelContribution);
+        }
         pluginViewHosts.keySet().removeIf(view -> !views.contains(view));
         views.forEach(view -> pluginViewHosts.computeIfAbsent(view, added -> new PluginViewHost(added, messages)));
+        if (panelPreference.enabled()) {
+            panelView.refresh();
+        }
         switcher.setPlugins(List.copyOf(pluginViewHosts.values()));
         shortcuts.reload();
+    }
+
+    /** The user turned "My panel" on or off in Settings. */
+    private void panelToggled(boolean enabled) {
+        panelPreference.setEnabled(enabled);
+        pluginsChanged();
     }
 
     /** Developer screenshots: opens the Settings window and returns its stage. */

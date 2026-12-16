@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "plugin.schema.json",
+  "title": "Arqueo plugin.json",
+  "description": "The manifest at the root of a plugin folder. A field that is not listed here makes the plugin fail to load.",
+  "type": "object",
+  "required": ["id", "api", "class"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "description": "Short name; must equal the folder name.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$"
+    },
+    "api": {
+      "description": "Version of the plugin contract the plugin was built against.",
+      "const": "3"
+    },
+    "class": {
+      "description": "Fully qualified name of the entry class.",
+      "type": "string"
+    },
+    "name": { "type": "string", "description": "Display name; the id is used when missing." },
+    "version": { "type": "string", "description": "The plugin's own version, shown in Settings." },
+    "permissions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": ["READ_MOVEMENTS", "READ_ACCOUNTS", "READ_REPORTS", "READ_IMPORTS", "READ_CHANGES", "READ_LIFECYCLE"]
+      }
+    },
+    "scopes": {
+      "description": "Data scopes: data:<entity>:read, data:<entity>.<field>:read, data:<entity>:write, data:store:own.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^data:[A-Za-z0-9.]+:(read|write|own)$" }
+    },
+    "isolation": {
+      "description": "process runs the plugin in a child JVM (widgets only, no events or settings yet).",
+      "enum": ["process"]
+    },
+    "requires": {
+      "description": "Plugin ids that must run first; if one is missing or stopped, this plugin does not start.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "optional": {
+      "description": "Plugin ids this one uses when they run.",
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

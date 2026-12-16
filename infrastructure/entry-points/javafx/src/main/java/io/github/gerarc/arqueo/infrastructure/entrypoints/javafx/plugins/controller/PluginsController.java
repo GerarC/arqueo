@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.controller;
 
+import io.github.gerarc.arqueo.domain.data.model.PendingWrite;
 import io.github.gerarc.arqueo.domain.plugin.model.PluginInfo;
 import io.github.gerarc.arqueo.domain.plugin.model.PluginStatus;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
@@ -17,6 +18,8 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
+import javafx.scene.control.Spinner;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -26,6 +29,8 @@ import javafx.stage.Window;
 import java.util.List;
 import java.util.function.Supplier;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.utils.constants.PluginsConstants.BULK_MAX;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.utils.constants.PluginsConstants.BULK_MIN;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.utils.constants.PluginsConstants.GAP;
 
 /**
@@ -41,6 +46,8 @@ public final class PluginsController {
     private final PluginPresenters presenters;
     private final Supplier<Window> owner;
     private final VBox rows = new VBox(GAP);
+    private final VBox pendingBox = new VBox(GAP);
+    private final PluginSettingsSections sections = new PluginSettingsSections();
     private final VBox root;
 
     public PluginsController(Messages messages, PluginPresenters presenters, Supplier<Window> owner) {
@@ -61,8 +68,41 @@ public final class PluginsController {
         HBox folderRow = new HBox(GAP, new Label(messages.get("settings.plugins.folder")), folder, refresh);
         folderRow.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(folder, Priority.ALWAYS);
-        root.getChildren().addAll(folderRow, rows);
+        Spinner<Integer> threshold = new Spinner<>(BULK_MIN, BULK_MAX, presenters.bulkThreshold().getAsInt());
+        threshold.setEditable(true);
+        threshold.valueProperty().addListener((observable, before, now) -> presenters.saveBulkThreshold().accept(now));
+        Label thresholdLabel = new Label(messages.get("settings.plugins.bulk.label"));
+        thresholdLabel.setWrapText(true);
+        HBox thresholdRow = new HBox(GAP, thresholdLabel, threshold);
+        thresholdRow.setAlignment(Pos.CENTER_LEFT);
+        root.getChildren().addAll(folderRow, thresholdRow, pendingBox, rows, sections.root());
+        presenters.onPendingChange().accept(() -> javafx.application.Platform.runLater(this::refreshPending));
         refresh();
+        refreshPending();
+    }
+
+    /** The batches of writes plugins asked for that wait for the user's answer. */
+    private void refreshPending() {
+        presenters.pending().load(waiting -> {
+            pendingBox.getChildren().clear();
+            if (waiting.isEmpty()) {
+                return;
+            }
+            pendingBox.getChildren().add(new Label(messages.get("settings.plugins.pending.title")));
+            for (PendingWrite write : waiting) {
+                Button apply = new Button(messages.get("settings.plugins.pending.apply"));
+                apply.setOnAction(event -> presenters.pending().answer(write.id(), true, this::refreshPending,
+                        this::showError));
+                Button reject = new Button(messages.get("settings.plugins.pending.reject"));
+                reject.setOnAction(event -> presenters.pending().answer(write.id(), false, this::refreshPending,
+                        this::showError));
+                Label what = wrapped(messages.get("settings.plugins.pending.item", write.actor(), write.size()));
+                HBox.setHgrow(what, Priority.ALWAYS);
+                HBox line = new HBox(GAP, what, apply, reject);
+                line.setAlignment(Pos.CENTER_LEFT);
+                pendingBox.getChildren().add(line);
+            }
+        }, this::showError);
     }
 
     public Node root() {
@@ -74,6 +114,7 @@ public final class PluginsController {
     }
 
     private void show(List<PluginInfo> plugins) {
+        sections.show(presenters.settingsSections().get());
         rows.getChildren().clear();
         if (plugins.isEmpty()) {
             rows.getChildren().add(wrapped(messages.get("settings.plugins.empty")));
@@ -99,7 +140,20 @@ public final class PluginsController {
             approve.setOnAction(event -> confirmApprove(plugin));
             top.getChildren().add(approve);
         }
+        if (plugin.approved() && plugin.status() != PluginStatus.LOADED) {
+            // Cut off for failing or for taking too long (or stopped): approved, so it can start again.
+            Button start = new Button(messages.get("settings.plugins.start"));
+            start.setOnAction(event -> presenters.approval().set(plugin.sha256(), true, this::refresh,
+                    this::showError));
+            top.getChildren().add(start);
+        }
         if (plugin.approved()) {
+            Button changes = new Button(messages.get("settings.plugins.changes"));
+            changes.setOnAction(event -> showChanges(plugin));
+            top.getChildren().add(changes);
+            Button undo = new Button(messages.get("settings.plugins.undo"));
+            undo.setOnAction(event -> confirmUndo(plugin));
+            top.getChildren().add(undo);
             Button revoke = new Button(messages.get("settings.plugins.revoke"));
             revoke.setOnAction(event -> presenters.approval().set(plugin.sha256(), false, this::refresh,
                     this::showError));
@@ -115,6 +169,59 @@ public final class PluginsController {
             box.getChildren().add(wrapped(plugin.reasonText()));
         }
         return box;
+    }
+
+    /** What the plugin changed, newest first, with whether each change was undone. */
+    private void showChanges(PluginVm plugin) {
+        presenters.changes().load(plugin.fileName(), changes -> {
+            String text = changes.isEmpty() ? messages.get("settings.plugins.changes.empty")
+                    : changes.stream().map(change -> messages.get("settings.plugins.changes.line",
+                            java.time.LocalDateTime.ofInstant(change.at(), java.time.ZoneId.systemDefault())
+                                    .truncatedTo(java.time.temporal.ChronoUnit.SECONDS).toString().replace('T', ' '),
+                            messages.get(operationKey(change.operation())),
+                            change.entity(),
+                            change.undone() ? messages.get("settings.plugins.changes.undone") : ""))
+                            .collect(java.util.stream.Collectors.joining("\n"));
+            TextArea area = new TextArea(text);
+            area.setEditable(false);
+            area.setPrefRowCount(14);
+            area.setPrefColumnCount(60);
+            Alert dialog = new Alert(Alert.AlertType.INFORMATION, "", ButtonType.OK);
+            dialog.initOwner(owner.get());
+            dialog.setTitle(messages.get("settings.plugins.changes.title", plugin.title()));
+            dialog.setHeaderText(null);
+            dialog.getDialogPane().setContent(area);
+            DialogFrame.undecorate(dialog);
+            dialog.showAndWait();
+        }, this::showError);
+    }
+
+    private static String operationKey(io.github.gerarc.arqueo.domain.data.model.ChangeOperation operation) {
+        return switch (operation) {
+            case CREATE -> "settings.plugins.changes.op.create";
+            case UPDATE -> "settings.plugins.changes.op.update";
+            case DELETE -> "settings.plugins.changes.op.delete";
+            case BATCH -> "settings.plugins.changes.op.batch";
+        };
+    }
+
+    private void confirmUndo(PluginVm plugin) {
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                messages.get("settings.plugins.undo.confirm", plugin.title()), ButtonType.OK, ButtonType.CANCEL);
+        confirm.initOwner(owner.get());
+        confirm.setHeaderText(null);
+        DialogFrame.undecorate(confirm);
+        if (confirm.showAndWait().filter(button -> button == ButtonType.OK).isEmpty()) {
+            return;
+        }
+        presenters.undo().undo(plugin.fileName(), result -> {
+            Alert done = new Alert(Alert.AlertType.INFORMATION, messages.get("settings.plugins.undo.done",
+                    result.undone(), result.conflicts().size()), ButtonType.OK);
+            done.initOwner(owner.get());
+            done.setHeaderText(null);
+            DialogFrame.undecorate(done);
+            done.showAndWait();
+        }, this::showError);
     }
 
     private void confirmApprove(PluginVm plugin) {
