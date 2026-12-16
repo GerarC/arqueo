@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.application.movement.utils;
 
-import io.github.gerarc.arqueo.application.data.utils.EntitySource;
+import io.github.gerarc.arqueo.domain.data.spi.EntitySource;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.data.model.EntityDescriptor;
 import io.github.gerarc.arqueo.domain.data.model.FieldDescriptor;
@@ -16,9 +16,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.EARLIEST_DAY;
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.ENTITY_MOVEMENT;
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.LATEST_DAY;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.EARLIEST_DAY;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.ENTITY_MOVEMENT;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.LATEST_DAY;
 
 /**
  * The movements of every account as the application shows them (one row per movement, with its primary description

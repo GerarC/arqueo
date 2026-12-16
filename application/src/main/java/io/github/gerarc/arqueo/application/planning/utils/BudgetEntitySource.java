@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.application.planning.utils;
 
-import io.github.gerarc.arqueo.application.data.utils.EntitySource;
+import io.github.gerarc.arqueo.domain.data.spi.EntitySource;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.data.model.EntityDescriptor;
@@ -22,7 +22,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Supplier;
 
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.ENTITY_BUDGET;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.ENTITY_BUDGET;
 
 /** The monthly budgets of every currency, with what was spent against each in the current month. */
 public final class BudgetEntitySource implements EntitySource {

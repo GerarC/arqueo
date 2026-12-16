@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.application.analytics.utils;
 
 import io.github.gerarc.arqueo.domain.analytics.model.*;
+import io.github.gerarc.arqueo.domain.analytics.utils.FlowClassifier;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.utils.DescriptionKey;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;

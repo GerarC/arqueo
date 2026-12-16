@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.application.profile.utils;
+package io.github.gerarc.arqueo.domain.profile.utils;
 
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;

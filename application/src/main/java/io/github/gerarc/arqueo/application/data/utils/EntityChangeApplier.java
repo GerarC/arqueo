@@ -5,6 +5,7 @@ import io.github.gerarc.arqueo.domain.data.model.ChangeOperation;
 import io.github.gerarc.arqueo.domain.data.model.ChangeRecord;
 import io.github.gerarc.arqueo.domain.data.model.DeleteEntityCommand;
 import io.github.gerarc.arqueo.domain.data.model.SaveEntityCommand;
+import io.github.gerarc.arqueo.domain.data.spi.EntityWriter;
 import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
 

@@ -26,7 +26,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import java.util.UUID;
 
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.ENTITY_MOVEMENT;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.ENTITY_MOVEMENT;
 
 /**
  * Passes every event on and, after the ones that can change what was spent (an import ended, rules were applied, a

@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.tools.diagnostics;
 
 import io.github.gerarc.arqueo.application.importing.utils.ProtectedPdfOpener;
-import io.github.gerarc.arqueo.application.statement.utils.StatementParserRegistry;
+import io.github.gerarc.arqueo.application.importing.utils.StatementParserRegistry;
 import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionException;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;

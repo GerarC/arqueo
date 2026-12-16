@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.application.coverage.utils;
 
-import io.github.gerarc.arqueo.application.data.utils.EntitySource;
+import io.github.gerarc.arqueo.domain.data.spi.EntitySource;
 import io.github.gerarc.arqueo.domain.coverage.api.GetCoverageReportServicePort;
 import io.github.gerarc.arqueo.domain.data.model.EntityDescriptor;
 import io.github.gerarc.arqueo.domain.data.model.FieldDescriptor;
@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.ENTITY_DOCUMENT;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.ENTITY_DOCUMENT;
 
 /**
  * The documents that are stored but have no statement (failed or unsupported), with the stable code of the reason. No

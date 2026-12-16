@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.application.coverage.utils;
 
-import io.github.gerarc.arqueo.application.data.utils.EntitySource;
+import io.github.gerarc.arqueo.domain.data.spi.EntitySource;
 import io.github.gerarc.arqueo.domain.coverage.api.GetCoverageReportServicePort;
 import io.github.gerarc.arqueo.domain.coverage.model.AccountCoverage;
 import io.github.gerarc.arqueo.domain.coverage.model.CoveredDocument;
@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.ENTITY_STATEMENT;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.ENTITY_STATEMENT;
 
 /** The stored statements: period, parser and whether they reconcile. No file name or path (they are never stored). */
 public final class StatementEntitySource implements EntitySource {

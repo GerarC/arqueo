@@ -2,7 +2,7 @@ package io.github.gerarc.arqueo.application.data.usecase;
 
 import io.github.gerarc.arqueo.application.data.utils.BatchChangeCodec;
 import io.github.gerarc.arqueo.application.data.utils.EntityChangeApplier;
-import io.github.gerarc.arqueo.application.data.utils.EntityWriter;
+import io.github.gerarc.arqueo.domain.data.spi.EntityWriter;
 import io.github.gerarc.arqueo.application.data.utils.PendingWrites;
 import io.github.gerarc.arqueo.application.data.utils.WriteGuard;
 import io.github.gerarc.arqueo.domain.data.api.SaveEntitiesServicePort;
@@ -27,7 +27,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.IntSupplier;
 
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.MAX_BATCH_SIZE;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.MAX_BATCH_SIZE;
 import static io.github.gerarc.arqueo.domain.data.utils.constants.DataErrorConstants.BAD_VALUE;
 import static io.github.gerarc.arqueo.domain.data.utils.constants.DataErrorConstants.CONFLICT;
 import static io.github.gerarc.arqueo.domain.data.utils.constants.DataErrorConstants.NEEDS_CONFIRMATION;

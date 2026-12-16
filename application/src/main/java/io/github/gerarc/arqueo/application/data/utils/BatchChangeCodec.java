@@ -11,9 +11,9 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
 
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.BATCH_FIELD_SEPARATOR;
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.BATCH_META_SEPARATOR;
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.ENTITY_BATCH;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.BATCH_FIELD_SEPARATOR;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.BATCH_META_SEPARATOR;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.ENTITY_BATCH;
 
 /**
  * Packs the changes of a batch into the two maps of one change log entry and unpacks them again. Change number {@code n}

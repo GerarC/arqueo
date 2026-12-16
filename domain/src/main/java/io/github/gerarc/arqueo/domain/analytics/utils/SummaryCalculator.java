@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.application.analytics.utils;
+package io.github.gerarc.arqueo.domain.analytics.utils;
 
 import io.github.gerarc.arqueo.domain.analytics.model.*;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
@@ -7,7 +7,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.*;
 
-import static io.github.gerarc.arqueo.application.analytics.utils.constants.SummaryCalculatorConstants.TOP_SIZE;
+import static io.github.gerarc.arqueo.domain.analytics.utils.constants.SummaryCalculatorConstants.TOP_SIZE;
 
 /** Builds the summary report from the flow rows of a currency and range. Pure. */
 public final class SummaryCalculator {

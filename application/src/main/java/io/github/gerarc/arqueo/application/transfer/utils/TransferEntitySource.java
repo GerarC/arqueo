@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.application.transfer.utils;
 
-import io.github.gerarc.arqueo.application.data.utils.EntitySource;
+import io.github.gerarc.arqueo.domain.data.spi.EntitySource;
 import io.github.gerarc.arqueo.domain.data.model.EntityDescriptor;
 import io.github.gerarc.arqueo.domain.data.model.FieldDescriptor;
 import io.github.gerarc.arqueo.domain.data.model.FieldType;
@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.OptionalInt;
 
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.ENTITY_TRANSFER;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.ENTITY_TRANSFER;
 
 /** The active internal transfers between the user's own accounts (they count neither as income nor as expense). */
 public final class TransferEntitySource implements EntitySource {

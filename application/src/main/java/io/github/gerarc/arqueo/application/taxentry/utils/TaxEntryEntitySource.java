@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.application.taxentry.utils;
 
-import io.github.gerarc.arqueo.application.data.utils.EntitySource;
+import io.github.gerarc.arqueo.domain.data.spi.EntitySource;
 import io.github.gerarc.arqueo.domain.coverage.api.ListYearsServicePort;
 import io.github.gerarc.arqueo.domain.coverage.model.YearEntry;
 import io.github.gerarc.arqueo.domain.data.model.EntityDescriptor;
@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.TreeSet;
 
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.ENTITY_TAX_ENTRY;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.ENTITY_TAX_ENTRY;
 
 /**
  * The entries the user typed for the income tax report (assets, debts, withholdings...). Tax data is personal: the

@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.application.classification.utils;
 
-import io.github.gerarc.arqueo.application.data.utils.EntityWriter;
+import io.github.gerarc.arqueo.domain.data.spi.EntityWriter;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.classification.api.CreateClassificationRuleServicePort;
 import io.github.gerarc.arqueo.domain.classification.api.DeleteClassificationRuleServicePort;
@@ -23,7 +23,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.ENTITY_RULE;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.ENTITY_RULE;
 import static io.github.gerarc.arqueo.domain.data.utils.constants.DataErrorConstants.BAD_VALUE;
 
 /**

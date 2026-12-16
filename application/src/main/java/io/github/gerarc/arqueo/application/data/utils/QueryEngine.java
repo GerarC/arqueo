@@ -32,7 +32,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.MAX_ROWS;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.MAX_ROWS;
 import static io.github.gerarc.arqueo.domain.data.utils.constants.DataErrorConstants.BAD_AGGREGATE;
 import static io.github.gerarc.arqueo.domain.data.utils.constants.DataErrorConstants.BAD_VALUE;
 import static io.github.gerarc.arqueo.domain.data.utils.constants.DataErrorConstants.UNKNOWN_FIELD;

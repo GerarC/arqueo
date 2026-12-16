@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.application.movement.utils;
 
-import io.github.gerarc.arqueo.application.data.utils.EntityWriter;
+import io.github.gerarc.arqueo.domain.data.spi.EntityWriter;
 import io.github.gerarc.arqueo.domain.classification.api.ClassifyMovementServicePort;
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationOrigin;
 import io.github.gerarc.arqueo.domain.classification.model.ClassifyMovementCommand;
@@ -16,7 +16,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.ENTITY_MOVEMENT;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.ENTITY_MOVEMENT;
 import static io.github.gerarc.arqueo.domain.data.utils.constants.DataErrorConstants.BAD_VALUE;
 import static io.github.gerarc.arqueo.domain.data.utils.constants.DataErrorConstants.CONFLICT;
 

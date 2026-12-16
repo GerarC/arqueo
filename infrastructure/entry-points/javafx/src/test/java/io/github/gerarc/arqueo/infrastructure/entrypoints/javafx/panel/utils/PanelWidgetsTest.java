@@ -4,7 +4,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
 import io.github.gerarc.arqueo.pluginapi.domain.widget.model.BoundWidget;
 import io.github.gerarc.arqueo.application.data.usecase.QueryEntitiesUseCase;
-import io.github.gerarc.arqueo.application.data.utils.EntitySource;
+import io.github.gerarc.arqueo.domain.data.spi.EntitySource;
 import io.github.gerarc.arqueo.domain.data.model.EntityDescriptor;
 import io.github.gerarc.arqueo.domain.data.model.FieldDescriptor;
 import io.github.gerarc.arqueo.domain.data.model.FieldType;

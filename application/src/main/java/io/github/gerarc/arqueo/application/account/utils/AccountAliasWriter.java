@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.application.account.utils;
 
-import io.github.gerarc.arqueo.application.data.utils.EntityWriter;
+import io.github.gerarc.arqueo.domain.data.spi.EntityWriter;
 import io.github.gerarc.arqueo.domain.account.api.UpdateAccountAliasServicePort;
 import io.github.gerarc.arqueo.domain.account.model.UpdateAccountAliasCommand;
 import io.github.gerarc.arqueo.domain.account.spi.AccountQueryPort;
@@ -13,8 +13,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.ENTITY_ACCOUNT;
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.FIELD_ALIAS;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.ENTITY_ACCOUNT;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.FIELD_ALIAS;
 import static io.github.gerarc.arqueo.domain.data.utils.constants.DataErrorConstants.BAD_VALUE;
 
 /** The only editable part of an account is the alias the user gives it; an empty alias removes it. */

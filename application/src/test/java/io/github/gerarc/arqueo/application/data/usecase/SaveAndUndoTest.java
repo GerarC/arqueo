@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.application.data.usecase;
 
-import io.github.gerarc.arqueo.application.data.utils.EntityWriter;
+import io.github.gerarc.arqueo.domain.data.spi.EntityWriter;
 import io.github.gerarc.arqueo.domain.data.exception.DataQueryException;
 import io.github.gerarc.arqueo.domain.data.model.ChangeRecord;
 import io.github.gerarc.arqueo.domain.data.model.SaveEntityCommand;

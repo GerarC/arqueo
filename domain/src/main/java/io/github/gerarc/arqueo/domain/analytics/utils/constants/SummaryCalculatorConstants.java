@@ -1,6 +1,6 @@
-package io.github.gerarc.arqueo.application.analytics.utils.constants;
+package io.github.gerarc.arqueo.domain.analytics.utils.constants;
 
-import io.github.gerarc.arqueo.application.analytics.utils.SummaryCalculator;
+import io.github.gerarc.arqueo.domain.analytics.utils.SummaryCalculator;
 
 /** Constants of {@link SummaryCalculator}. */
 public final class SummaryCalculatorConstants {

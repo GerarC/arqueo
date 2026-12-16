@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.application.analytics.utils;
+package io.github.gerarc.arqueo.domain.analytics.utils;
 
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;

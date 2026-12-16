@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.application.classification.utils;
 
-import io.github.gerarc.arqueo.application.data.utils.EntitySource;
+import io.github.gerarc.arqueo.domain.data.spi.EntitySource;
 import io.github.gerarc.arqueo.domain.classification.api.ListCategoriesServicePort;
 import io.github.gerarc.arqueo.domain.classification.model.Category;
 import io.github.gerarc.arqueo.domain.data.model.EntityDescriptor;
@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.ENTITY_CATEGORY;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.ENTITY_CATEGORY;
 
 /** The categories, the predefined ones (with their key) and the user's (with their name). */
 public final class CategoryEntitySource implements EntitySource {

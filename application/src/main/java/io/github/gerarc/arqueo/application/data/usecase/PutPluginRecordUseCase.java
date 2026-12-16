@@ -10,9 +10,9 @@ import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
 import java.util.Map;
 import java.util.Objects;
 
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.MAX_PLUGIN_RECORDS;
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.MAX_PLUGIN_VALUE_LENGTH;
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.PLUGIN_NAME_PATTERN;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.MAX_PLUGIN_RECORDS;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.MAX_PLUGIN_VALUE_LENGTH;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.PLUGIN_NAME_PATTERN;
 import static io.github.gerarc.arqueo.domain.data.utils.constants.DataErrorConstants.BAD_VALUE;
 import static io.github.gerarc.arqueo.domain.data.utils.constants.DataErrorConstants.QUOTA_EXCEEDED;
 

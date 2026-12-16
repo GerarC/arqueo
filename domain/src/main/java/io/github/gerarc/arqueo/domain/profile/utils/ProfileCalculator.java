@@ -1,7 +1,7 @@
-package io.github.gerarc.arqueo.application.profile.utils;
+package io.github.gerarc.arqueo.domain.profile.utils;
 
-import io.github.gerarc.arqueo.application.analytics.utils.FlowClassifier;
-import io.github.gerarc.arqueo.application.analytics.utils.SummaryCalculator;
+import io.github.gerarc.arqueo.domain.analytics.utils.FlowClassifier;
+import io.github.gerarc.arqueo.domain.analytics.utils.SummaryCalculator;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
@@ -17,8 +17,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
 
-import static io.github.gerarc.arqueo.application.profile.utils.constants.ProfileCalculatorConstants.COST_TYPES;
-import static io.github.gerarc.arqueo.application.profile.utils.constants.ProfileCalculatorConstants.FRACTION_SCALE;
+import static io.github.gerarc.arqueo.domain.profile.utils.constants.ProfileCalculatorConstants.COST_TYPES;
+import static io.github.gerarc.arqueo.domain.profile.utils.constants.ProfileCalculatorConstants.FRACTION_SCALE;
 
 /** Builds the financial profile from the flow rows and the statements of a currency and range. Pure. */
 public final class ProfileCalculator {

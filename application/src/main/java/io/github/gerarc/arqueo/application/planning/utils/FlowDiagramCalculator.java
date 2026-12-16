@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.application.planning.utils;
 
-import io.github.gerarc.arqueo.application.analytics.utils.FlowClassifier;
+import io.github.gerarc.arqueo.domain.analytics.utils.FlowClassifier;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;

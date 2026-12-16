@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.application.statement.utils;
+package io.github.gerarc.arqueo.application.importing.utils;
 
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.statement.exception.AmbiguousStatementException;

@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.application.data.usecase;
 
-import io.github.gerarc.arqueo.application.data.utils.EntitySource;
+import io.github.gerarc.arqueo.domain.data.spi.EntitySource;
 import io.github.gerarc.arqueo.application.data.utils.QueryDeadline;
 import io.github.gerarc.arqueo.application.data.utils.QueryEngine;
 import io.github.gerarc.arqueo.domain.data.api.QueryEntitiesServicePort;
@@ -10,7 +10,7 @@ import io.github.gerarc.arqueo.domain.data.model.EntityRows;
 
 import java.util.List;
 
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.QUERY_TIMEOUT;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.QUERY_TIMEOUT;
 import static io.github.gerarc.arqueo.domain.data.utils.constants.DataErrorConstants.UNKNOWN_ENTITY;
 
 /** Answers a question to one entity of the catalog, in memory, over the read ports of the application. */

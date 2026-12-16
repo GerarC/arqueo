@@ -43,7 +43,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.data.con
 import io.github.gerarc.arqueo.pluginapi.domain.data.api.DeleteDataServicePort;
 import io.github.gerarc.arqueo.pluginapi.domain.data.api.SaveAllDataServicePort;
 import io.github.gerarc.arqueo.application.data.usecase.UndoActorChangesUseCase;
-import io.github.gerarc.arqueo.application.data.utils.EntityWriter;
+import io.github.gerarc.arqueo.domain.data.spi.EntityWriter;
 import io.github.gerarc.arqueo.application.movement.utils.MovementWriter;
 import io.github.gerarc.arqueo.domain.data.api.ListChangesServicePort;
 import io.github.gerarc.arqueo.domain.data.api.SaveEntityServicePort;
@@ -61,7 +61,7 @@ import io.github.gerarc.arqueo.application.classification.utils.RuleEntitySource
 import io.github.gerarc.arqueo.application.transfer.utils.TransferEntitySource;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.data.adapter.DatabaseBackupAdapter;
 import io.github.gerarc.arqueo.application.coverage.utils.StatementEntitySource;
-import io.github.gerarc.arqueo.application.data.utils.EntitySource;
+import io.github.gerarc.arqueo.domain.data.spi.EntitySource;
 import io.github.gerarc.arqueo.application.movement.utils.MovementEntitySource;
 import io.github.gerarc.arqueo.domain.data.api.DescribeEntitiesServicePort;
 import io.github.gerarc.arqueo.domain.data.api.QueryEntitiesServicePort;
@@ -74,7 +74,7 @@ import io.github.gerarc.arqueo.application.planning.usecase.GetPeriodComparisonU
 import io.github.gerarc.arqueo.application.planning.usecase.ListBudgetProgressUseCase;
 import io.github.gerarc.arqueo.application.planning.usecase.SaveBudgetUseCase;
 import io.github.gerarc.arqueo.application.profile.usecase.GetFinancialProfileUseCase;
-import io.github.gerarc.arqueo.application.statement.utils.StatementParserRegistry;
+import io.github.gerarc.arqueo.application.importing.utils.StatementParserRegistry;
 import io.github.gerarc.arqueo.application.tax.usecase.*;
 import io.github.gerarc.arqueo.application.transfer.usecase.DetectInternalTransfersUseCase;
 import io.github.gerarc.arqueo.application.transfer.usecase.ListInternalTransfersUseCase;

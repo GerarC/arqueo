@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.application.classification.utils;
 
-import io.github.gerarc.arqueo.application.data.utils.EntitySource;
+import io.github.gerarc.arqueo.domain.data.spi.EntitySource;
 import io.github.gerarc.arqueo.domain.classification.api.ListClassificationRulesServicePort;
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationRule;
 import io.github.gerarc.arqueo.domain.data.model.EntityDescriptor;
@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.ENTITY_RULE;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.ENTITY_RULE;
 
 /** The classification rules in the order they are tried. The pattern may name people, so it is sensitive. */
 public final class RuleEntitySource implements EntitySource {

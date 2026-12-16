@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.application.profile.utils.constants;
+package io.github.gerarc.arqueo.domain.profile.utils.constants;
 
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 

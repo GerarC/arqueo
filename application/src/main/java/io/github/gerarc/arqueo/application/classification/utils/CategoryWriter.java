@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.application.classification.utils;
 
-import io.github.gerarc.arqueo.application.data.utils.EntityWriter;
+import io.github.gerarc.arqueo.domain.data.spi.EntityWriter;
 import io.github.gerarc.arqueo.domain.classification.api.CreateCategoryServicePort;
 import io.github.gerarc.arqueo.domain.classification.api.ListCategoriesServicePort;
 import io.github.gerarc.arqueo.domain.classification.model.Category;
@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.ENTITY_CATEGORY;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.ENTITY_CATEGORY;
 import static io.github.gerarc.arqueo.domain.data.utils.constants.DataErrorConstants.BAD_VALUE;
 import static io.github.gerarc.arqueo.domain.data.utils.constants.DataErrorConstants.NOT_EDITABLE;
 

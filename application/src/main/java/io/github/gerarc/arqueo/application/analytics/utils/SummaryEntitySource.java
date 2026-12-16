@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.application.analytics.utils;
 
-import io.github.gerarc.arqueo.application.data.utils.EntitySource;
+import io.github.gerarc.arqueo.domain.data.spi.EntitySource;
 import io.github.gerarc.arqueo.domain.analytics.api.GetSummaryReportServicePort;
 import io.github.gerarc.arqueo.domain.analytics.model.MonthlyFlow;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
@@ -17,9 +17,9 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Supplier;
 
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.ENTITY_SUMMARY;
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.EARLIEST_DAY;
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.LATEST_DAY;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.ENTITY_SUMMARY;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.EARLIEST_DAY;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.LATEST_DAY;
 
 /**
  * A read-only dataset: the income, expense and net of every month and currency, as the summary view counts them

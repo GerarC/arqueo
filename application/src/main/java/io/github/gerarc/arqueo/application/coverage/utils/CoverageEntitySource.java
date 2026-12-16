@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.application.coverage.utils;
 
-import io.github.gerarc.arqueo.application.data.utils.EntitySource;
+import io.github.gerarc.arqueo.domain.data.spi.EntitySource;
 import io.github.gerarc.arqueo.domain.coverage.api.GetCoverageReportServicePort;
 import io.github.gerarc.arqueo.domain.coverage.model.AccountCoverage;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.ENTITY_COVERAGE;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.ENTITY_COVERAGE;
 
 /** A read-only dataset: for every account the runs of days that documents cover ({@code COVERED}) and the gaps. */
 public final class CoverageEntitySource implements EntitySource {

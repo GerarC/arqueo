@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.application.data.utils;
+package io.github.gerarc.arqueo.domain.data.spi;
 
 import io.github.gerarc.arqueo.domain.data.model.EntityDescriptor;
 

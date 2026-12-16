@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.application.data.utils.constants;
+package io.github.gerarc.arqueo.domain.data.utils.constants;
 
 import java.time.LocalDate;
 

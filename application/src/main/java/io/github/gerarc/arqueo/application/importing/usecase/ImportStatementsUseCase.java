@@ -2,7 +2,7 @@ package io.github.gerarc.arqueo.application.importing.usecase;
 
 import io.github.gerarc.arqueo.application.importing.utils.OverlapCheck;
 import io.github.gerarc.arqueo.application.importing.utils.ProtectedPdfOpener;
-import io.github.gerarc.arqueo.application.statement.utils.StatementParserRegistry;
+import io.github.gerarc.arqueo.application.importing.utils.StatementParserRegistry;
 import io.github.gerarc.arqueo.domain.classification.api.ApplyClassificationRulesServicePort;
 import io.github.gerarc.arqueo.domain.classification.model.ApplyResult;
 import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionException;

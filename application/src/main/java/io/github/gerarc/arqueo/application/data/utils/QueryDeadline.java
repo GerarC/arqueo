@@ -5,7 +5,7 @@ import io.github.gerarc.arqueo.domain.data.exception.DataQueryException;
 import java.time.Duration;
 import java.util.function.LongSupplier;
 
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.DEADLINE_CHECK_INTERVAL;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.DEADLINE_CHECK_INTERVAL;
 import static io.github.gerarc.arqueo.domain.data.utils.constants.DataErrorConstants.TIMEOUT;
 
 /**

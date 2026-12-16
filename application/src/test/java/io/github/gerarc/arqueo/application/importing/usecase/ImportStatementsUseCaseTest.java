@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.application.importing.usecase;
 
 import io.github.gerarc.arqueo.application.importing.utils.constants.OverlapCheckConstants;
-import io.github.gerarc.arqueo.application.statement.utils.StatementParserRegistry;
+import io.github.gerarc.arqueo.application.importing.utils.StatementParserRegistry;
 import io.github.gerarc.arqueo.domain.classification.model.ApplyResult;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;

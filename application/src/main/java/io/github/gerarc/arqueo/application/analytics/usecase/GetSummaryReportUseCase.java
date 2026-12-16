@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.application.analytics.usecase;
 
-import io.github.gerarc.arqueo.application.analytics.utils.SummaryCalculator;
+import io.github.gerarc.arqueo.domain.analytics.utils.SummaryCalculator;
 import io.github.gerarc.arqueo.domain.analytics.api.GetSummaryReportServicePort;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryReport;

@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.application.profile.usecase;
 
-import io.github.gerarc.arqueo.application.profile.utils.ProfileCalculator;
+import io.github.gerarc.arqueo.domain.profile.utils.ProfileCalculator;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
 import io.github.gerarc.arqueo.domain.analytics.spi.AnalyticsQueryPort;
 import io.github.gerarc.arqueo.domain.profile.api.GetFinancialProfileServicePort;

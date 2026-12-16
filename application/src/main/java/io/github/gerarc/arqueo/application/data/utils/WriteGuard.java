@@ -10,9 +10,9 @@ import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
 import java.time.Instant;
 import java.util.List;
 
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.APP_ACTOR;
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.BATCH_META_SEPARATOR;
-import static io.github.gerarc.arqueo.application.data.utils.constants.DataConstants.MAX_WRITES_PER_MINUTE;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.APP_ACTOR;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.BATCH_META_SEPARATOR;
+import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.MAX_WRITES_PER_MINUTE;
 import static io.github.gerarc.arqueo.domain.data.utils.constants.DataErrorConstants.RATE_LIMITED;
 
 /** What every write checks before it is applied: the writes of a minute, and a copy of the data before a plugin's first. */
