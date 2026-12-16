@@ -76,12 +76,12 @@ class PortfolioSnapshotRoundTripTest {
                 new SourceRef(SNAPSHOT_SHA, 1, 40)));
         List<PortfolioPosition> positions = List.of(
                 new PortfolioPosition(PositionKind.CASH_ACCOUNT, "CUENTA EJEMPLO", Optional.empty(),
-                        Optional.empty(), Optional.empty(), cop("700.00"), new SourceRef(SNAPSHOT_SHA, 2, 3)),
+                        Optional.empty(), Optional.empty(), Optional.empty(), cop("700.00"), new SourceRef(SNAPSHOT_SHA, 2, 3)),
                 new PortfolioPosition(PositionKind.EQUITY, "EJEMPLO SA", Optional.of(new BigDecimal("10")),
-                        Optional.of(cop("5000.00")), Optional.of(LocalDate.of(2025, 11, 3)), cop("50000.00"),
+                        Optional.of(cop("5000.00")), Optional.of(cop("4800.00")), Optional.of(LocalDate.of(2025, 11, 3)), cop("50000.00"),
                         new SourceRef(SNAPSHOT_SHA, 2, 4)),
                 new PortfolioPosition(PositionKind.FUND, "FONDO EJEMPLO", Optional.of(new BigDecimal("12.3456")),
-                        Optional.of(cop("1000.00")), Optional.empty(), cop("12345.60"),
+                        Optional.of(cop("1000.00")), Optional.empty(), Optional.empty(), cop("12345.60"),
                         new SourceRef(SNAPSHOT_SHA, 2, 5)));
         return new PortfolioSnapshot(SNAPSHOT_SHA, BROKER, MARCH_TO_THE_15TH, AS_OF, figures, positions,
                 ReconciliationStatus.RECONCILED);
@@ -143,14 +143,15 @@ class PortfolioSnapshotRoundTripTest {
     }
 
     @Test
-    void theOverviewOfASnapshotHasAnEmptyOpeningBalanceAndTheTotalAsItsClosingBalance() {
+    void theOverviewOfASnapshotHasAnEmptyOpeningBalanceAndTheTotalWithoutFundsAsItsClosingBalance() {
         SqliteDatabase database = saveSnapshot(snapshot());
 
         List<StatementOverview> overviews = new StatementQueryAdapter(database).findOverviews();
 
         assertThat(overviews).singleElement().satisfies(overview -> {
             assertThat(overview.openingBalance()).isEmpty();
-            assertThat(overview.closingBalance().money()).isEqualTo(cop("123450.00"));
+            // The total portfolio (123450) without the collective funds (1000).
+            assertThat(overview.closingBalance().money()).isEqualTo(cop("122450.00"));
             assertThat(overview.period()).isEqualTo(MARCH_TO_THE_15TH);
             assertThat(overview.account()).isEqualTo(BROKER);
         });

@@ -113,8 +113,9 @@ public final class StatementMapper {
     }
 
     /**
-     * A snapshot has no opening balance and no movements. The total portfolio is stored twice: as the closing
-     * balance and under its {@code PORTFOLIO_} name. The positions go to their own table, in order.
+     * A snapshot has no opening balance and no movements. The closing balance is what the brokerage account
+     * itself holds (the total without the funds, which are accounts of their own); the whole total is stored under
+     * its {@code PORTFOLIO_} name. The positions go to their own table, in order.
      */
     private StatementRows portfolioRows(
             DocumentImport imported, ImportedStatement entry, PortfolioSnapshot statement) {
@@ -142,6 +143,7 @@ public final class StatementMapper {
                 position.label(),
                 position.quantity().map(BigDecimal::toPlainString).orElse(null),
                 position.unitPrice().map(price -> price.amount().toPlainString()).orElse(null),
+                position.costPrice().map(price -> price.amount().toPlainString()).orElse(null),
                 position.acquiredOn().map(LocalDate::toString).orElse(null),
                 position.value().amount().toPlainString(),
                 position.value().currency().getCurrencyCode(),
@@ -343,6 +345,7 @@ public final class StatementMapper {
                     row.label(),
                     Optional.ofNullable(row.quantity()).map(BigDecimal::new),
                     Optional.ofNullable(row.unitPrice()).map(price -> money(price, row.currency())),
+                    Optional.ofNullable(row.costPrice()).map(price -> money(price, row.currency())),
                     Optional.ofNullable(row.acquiredOn()).map(LocalDate::parse),
                     value,
                     new SourceRef(sha, row.page(), row.line())));

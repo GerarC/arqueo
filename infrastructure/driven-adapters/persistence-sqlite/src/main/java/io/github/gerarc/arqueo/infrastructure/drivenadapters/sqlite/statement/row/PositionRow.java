@@ -12,6 +12,7 @@ public record PositionRow(
         String label,
         String quantity,
         String unitPrice,
+        String costPrice,
         String acquiredOn,
         String amount,
         String currency,

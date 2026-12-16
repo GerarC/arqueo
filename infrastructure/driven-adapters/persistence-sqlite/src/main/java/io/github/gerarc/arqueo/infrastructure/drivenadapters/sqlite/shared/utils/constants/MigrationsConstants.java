@@ -30,5 +30,6 @@ public final class MigrationsConstants {
                     new Migration(15, "change log", "db/migration/V0015__change_log.sql"),
                     new Migration(16, "plugin record", "db/migration/V0016__plugin_record.sql"),
                     new Migration(17, "classification origin plugin",
-                            "db/migration/V0017__classification_origin_plugin.sql"));
+                            "db/migration/V0017__classification_origin_plugin.sql"),
+                    new Migration(18, "position cost price", "db/migration/V0018__position_cost_price.sql"));
 }

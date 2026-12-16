@@ -11,6 +11,7 @@ public final class ImportDiagnosticConstants {
     public static final String PROMPT_OPTION = "--prompt";
 
     public static final String SUMMARY_OPTION = "--summary";
+    public static final String PORTFOLIO_OPTION = "--portfolio";
 
     public static final String CLASSIFICATION_OPTION = "--classification";
 
