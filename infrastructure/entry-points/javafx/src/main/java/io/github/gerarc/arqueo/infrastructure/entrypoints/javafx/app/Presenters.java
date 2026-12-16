@@ -4,7 +4,6 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.present
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.presenter.UpdateAccountAliasPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UiModuleFactory;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.presenter.GetBalanceHistoryPresenter;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.presenter.ClassificationPresenters;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.presenter.KeybindingPresenters;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.presenter.PluginPresenters;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.ArqueoComposition;
@@ -16,10 +15,6 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.prese
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter.QueryMovementsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.presenter.ListYearsPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.presenter.GetYearOverviewPresenter;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.presenter.TaxPresenter;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.presenter.DetectInternalTransfersPresenter;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.presenter.ListInternalTransfersPresenter;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.presenter.RemoveInternalTransferPresenter;
 
 import java.util.List;
 import java.util.concurrent.Executor;
@@ -38,16 +33,11 @@ record Presenters(
         UpdateAccountAliasPresenter alias,
         LinkPreviousAccountPresenter link,
         ImportStatementsPresenter importing,
-        ListInternalTransfersPresenter transfersList,
-        DetectInternalTransfersPresenter transfersDetect,
-        RemoveInternalTransferPresenter transfersRemove,
         ListAvailableCurrenciesPresenter currencies,
         GetMovementDetailPresenter movementDetail,
         ExportMovementsPresenter exportMovements,
-        ClassificationPresenters classification,
         PluginPresenters plugins,
         KeybindingPresenters keybindings,
-        TaxPresenter tax,
         List<UiModuleFactory> uiModules,
         Executor background,
         Executor ui) {
@@ -63,20 +53,12 @@ record Presenters(
                 new UpdateAccountAliasPresenter(composition.updateAccountAlias(), background, ui),
                 new LinkPreviousAccountPresenter(composition.linkPreviousAccount(), background, ui),
                 new ImportStatementsPresenter(composition.importStatements(), background, ui),
-                new ListInternalTransfersPresenter(composition.listInternalTransfers(), background, ui),
-                new DetectInternalTransfersPresenter(composition.detectInternalTransfers(), background, ui),
-                new RemoveInternalTransferPresenter(composition.removeInternalTransfer(), background, ui),
                 new ListAvailableCurrenciesPresenter(composition.listYears(), composition.yearOverview(), background, ui),
                 new GetMovementDetailPresenter(composition.movementDetail(), background, ui),
                 new ExportMovementsPresenter(composition.listAllMovements(), composition.exportTable(), background,
                         ui),
-                ClassificationPresenters.create(composition, background, ui),
                 PluginPresenters.create(composition, background, ui),
                 KeybindingPresenters.create(composition, background, ui),
-                new TaxPresenter(composition.taxReport(), composition.setTaxParameter(),
-                        composition.setTaxBrackets(), composition.loadSuggestedBrackets(), composition.setTrm(), composition.importIncomeCertificate(), composition.addTaxEntry(),
-                        composition.updateTaxEntry(), composition.removeTaxEntry(), composition.exportTable(), composition.taxDirectory(), background,
-                        ui),
                 composition.uiModules(), background, ui);
     }
 }

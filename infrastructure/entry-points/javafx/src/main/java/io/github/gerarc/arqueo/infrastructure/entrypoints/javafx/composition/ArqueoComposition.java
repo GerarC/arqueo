@@ -236,6 +236,7 @@ public final class ArqueoComposition {
         // The bundled plugins run on a kernel started first; the storage ports come from the persistence plugin.
         java.util.concurrent.atomic.AtomicReference<PluginKernel> kernelHolder = new java.util.concurrent.atomic.AtomicReference<>();
         ParserContributionHandler pluginParsers = new ParserContributionHandler(() -> bundledParsers(kernelHolder.get()));
+        java.util.concurrent.atomic.AtomicReference<ExportTableServicePort> exportHolder = new java.util.concurrent.atomic.AtomicReference<>();
         PendingWrites held = new PendingWrites();
         this.pendingWrites = held;
         this.bulkWritePreference = new io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.BulkWritePreference();
@@ -243,6 +244,7 @@ public final class ArqueoComposition {
         this.systemKernel = SystemKernel.start(new StorageLocation(databaseFile), host -> {
             host.provideHostService(io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider.class, passwords);
             host.provideHostService(KeybindingRegistry.class, keybindingRegistry);
+            host.provideHostService(ExportTableServicePort.class, (target, table) -> exportHolder.get().exportTable(target, table));
             host.provideHostService(PendingWrites.class, held);
             host.provideHostService(io.github.gerarc.arqueo.domain.data.spi.BulkWriteThresholdPort.class,
                     bulkWritePreference::threshold);
@@ -417,6 +419,7 @@ public final class ArqueoComposition {
                 tableExport.write(target, table);
             }
         });
+        exportHolder.set(this.exportTable);
 
         this.taxDirectory = databaseFile.toAbsolutePath().getParent().resolve("tax");
         io.github.gerarc.arqueo.domain.tax.spi.TaxParametersPort taxFiles =

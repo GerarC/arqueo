@@ -30,10 +30,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UiHos
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UiModule;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.controller.BalanceChartController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.mapper.BalanceMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.controller.ClassificationController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.CategoryNames;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.ClassificationErrors;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.ClassificationMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.LayoutPreference;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.ThemePreference;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.controller.DocumentsController;
@@ -70,10 +67,6 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.mapper
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.controller.PrivacyController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.controller.SettingsController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.controller.TaxController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.mapper.TaxMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.controller.InternalTransfersController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.transfers.mapper.InternalTransferMapper;
 import io.github.gerarc.arqueo.uikit.component.atom.Badge;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
 import io.github.gerarc.arqueo.uikit.component.atom.IconButton;
@@ -162,9 +155,6 @@ final class MainWindow implements UiHost {
     private final DocumentsController documentsTab;
     private final AccountAliasController aliasDialog;
     private final AccountLinkController linkDialog;
-    private final InternalTransfersController transfersWindow;
-    private final ClassificationController classificationWindow;
-    private final TaxController taxWindow;
     private final List<UiModule> uiModules;
     private final Map<String, UiViewSlot> uiViews = new HashMap<>();
     private final Map<String, UiModule> uiModuleOfView = new HashMap<>();
@@ -223,20 +213,8 @@ final class MainWindow implements UiHost {
         navigation = new NavigationController(messages, new NavigationMapper(messages, labels, accountLabels), presenters.listYears(),
                 selection, this::selected, aliasDialog::rename, this::navigationLoaded);
 
-        transfersWindow = new InternalTransfersController(messages, presenters.transfersList(),
-                presenters.transfersDetect(), presenters.transfersRemove(),
-                new InternalTransferMapper(messages, formats, this::accountLabel), this::ownerWindow);
-
-        transfersWindow.onMatchesChanged(this::reloadSummary);
-        classificationWindow = new ClassificationController(messages, labels, presenters.classification(),
-                new ClassificationMapper(messages, formats, labels, categoryNames, this::accountLabel),
-                new ClassificationErrors(messages), categoryNames, this::ownerWindow);
-        // A rule or a classification changed: the movements, the audit and the summaries are read again.
-        classificationWindow.onChanged(this::applyFilter);
-        taxWindow = new TaxController(messages, new TaxMapper(messages, formats, this::accountLabel), presenters.tax(),
-                this::ownerWindow);
         showHealth(messages.get("health.checking"), Tone.NEUTRAL);
-        UiContext uiContext = new UiContext(messages, formats, labels, this::accountLabel, presenters.background(),
+        UiContext uiContext = new UiContext(messages, formats, labels, this::accountLabel, categoryNames, presenters.background(),
                 presenters.ui(), this);
         uiModules = presenters.uiModules().stream().map(factory -> factory.create(uiContext)).toList();
         for (UiModule module : uiModules) {
@@ -264,7 +242,7 @@ final class MainWindow implements UiHost {
         keybindingsView = new KeybindingsController(messages, presenters.keybindings(), shortcuts::reload);
         settingsView = new SettingsController(messages, labels, current, onLanguageChosen, privacy.enabledProperty(),
                 panelPreference.enabled(), this::panelToggled,
-                classificationWindow::open, pluginsView.root(), keybindingsView.root(), this::ownerWindow);
+                () -> open("classification"), pluginsView.root(), keybindingsView.root(), this::ownerWindow);
         movementFilters = new MovementFiltersController(messages, labels, filter);
         filterPanel = new FilterPanelController(messages, filter, () -> panels.right(false),
                 this::clearAllFilters, movementFilters.root());
@@ -295,7 +273,7 @@ final class MainWindow implements UiHost {
         crossFilter = new CrossFilter(inspector, filter, scope, navigation, switcher, accountView, yearView,
                 combinedMovements, accountMovements);
         Region bar = TopBar.build(messages, windowTitle(demo), healthArea, privacy, importBar, shortcuts.paletteHint(), this::openPalette,
-                transfersWindow::open, classificationWindow::open, taxWindow::open, settingsView::open, stage);
+                () -> open("transfers"), () -> open("classification"), () -> open("tax"), settingsView::open, stage);
         AppShell shell = new AppShell(bar, SidePanels.navigationPanel(messages, switcher, navigation, panels),
                 SidePanels.leftRail(messages, switcher, panels), center(), filterPanel.root(),
                 SidePanels.rightRail(messages, panels, activeFilters), importBar.root());
@@ -310,7 +288,7 @@ final class MainWindow implements UiHost {
         root = stack;
         privacy.attach(stack);
         paletteCommands = new PaletteCommands(messages, toasts, switcher, privacy, panels, importBar,
-                activeFilters, transfersWindow::open, classificationWindow::open, taxWindow::open, settingsView::open,
+                activeFilters, () -> open("transfers"), () -> open("classification"), () -> open("tax"), settingsView::open,
                 this::printView,
                 this::suggestAliases, this::movementsExport, this::pluginImportCommands);
         panels.install(shell, stack);
@@ -323,7 +301,6 @@ final class MainWindow implements UiHost {
         yearView.start();
         aliasDialog.start();
         linkDialog.start();
-        transfersWindow.start();
         uiModules.forEach(UiModule::start);
         inspector.start();
         importBar.start(new ImportResultMapper(messages, formats, labels, codes), this::importFinished);
@@ -331,7 +308,6 @@ final class MainWindow implements UiHost {
         applyFilter();
         filter.addChangeListener(this::applyFilter);
         // The names of the categories reach the movement rows once they are known.
-        classificationWindow.loadCategories(this::applyFilter);
         // Last: it shows the remembered tree and selection, which needs everything above to be connected.
         navigation.start();
     }
