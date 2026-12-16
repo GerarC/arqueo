@@ -12,7 +12,7 @@ import io.github.gerarc.arqueo.domain.importing.model.Severity;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.*;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.coverage.mapper.ToneMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ToneMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;

@@ -52,8 +52,10 @@ class MessageBundlesTest {
         Set<String> english = load("messages_en.properties").stringPropertyNames();
         Set<String> spanish = load("messages_es.properties").stringPropertyNames();
         Set<String> used = new TreeSet<>();
-        try (Stream<Path> files = Files.walk(Path.of("src", "main", "java"))) {
-            for (Path file : files.filter(p -> p.toString().endsWith(".java")).toList()) {
+        // Every UI module of the entry points (the shell, the application and the view plugins) shares these bundles.
+        try (Stream<Path> files = Files.walk(Path.of(".."))) {
+            for (Path file : files.filter(p -> p.toString().endsWith(".java"))
+                    .filter(p -> p.toString().replace('\\', '/').contains("/src/main/java/")).toList()) {
                 used.addAll(extractKeys(Files.readString(file, StandardCharsets.UTF_8)));
             }
         }

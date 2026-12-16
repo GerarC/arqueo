@@ -7,7 +7,7 @@ import io.github.gerarc.arqueo.domain.coverage.model.YearOverview;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentOverview;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.mapper.AccountLabelMapper;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.coverage.mapper.ToneMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ToneMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;

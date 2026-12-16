@@ -1,4 +1,4 @@
-package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.coverage.mapper;
+package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper;
 
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
