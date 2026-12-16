@@ -5,7 +5,7 @@ import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
 import io.github.gerarc.arqueo.domain.coverage.model.AccountCoverage;
 import io.github.gerarc.arqueo.domain.coverage.model.CoverageReport;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentOverview;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
@@ -74,7 +74,7 @@ class CoverageCalculatorTest {
                 statement(SAVINGS, d(2026, 1, 1), d(2026, 1, 31), SHA_1, "100", "150")), List.of());
 
         AccountCoverage coverage = report.accounts().get(0);
-        assertThat(coverage.accountId()).isEqualTo(FactIds.account(SAVINGS));
+        assertThat(coverage.accountId()).isEqualTo(SAVINGS.id());
         assertThat(coverage.firstDate()).isEqualTo(d(2026, 1, 1));
         assertThat(coverage.coveredUntil()).isEqualTo(d(2026, 1, 31));
         assertThat(coverage.covered()).containsExactly(new DateRange(d(2026, 1, 1), d(2026, 1, 31)));

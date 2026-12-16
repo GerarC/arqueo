@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.model;
 
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import javafx.scene.Node;
 
 import java.util.Currency;

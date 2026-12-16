@@ -6,6 +6,7 @@ import io.github.gerarc.arqueo.domain.account.model.Institution;
 import io.github.gerarc.arqueo.domain.coverage.model.*;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentOverview;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;

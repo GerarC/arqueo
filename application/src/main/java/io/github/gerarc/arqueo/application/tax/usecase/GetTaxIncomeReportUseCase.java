@@ -5,10 +5,10 @@ import io.github.gerarc.arqueo.application.tax.utils.YearFlows;
 import io.github.gerarc.arqueo.domain.analytics.spi.AnalyticsQueryPort;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
 import io.github.gerarc.arqueo.domain.tax.api.GetTaxIncomeReportServicePort;
-import io.github.gerarc.arqueo.domain.tax.model.TaxEntry;
+import io.github.gerarc.arqueo.domain.taxentry.model.TaxEntry;
 import io.github.gerarc.arqueo.domain.tax.model.TaxIncomeReport;
 import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
-import io.github.gerarc.arqueo.domain.tax.spi.TaxEntryQueryPort;
+import io.github.gerarc.arqueo.domain.taxentry.spi.TaxEntryQueryPort;
 import io.github.gerarc.arqueo.domain.tax.spi.TaxParametersPort;
 
 import java.util.List;

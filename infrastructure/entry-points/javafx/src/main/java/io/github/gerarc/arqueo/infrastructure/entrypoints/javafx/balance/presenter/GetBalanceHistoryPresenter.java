@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.presenter;
 
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.api.GetBalanceHistoryServicePort;
 import io.github.gerarc.arqueo.domain.movement.model.BalanceHistory;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.mapper.BalanceMapper;

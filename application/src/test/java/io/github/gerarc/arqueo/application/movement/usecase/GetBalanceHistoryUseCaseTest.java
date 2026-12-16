@@ -3,7 +3,7 @@ package io.github.gerarc.arqueo.application.movement.usecase;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.model.BalanceHistory;
 import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
 import io.github.gerarc.arqueo.domain.movement.spi.MovementQueryPort;
@@ -29,7 +29,7 @@ class GetBalanceHistoryUseCaseTest {
 
     private static final Account SAVINGS =
             Account.identify(new Institution("example-bank"), AccountKind.SAVINGS, "900011112222");
-    private static final UUID ACCOUNT_ID = FactIds.account(SAVINGS);
+    private static final UUID ACCOUNT_ID = SAVINGS.id();
     private static final DateRange JANUARY =
             new DateRange(LocalDate.of(2025, 1, 1), LocalDate.of(2025, 1, 31));
 

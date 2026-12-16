@@ -1,8 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.controller;
 
 import io.github.gerarc.arqueo.domain.shared.model.Money;
-import io.github.gerarc.arqueo.domain.tax.model.AddTaxEntryCommand;
-import io.github.gerarc.arqueo.domain.tax.model.TaxEntryBlock;
+import io.github.gerarc.arqueo.domain.taxentry.model.AddTaxEntryCommand;
+import io.github.gerarc.arqueo.domain.taxentry.model.TaxEntryBlock;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.model.TaxTabContext;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.utils.TaxNumbers;
 import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;

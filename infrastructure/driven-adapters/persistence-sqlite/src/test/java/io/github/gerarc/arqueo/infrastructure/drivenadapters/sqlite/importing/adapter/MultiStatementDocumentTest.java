@@ -122,8 +122,8 @@ class MultiStatementDocumentTest {
         AccountStatement pesos = pesoStatement(PESOS_ONLY_SHA, pesoRows());
         commands.saveImported(importOf(PESOS_ONLY_SHA, pesos));
 
-        assertThat(commands.findOverlapping(FactIds.account(account()), COP, MARCH)).hasSize(1);
-        assertThat(commands.findOverlapping(FactIds.account(account()), USD, MARCH)).isEmpty();
+        assertThat(commands.findOverlapping(account().id(), COP, MARCH)).hasSize(1);
+        assertThat(commands.findOverlapping(account().id(), USD, MARCH)).isEmpty();
     }
 
     @Test
@@ -134,9 +134,9 @@ class MultiStatementDocumentTest {
         AccountStatement dollars = dollarStatement(dollarRows());
         commands.saveImported(importOf(SHA, List.of(pesos, dollars), List.of()));
 
-        assertThat(commands.findOverlapping(FactIds.account(account()), COP, MARCH)).singleElement()
+        assertThat(commands.findOverlapping(account().id(), COP, MARCH)).singleElement()
                 .satisfies(overlap -> assertThat(overlap.keys()).isEqualTo(MovementKeys.of(pesoRows())));
-        assertThat(commands.findOverlapping(FactIds.account(account()), USD, MARCH)).singleElement()
+        assertThat(commands.findOverlapping(account().id(), USD, MARCH)).singleElement()
                 .satisfies(overlap -> assertThat(overlap.keys()).isEqualTo(MovementKeys.of(dollarRows())));
     }
 

@@ -1,6 +1,5 @@
 package io.github.gerarc.arqueo.pluginapi.domain.movement.model;
 
-import io.github.gerarc.arqueo.pluginapi.domain.movement.model.MovementInfo;
 import java.util.List;
 
 /**

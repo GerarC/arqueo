@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.domain.classification.api;
 
 import io.github.gerarc.arqueo.domain.classification.model.UnclassifiedMovement;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 
 import java.util.List;
 

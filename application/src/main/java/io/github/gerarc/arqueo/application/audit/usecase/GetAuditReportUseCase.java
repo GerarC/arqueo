@@ -5,7 +5,7 @@ import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.audit.api.GetAuditReportServicePort;
 import io.github.gerarc.arqueo.domain.audit.model.AuditReport;
 import io.github.gerarc.arqueo.domain.audit.spi.AuditQueryPort;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
 import io.github.gerarc.arqueo.domain.movement.spi.MovementQueryPort;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;

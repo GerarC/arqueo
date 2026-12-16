@@ -1,10 +1,9 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.migration;
 
 import io.github.gerarc.arqueo.domain.account.model.AccountSummary;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
-import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
@@ -90,7 +89,7 @@ class MigrationV0002Test {
                 "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'account_alias'")).isEqualTo(1);
         assertThat(new AccountQueryAdapter(upgraded).findAliases()).isEmpty();
         AccountSummary summary = new AccountQueryAdapter(upgraded)
-                .findAccount(FactIds.account(account())).orElseThrow();
+                .findAccount(account().id()).orElseThrow();
         assertThat(summary.alias()).isEmpty();
     }
 

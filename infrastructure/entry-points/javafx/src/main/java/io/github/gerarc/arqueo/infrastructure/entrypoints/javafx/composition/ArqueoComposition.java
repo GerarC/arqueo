@@ -24,20 +24,27 @@ import io.github.gerarc.arqueo.application.data.usecase.ConfirmPendingWriteUseCa
 import io.github.gerarc.arqueo.application.data.usecase.ListPendingWritesUseCase;
 import io.github.gerarc.arqueo.application.data.usecase.SaveEntityUseCase;
 import io.github.gerarc.arqueo.application.data.utils.PendingWrites;
+import io.github.gerarc.arqueo.application.taxentry.usecase.AddTaxEntryUseCase;
+import io.github.gerarc.arqueo.application.taxentry.usecase.ListTaxEntriesUseCase;
+import io.github.gerarc.arqueo.application.taxentry.usecase.RemoveTaxEntryUseCase;
+import io.github.gerarc.arqueo.application.taxentry.usecase.UpdateTaxEntryUseCase;
 import io.github.gerarc.arqueo.domain.data.api.ConfirmPendingWriteServicePort;
 import io.github.gerarc.arqueo.domain.data.api.ListPendingWritesServicePort;
-import io.github.gerarc.arqueo.application.data.utils.AccountAliasWriter;
-import io.github.gerarc.arqueo.application.data.utils.CategoryWriter;
-import io.github.gerarc.arqueo.application.data.utils.RuleWriter;
+import io.github.gerarc.arqueo.application.account.utils.AccountAliasWriter;
+import io.github.gerarc.arqueo.application.classification.utils.CategoryWriter;
+import io.github.gerarc.arqueo.application.classification.utils.RuleWriter;
 import io.github.gerarc.arqueo.domain.data.api.DeleteEntityServicePort;
 import io.github.gerarc.arqueo.domain.data.api.SaveEntitiesServicePort;
+import io.github.gerarc.arqueo.domain.taxentry.api.AddTaxEntryServicePort;
+import io.github.gerarc.arqueo.domain.taxentry.api.RemoveTaxEntryServicePort;
+import io.github.gerarc.arqueo.domain.taxentry.api.UpdateTaxEntryServicePort;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.data.controller.DeleteDataController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.data.controller.SaveAllDataController;
 import io.github.gerarc.arqueo.pluginapi.domain.data.api.DeleteDataServicePort;
 import io.github.gerarc.arqueo.pluginapi.domain.data.api.SaveAllDataServicePort;
 import io.github.gerarc.arqueo.application.data.usecase.UndoActorChangesUseCase;
 import io.github.gerarc.arqueo.application.data.utils.EntityWriter;
-import io.github.gerarc.arqueo.application.data.utils.MovementWriter;
+import io.github.gerarc.arqueo.application.movement.utils.MovementWriter;
 import io.github.gerarc.arqueo.domain.data.api.ListChangesServicePort;
 import io.github.gerarc.arqueo.domain.data.api.SaveEntityServicePort;
 import io.github.gerarc.arqueo.domain.data.api.UndoActorChangesServicePort;
@@ -48,14 +55,14 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.data.uti
 import io.github.gerarc.arqueo.pluginapi.domain.data.api.SaveDataServicePort;
 import io.github.gerarc.arqueo.application.data.usecase.DescribeEntitiesUseCase;
 import io.github.gerarc.arqueo.application.data.usecase.QueryEntitiesUseCase;
-import io.github.gerarc.arqueo.application.data.utils.AccountEntitySource;
-import io.github.gerarc.arqueo.application.data.utils.CategoryEntitySource;
-import io.github.gerarc.arqueo.application.data.utils.RuleEntitySource;
-import io.github.gerarc.arqueo.application.data.utils.TransferEntitySource;
+import io.github.gerarc.arqueo.application.coverage.utils.AccountEntitySource;
+import io.github.gerarc.arqueo.application.classification.utils.CategoryEntitySource;
+import io.github.gerarc.arqueo.application.classification.utils.RuleEntitySource;
+import io.github.gerarc.arqueo.application.transfer.utils.TransferEntitySource;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.data.adapter.DatabaseBackupAdapter;
-import io.github.gerarc.arqueo.application.data.utils.StatementEntitySource;
+import io.github.gerarc.arqueo.application.coverage.utils.StatementEntitySource;
 import io.github.gerarc.arqueo.application.data.utils.EntitySource;
-import io.github.gerarc.arqueo.application.data.utils.MovementEntitySource;
+import io.github.gerarc.arqueo.application.movement.utils.MovementEntitySource;
 import io.github.gerarc.arqueo.domain.data.api.DescribeEntitiesServicePort;
 import io.github.gerarc.arqueo.domain.data.api.QueryEntitiesServicePort;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.data.controller.QueryDataController;
@@ -362,15 +369,15 @@ public final class ArqueoComposition {
                 new AccountEntitySource(new GetCoverageReportUseCase(statementQueries, documentQueries)),
                 new StatementEntitySource(new GetCoverageReportUseCase(statementQueries, documentQueries)),
                 new RuleEntitySource(listClassificationRules),
-                new io.github.gerarc.arqueo.application.data.utils.BudgetEntitySource(watchedBudgets, currencies,
+                new io.github.gerarc.arqueo.application.planning.utils.BudgetEntitySource(watchedBudgets, currencies,
                         ClockPort.system()),
-                new io.github.gerarc.arqueo.application.data.utils.DocumentEntitySource(
+                new io.github.gerarc.arqueo.application.coverage.utils.DocumentEntitySource(
                         new GetCoverageReportUseCase(statementQueries, documentQueries)),
-                new io.github.gerarc.arqueo.application.data.utils.SummaryEntitySource(summaryReport, currencies),
-                new io.github.gerarc.arqueo.application.data.utils.CoverageEntitySource(
+                new io.github.gerarc.arqueo.application.analytics.utils.SummaryEntitySource(summaryReport, currencies),
+                new io.github.gerarc.arqueo.application.coverage.utils.CoverageEntitySource(
                         new GetCoverageReportUseCase(statementQueries, documentQueries)),
                 new TransferEntitySource(new ListInternalTransfersUseCase(transferQueries)),
-                new io.github.gerarc.arqueo.application.data.utils.TaxEntryEntitySource(listYears,
+                new io.github.gerarc.arqueo.application.taxentry.utils.TaxEntryEntitySource(listYears,
                         new ListTaxEntriesUseCase(new TaxEntryQueryAdapter(database))));
         DescribeEntitiesServicePort describeEntities = new DescribeEntitiesUseCase(catalog);
         QueryEntitiesServicePort queryEntities = new QueryEntitiesUseCase(catalog);

@@ -13,6 +13,8 @@ import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import io.github.gerarc.arqueo.domain.tax.exception.MissingTaxParametersException;
 import io.github.gerarc.arqueo.domain.tax.model.*;
+import io.github.gerarc.arqueo.domain.taxentry.model.TaxEntry;
+import io.github.gerarc.arqueo.domain.taxentry.model.TaxEntryBlock;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -57,7 +59,7 @@ class TaxCalculationsTest {
     }
 
     private static UUID uuid(Account account) {
-        return io.github.gerarc.arqueo.domain.shared.utils.FactIds.account(account);
+        return account.id();
     }
 
     @Test

@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.mapper;
 
 import io.github.gerarc.arqueo.domain.classification.model.Category;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.planning.model.CategoryChange;
 import io.github.gerarc.arqueo.domain.planning.model.MoneyChange;
 import io.github.gerarc.arqueo.domain.planning.model.PeriodComparison;

@@ -6,7 +6,7 @@ import io.github.gerarc.arqueo.domain.certificate.api.GetPayrollCrossChecksServi
 import io.github.gerarc.arqueo.domain.certificate.model.IncomeCertificate;
 import io.github.gerarc.arqueo.domain.certificate.model.PayrollCrossCheck;
 import io.github.gerarc.arqueo.domain.certificate.spi.IncomeCertificateQueryPort;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 
 import java.util.ArrayList;
 import java.util.List;

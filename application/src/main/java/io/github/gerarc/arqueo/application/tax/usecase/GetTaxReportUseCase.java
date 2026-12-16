@@ -6,6 +6,7 @@ import io.github.gerarc.arqueo.domain.tax.api.*;
 import io.github.gerarc.arqueo.domain.tax.exception.MissingTaxParametersException;
 import io.github.gerarc.arqueo.domain.tax.model.*;
 
+import io.github.gerarc.arqueo.domain.taxentry.api.ListTaxEntriesServicePort;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;

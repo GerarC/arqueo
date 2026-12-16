@@ -3,7 +3,7 @@ package io.github.gerarc.arqueo.application.movement.utils;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.model.BalanceHistory;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
@@ -27,7 +27,7 @@ class BalanceHistorySnapshotTest {
 
     private static final Account BROKERAGE =
             Account.identify(new Institution("example-broker"), AccountKind.BROKERAGE, "900077778888");
-    private static final UUID BROKERAGE_ID = FactIds.account(BROKERAGE);
+    private static final UUID BROKERAGE_ID = BROKERAGE.id();
     private static final Currency COP = Currency.getInstance("COP");
 
     private static LocalDate d(int month, int day) {

@@ -45,7 +45,7 @@ class ListYearsUseCaseTest {
     }
 
     private static AccountSummary summary(Account account, Optional<String> alias) {
-        return new AccountSummary(FactIds.account(account), account, alias);
+        return new AccountSummary(account.id(), account, alias);
     }
 
     @Test
@@ -110,7 +110,7 @@ class ListYearsUseCaseTest {
                 new FakeStatements(List.of(
                         statement(BANK_SAVINGS, d(2025, 3, 1), d(2025, 3, 31), "7".repeat(64)),
                         statement(CARD, d(2025, 3, 1), d(2025, 3, 31), "8".repeat(64)))),
-                new FakeAccounts(Map.of(FactIds.account(BANK_SAVINGS), "Main savings")));
+                new FakeAccounts(Map.of(BANK_SAVINGS.id(), "Main savings")));
 
         List<AccountSummary> accounts = useCase.listYears().get(0).accounts();
 

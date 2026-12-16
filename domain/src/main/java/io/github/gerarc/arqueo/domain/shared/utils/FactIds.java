@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.domain.shared.utils;
 
-import io.github.gerarc.arqueo.domain.account.model.Account;
-
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import java.util.UUID;
@@ -25,11 +23,6 @@ public final class FactIds {
     /** Id of an account, from its institution code, kind name and number hash. */
     public static UUID account(String institutionCode, String kind, String numberHash) {
         return of("account", institutionCode, kind, numberHash);
-    }
-
-    /** Id of an account, from its identity. */
-    public static UUID account(Account account) {
-        return account(account.institution().code(), account.kind().name(), account.numberHash());
     }
 
     /** Id of the n-th statement found in a document. */

@@ -3,6 +3,7 @@ package io.github.gerarc.arqueo.domain.coverage.model;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
@@ -33,7 +34,7 @@ class AccountCoverageTest {
                 LocalDate.of(2026, 2, 5));
         CoveredDocument march = document("c".repeat(64), LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 31));
         return new AccountCoverage(
-                FactIds.account(ACCOUNT),
+                ACCOUNT.id(),
                 ACCOUNT,
                 CURRENCY,
                 LocalDate.of(2026, 1, 1),
@@ -79,7 +80,7 @@ class AccountCoverageTest {
         CoveredDocument december = new CoveredDocument(FactIds.document("d".repeat(64)), "d".repeat(64),
                 "example-parser", new StatementPeriod(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31)),
                 ReconciliationStatus.RECONCILED);
-        AccountCoverage coverage = new AccountCoverage(FactIds.account(ACCOUNT), ACCOUNT, CURRENCY,
+        AccountCoverage coverage = new AccountCoverage(ACCOUNT.id(), ACCOUNT, CURRENCY,
                 LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31),
                 List.of(new DateRange(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31))), List.of(),
                 List.of(december), List.of());

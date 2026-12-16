@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.application.data.usecase;
 
-import io.github.gerarc.arqueo.application.data.utils.CategoryEntitySource;
+import io.github.gerarc.arqueo.application.classification.utils.CategoryEntitySource;
 import io.github.gerarc.arqueo.domain.classification.model.Category;
 import io.github.gerarc.arqueo.domain.classification.model.CategoryKind;
 import io.github.gerarc.arqueo.domain.data.exception.DataQueryException;

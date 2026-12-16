@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.controller;
 
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;

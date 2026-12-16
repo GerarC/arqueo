@@ -3,6 +3,8 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.mapper;
 import io.github.gerarc.arqueo.domain.export.model.TabularExport;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.tax.model.*;
+import io.github.gerarc.arqueo.domain.taxentry.model.TaxEntry;
+import io.github.gerarc.arqueo.domain.taxentry.model.TaxEntryBlock;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;

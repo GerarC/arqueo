@@ -3,7 +3,7 @@ package io.github.gerarc.arqueo.application.classification.usecase;
 import io.github.gerarc.arqueo.domain.classification.api.ListUnclassifiedMovementsServicePort;
 import io.github.gerarc.arqueo.domain.classification.model.UnclassifiedMovement;
 import io.github.gerarc.arqueo.domain.classification.spi.MovementClassificationQueryPort;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 
 import java.util.List;
 import java.util.Objects;

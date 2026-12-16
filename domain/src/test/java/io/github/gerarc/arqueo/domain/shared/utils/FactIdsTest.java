@@ -75,7 +75,7 @@ class FactIdsTest {
     void accountFromTheModelMatchesTheAccountFromItsParts() {
         Account account = Account.identify(new Institution("example-bank"), AccountKind.SAVINGS, "900011112222");
 
-        assertThat(FactIds.account(account))
+        assertThat(account.id())
                 .isEqualTo(FactIds.account("example-bank", "SAVINGS", account.numberHash()));
     }
 

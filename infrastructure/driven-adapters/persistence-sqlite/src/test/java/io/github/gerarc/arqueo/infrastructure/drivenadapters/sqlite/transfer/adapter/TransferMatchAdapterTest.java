@@ -102,7 +102,7 @@ class TransferMatchAdapterTest {
     }
 
     private static UUID movementId(Account account, List<Transaction> statementMovements, int index) {
-        return FactIds.movement(FactIds.account(account), MovementKeys.of(statementMovements).get(index).value());
+        return FactIds.movement(account.id(), MovementKeys.of(statementMovements).get(index).value());
     }
 
     /** Outflow 150.000 of the first account, inflow 150.000 of the second, both on 10 March. */

@@ -4,7 +4,7 @@ import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.AccountSummary;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
-import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -23,7 +23,7 @@ class YearModelsTest {
             Account.identify(new Institution("example-bank"), AccountKind.SAVINGS, "900011112222");
     private static final Currency USD = Currency.getInstance("USD");
     private static final AccountSummary SUMMARY =
-            new AccountSummary(FactIds.account(SAVINGS), SAVINGS, Optional.empty());
+            new AccountSummary(SAVINGS.id(), SAVINGS, Optional.empty());
 
     @Test
     void yearEntryKeepsACopyOfItsAccountsSoLaterChangesDoNotLeakIn() {
@@ -78,7 +78,7 @@ class YearModelsTest {
     void anAccountYearKeepsCopiesOfItsListsAndTheyAreReadOnly() {
         List<DateRange> covered = new ArrayList<>(List.of(new DateRange(LocalDate.of(2025, 1, 1),
                 LocalDate.of(2025, 1, 31))));
-        AccountYear year = new AccountYear(FactIds.account(SAVINGS), SAVINGS, USD, Optional.empty(), List.of(),
+        AccountYear year = new AccountYear(SAVINGS.id(), SAVINGS, USD, Optional.empty(), List.of(),
                 covered, List.of(), List.of(), false);
 
         covered.clear();
@@ -96,7 +96,7 @@ class YearModelsTest {
     }
 
     private static AccountYear accountYear(Optional<String> alias) {
-        return new AccountYear(FactIds.account(SAVINGS), SAVINGS, USD, alias, List.of(), List.of(), List.of(),
+        return new AccountYear(SAVINGS.id(), SAVINGS, USD, alias, List.of(), List.of(), List.of(),
                 List.of(), false);
     }
 }

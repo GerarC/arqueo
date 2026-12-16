@@ -1,6 +1,5 @@
 package io.github.gerarc.arqueo.domain.account.model;
 
-import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
@@ -15,21 +14,21 @@ class AccountSummaryTest {
 
     @Test
     void theAliasIsOptionalAndMayBeEmpty() {
-        AccountSummary summary = new AccountSummary(FactIds.account(SAVINGS), SAVINGS, Optional.empty());
+        AccountSummary summary = new AccountSummary(SAVINGS.id(), SAVINGS, Optional.empty());
 
         assertThat(summary.alias()).isEmpty();
     }
 
     @Test
     void theAliasIsKept() {
-        AccountSummary summary = new AccountSummary(FactIds.account(SAVINGS), SAVINGS, Optional.of("Main savings"));
+        AccountSummary summary = new AccountSummary(SAVINGS.id(), SAVINGS, Optional.of("Main savings"));
 
         assertThat(summary.alias()).contains("Main savings");
     }
 
     @Test
     void theAliasMustBeAnOptionalNotNull() {
-        assertThatThrownBy(() -> new AccountSummary(FactIds.account(SAVINGS), SAVINGS, null))
+        assertThatThrownBy(() -> new AccountSummary(SAVINGS.id(), SAVINGS, null))
                 .isInstanceOf(NullPointerException.class)
                 .hasMessage("alias");
     }
@@ -38,7 +37,7 @@ class AccountSummaryTest {
     void theIdAndTheAccountAreRequired() {
         assertThatThrownBy(() -> new AccountSummary(null, SAVINGS, Optional.empty()))
                 .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new AccountSummary(FactIds.account(SAVINGS), null, Optional.empty()))
+        assertThatThrownBy(() -> new AccountSummary(SAVINGS.id(), null, Optional.empty()))
                 .isInstanceOf(NullPointerException.class);
     }
 }

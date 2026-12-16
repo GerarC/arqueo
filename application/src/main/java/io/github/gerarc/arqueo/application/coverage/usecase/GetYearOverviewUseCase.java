@@ -7,6 +7,7 @@ import io.github.gerarc.arqueo.domain.coverage.api.GetYearOverviewServicePort;
 import io.github.gerarc.arqueo.domain.coverage.model.*;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentOverview;
 import io.github.gerarc.arqueo.domain.importing.spi.DocumentQueryPort;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;

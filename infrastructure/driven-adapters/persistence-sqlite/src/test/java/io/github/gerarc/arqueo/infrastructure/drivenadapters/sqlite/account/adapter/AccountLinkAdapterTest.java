@@ -41,9 +41,9 @@ class AccountLinkAdapterTest {
     private static final Account SECOND = SyntheticData.otherAccount();
     private static final Account THIRD =
             Account.identify(SyntheticData.INSTITUTION, AccountKind.SAVINGS, "900055556666");
-    private static final UUID FIRST_ID = FactIds.account(FIRST);
-    private static final UUID SECOND_ID = FactIds.account(SECOND);
-    private static final UUID THIRD_ID = FactIds.account(THIRD);
+    private static final UUID FIRST_ID = FIRST.id();
+    private static final UUID SECOND_ID = SECOND.id();
+    private static final UUID THIRD_ID = THIRD.id();
 
     private Path directory;
     private SqliteDatabase database;

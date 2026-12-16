@@ -5,6 +5,8 @@ import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import io.github.gerarc.arqueo.domain.tax.exception.MissingTaxParametersException;
 import io.github.gerarc.arqueo.domain.tax.model.*;
+import io.github.gerarc.arqueo.domain.taxentry.model.TaxEntry;
+import io.github.gerarc.arqueo.domain.taxentry.model.TaxEntryBlock;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;

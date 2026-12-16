@@ -8,7 +8,7 @@ import io.github.gerarc.arqueo.domain.audit.model.AuditIssue;
 import io.github.gerarc.arqueo.domain.audit.model.AuditReport;
 import io.github.gerarc.arqueo.domain.audit.model.FlaggedMovement;
 import io.github.gerarc.arqueo.domain.audit.spi.AuditQueryPort;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
 import io.github.gerarc.arqueo.domain.importing.model.Severity;
 import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
@@ -52,7 +52,7 @@ class GetAuditReportUseCaseTest {
     }
 
     private static FlaggedMovement flagged(Account account) {
-        return new FlaggedMovement(FactIds.account(account), DAY, Money.of("-5.00", "COP"),
+        return new FlaggedMovement(account.id(), DAY, Money.of("-5.00", "COP"),
                 TransactionType.UNCLASSIFIED, "Movement");
     }
 
@@ -107,15 +107,15 @@ class GetAuditReportUseCaseTest {
 
     @Test
     void accountScopeLimitsStatementsDocumentsFindingsAndFlaggedMovementsToThatAccount() {
-        AuditReport report = useCase().getAuditReport(JANUARY, Set.of(FactIds.account(ACCOUNT_A)));
+        AuditReport report = useCase().getAuditReport(JANUARY, Set.of(ACCOUNT_A.id()));
 
         assertThat(report.statements()).extracting(check -> check.sha256()).containsExactly("sha-a");
         assertThat(report.documents()).extracting(AuditDocument::sha256).containsExactly("sha-a");
         assertThat(report.issues()).extracting(AuditIssue::sha256).containsExactly("sha-a");
         assertThat(report.unclassified()).extracting(FlaggedMovement::accountId)
-                .containsExactly(FactIds.account(ACCOUNT_A));
+                .containsExactly(ACCOUNT_A.id());
         assertThat(report.withoutLiveSource()).extracting(FlaggedMovement::accountId)
-                .containsExactly(FactIds.account(ACCOUNT_A));
+                .containsExactly(ACCOUNT_A.id());
     }
 
     @Test

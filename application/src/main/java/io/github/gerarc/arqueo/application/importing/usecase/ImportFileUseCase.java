@@ -127,7 +127,7 @@ public final class ImportFileUseCase implements ImportFileServicePort {
         for (int ordinal = 0; ordinal < statements.size(); ordinal++) {
             Statement statement = statements.get(ordinal);
             List<MovementKey> keys = MovementKeys.of(statement.transactions());
-            UUID accountId = FactIds.account(statement.account());
+            UUID accountId = statement.account().id();
             List<OverlappingStatement> overlapping =
                     documents.findOverlapping(accountId, statement.currency(), statement.period());
             issues.addAll(OverlapCheck.check(statement.period(), keys, overlapping));

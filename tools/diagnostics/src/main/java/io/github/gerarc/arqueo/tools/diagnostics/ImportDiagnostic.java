@@ -8,7 +8,7 @@ import io.github.gerarc.arqueo.domain.classification.model.ApplyResult;
 import io.github.gerarc.arqueo.domain.classification.model.Category;
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationSummary;
 import io.github.gerarc.arqueo.domain.coverage.model.CoverageReport;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.importing.model.ImportReport;
 import io.github.gerarc.arqueo.domain.importing.model.ImportRequest;

@@ -3,7 +3,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.prese
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
 import io.github.gerarc.arqueo.domain.classification.api.ListCategoriesServicePort;
 import io.github.gerarc.arqueo.domain.classification.model.Category;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.planning.api.GetFlowDiagramServicePort;
 import io.github.gerarc.arqueo.domain.planning.model.FlowDiagram;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.mapper.FlowMapper;

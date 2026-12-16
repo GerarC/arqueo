@@ -3,7 +3,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.mapper
 import io.github.gerarc.arqueo.domain.analytics.model.FlowTotals;
 import io.github.gerarc.arqueo.domain.analytics.model.MonthlyFlow;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryReport;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;

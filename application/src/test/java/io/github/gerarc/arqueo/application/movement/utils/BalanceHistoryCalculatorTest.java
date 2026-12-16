@@ -3,7 +3,7 @@ package io.github.gerarc.arqueo.application.movement.utils;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.model.BalanceHistory;
 import io.github.gerarc.arqueo.domain.movement.model.BalancePoint;
 import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
@@ -30,7 +30,7 @@ class BalanceHistoryCalculatorTest {
             Account.identify(new Institution("example-bank"), AccountKind.SAVINGS, "900011112222");
     private static final Account CARD =
             Account.identify(new Institution("example-card"), AccountKind.CREDIT_CARD, "900033334444");
-    private static final UUID SAVINGS_ID = FactIds.account(SAVINGS);
+    private static final UUID SAVINGS_ID = SAVINGS.id();
 
     private static LocalDate d(int day) {
         return LocalDate.of(2025, 1, day);

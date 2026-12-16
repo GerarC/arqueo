@@ -5,7 +5,7 @@ import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
 import io.github.gerarc.arqueo.domain.tax.api.GetEquityReportServicePort;
 import io.github.gerarc.arqueo.domain.tax.model.EquityReport;
 import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
-import io.github.gerarc.arqueo.domain.tax.spi.TaxEntryQueryPort;
+import io.github.gerarc.arqueo.domain.taxentry.spi.TaxEntryQueryPort;
 import io.github.gerarc.arqueo.domain.tax.spi.TaxParametersPort;
 
 import java.util.Objects;

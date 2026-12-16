@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.domain.tax.model;
 
+import io.github.gerarc.arqueo.domain.taxentry.model.TaxEntry;
 import java.util.List;
 import java.util.Optional;
 

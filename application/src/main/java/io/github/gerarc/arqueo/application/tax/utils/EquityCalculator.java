@@ -6,6 +6,8 @@ import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.tax.model.*;
 
+import io.github.gerarc.arqueo.domain.taxentry.model.TaxEntry;
+import io.github.gerarc.arqueo.domain.taxentry.model.TaxEntryBlock;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;

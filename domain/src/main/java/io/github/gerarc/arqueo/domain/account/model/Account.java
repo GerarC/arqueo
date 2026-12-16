@@ -1,10 +1,13 @@
 package io.github.gerarc.arqueo.domain.account.model;
 
+import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
+
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.Objects;
+import java.util.UUID;
 
 import static io.github.gerarc.arqueo.domain.account.utils.constants.AccountConstants.*;
 
@@ -19,6 +22,11 @@ import static io.github.gerarc.arqueo.domain.account.utils.constants.AccountCons
  *                    reversed by brute force and is not a secret
  */
 public record Account(Institution institution, AccountKind kind, String last4, String numberHash) {
+
+    /** The deterministic id of this account, the same on any device. */
+    public UUID id() {
+        return FactIds.account(institution.code(), kind.name(), numberHash);
+    }
 
     /**
      * Builds the identity of an account from its full number, which is hashed and never kept.

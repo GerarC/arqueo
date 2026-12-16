@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.pluginapi.domain.parser.model;
 
-import io.github.gerarc.arqueo.pluginapi.domain.parser.model.Position;
-import io.github.gerarc.arqueo.pluginapi.domain.parser.model.WordText;
 import java.util.List;
 import java.util.stream.Collectors;
 

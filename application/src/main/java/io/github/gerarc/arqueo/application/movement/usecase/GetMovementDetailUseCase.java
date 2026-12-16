@@ -4,7 +4,7 @@ import io.github.gerarc.arqueo.application.analytics.utils.FlowClassifier;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.analytics.spi.AnalyticsQueryPort;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.api.GetMovementDetailServicePort;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDetail;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDetailQuery;

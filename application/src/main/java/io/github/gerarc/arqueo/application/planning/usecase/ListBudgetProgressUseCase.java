@@ -4,7 +4,7 @@ import io.github.gerarc.arqueo.application.planning.utils.BudgetCalculator;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
 import io.github.gerarc.arqueo.domain.analytics.spi.AnalyticsQueryPort;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.planning.api.ListBudgetProgressServicePort;
 import io.github.gerarc.arqueo.domain.planning.model.Budget;
 import io.github.gerarc.arqueo.domain.planning.model.BudgetReport;

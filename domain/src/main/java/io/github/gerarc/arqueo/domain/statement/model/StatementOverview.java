@@ -2,7 +2,6 @@ package io.github.gerarc.arqueo.domain.statement.model;
 
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
-import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 
 import java.util.Currency;
 import java.util.Objects;
@@ -53,6 +52,6 @@ public record StatementOverview(
 
     /** Deterministic id of the account. */
     public UUID accountId() {
-        return FactIds.account(account);
+        return account.id();
     }
 }

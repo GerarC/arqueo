@@ -10,10 +10,10 @@ import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
-import io.github.gerarc.arqueo.domain.tax.model.TaxEntry;
-import io.github.gerarc.arqueo.domain.tax.model.TaxEntryBlock;
-import io.github.gerarc.arqueo.domain.tax.spi.TaxEntryCommandPort;
-import io.github.gerarc.arqueo.domain.tax.spi.TaxEntryQueryPort;
+import io.github.gerarc.arqueo.domain.taxentry.model.TaxEntry;
+import io.github.gerarc.arqueo.domain.taxentry.model.TaxEntryBlock;
+import io.github.gerarc.arqueo.domain.taxentry.spi.TaxEntryCommandPort;
+import io.github.gerarc.arqueo.domain.taxentry.spi.TaxEntryQueryPort;
 
 import java.math.BigDecimal;
 import java.nio.file.Path;

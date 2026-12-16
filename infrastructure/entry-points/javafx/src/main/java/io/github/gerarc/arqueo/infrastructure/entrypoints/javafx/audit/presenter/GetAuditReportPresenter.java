@@ -2,7 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.presente
 
 import io.github.gerarc.arqueo.domain.audit.api.GetAuditReportServicePort;
 import io.github.gerarc.arqueo.domain.audit.model.AuditReport;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.mapper.AuditMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;

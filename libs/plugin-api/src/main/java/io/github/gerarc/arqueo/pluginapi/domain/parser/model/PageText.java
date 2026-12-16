@@ -1,6 +1,5 @@
 package io.github.gerarc.arqueo.pluginapi.domain.parser.model;
 
-import io.github.gerarc.arqueo.pluginapi.domain.parser.model.LineText;
 import java.util.List;
 
 /**

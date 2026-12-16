@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.pluginapi.domain.parser.model;
 
-import io.github.gerarc.arqueo.pluginapi.domain.parser.model.MovementKind;
-import io.github.gerarc.arqueo.pluginapi.domain.parser.model.Position;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Objects;

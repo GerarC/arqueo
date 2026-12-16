@@ -139,7 +139,7 @@ public final class StatementMapper {
     private StatementRows rows(
             DocumentImport imported, ImportedStatement entry, String kind, List<FigureRow> figures) {
         Statement statement = entry.statement();
-        UUID accountId = FactIds.account(statement.account());
+        UUID accountId = statement.account().id();
         UUID statementId = statementId(imported, entry);
         Account account = statement.account();
         AccountRow accountRow = new AccountRow(

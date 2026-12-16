@@ -13,7 +13,7 @@ import io.github.gerarc.arqueo.domain.classification.model.UnclassifiedMovement;
 import io.github.gerarc.arqueo.domain.classification.spi.ClassificationRuleQueryPort;
 import io.github.gerarc.arqueo.domain.classification.spi.MovementClassificationCommandPort;
 import io.github.gerarc.arqueo.domain.classification.spi.MovementClassificationQueryPort;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import org.junit.jupiter.api.Test;
 

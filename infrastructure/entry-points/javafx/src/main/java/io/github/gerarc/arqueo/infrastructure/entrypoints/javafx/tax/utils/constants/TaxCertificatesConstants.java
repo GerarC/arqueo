@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.utils.constants;
 
-import io.github.gerarc.arqueo.domain.tax.model.TaxEntryBlock;
+import io.github.gerarc.arqueo.domain.taxentry.model.TaxEntryBlock;
 
 /** Constants of the form 220 entry: the bundle key of each figure and the entry block it feeds, in the same order. */
 public final class TaxCertificatesConstants {

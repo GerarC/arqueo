@@ -3,7 +3,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.pres
 import io.github.gerarc.arqueo.domain.analytics.api.GetRecurringReportServicePort;
 import io.github.gerarc.arqueo.domain.analytics.model.RecurringReport;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.mapper.RecurringMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.ErrorMapper;

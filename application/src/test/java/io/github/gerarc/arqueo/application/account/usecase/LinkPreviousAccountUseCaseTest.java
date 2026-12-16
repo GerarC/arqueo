@@ -23,10 +23,10 @@ class LinkPreviousAccountUseCaseTest {
     private static final Account SECOND = Account.identify(BANK, AccountKind.SAVINGS, "900033334444");
     private static final Account THIRD = Account.identify(BANK, AccountKind.SAVINGS, "900055556666");
     private static final Account CARD = Account.identifyByLast4(BANK, AccountKind.CREDIT_CARD, "1234");
-    private static final UUID FIRST_ID = FactIds.account(FIRST);
-    private static final UUID SECOND_ID = FactIds.account(SECOND);
-    private static final UUID THIRD_ID = FactIds.account(THIRD);
-    private static final UUID CARD_ID = FactIds.account(CARD);
+    private static final UUID FIRST_ID = FIRST.id();
+    private static final UUID SECOND_ID = SECOND.id();
+    private static final UUID THIRD_ID = THIRD.id();
+    private static final UUID CARD_ID = CARD.id();
     private static final UUID UNKNOWN_ID = FactIds.account("example-unknown", "SAVINGS", "0".repeat(64));
 
     private final FakeAccounts accounts = new FakeAccounts();

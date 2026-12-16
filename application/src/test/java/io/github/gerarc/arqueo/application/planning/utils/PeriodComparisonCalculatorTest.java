@@ -3,7 +3,7 @@ package io.github.gerarc.arqueo.application.planning.utils;
 import io.github.gerarc.arqueo.application.profile.utils.ProfileCalculator;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.planning.model.CategoryChange;
 import io.github.gerarc.arqueo.domain.planning.model.ComparisonMode;
 import io.github.gerarc.arqueo.domain.planning.model.PeriodComparison;

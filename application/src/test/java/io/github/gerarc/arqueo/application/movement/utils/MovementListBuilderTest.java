@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.application.movement.utils;
 
 import io.github.gerarc.arqueo.application.movement.utils.constants.MovementListBuilderConstants;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.model.*;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;

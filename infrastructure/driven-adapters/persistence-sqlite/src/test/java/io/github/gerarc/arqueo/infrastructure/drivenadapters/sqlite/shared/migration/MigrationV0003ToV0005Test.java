@@ -1,7 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.migration;
 
 import io.github.gerarc.arqueo.domain.account.model.AccountSummary;
-import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
 import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
@@ -97,7 +96,7 @@ class MigrationV0003ToV0005Test {
         assertThat(new AccountQueryAdapter(upgraded).findAliases())
                 .containsValue("Ahorros ejemplo");
         AccountSummary summary = new AccountQueryAdapter(upgraded)
-                .findAccount(FactIds.account(account())).orElseThrow();
+                .findAccount(account().id()).orElseThrow();
         assertThat(summary.alias()).contains("Ahorros ejemplo");
         assertThat(summary.previousAccountId()).isEmpty();
         for (String table : List.of("account_link", "transfer_match", "portfolio_position")) {
@@ -132,7 +131,7 @@ class MigrationV0003ToV0005Test {
     private SqliteDatabase atVersionTwo(AccountStatement statement) {
         SqliteDatabase database = SqliteDatabase.open(file);
         new DocumentCommandAdapter(database).saveImported(importOf(SHA, statement));
-        new AccountCommandAdapter(database).saveAlias(FactIds.account(account()), "Ahorros ejemplo", AT);
+        new AccountCommandAdapter(database).saveAlias(account().id(), "Ahorros ejemplo", AT);
         Sql.execute(database, "DELETE FROM schema_version WHERE version = ?", 17);
         Sql.execute(database, "DELETE FROM schema_version WHERE version = ?", 16);
         Sql.execute(database, "DROP TABLE plugin_record");

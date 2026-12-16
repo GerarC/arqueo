@@ -6,7 +6,7 @@ import io.github.gerarc.arqueo.domain.account.model.AccountSummary;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
 import io.github.gerarc.arqueo.domain.account.spi.AccountQueryPort;
 import io.github.gerarc.arqueo.domain.coverage.model.AccountYear;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.coverage.model.YearOverview;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentOverview;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
@@ -186,7 +186,7 @@ class GetYearOverviewUseCaseTest {
                 statement(CARD, d(2025, 1, 1), d(2025, 1, 31), "0".repeat(64), "0.00", "10.00"));
 
         YearOverview year = overview(2025, statements, List.of(),
-                Map.of(FactIds.account(SAVINGS), "Main savings"));
+                Map.of(SAVINGS.id(), "Main savings"));
 
         assertThat(accountYear(year, SAVINGS).alias()).contains("Main savings");
         assertThat(accountYear(year, CARD).alias()).isEmpty();

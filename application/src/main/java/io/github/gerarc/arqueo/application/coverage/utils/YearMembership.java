@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.application.coverage.utils;
 
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 
 import java.time.LocalDate;

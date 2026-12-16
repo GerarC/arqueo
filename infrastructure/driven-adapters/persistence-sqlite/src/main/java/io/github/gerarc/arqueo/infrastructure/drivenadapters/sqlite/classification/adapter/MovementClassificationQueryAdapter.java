@@ -5,7 +5,7 @@ import io.github.gerarc.arqueo.domain.classification.model.ClassificationSummary
 import io.github.gerarc.arqueo.domain.classification.model.MovementClassification;
 import io.github.gerarc.arqueo.domain.classification.model.UnclassifiedMovement;
 import io.github.gerarc.arqueo.domain.classification.spi.MovementClassificationQueryPort;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.mapper.ClassificationMapper;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.classification.repository.MovementClassificationRepository;

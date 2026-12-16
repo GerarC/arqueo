@@ -19,7 +19,7 @@ class UpdateAccountAliasUseCaseTest {
     private static final Instant NOW = Instant.parse("2025-06-01T10:00:00Z");
     private static final Account SAVINGS =
             Account.identify(new Institution("example-bank"), AccountKind.SAVINGS, "900011112222");
-    private static final UUID SAVINGS_ID = FactIds.account(SAVINGS);
+    private static final UUID SAVINGS_ID = SAVINGS.id();
     private static final UUID UNKNOWN_ID = FactIds.account("example-unknown", "SAVINGS", "0".repeat(64));
 
     private final FakeAccounts accounts = new FakeAccounts();

@@ -4,7 +4,7 @@ import io.github.gerarc.arqueo.domain.audit.model.AuditDocument;
 import io.github.gerarc.arqueo.domain.audit.model.AuditIssue;
 import io.github.gerarc.arqueo.domain.audit.model.FlaggedMovement;
 import io.github.gerarc.arqueo.domain.audit.spi.AuditQueryPort;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
 import io.github.gerarc.arqueo.domain.importing.model.Severity;
 import io.github.gerarc.arqueo.domain.shared.model.Money;

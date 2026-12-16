@@ -2,6 +2,8 @@ package io.github.gerarc.arqueo.application.tax.utils;
 
 import io.github.gerarc.arqueo.domain.tax.model.*;
 
+import io.github.gerarc.arqueo.domain.taxentry.model.TaxEntry;
+import io.github.gerarc.arqueo.domain.taxentry.model.TaxEntryBlock;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;

@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.domain.coverage.model;
 
 import io.github.gerarc.arqueo.domain.account.model.Account;
 
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import java.util.*;
 
 /**

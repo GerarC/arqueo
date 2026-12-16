@@ -5,7 +5,7 @@ import io.github.gerarc.arqueo.application.tax.utils.FilingCalculator;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.analytics.spi.AnalyticsQueryPort;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
 import io.github.gerarc.arqueo.domain.tax.api.EvaluateFilingObligationServicePort;
@@ -13,7 +13,7 @@ import io.github.gerarc.arqueo.domain.tax.model.EquityReport;
 import io.github.gerarc.arqueo.domain.tax.model.FilingObligationQuery;
 import io.github.gerarc.arqueo.domain.tax.model.FilingObligationReport;
 import io.github.gerarc.arqueo.domain.tax.model.TaxParameters;
-import io.github.gerarc.arqueo.domain.tax.spi.TaxEntryQueryPort;
+import io.github.gerarc.arqueo.domain.taxentry.spi.TaxEntryQueryPort;
 import io.github.gerarc.arqueo.domain.tax.spi.TaxParametersPort;
 
 import java.time.LocalDate;

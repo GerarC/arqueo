@@ -2,7 +2,7 @@ package io.github.gerarc.arqueo.application.planning.utils;
 
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationRulesAppliedEvent;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.data.model.EntityChangedEvent;
 import io.github.gerarc.arqueo.domain.importing.model.ImportEnded;
 import io.github.gerarc.arqueo.domain.planning.api.ListBudgetProgressServicePort;

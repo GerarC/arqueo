@@ -2,7 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.report.
 
 import io.github.gerarc.arqueo.domain.analytics.api.GetSummaryReportServicePort;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.pluginapi.domain.report.api.ReadSummaryServicePort;
 import io.github.gerarc.arqueo.pluginapi.domain.report.model.SummaryInfo;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.report.mapper.SummaryInfoMapper;

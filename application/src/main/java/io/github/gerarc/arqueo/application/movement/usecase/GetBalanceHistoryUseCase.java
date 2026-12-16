@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.application.movement.usecase;
 
 import io.github.gerarc.arqueo.application.movement.utils.BalanceHistoryCalculator;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.api.GetBalanceHistoryServicePort;
 import io.github.gerarc.arqueo.domain.movement.model.BalanceHistory;
 import io.github.gerarc.arqueo.domain.movement.model.StatementLine;

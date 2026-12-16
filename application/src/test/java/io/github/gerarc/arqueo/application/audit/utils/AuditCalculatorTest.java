@@ -6,7 +6,7 @@ import io.github.gerarc.arqueo.domain.account.model.Institution;
 import io.github.gerarc.arqueo.domain.audit.model.BalanceJump;
 import io.github.gerarc.arqueo.domain.audit.model.DuplicateGroup;
 import io.github.gerarc.arqueo.domain.audit.model.StatementCheck;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
@@ -28,7 +28,7 @@ class AuditCalculatorTest {
 
     private static final Account SAVINGS =
             Account.identify(new Institution("example-bank"), AccountKind.SAVINGS, "800099990001");
-    private static final UUID SAVINGS_ID = FactIds.account(SAVINGS);
+    private static final UUID SAVINGS_ID = SAVINGS.id();
     private static final DateRange JANUARY = new DateRange(d(1), d(31));
 
     private static LocalDate d(int day) {

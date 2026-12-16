@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.domain.profile.model;
 
 import io.github.gerarc.arqueo.domain.analytics.model.FlowTotals;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 
 import java.math.BigDecimal;

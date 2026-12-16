@@ -5,7 +5,7 @@ import io.github.gerarc.arqueo.application.planning.utils.PreviousRange;
 import io.github.gerarc.arqueo.application.profile.utils.ProfileCalculator;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
 import io.github.gerarc.arqueo.domain.analytics.spi.AnalyticsQueryPort;
-import io.github.gerarc.arqueo.domain.coverage.model.DateRange;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.planning.api.GetPeriodComparisonServicePort;
 import io.github.gerarc.arqueo.domain.planning.model.PeriodComparison;
 import io.github.gerarc.arqueo.domain.planning.model.PeriodComparisonQuery;
