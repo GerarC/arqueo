@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.view
 
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.model.HistoryVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.model.HoldingVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.model.SectionVm;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -13,6 +14,7 @@ public record PortfolioVm(
         Currency currency,
         LocalDate asOf,
         List<HoldingVm> holdings,
+        List<SectionVm> sections,
         BigDecimal equity,
         BigDecimal funds,
         BigDecimal cash,
