@@ -186,6 +186,14 @@ import io.github.gerarc.arqueo.domain.transfer.spi.TransferMatchCommandPort;
 import io.github.gerarc.arqueo.domain.transfer.spi.TransferMatchQueryPort;
 import io.github.gerarc.arqueo.domain.shared.model.StorageLocation;
 import io.github.gerarc.arqueo.domain.taxentry.api.ListTaxEntriesServicePort;
+import io.github.gerarc.arqueo.domain.certificate.api.GetPayrollCrossChecksServicePort;
+import io.github.gerarc.arqueo.domain.tax.api.EvaluateFilingObligationServicePort;
+import io.github.gerarc.arqueo.domain.tax.api.GetEquityReportServicePort;
+import io.github.gerarc.arqueo.domain.tax.api.GetTaxIncomeReportServicePort;
+import io.github.gerarc.arqueo.domain.tax.api.GetTaxSimulationServicePort;
+import io.github.gerarc.arqueo.domain.data.api.PutPluginRecordServicePort;
+import io.github.gerarc.arqueo.domain.data.api.ListPluginRecordsServicePort;
+import io.github.gerarc.arqueo.domain.data.api.DeletePluginRecordServicePort;
 import io.github.gerarc.arqueo.kernel.plugin.PluginKernel;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter.PluginApprovalCommandAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter.PluginHostAdapter;
@@ -435,7 +443,7 @@ public final class ArqueoComposition {
         this.notifyViewOpened = new io.github.gerarc.arqueo.application.plugin.usecase.NotifyViewOpenedUseCase(publisher);
         this.undoActorChanges = new UndoActorChangesUseCase(writers, changeLogQueries, changeLogCommands,
                 ClockPort.system());
-        this.listChanges = new ListChangesUseCase(changeLogQueries);
+        this.listChanges = systemKernel.service(ListChangesServicePort.class);
         pluginHost.offerScoped(SaveDataServicePort.class, SCOPE_DATA_PREFIX,
                 (id, scopes) -> new SaveDataController(saveEntity, id, scopes));
         pluginHost.offerScoped(DeleteDataServicePort.class, SCOPE_DATA_PREFIX,
@@ -447,11 +455,9 @@ public final class ArqueoComposition {
                 systemKernel.service(io.github.gerarc.arqueo.domain.data.spi.PluginRecordCommandPort.class);
         io.github.gerarc.arqueo.domain.data.spi.PluginRecordQueryPort pluginRecordQueries =
                 systemKernel.service(io.github.gerarc.arqueo.domain.data.spi.PluginRecordQueryPort.class);
-        var putRecord = new io.github.gerarc.arqueo.application.data.usecase.PutPluginRecordUseCase(pluginRecordCommands,
-                pluginRecordQueries, ClockPort.system());
-        var listRecords = new io.github.gerarc.arqueo.application.data.usecase.ListPluginRecordsUseCase(pluginRecordQueries);
-        var deleteRecord = new io.github.gerarc.arqueo.application.data.usecase.DeletePluginRecordUseCase(pluginRecordCommands,
-                ClockPort.system());
+        var putRecord = systemKernel.service(PutPluginRecordServicePort.class);
+        var listRecords = systemKernel.service(ListPluginRecordsServicePort.class);
+        var deleteRecord = systemKernel.service(DeletePluginRecordServicePort.class);
         pluginHost.offerScoped(io.github.gerarc.arqueo.pluginapi.domain.store.api.PluginStoreServicePort.class,
                 io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.SCOPE_STORE_PREFIX,
                 (id, scopes) -> new io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.store.controller
@@ -537,24 +543,16 @@ public final class ArqueoComposition {
         TaxEntryCommandPort taxEntryCommands = systemKernel.service(TaxEntryCommandPort.class);
         IncomeCertificateQueryPort certificateQueries = systemKernel.service(IncomeCertificateQueryPort.class);
         IncomeCertificateCommandPort certificateCommands = systemKernel.service(IncomeCertificateCommandPort.class);
-        this.taxParameters = new GetTaxParametersUseCase(taxFiles);
-        this.setTaxParameter = new SetTaxParameterUseCase(taxFiles);
+        this.taxParameters = systemKernel.service(GetTaxParametersServicePort.class);
+        this.setTaxParameter = systemKernel.service(SetTaxParameterServicePort.class);
         this.addTaxEntry = systemKernel.service(AddTaxEntryServicePort.class);
         this.removeTaxEntry = systemKernel.service(RemoveTaxEntryServicePort.class);
         this.updateTaxEntry = systemKernel.service(UpdateTaxEntryServicePort.class);
-        this.setTaxBrackets = new SetTaxBracketsUseCase(taxFiles);
-        this.setTrm = new SetTrmUseCase(taxFiles);
-        this.importIncomeCertificate = new ImportIncomeCertificateUseCase(
-                systemKernel.service(io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor.class),
-                systemKernel.service(io.github.gerarc.arqueo.domain.certificate.spi.IncomeCertificateParser.class), taxEntryQueries, taxEntryCommands, certificateCommands, ClockPort.system());
-        this.loadSuggestedBrackets = new LoadSuggestedTaxBracketsUseCase(taxFiles, setTaxBrackets);
-        this.taxReport = new GetTaxReportUseCase(taxParameters,
-                new EvaluateFilingObligationUseCase(statementQueries, analyticsQueries, taxEntryQueries, taxFiles),
-                new GetEquityReportUseCase(statementQueries, taxEntryQueries, taxFiles),
-                new GetTaxIncomeReportUseCase(statementQueries, analyticsQueries, taxEntryQueries, taxFiles),
-                new GetTaxSimulationUseCase(statementQueries, analyticsQueries, taxEntryQueries, taxFiles),
-                systemKernel.service(ListTaxEntriesServicePort.class),
-                new GetPayrollCrossChecksUseCase(certificateQueries, analyticsQueries));
+        this.setTaxBrackets = systemKernel.service(SetTaxBracketsServicePort.class);
+        this.setTrm = systemKernel.service(SetTrmServicePort.class);
+        this.importIncomeCertificate = systemKernel.service(ImportIncomeCertificateServicePort.class);
+        this.loadSuggestedBrackets = systemKernel.service(LoadSuggestedTaxBracketsServicePort.class);
+        this.taxReport = systemKernel.service(GetTaxReportServicePort.class);
         this.auditReport = systemKernel.service(GetAuditReportServicePort.class);
         log.log(System.Logger.Level.INFO, "Wiring done");
     }
