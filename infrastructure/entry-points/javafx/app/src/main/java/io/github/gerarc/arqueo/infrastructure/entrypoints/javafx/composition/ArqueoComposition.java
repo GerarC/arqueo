@@ -1,219 +1,99 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition;
 
-import io.github.gerarc.arqueo.application.export.usecase.ExportTableUseCase;
 import io.github.gerarc.arqueo.application.data.utils.PendingWrites;
-import io.github.gerarc.arqueo.domain.classification.api.ApplyClassificationRulesServicePort;
-import io.github.gerarc.arqueo.domain.classification.api.ClassifyMovementServicePort;
-import io.github.gerarc.arqueo.domain.classification.api.CreateCategoryServicePort;
-import io.github.gerarc.arqueo.domain.classification.api.CreateClassificationRuleServicePort;
-import io.github.gerarc.arqueo.domain.classification.api.DeleteClassificationRuleServicePort;
-import io.github.gerarc.arqueo.domain.classification.api.GetClassificationSummaryServicePort;
-import io.github.gerarc.arqueo.domain.classification.api.ListCategoriesServicePort;
-import io.github.gerarc.arqueo.domain.classification.api.ListClassificationRulesServicePort;
-import io.github.gerarc.arqueo.domain.classification.api.ListUnclassifiedMovementsServicePort;
-import io.github.gerarc.arqueo.domain.classification.api.ReorderClassificationRulesServicePort;
-import io.github.gerarc.arqueo.domain.classification.api.SeedDefaultClassificationServicePort;
-import io.github.gerarc.arqueo.domain.classification.api.UpdateClassificationRuleServicePort;
-import io.github.gerarc.arqueo.domain.data.api.ConfirmPendingWriteServicePort;
-import io.github.gerarc.arqueo.domain.data.api.ListPendingWritesServicePort;
-import io.github.gerarc.arqueo.domain.data.api.DeleteEntityServicePort;
-import io.github.gerarc.arqueo.domain.data.api.SaveEntitiesServicePort;
-import io.github.gerarc.arqueo.domain.tax.api.GetTaxParametersServicePort;
-import io.github.gerarc.arqueo.domain.tax.api.GetTaxReportServicePort;
-import io.github.gerarc.arqueo.domain.tax.api.LoadSuggestedTaxBracketsServicePort;
-import io.github.gerarc.arqueo.domain.tax.api.SetTaxBracketsServicePort;
-import io.github.gerarc.arqueo.domain.tax.api.SetTaxParameterServicePort;
-import io.github.gerarc.arqueo.domain.tax.api.SetTrmServicePort;
-import io.github.gerarc.arqueo.domain.taxentry.api.AddTaxEntryServicePort;
-import io.github.gerarc.arqueo.domain.taxentry.api.RemoveTaxEntryServicePort;
-import io.github.gerarc.arqueo.domain.taxentry.api.UpdateTaxEntryServicePort;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.data.controller.DeleteDataController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.data.controller.SaveAllDataController;
-import io.github.gerarc.arqueo.pluginapi.domain.data.api.DeleteDataServicePort;
-import io.github.gerarc.arqueo.pluginapi.domain.data.api.SaveAllDataServicePort;
-import io.github.gerarc.arqueo.domain.data.spi.EntityWriter;
-import io.github.gerarc.arqueo.domain.data.api.ListChangesServicePort;
-import io.github.gerarc.arqueo.domain.data.api.SaveEntityServicePort;
-import io.github.gerarc.arqueo.domain.data.api.UndoActorChangesServicePort;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.data.controller.SaveDataController;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.data.utils.CallLimiter;
-import io.github.gerarc.arqueo.pluginapi.domain.data.api.SaveDataServicePort;
-import io.github.gerarc.arqueo.domain.data.spi.EntitySource;
-import io.github.gerarc.arqueo.domain.data.api.DescribeEntitiesServicePort;
-import io.github.gerarc.arqueo.domain.data.api.QueryEntitiesServicePort;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.data.controller.QueryDataController;
-import io.github.gerarc.arqueo.pluginapi.domain.data.api.QueryDataServicePort;
+import io.github.gerarc.arqueo.application.export.usecase.ExportTableUseCase;
 import io.github.gerarc.arqueo.application.importing.utils.StatementParserRegistry;
+import io.github.gerarc.arqueo.application.keybinding.utils.KeybindingRegistry;
+import io.github.gerarc.arqueo.application.planning.utils.BudgetExceededWatch;
+import io.github.gerarc.arqueo.application.shared.usecase.PluginKernel;
 import io.github.gerarc.arqueo.domain.account.api.LinkPreviousAccountServicePort;
 import io.github.gerarc.arqueo.domain.account.api.UpdateAccountAliasServicePort;
-import io.github.gerarc.arqueo.domain.certificate.api.ImportIncomeCertificateServicePort;
 import io.github.gerarc.arqueo.domain.coverage.api.GetCoverageReportServicePort;
 import io.github.gerarc.arqueo.domain.coverage.api.GetYearOverviewServicePort;
 import io.github.gerarc.arqueo.domain.coverage.api.ListYearsServicePort;
+import io.github.gerarc.arqueo.domain.coverage.model.AccountCoverage;
+import io.github.gerarc.arqueo.domain.data.api.ConfirmPendingWriteServicePort;
+import io.github.gerarc.arqueo.domain.data.api.ListChangesServicePort;
+import io.github.gerarc.arqueo.domain.data.api.ListPendingWritesServicePort;
+import io.github.gerarc.arqueo.domain.data.api.UndoActorChangesServicePort;
+import io.github.gerarc.arqueo.domain.data.spi.BulkWriteThresholdPort;
 import io.github.gerarc.arqueo.domain.export.api.ExportTableServicePort;
+import io.github.gerarc.arqueo.domain.export.spi.TableExportPort;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
-import io.github.gerarc.arqueo.domain.importing.api.ImportStatementsServicePort;
+import io.github.gerarc.arqueo.domain.importing.api.ImportFileServicePort;
+import io.github.gerarc.arqueo.domain.importing.model.ImporterInfo;
+import io.github.gerarc.arqueo.domain.importing.spi.StatementImporterSource;
+import io.github.gerarc.arqueo.domain.importing.spi.StatementParserSource;
+import io.github.gerarc.arqueo.domain.keybinding.api.ListKeybindingsServicePort;
+import io.github.gerarc.arqueo.domain.keybinding.api.ResetKeybindingsServicePort;
+import io.github.gerarc.arqueo.domain.keybinding.api.SetKeybindingServicePort;
 import io.github.gerarc.arqueo.domain.movement.api.GetBalanceHistoryServicePort;
 import io.github.gerarc.arqueo.domain.movement.api.GetMovementDetailServicePort;
 import io.github.gerarc.arqueo.domain.movement.api.ListAllMovementsServicePort;
 import io.github.gerarc.arqueo.domain.movement.api.QueryMovementsServicePort;
 import io.github.gerarc.arqueo.domain.planning.api.ListBudgetProgressServicePort;
-import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
-import io.github.gerarc.arqueo.domain.transfer.api.DetectInternalTransfersServicePort;
-import io.github.gerarc.arqueo.domain.transfer.api.ListInternalTransfersServicePort;
-import io.github.gerarc.arqueo.domain.transfer.api.RemoveInternalTransferServicePort;
-import io.github.gerarc.arqueo.application.keybinding.utils.KeybindingRegistry;
-import io.github.gerarc.arqueo.domain.keybinding.api.ListKeybindingsServicePort;
-import io.github.gerarc.arqueo.domain.keybinding.api.ResetKeybindingsServicePort;
-import io.github.gerarc.arqueo.domain.keybinding.api.SetKeybindingServicePort;
-import io.github.gerarc.arqueo.application.plugin.usecase.ListPluginsUseCase;
-import io.github.gerarc.arqueo.application.plugin.usecase.RescanPluginsUseCase;
-import io.github.gerarc.arqueo.application.plugin.usecase.SetPluginApprovalUseCase;
 import io.github.gerarc.arqueo.domain.plugin.api.ListPluginsServicePort;
+import io.github.gerarc.arqueo.domain.plugin.api.NotifyViewOpenedServicePort;
 import io.github.gerarc.arqueo.domain.plugin.api.RescanPluginsServicePort;
 import io.github.gerarc.arqueo.domain.plugin.api.SetPluginApprovalServicePort;
+import io.github.gerarc.arqueo.domain.plugin.model.PluginNotice;
+import io.github.gerarc.arqueo.domain.shared.model.AppLifecycleEvent;
+import io.github.gerarc.arqueo.domain.shared.model.DomainEvent;
+import io.github.gerarc.arqueo.domain.shared.model.StorageLocation;
+import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
+import io.github.gerarc.arqueo.domain.shared.spi.EventPublisherPort;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParserCatalog;
-import io.github.gerarc.arqueo.domain.account.spi.AccountCommandPort;
-import io.github.gerarc.arqueo.domain.account.spi.AccountQueryPort;
-import io.github.gerarc.arqueo.domain.analytics.spi.AnalyticsQueryPort;
-import io.github.gerarc.arqueo.domain.planning.spi.BudgetCommandPort;
-import io.github.gerarc.arqueo.domain.planning.spi.BudgetQueryPort;
-import io.github.gerarc.arqueo.domain.classification.spi.CategoryCommandPort;
-import io.github.gerarc.arqueo.domain.classification.spi.CategoryQueryPort;
-import io.github.gerarc.arqueo.domain.data.spi.ChangeLogCommandPort;
-import io.github.gerarc.arqueo.domain.data.spi.ChangeLogQueryPort;
-import io.github.gerarc.arqueo.domain.classification.spi.ClassificationRuleCommandPort;
-import io.github.gerarc.arqueo.domain.classification.spi.ClassificationRuleQueryPort;
-import io.github.gerarc.arqueo.domain.data.spi.DatabaseBackupPort;
-import io.github.gerarc.arqueo.domain.importing.spi.DocumentCommandPort;
-import io.github.gerarc.arqueo.domain.importing.spi.DocumentQueryPort;
-import io.github.gerarc.arqueo.domain.certificate.spi.IncomeCertificateCommandPort;
-import io.github.gerarc.arqueo.domain.certificate.spi.IncomeCertificateQueryPort;
-import io.github.gerarc.arqueo.domain.keybinding.spi.KeybindingCommandPort;
-import io.github.gerarc.arqueo.domain.keybinding.spi.KeybindingQueryPort;
-import io.github.gerarc.arqueo.domain.classification.spi.MovementClassificationCommandPort;
-import io.github.gerarc.arqueo.domain.classification.spi.MovementClassificationQueryPort;
-import io.github.gerarc.arqueo.domain.movement.spi.MovementQueryPort;
-import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
-import io.github.gerarc.arqueo.domain.taxentry.spi.TaxEntryCommandPort;
-import io.github.gerarc.arqueo.domain.taxentry.spi.TaxEntryQueryPort;
-import io.github.gerarc.arqueo.domain.transfer.spi.TransferMatchCommandPort;
-import io.github.gerarc.arqueo.domain.transfer.spi.TransferMatchQueryPort;
-import io.github.gerarc.arqueo.domain.shared.model.StorageLocation;
-import io.github.gerarc.arqueo.domain.data.api.PutPluginRecordServicePort;
-import io.github.gerarc.arqueo.domain.data.api.ListPluginRecordsServicePort;
-import io.github.gerarc.arqueo.domain.data.api.DeletePluginRecordServicePort;
-import io.github.gerarc.arqueo.domain.importing.api.ImportFileServicePort;
-import io.github.gerarc.arqueo.domain.plugin.api.NotifyViewOpenedServicePort;
-import io.github.gerarc.arqueo.application.shared.usecase.PluginKernel;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter.PluginApprovalCommandAdapter;
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.adapter.PluginHostAdapter;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.plugin.utils.PluginGateway;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.event.adapter.EventBusAdapter;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.ActionContributionHandler;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.EventContributionHandler;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.ExporterContributionHandler;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.ImporterContributionHandler;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.ParserContributionHandler;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.ThemeContributionHandler;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.ViewContributionHandler;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.WidgetContributionHandler;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.model.ContributionHandler;
-import io.github.gerarc.arqueo.pluginapi.domain.plugin.model.Contribution;
-import io.github.gerarc.arqueo.pluginapi.infrastructure.entrypoints.javafx.view.model.ViewContribution;
-import io.github.gerarc.arqueo.pluginapi.domain.theme.model.ThemeContribution;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.DevPluginFolder;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.BulkWritePreference;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.BuiltInActions;
-
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.ShellServices;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UiModuleFactory;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UserPluginServices;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.WorkbenchServices;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.constants.UiExtensionPoints;
+import io.github.gerarc.arqueo.pluginapi.domain.data.model.DataQuery;
+import io.github.gerarc.arqueo.pluginapi.domain.data.model.DataRows;
+import io.github.gerarc.arqueo.pluginapi.domain.export.model.ExporterContribution;
+import io.github.gerarc.arqueo.pluginapi.domain.settings.model.BoundSettings;
+import io.github.gerarc.arqueo.pluginapi.domain.status.model.BoundStatusItem;
+import io.github.gerarc.arqueo.pluginapi.domain.theme.model.ThemeContribution;
+import io.github.gerarc.arqueo.pluginapi.domain.widget.model.BoundWidget;
+import io.github.gerarc.arqueo.pluginapi.infrastructure.entrypoints.javafx.view.model.ViewContribution;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Currency;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
-import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.SCOPE_DATA_PREFIX;
+import java.util.Set;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
- * Builds the object graph of the application once. This is the only place that knows the adapters and
- * wires them to the use cases, by manual constructor injection.
+ * Builds the object graph of the application once: starts the kernel of the bundled plugins with the services only the
+ * running program can build, starts the runtime of the user plugins on top of it, and answers the UI plugins what they
+ * ask of the host. Every use case itself comes from a plugin of the kernel.
  */
-public final class ArqueoComposition implements io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.ShellServices {
+public final class ArqueoComposition implements ShellServices {
 
-    private final ImportStatementsServicePort importStatements;
-    private final GetCoverageReportServicePort coverage;
-    private final ListYearsServicePort listYears;
-    private final GetYearOverviewServicePort yearOverview;
-    private final QueryMovementsServicePort queryMovements;
-    private final GetBalanceHistoryServicePort balanceHistory;
-    private final UpdateAccountAliasServicePort updateAccountAlias;
-    private final LinkPreviousAccountServicePort linkPreviousAccount;
-    private final DetectInternalTransfersServicePort detectInternalTransfers;
-    private final ListInternalTransfersServicePort listInternalTransfers;
-    private final RemoveInternalTransferServicePort removeInternalTransfer;
-    private final GetMovementDetailServicePort movementDetail;
-    private final ListAllMovementsServicePort listAllMovements;
-    private final ExportTableServicePort exportTable;
-    private final io.github.gerarc.arqueo.domain.shared.spi.EventPublisherPort events;
-    private final io.github.gerarc.arqueo.domain.plugin.api.NotifyViewOpenedServicePort notifyViewOpened;
-    private final PendingWrites pendingWrites;
-    private final io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.BulkWritePreference bulkWritePreference;
-    private final ListPendingWritesServicePort listPendingWrites;
-    private final ConfirmPendingWriteServicePort confirmPendingWrite;
-    private final GetTaxReportServicePort taxReport;
-    private final GetTaxParametersServicePort taxParameters;
-    private final SetTaxParameterServicePort setTaxParameter;
-    private final AddTaxEntryServicePort addTaxEntry;
-    private final UpdateTaxEntryServicePort updateTaxEntry;
-    private final SetTaxBracketsServicePort setTaxBrackets;
-    private final SetTrmServicePort setTrm;
-    private final ImportIncomeCertificateServicePort importIncomeCertificate;
-    private final LoadSuggestedTaxBracketsServicePort loadSuggestedBrackets;
-    private final RemoveTaxEntryServicePort removeTaxEntry;
-    private final Path taxDirectory;
-    private final Optional<Path> pluginDirectory;
-    private final ListPluginsServicePort listPlugins;
-    private final SetPluginApprovalServicePort setPluginApproval;
-    private final RescanPluginsServicePort rescanPlugins;
-    private final KeybindingRegistry keybindingRegistry = new KeybindingRegistry();
-    private final PluginHostAdapter pluginHost;
-    /** The kernel the bundled (system) plugins run on. */
-    private final PluginKernel systemKernel;
-    /** One handler per kind of contribution; each takes that kind to the system that owns it. */
-    private final List<ContributionHandler> contributionHandlers;
-    private final ActionContributionHandler pluginActions;
-    private final UndoActorChangesServicePort undoActorChanges;
-    private final ListChangesServicePort listChanges;
-    private final ViewContributionHandler pluginViews;
-    private final WidgetContributionHandler pluginWidgets;
-    private final java.util.function.Function<io.github.gerarc.arqueo.pluginapi.domain.data.model.DataQuery,
-            io.github.gerarc.arqueo.pluginapi.domain.data.model.DataRows> panelData;
-    private final java.util.function.Supplier<java.util.Set<java.util.Currency>> panelCurrencies;
-    private final io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.SettingsContributionHandler pluginSettings;
-    private final io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.StatusContributionHandler pluginStatus;
-    private final ExporterContributionHandler pluginExporters = new ExporterContributionHandler();
-    private final ImporterContributionHandler pluginImporters = new ImporterContributionHandler();
-    private final io.github.gerarc.arqueo.domain.importing.api.ImportFileServicePort importFile;
-    private final ThemeContributionHandler pluginThemes;
-    private final List<Runnable> pluginListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
-    private final ListKeybindingsServicePort listKeybindings;
-    private final SetKeybindingServicePort setKeybinding;
-    private final ResetKeybindingsServicePort resetKeybindings;
-    private final ApplyClassificationRulesServicePort applyClassificationRules;
     private final System.Logger log = System.getLogger(ArqueoComposition.class.getName());
-    private final ClassifyMovementServicePort classifyMovement;
-    private final CreateCategoryServicePort createCategory;
-    private final CreateClassificationRuleServicePort createClassificationRule;
-    private final DeleteClassificationRuleServicePort deleteClassificationRule;
-    private final GetClassificationSummaryServicePort getClassificationSummary;
-    private final ListCategoriesServicePort listCategories;
-    private final ListClassificationRulesServicePort listClassificationRules;
-    private final ListUnclassifiedMovementsServicePort listUnclassifiedMovements;
-    private final ReorderClassificationRulesServicePort reorderClassificationRules;
-    private final SeedDefaultClassificationServicePort seedDefaultClassification;
-    private final UpdateClassificationRuleServicePort updateClassificationRule;
+    private final KeybindingRegistry keybindingRegistry = new KeybindingRegistry();
+    private final PendingWrites pendingWrites = new PendingWrites();
+    private final BulkWritePreference bulkWritePreference = new BulkWritePreference();
+    /** The kernel the bundled (system) plugins run on. */
+    private final PluginKernel kernel;
+    private final UserPluginRuntime plugins;
+    private final EventPublisherPort events;
+    private final ExportTableServicePort exportTable;
 
     /**
-     * Opens (and migrates) the database and wires the use cases.
+     * Opens (and migrates) the database and wires the host.
      *
      * @param databaseFile SQLite file; created with its parent folders when absent
      * @param passwords    where PDF passwords come from
@@ -232,212 +112,51 @@ public final class ArqueoComposition implements io.github.gerarc.arqueo.infrastr
 
     /** @param devPlugin a plugin folder under development: it is the only plugin loaded, approved for this run */
     public ArqueoComposition(Path databaseFile, PdfPasswordProvider passwords, boolean externalPlugins,
-            Optional<io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.DevPluginFolder> devPlugin) {
-        // The bundled plugins run on a kernel started first; the storage ports come from the persistence plugin.
-        java.util.concurrent.atomic.AtomicReference<PluginKernel> kernelHolder = new java.util.concurrent.atomic.AtomicReference<>();
-        ParserContributionHandler pluginParsers = new ParserContributionHandler(() -> bundledParsers(kernelHolder.get()));
-        java.util.concurrent.atomic.AtomicReference<ExportTableServicePort> exportHolder = new java.util.concurrent.atomic.AtomicReference<>();
-        PendingWrites held = new PendingWrites();
-        this.pendingWrites = held;
-        this.bulkWritePreference = new io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.BulkWritePreference();
+            Optional<DevPluginFolder> devPlugin) {
+        AtomicReference<PluginKernel> kernelHolder = new AtomicReference<>();
+        AtomicReference<ExportTableServicePort> exportHolder = new AtomicReference<>();
+        this.plugins = new UserPluginRuntime(databaseFile, externalPlugins, devPlugin, keybindingRegistry,
+                kernelHolder::get);
         // The objects only this program can build; the bundled plugins ask for them like any other service.
-        this.systemKernel = SystemKernel.start(new StorageLocation(databaseFile), host -> {
-            host.provideHostService(io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider.class, passwords);
+        this.kernel = SystemKernel.start(new StorageLocation(databaseFile), host -> {
+            host.provideHostService(PdfPasswordProvider.class, passwords);
             host.provideHostService(KeybindingRegistry.class, keybindingRegistry);
-            host.provideHostService(ExportTableServicePort.class, (target, table) -> exportHolder.get().exportTable(target, table));
-            host.provideHostService(PendingWrites.class, held);
-            host.provideHostService(io.github.gerarc.arqueo.domain.data.spi.BulkWriteThresholdPort.class,
-                    bulkWritePreference::threshold);
-            host.provideHostService(io.github.gerarc.arqueo.domain.importing.spi.StatementParserSource.class,
-                    pluginParsers::parsers);
-            host.provideHostService(io.github.gerarc.arqueo.domain.importing.spi.StatementImporterSource.class,
-                    pluginImporters::importers);
+            host.provideHostService(ExportTableServicePort.class,
+                    (target, table) -> exportHolder.get().exportTable(target, table));
+            host.provideHostService(PendingWrites.class, pendingWrites);
+            host.provideHostService(BulkWriteThresholdPort.class, bulkWritePreference::threshold);
+            host.provideHostService(StatementParserSource.class, plugins.parsers()::parsers);
+            host.provideHostService(StatementImporterSource.class, plugins.importers()::importers);
         });
-        kernelHolder.set(systemKernel);
-        DocumentCommandPort documentCommands = systemKernel.service(DocumentCommandPort.class);
-        DocumentQueryPort documentQueries = systemKernel.service(DocumentQueryPort.class);
-        StatementQueryPort statementQueries = systemKernel.service(StatementQueryPort.class);
-        MovementQueryPort movementQueries = systemKernel.service(MovementQueryPort.class);
-        AccountCommandPort accountCommands = systemKernel.service(AccountCommandPort.class);
-        AccountQueryPort accountQueries = systemKernel.service(AccountQueryPort.class);
-        TransferMatchCommandPort transferCommands = systemKernel.service(TransferMatchCommandPort.class);
-        TransferMatchQueryPort transferQueries = systemKernel.service(TransferMatchQueryPort.class);
+        kernelHolder.set(kernel);
+        BuiltInActions.all().forEach(keybindingRegistry::register);
 
-        CategoryQueryPort categoryQueries = systemKernel.service(CategoryQueryPort.class);
-        CategoryCommandPort categoryCommands = systemKernel.service(CategoryCommandPort.class);
-        ClassificationRuleQueryPort ruleQueries = systemKernel.service(ClassificationRuleQueryPort.class);
-        ClassificationRuleCommandPort ruleCommands = systemKernel.service(ClassificationRuleCommandPort.class);
-        MovementClassificationQueryPort classificationQueries = systemKernel.service(MovementClassificationQueryPort.class);
-        MovementClassificationCommandPort classificationCommands = systemKernel.service(MovementClassificationCommandPort.class);
-
-        EventBusAdapter eventBus = new EventBusAdapter();
         // Every event goes through the budget watch, which passes it to the plugins and adds BudgetExceeded after the
         // ones that can change what was spent.
-        ListBudgetProgressServicePort watchedBudgets =
-                systemKernel.service(ListBudgetProgressServicePort.class);
+        EventBusAdapter eventBus = new EventBusAdapter();
         // The currencies of the accounts that have documents: what the budget and summary datasets are split by.
-        java.util.function.Supplier<java.util.Set<java.util.Currency>> currencies =
-                () -> systemKernel.service(GetCoverageReportServicePort.class).getCoverageReport()
-                        .accounts().stream()
-                        .map(io.github.gerarc.arqueo.domain.coverage.model.AccountCoverage::currency)
-                        .collect(java.util.stream.Collectors.toSet());
-        io.github.gerarc.arqueo.domain.shared.spi.EventPublisherPort publisher =
-                new io.github.gerarc.arqueo.application.planning.utils.BudgetExceededWatch(eventBus, watchedBudgets,
-                        currencies, ClockPort.system(),
-                        java.util.concurrent.Executors.newSingleThreadExecutor(runnable -> {
-                            Thread thread = new Thread(runnable, "arqueo-budget-watch");
-                            thread.setDaemon(true);
-                            return thread;
-                        }));
-        this.events = publisher;
+        Supplier<Set<Currency>> currencies = () -> service(GetCoverageReportServicePort.class).getCoverageReport()
+                .accounts().stream().map(AccountCoverage::currency).collect(Collectors.toSet());
+        this.events = new BudgetExceededWatch(eventBus, service(ListBudgetProgressServicePort.class), currencies,
+                ClockPort.system(), Executors.newSingleThreadExecutor(runnable -> {
+                    Thread thread = new Thread(runnable, "arqueo-budget-watch");
+                    thread.setDaemon(true);
+                    return thread;
+                }));
         // What bundled plugins publish on the kernel bus still reaches the user plugins through the older publisher.
-        systemKernel.subscribe(io.github.gerarc.arqueo.domain.shared.model.DomainEvent.class, publisher::publish);
-        this.applyClassificationRules = systemKernel.service(ApplyClassificationRulesServicePort.class);
-        this.classifyMovement = systemKernel.service(ClassifyMovementServicePort.class);
-        this.createCategory = systemKernel.service(CreateCategoryServicePort.class);
-        this.createClassificationRule = systemKernel.service(CreateClassificationRuleServicePort.class);
-        this.updateClassificationRule = systemKernel.service(UpdateClassificationRuleServicePort.class);
-        this.deleteClassificationRule = systemKernel.service(DeleteClassificationRuleServicePort.class);
-        this.reorderClassificationRules = systemKernel.service(ReorderClassificationRulesServicePort.class);
-        this.listClassificationRules = systemKernel.service(ListClassificationRulesServicePort.class);
-        this.listCategories = systemKernel.service(ListCategoriesServicePort.class);
-        this.listUnclassifiedMovements = systemKernel.service(ListUnclassifiedMovementsServicePort.class);
-        this.getClassificationSummary = systemKernel.service(GetClassificationSummaryServicePort.class);
-        this.seedDefaultClassification = systemKernel.service(SeedDefaultClassificationServicePort.class);
-        this.detectInternalTransfers =
-                systemKernel.service(DetectInternalTransfersServicePort.class);
-        this.pluginDirectory = devPlugin.isPresent() ? devPlugin.map(
-                        io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.DevPluginFolder::pluginsDirectory)
-                : externalPlugins
-                ? Optional.of(databaseFile.toAbsolutePath().getParent().resolve("plugins")) : Optional.empty();
-        // The read-only ports plugins may ask for; they only depend on query adapters, so they exist before the plugins load.
-        this.listYears = systemKernel.service(ListYearsServicePort.class);
-        this.yearOverview = systemKernel.service(GetYearOverviewServicePort.class);
-        this.queryMovements = systemKernel.service(QueryMovementsServicePort.class);
-        AnalyticsQueryPort analyticsQueries = systemKernel.service(AnalyticsQueryPort.class);
-        this.pluginHost = new PluginHostAdapter(pluginDirectory);
-        // What a plugin can reach is the contract's read ports, served by the plugin gateway from the use cases.
-        new PluginGateway(queryMovements, listYears, yearOverview, summaryReport()).ports().forEach(pluginHost::offer);
-        // The data catalog: one instance per plugin, built from the scopes it declared and checked on every call.
-        List<EntitySource> catalog = systemKernel.contributions(
-                io.github.gerarc.arqueo.domain.data.utils.constants.DataExtensionPoints.ENTITY_SOURCE);
-        DescribeEntitiesServicePort describeEntities = systemKernel.service(DescribeEntitiesServicePort.class);
-        QueryEntitiesServicePort queryEntities = systemKernel.service(QueryEntitiesServicePort.class);
-        this.panelData = new QueryDataController(describeEntities, queryEntities,
-                io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.utils.constants.PanelConstants.SCOPES)::query;
-        this.panelCurrencies = currencies;
-        // One limit of 600 queries a minute per plugin, however many ports it asks for.
-        java.util.Map<String, CallLimiter> queryLimiters = new java.util.concurrent.ConcurrentHashMap<>();
-        pluginHost.offerScoped(QueryDataServicePort.class, SCOPE_DATA_PREFIX,
-                (id, scopes) -> new QueryDataController(describeEntities, queryEntities, scopes,
-                        queryLimiters.computeIfAbsent(id, key -> new CallLimiter(600))));
-        // Writes go through the use cases that own the rules, are logged per plugin and can be undone per plugin.
-        ChangeLogCommandPort changeLogCommands = systemKernel.service(ChangeLogCommandPort.class);
-        ChangeLogQueryPort changeLogQueries = systemKernel.service(ChangeLogQueryPort.class);
-        UpdateAccountAliasServicePort aliasWriter = systemKernel.service(UpdateAccountAliasServicePort.class);
-        // Every writable entity is a contribution of the plugin that owns it.
-        List<EntityWriter> writers = systemKernel.contributions(
-                io.github.gerarc.arqueo.domain.data.utils.constants.DataExtensionPoints.ENTITY_WRITER);
-        DatabaseBackupPort backups = systemKernel.service(DatabaseBackupPort.class);
-        SaveEntityServicePort saveEntity = systemKernel.service(SaveEntityServicePort.class);
-        DeleteEntityServicePort deleteEntity = systemKernel.service(DeleteEntityServicePort.class);
-        // A batch bigger than the user's threshold waits for the user in Settings.
-        SaveEntitiesServicePort saveEntitiesUseCase = systemKernel.service(SaveEntitiesServicePort.class);
-        SaveEntitiesServicePort saveEntities = saveEntitiesUseCase;
-        this.listPendingWrites = systemKernel.service(ListPendingWritesServicePort.class);
-        this.confirmPendingWrite = systemKernel.service(ConfirmPendingWriteServicePort.class);
-        this.notifyViewOpened = systemKernel.service(NotifyViewOpenedServicePort.class);
-        this.undoActorChanges = systemKernel.service(UndoActorChangesServicePort.class);
-        this.listChanges = systemKernel.service(ListChangesServicePort.class);
-        pluginHost.offerScoped(SaveDataServicePort.class, SCOPE_DATA_PREFIX,
-                (id, scopes) -> new SaveDataController(saveEntity, id, scopes));
-        pluginHost.offerScoped(DeleteDataServicePort.class, SCOPE_DATA_PREFIX,
-                (id, scopes) -> new DeleteDataController(deleteEntity, id, scopes));
-        pluginHost.offerScoped(SaveAllDataServicePort.class, SCOPE_DATA_PREFIX,
-                (id, scopes) -> new SaveAllDataController(saveEntities, id, scopes));
-        // The data a plugin keeps for itself, in its own collections of the database.
-        io.github.gerarc.arqueo.domain.data.spi.PluginRecordCommandPort pluginRecordCommands =
-                systemKernel.service(io.github.gerarc.arqueo.domain.data.spi.PluginRecordCommandPort.class);
-        io.github.gerarc.arqueo.domain.data.spi.PluginRecordQueryPort pluginRecordQueries =
-                systemKernel.service(io.github.gerarc.arqueo.domain.data.spi.PluginRecordQueryPort.class);
-        var putRecord = systemKernel.service(PutPluginRecordServicePort.class);
-        var listRecords = systemKernel.service(ListPluginRecordsServicePort.class);
-        var deleteRecord = systemKernel.service(DeletePluginRecordServicePort.class);
-        pluginHost.offerScoped(io.github.gerarc.arqueo.pluginapi.domain.store.api.PluginStoreServicePort.class,
-                io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.SCOPE_STORE_PREFIX,
-                (id, scopes) -> new io.github.gerarc.arqueo.infrastructure.entrypoints.plugingateway.store.controller
-                        .PluginStoreController(putRecord, listRecords, deleteRecord, id, scopes));
-        BuiltInActions.all().forEach(keybindingRegistry::register);
-        // Each kind of contribution has its own handler; a new kind is one more handler in this list.
-        this.pluginActions = new ActionContributionHandler(keybindingRegistry);
-        this.pluginViews = new ViewContributionHandler(keybindingRegistry);
-        this.pluginWidgets = new WidgetContributionHandler();
-        this.pluginThemes = new ThemeContributionHandler();
-        this.pluginSettings = new io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.SettingsContributionHandler();
-        this.pluginStatus = new io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.contribution.StatusContributionHandler();
-        this.contributionHandlers = List.of(pluginParsers, pluginActions, pluginViews, pluginWidgets, pluginSettings,
-                pluginStatus, pluginThemes,
-                pluginExporters, pluginImporters, new EventContributionHandler(eventBus));
-        // Every time a plugin starts or stops, what it contributes is taken again, then the window is told.
-        pluginHost.addListener(this::pluginsChanged);
-        pluginHost.load(contributionHandlers.stream().collect(java.util.stream.Collectors.toMap(
-                ContributionHandler::kind, ContributionHandler::reservedIds)));
-        this.listPlugins = new ListPluginsUseCase(pluginHost);
-        KeybindingQueryPort keybindingQueries = systemKernel.service(KeybindingQueryPort.class);
-        KeybindingCommandPort keybindingCommands = systemKernel.service(KeybindingCommandPort.class);
-        this.listKeybindings = systemKernel.service(ListKeybindingsServicePort.class);
-        this.setKeybinding = systemKernel.service(SetKeybindingServicePort.class);
-        this.resetKeybindings = systemKernel.service(ResetKeybindingsServicePort.class);
-        this.setPluginApproval = new SetPluginApprovalUseCase(pluginHost,
-                new PluginApprovalCommandAdapter(pluginDirectory), pluginHost);
-        RescanPluginsServicePort realRescan = new RescanPluginsUseCase(pluginHost, pluginHost);
-        // In development mode "Look again" first copies the plugin folder again, so a rebuild is picked up.
-        this.rescanPlugins = devPlugin.isPresent() ? () -> {
-            devPlugin.get().sync();
-            return realRescan.rescanPlugins();
-        } : realRescan;
-        this.importStatements = systemKernel.service(ImportStatementsServicePort.class);
-        this.importFile = systemKernel.service(ImportFileServicePort.class);
-        this.coverage = systemKernel.service(GetCoverageReportServicePort.class);
-        this.balanceHistory = systemKernel.service(GetBalanceHistoryServicePort.class);
-        this.updateAccountAlias = aliasWriter;
-        this.linkPreviousAccount = systemKernel.service(LinkPreviousAccountServicePort.class);
-        this.listInternalTransfers = systemKernel.service(ListInternalTransfersServicePort.class);
-        this.removeInternalTransfer =
-                systemKernel.service(RemoveInternalTransferServicePort.class);
-        BudgetQueryPort budgetQueries = systemKernel.service(BudgetQueryPort.class);
-        BudgetCommandPort budgetCommands = systemKernel.service(BudgetCommandPort.class);
-        this.movementDetail = systemKernel.service(GetMovementDetailServicePort.class);
-        this.listAllMovements = systemKernel.service(ListAllMovementsServicePort.class);
-        io.github.gerarc.arqueo.domain.export.spi.TableExportPort tableExport =
-                systemKernel.service(io.github.gerarc.arqueo.domain.export.spi.TableExportPort.class);
+        kernel.subscribe(DomainEvent.class, events::publish);
+        plugins.start(kernel, eventBus, currencies);
+
+        TableExportPort tableExport = service(TableExportPort.class);
         this.exportTable = new ExportTableUseCase((target, table) -> {
-            var plugin = pluginExporters.forFile(target.getFileName().toString());
-            if (plugin.isPresent()) {
-                writeWithPlugin(plugin.get(), target, table);
+            Optional<ExporterContribution> exporter = plugins.exporterFor(target);
+            if (exporter.isPresent()) {
+                UserPluginRuntime.write(exporter.get(), target, table);
             } else {
                 tableExport.write(target, table);
             }
         });
-        exportHolder.set(this.exportTable);
-
-        this.taxDirectory = databaseFile.toAbsolutePath().getParent().resolve("tax");
-        io.github.gerarc.arqueo.domain.tax.spi.TaxParametersPort taxFiles =
-                systemKernel.service(io.github.gerarc.arqueo.domain.tax.spi.TaxParametersPort.class);
-        TaxEntryQueryPort taxEntryQueries = systemKernel.service(TaxEntryQueryPort.class);
-        TaxEntryCommandPort taxEntryCommands = systemKernel.service(TaxEntryCommandPort.class);
-        IncomeCertificateQueryPort certificateQueries = systemKernel.service(IncomeCertificateQueryPort.class);
-        IncomeCertificateCommandPort certificateCommands = systemKernel.service(IncomeCertificateCommandPort.class);
-        this.taxParameters = systemKernel.service(GetTaxParametersServicePort.class);
-        this.setTaxParameter = systemKernel.service(SetTaxParameterServicePort.class);
-        this.addTaxEntry = systemKernel.service(AddTaxEntryServicePort.class);
-        this.removeTaxEntry = systemKernel.service(RemoveTaxEntryServicePort.class);
-        this.updateTaxEntry = systemKernel.service(UpdateTaxEntryServicePort.class);
-        this.setTaxBrackets = systemKernel.service(SetTaxBracketsServicePort.class);
-        this.setTrm = systemKernel.service(SetTrmServicePort.class);
-        this.importIncomeCertificate = systemKernel.service(ImportIncomeCertificateServicePort.class);
-        this.loadSuggestedBrackets = systemKernel.service(LoadSuggestedTaxBracketsServicePort.class);
-        this.taxReport = systemKernel.service(GetTaxReportServicePort.class);
+        exportHolder.set(exportTable);
         log.log(System.Logger.Level.INFO, "Wiring done");
     }
 
@@ -447,165 +166,24 @@ public final class ArqueoComposition implements io.github.gerarc.arqueo.infrastr
         return new StatementParserRegistry(() -> bundledParsers(kernel));
     }
 
-    /** Parsers not yet moved to system plugins, then the ones the running system plugins contributed. */
-    private static List<StatementParser> bundledParsers(PluginKernel kernel) {
-        List<StatementParser> all = new ArrayList<>();
-        all.addAll(kernel.service(StatementParserCatalog.class).parsers());
-        return all;
+    /** The parsers the running system plugins contributed. */
+    static List<StatementParser> bundledParsers(PluginKernel kernel) {
+        return new ArrayList<>(kernel.service(StatementParserCatalog.class).parsers());
     }
 
-    public ImportStatementsServicePort importStatements() {
-        return importStatements;
+    /** A use case or port a bundled plugin provides (the developer tools call the use cases through this). */
+    public <T> T service(Class<T> type) {
+        return kernel.service(type);
     }
 
-    public GetCoverageReportServicePort coverage() {
-        return coverage;
-    }
-
-    public ListYearsServicePort listYears() {
-        return listYears;
-    }
-
-    public GetYearOverviewServicePort yearOverview() {
-        return yearOverview;
-    }
-
-    public QueryMovementsServicePort queryMovements() {
-        return queryMovements;
-    }
-
-    public GetBalanceHistoryServicePort balanceHistory() {
-        return balanceHistory;
-    }
-
-    public UpdateAccountAliasServicePort updateAccountAlias() {
-        return updateAccountAlias;
-    }
-
-    public LinkPreviousAccountServicePort linkPreviousAccount() {
-        return linkPreviousAccount;
-    }
-
-    public DetectInternalTransfersServicePort detectInternalTransfers() {
-        return detectInternalTransfers;
-    }
-
-    public ListInternalTransfersServicePort listInternalTransfers() {
-        return listInternalTransfers;
-    }
-
-    public RemoveInternalTransferServicePort removeInternalTransfer() {
-        return removeInternalTransfer;
-    }
-
-    public ListAllMovementsServicePort listAllMovements() {
-        return listAllMovements;
-    }
-
-    /** Tells plugins the application started. */
     public void announceStarted() {
-        events.publish(new io.github.gerarc.arqueo.domain.shared.model.AppLifecycleEvent(false));
+        events.publish(new AppLifecycleEvent(false));
     }
 
-    /** Tells plugins the application is about to close; they are stopped right after. */
+    @Override
     public void announceClosing() {
-        events.publish(new io.github.gerarc.arqueo.domain.shared.model.AppLifecycleEvent(true));
-        systemKernel.close();
-    }
-
-    /** The file formats of the running plugins, for the save dialog. */
-    public List<io.github.gerarc.arqueo.pluginapi.domain.export.model.ExporterContribution> pluginExporters() {
-        return pluginExporters.exporters();
-    }
-
-    /** The file formats of the running plugins that import statements. */
-    public List<io.github.gerarc.arqueo.domain.importing.model.ImporterInfo> pluginImporters() {
-        return pluginImporters.importers().stream().map(importer -> new io.github.gerarc.arqueo.domain.importing.model.ImporterInfo(
-                importer.id(), importer.label(), importer.extension())).toList();
-    }
-
-    public io.github.gerarc.arqueo.domain.importing.api.ImportFileServicePort importFile() {
-        return importFile;
-    }
-
-    /** The plugin writes to a stream Arqueo opens; it never sees the path. A failure leaves no half-written file. */
-    private static void writeWithPlugin(
-            io.github.gerarc.arqueo.pluginapi.domain.export.model.ExporterContribution exporter, Path target,
-            io.github.gerarc.arqueo.domain.export.model.TabularExport table) {
-        try (java.io.OutputStream out = java.nio.file.Files.newOutputStream(target)) {
-            exporter.writer().write(table.headers(), table.rows(), out);
-        } catch (java.io.IOException | RuntimeException e) {
-            throw new io.github.gerarc.arqueo.domain.export.exception.ExportException(
-                    io.github.gerarc.arqueo.domain.export.utils.constants.ExportExceptionConstants.WRITE_FAILED, e);
-        }
-    }
-
-    public ExportTableServicePort exportTable() {
-        return exportTable;
-    }
-
-    public GetTaxReportServicePort taxReport() {
-        return taxReport;
-    }
-
-    public GetTaxParametersServicePort taxParameters() {
-        return taxParameters;
-    }
-
-    public SetTaxParameterServicePort setTaxParameter() {
-        return setTaxParameter;
-    }
-
-    public AddTaxEntryServicePort addTaxEntry() {
-        return addTaxEntry;
-    }
-
-    public RemoveTaxEntryServicePort removeTaxEntry() {
-        return removeTaxEntry;
-    }
-
-    public UpdateTaxEntryServicePort updateTaxEntry() {
-        return updateTaxEntry;
-    }
-
-    public SetTaxBracketsServicePort setTaxBrackets() {
-        return setTaxBrackets;
-    }
-
-    public SetTrmServicePort setTrm() {
-        return setTrm;
-    }
-
-    public ImportIncomeCertificateServicePort importIncomeCertificate() {
-        return importIncomeCertificate;
-    }
-
-    public LoadSuggestedTaxBracketsServicePort loadSuggestedBrackets() {
-        return loadSuggestedBrackets;
-    }
-
-    /** The folder external parser plugins are read from; empty when external plugins are off. */
-    public Optional<Path> pluginDirectory() {
-        return pluginDirectory;
-    }
-
-    public ListPluginsServicePort listPlugins() {
-        return listPlugins;
-    }
-
-    /** Hands each handler the contributions of its kind, then tells the listeners (the window). */
-    private synchronized void pluginsChanged() {
-        List<Contribution> contributions = pluginHost.contributions();
-        for (ContributionHandler handler : contributionHandlers) {
-            handler.apply(contributions.stream().filter(contribution -> contribution.kind().equals(handler.kind()))
-                    .toList());
-        }
-        pluginListeners.forEach(Runnable::run);
-    }
-
-    /** Where the notices plugins ask to show go; the sink is called on the plugin's thread. */
-    public void onPluginNotice(java.util.function.Consumer<io.github.gerarc.arqueo.domain.plugin.model.PluginNotice> sink) {
-        pluginHost.onNotice(sink);
+        events.publish(new AppLifecycleEvent(true));
+        kernel.close();
     }
 
     @Override
@@ -614,191 +192,201 @@ public final class ArqueoComposition implements io.github.gerarc.arqueo.infrastr
         keybindingRegistry.register(BuiltInActions.viewAction(actionId, title, position));
     }
 
-    /** Runs after plugins started or stopped, on the thread that changed them; the window updates from it. */
-    public void addPluginListener(Runnable listener) {
-        pluginListeners.add(java.util.Objects.requireNonNull(listener, "listener"));
+    @Override
+    public List<UiModuleFactory> uiModules() {
+        return kernel.contributions(UiExtensionPoints.MODULE);
     }
 
-    /** Reverts the changes one plugin made through the data layer. */
-    public UndoActorChangesServicePort undoActorChanges() {
-        return undoActorChanges;
+    @Override
+    @SuppressWarnings("unchecked")
+    public <T> T uiService(Class<T> type) {
+        if (type == UserPluginServices.class || type == WorkbenchServices.class) {
+            return (T) this;
+        }
+        throw new IllegalArgumentException("No UI service " + type.getName());
     }
 
-    /** What one plugin changed through the data layer. */
-    public ListChangesServicePort listChanges() {
-        return listChanges;
+    // ------------------------------------------------------------------------------- the workbench
+
+    @Override
+    public GetBalanceHistoryServicePort balanceHistory() {
+        return service(GetBalanceHistoryServicePort.class);
     }
 
-    /** The views the running plugins contribute; the window lists them after its own. */
-    public List<ViewContribution> pluginViews() {
-        return pluginViews.views();
+    @Override
+    public ExportTableServicePort exportTable() {
+        return exportTable;
     }
 
-    /** The widgets the running plugins contribute (shown in "My panel"). */
-    public List<io.github.gerarc.arqueo.pluginapi.domain.widget.model.BoundWidget> pluginWidgets() {
-        return pluginWidgets.widgets();
+    @Override
+    public LinkPreviousAccountServicePort linkPreviousAccount() {
+        return service(LinkPreviousAccountServicePort.class);
     }
 
-    /** Answers the queries of the widgets of Arqueo itself. */
-    public java.util.function.Function<io.github.gerarc.arqueo.pluginapi.domain.data.model.DataQuery,
-            io.github.gerarc.arqueo.pluginapi.domain.data.model.DataRows> panelData() {
-        return panelData;
+    @Override
+    public ListAllMovementsServicePort listAllMovements() {
+        return service(ListAllMovementsServicePort.class);
     }
 
-    /** The currency the widgets of Arqueo itself show: the preferred one when an account has it, else the first. */
-    public java.util.Currency panelCurrency() {
-        java.util.Set<java.util.Currency> all = panelCurrencies.get();
-        return all.stream().filter(currency -> currency.getCurrencyCode().equals(
-                io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.utils.constants.PanelConstants.PREFERRED_CURRENCY))
-                .findFirst().orElseGet(() -> all.stream()
-                        .min(java.util.Comparator.comparing(java.util.Currency::getCurrencyCode))
-                        .orElse(java.util.Currency.getInstance(
-                                io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.utils.constants.PanelConstants.PREFERRED_CURRENCY)));
+    @Override
+    public ListYearsServicePort listYears() {
+        return service(ListYearsServicePort.class);
     }
 
-    /** The settings sections the running plugins contribute. */
-    public List<io.github.gerarc.arqueo.pluginapi.domain.settings.model.BoundSettings> pluginSettingsSections() {
-        return pluginSettings.sections();
-    }
-
-    /** The status items the running plugins contribute. */
-    public List<io.github.gerarc.arqueo.pluginapi.domain.status.model.BoundStatusItem> pluginStatusItems() {
-        return pluginStatus.items();
-    }
-
-    /** The themes the running plugins contribute; the window registers them with the theme manager. */
-    public List<ThemeContribution> pluginThemes() {
-        return pluginThemes.themes();
-    }
-
-    /** What the plugin actions do now, by action id (a live view: it follows plugins that start or stop). */
-    public Map<String, Runnable> pluginActionHandlers() {
-        return pluginActions.handlers();
-    }
-
-    public RescanPluginsServicePort rescanPlugins() {
-        return rescanPlugins;
-    }
-
-    /** The actions the window offers a shortcut for; the window fills it when it starts. */
-    public KeybindingRegistry keybindingRegistry() {
-        return keybindingRegistry;
-    }
-
-    public ListKeybindingsServicePort listKeybindings() {
-        return listKeybindings;
-    }
-
-    public SetKeybindingServicePort setKeybinding() {
-        return setKeybinding;
-    }
-
-    public ResetKeybindingsServicePort resetKeybindings() {
-        return resetKeybindings;
-    }
-
-    public SetPluginApprovalServicePort setPluginApproval() {
-        return setPluginApproval;
-    }
-
-    /** The folder with the per-year tax parameter files, for the user to edit what the window cannot. */
-    public Path taxDirectory() {
-        return taxDirectory;
-    }
-
+    @Override
     public GetMovementDetailServicePort movementDetail() {
-        return movementDetail;
+        return service(GetMovementDetailServicePort.class);
     }
 
-    public ListPendingWritesServicePort listPendingWrites() {
-        return listPendingWrites;
+    @Override
+    public QueryMovementsServicePort queryMovements() {
+        return service(QueryMovementsServicePort.class);
     }
 
-    public ConfirmPendingWriteServicePort confirmPendingWrite() {
-        return confirmPendingWrite;
+    @Override
+    public UpdateAccountAliasServicePort updateAccountAlias() {
+        return service(UpdateAccountAliasServicePort.class);
     }
 
-    public io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.BulkWritePreference bulkWritePreference() {
+    @Override
+    public GetYearOverviewServicePort yearOverview() {
+        return service(GetYearOverviewServicePort.class);
+    }
+
+    // --------------------------------------------------------------- the user plugins and the shortcuts
+
+    @Override
+    public void addPluginListener(Runnable listener) {
+        plugins.addListener(listener);
+    }
+
+    @Override
+    public BulkWritePreference bulkWritePreference() {
         return bulkWritePreference;
     }
 
-    /** Registers what runs when a batch of plugin writes starts or stops waiting for the user (on any thread). */
+    @Override
+    public ConfirmPendingWriteServicePort confirmPendingWrite() {
+        return service(ConfirmPendingWriteServicePort.class);
+    }
+
+    @Override
+    public ImportFileServicePort importFile() {
+        return service(ImportFileServicePort.class);
+    }
+
+    @Override
+    public ListChangesServicePort listChanges() {
+        return service(ListChangesServicePort.class);
+    }
+
+    @Override
+    public ListKeybindingsServicePort listKeybindings() {
+        return service(ListKeybindingsServicePort.class);
+    }
+
+    @Override
+    public ListPendingWritesServicePort listPendingWrites() {
+        return service(ListPendingWritesServicePort.class);
+    }
+
+    @Override
+    public ListPluginsServicePort listPlugins() {
+        return plugins.listPlugins();
+    }
+
+    @Override
+    public NotifyViewOpenedServicePort notifyViewOpened() {
+        return service(NotifyViewOpenedServicePort.class);
+    }
+
+    @Override
     public void onPendingWritesChange(Runnable listener) {
         pendingWrites.onChange(listener);
     }
 
-    public io.github.gerarc.arqueo.domain.plugin.api.NotifyViewOpenedServicePort notifyViewOpened() {
-        return notifyViewOpened;
-    }
-
-    /** The summary report, for the plugin gateway and the diagnostics tool. */
-    public io.github.gerarc.arqueo.domain.analytics.api.GetSummaryReportServicePort summaryReport() {
-        return systemKernel.service(io.github.gerarc.arqueo.domain.analytics.api.GetSummaryReportServicePort.class);
-    }
-
-    /** The views the UI plugins contribute; the window builds them for itself. */
-    public java.util.List<io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UiModuleFactory> uiModules() {
-        return systemKernel.contributions(
-                io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.constants.UiExtensionPoints.MODULE);
-    }
-
-    public ApplyClassificationRulesServicePort applyClassificationRules() {
-        return applyClassificationRules;
-    }
-
-    public ClassifyMovementServicePort classifyMovement() {
-        return classifyMovement;
-    }
-
-    public CreateCategoryServicePort createCategory() {
-        return createCategory;
-    }
-
-    public CreateClassificationRuleServicePort createClassificationRule() {
-        return createClassificationRule;
-    }
-
-    public DeleteClassificationRuleServicePort deleteClassificationRule() {
-        return deleteClassificationRule;
-    }
-
-    public GetClassificationSummaryServicePort getClassificationSummary() {
-        return getClassificationSummary;
-    }
-
-    public ListCategoriesServicePort listCategories() {
-        return listCategories;
-    }
-
-    public ListClassificationRulesServicePort listClassificationRules() {
-        return listClassificationRules;
-    }
-
-    public ListUnclassifiedMovementsServicePort listUnclassifiedMovements() {
-        return listUnclassifiedMovements;
-    }
-
-    public ReorderClassificationRulesServicePort reorderClassificationRules() {
-        return reorderClassificationRules;
-    }
-
-    public SeedDefaultClassificationServicePort seedDefaultClassification() {
-        return seedDefaultClassification;
-    }
-
-    public UpdateClassificationRuleServicePort updateClassificationRule() {
-        return updateClassificationRule;
+    @Override
+    public void onPluginNotice(Consumer<PluginNotice> sink) {
+        plugins.onNotice(sink);
     }
 
     @Override
-    public <T> T uiService(Class<T> type) {
-        Object service;
-        if (type == io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UserPluginServices.class
-                || type == io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.WorkbenchServices.class) {
-            service = this;
-        } else {
-            throw new IllegalArgumentException("No UI service " + type.getName());
-        }
-        return type.cast(service);
+    public Currency panelCurrency() {
+        return plugins.panelCurrency();
+    }
+
+    @Override
+    public Function<DataQuery, DataRows> panelData() {
+        return plugins.panelData();
+    }
+
+    @Override
+    public Map<String, Runnable> pluginActionHandlers() {
+        return plugins.actionHandlers();
+    }
+
+    @Override
+    public Optional<Path> pluginDirectory() {
+        return plugins.directory();
+    }
+
+    @Override
+    public List<BoundSettings> pluginSettingsSections() {
+        return plugins.settingsSections();
+    }
+
+    @Override
+    public List<ViewContribution> pluginViews() {
+        return plugins.views();
+    }
+
+    @Override
+    public List<BoundWidget> pluginWidgets() {
+        return plugins.widgets();
+    }
+
+    @Override
+    public RescanPluginsServicePort rescanPlugins() {
+        return plugins.rescan();
+    }
+
+    @Override
+    public ResetKeybindingsServicePort resetKeybindings() {
+        return service(ResetKeybindingsServicePort.class);
+    }
+
+    @Override
+    public SetKeybindingServicePort setKeybinding() {
+        return service(SetKeybindingServicePort.class);
+    }
+
+    @Override
+    public SetPluginApprovalServicePort setPluginApproval() {
+        return plugins.setApproval();
+    }
+
+    @Override
+    public UndoActorChangesServicePort undoActorChanges() {
+        return service(UndoActorChangesServicePort.class);
+    }
+
+    @Override
+    public List<BoundStatusItem> pluginStatusItems() {
+        return plugins.statusItems();
+    }
+
+    @Override
+    public List<ExporterContribution> pluginExporters() {
+        return plugins.exporterList();
+    }
+
+    @Override
+    public List<ImporterInfo> pluginImporters() {
+        return plugins.importerList();
+    }
+
+    /** The themes user plugins contribute. */
+    public List<ThemeContribution> pluginThemes() {
+        return plugins.themes();
     }
 }
