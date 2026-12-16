@@ -26,6 +26,8 @@ import io.github.gerarc.arqueo.domain.movement.spi.MovementQueryPort;
 import io.github.gerarc.arqueo.domain.planning.spi.BudgetCommandPort;
 import io.github.gerarc.arqueo.domain.planning.spi.BudgetQueryPort;
 import io.github.gerarc.arqueo.domain.shared.model.StorageLocation;
+import io.github.gerarc.arqueo.domain.shared.spi.PluginSchemaPort;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.pluginschema.adapter.PluginSchemaAdapter;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
 import io.github.gerarc.arqueo.domain.taxentry.spi.TaxEntryCommandPort;
 import io.github.gerarc.arqueo.domain.taxentry.spi.TaxEntryQueryPort;
@@ -96,6 +98,9 @@ public final class SqlitePersistencePlugin implements Plugin {
         context.provide(ChangeLogCommandPort.class, new ChangeLogCommandAdapter(database));
         context.provide(ChangeLogQueryPort.class, new ChangeLogQueryAdapter(database));
         context.provide(DatabaseBackupPort.class, new DatabaseBackupAdapter(database, storage.backups()));
+        // Optional: a plugin that needs tables of its own asks for its private database; the others never do.
+        context.provide(PluginSchemaPort.class, new PluginSchemaAdapter(database,
+                storage.folder().resolve("schemas"), storage.backups()));
         PluginRecordAdapter pluginRecordAdapter = new PluginRecordAdapter(database);
         context.provide(PluginRecordCommandPort.class, pluginRecordAdapter);
         context.provide(PluginRecordQueryPort.class, pluginRecordAdapter);

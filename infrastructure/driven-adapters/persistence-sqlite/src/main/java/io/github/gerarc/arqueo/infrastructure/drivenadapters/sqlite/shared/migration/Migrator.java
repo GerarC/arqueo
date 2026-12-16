@@ -76,7 +76,7 @@ public final class Migrator {
     }
 
     /** Splits a script on a semicolon at the end of a line; full-line comments are dropped; no triggers. */
-    static List<String> split(String script) {
+    public static List<String> split(String script) {
         List<String> statements = new ArrayList<>();
         StringBuilder current = new StringBuilder();
         for (String line : script.split("\n", -1)) {
