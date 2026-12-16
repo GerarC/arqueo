@@ -1,0 +1,28 @@
+package io.github.gerarc.arqueo.kernel.plugin;
+
+import io.github.gerarc.arqueo.kernelapi.plugin.model.PluginStatus;
+import io.github.gerarc.arqueo.kernelapi.plugin.spi.Plugin;
+
+/** A registered plugin and its current status. */
+final class PluginEntry {
+
+    private final Plugin plugin;
+    private PluginStatus status;
+
+    PluginEntry(Plugin plugin) {
+        this.plugin = plugin;
+        this.status = PluginStatus.stopped(plugin.descriptor().id());
+    }
+
+    Plugin plugin() {
+        return plugin;
+    }
+
+    PluginStatus status() {
+        return status;
+    }
+
+    void status(PluginStatus status) {
+        this.status = status;
+    }
+}

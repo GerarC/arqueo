@@ -24,6 +24,8 @@ include(
     "infrastructure:entry-points:javafx",
     "infrastructure:entry-points:plugin-gateway",
     "libs:ui-kit",
+    "libs:kernel-api",
+    "libs:kernel",
     "libs:plugin-api",
     "libs:plugin-runner",
     "libs:plugin-testkit",
