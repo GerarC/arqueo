@@ -50,8 +50,10 @@ dependencies {
     implementation(project(":infrastructure:driven-adapters:export"))
     implementation(project(":infrastructure:driven-adapters:secrets"))
     implementation(project(":infrastructure:driven-adapters:tax-parameters"))
-    implementation(project(":infrastructure:driven-adapters:statement-parsers"))
     // System plugins found at run time through ServiceLoader (see SystemKernel); the composition does not name them.
+    runtimeOnly(project(":infrastructure:driven-adapters:parsers-bancolombia"))
+    runtimeOnly(project(":infrastructure:driven-adapters:parsers-accival"))
+    runtimeOnly(project(":infrastructure:driven-adapters:parsers-certificate"))
     runtimeOnly(project(":infrastructure:driven-adapters:parsers-nu"))
     implementation(project(":features:shared:plugin"))
     implementation(project(":infrastructure:driven-adapters:plugin-host"))
@@ -83,6 +85,11 @@ dependencies {
     testImplementation(libs.archunit)
     // Test-only: reads the synthetic extraction fixtures of the statement parsers (end-to-end import test).
     testImplementation(project(":tools:fixtures"))
+    // Test-only: the detection test checks that no parser claims another institution's document.
+    testImplementation(project(":infrastructure:driven-adapters:parsers-bancolombia"))
+    testImplementation(project(":infrastructure:driven-adapters:parsers-nu"))
+    testImplementation(project(":features:statement:api"))
+    testImplementation(project(":features:extraction:api"))
 }
 
 application {
