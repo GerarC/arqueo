@@ -1,7 +1,11 @@
 package io.github.gerarc.arqueo.uikit.component.organism.utils;
 
 import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
+import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
 import javafx.scene.control.TableCell;
+import javafx.scene.control.Tooltip;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.text.Text;
 
 import java.util.Set;
 import java.util.function.Function;
@@ -21,14 +25,52 @@ public final class TextCell<T, V> extends TableCell<T, V> {
         if (options.contains(ColumnOption.MONO)) {
             getStyleClass().add("uk-table-mono");
         }
-        if (options.contains(ColumnOption.WRAP)) {
+        // The tooltip goes with the pointer: leaving the cell, pressing it or scrolling new text under it hides it.
+        addEventHandler(MouseEvent.MOUSE_EXITED, event -> cut.hide());
+        addEventHandler(MouseEvent.MOUSE_PRESSED, event -> cut.hide());
+        wraps = options.contains(ColumnOption.WRAP);
+        if (wraps) {
             setWrapText(true);
         }
+    }
+
+    /**
+     * The whole text in a tooltip, but the tooltip is only installed while the cell really cuts its text (and never
+     * when privacy mode hides values). Hiding an unwanted tooltip from its own "showing" event leaves it stuck on
+     * screen, so it is decided here, after every layout, and a cell that fits has no tooltip at all.
+     */
+    @Override
+    protected void layoutChildren() {
+        super.layoutChildren();
+        Tooltip wanted = isCut() && QuickTooltip.isEnabled() ? cut : null;
+        if (getTooltip() != wanted) {
+            setTooltip(wanted);
+        }
+    }
+
+    private final Tooltip cut = QuickTooltip.create("");
+    private final boolean wraps;
+
+    private boolean isCut() {
+        String text = getText();
+        if (wraps || text == null || text.isEmpty()) {
+            return false;
+        }
+        Text measure = new Text(text);
+        measure.setFont(getFont());
+        double room = getWidth() - snappedLeftInset() - snappedRightInset();
+        return measure.getLayoutBounds().getWidth() > room;
     }
 
     @Override
     protected void updateItem(V item, boolean empty) {
         super.updateItem(item, empty);
-        setText(empty || item == null ? null : format.apply(item));
+        String text = empty || item == null ? null : format.apply(item);
+        setText(text);
+        cut.hide();
+        cut.setText(text == null ? "" : text);
+        if (text == null) {
+            setTooltip(null);
+        }
     }
 }

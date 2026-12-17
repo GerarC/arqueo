@@ -49,14 +49,18 @@ public final class LoadingRow extends VBox {
         pulse.setToValue(PULSE_LOW);
         pulse.setCycleCount(Animation.INDEFINITE);
         pulse.setAutoReverse(true);
-        sceneProperty().addListener((observable, previous, scene) -> {
-            if (scene != null && !Motion.isReduced()) {
-                pulse.play();
-            } else {
-                pulse.stop();
-                setOpacity(1);
-            }
-        });
+        // It only pulses while it can be seen: a hidden placeholder (its pane shows something else) costs nothing.
+        sceneProperty().addListener((observable, previous, scene) -> updatePulse());
+        visibleProperty().addListener((observable, previous, visible) -> updatePulse());
+    }
+
+    private void updatePulse() {
+        if (getScene() != null && isVisible() && !Motion.isReduced()) {
+            pulse.play();
+        } else {
+            pulse.stop();
+            setOpacity(1);
+        }
     }
 
     /** Placeholder lines of the given widths, each a fraction (0 to 1) of the available width. */

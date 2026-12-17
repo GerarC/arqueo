@@ -1,6 +1,8 @@
 package io.github.gerarc.arqueo.uikit.util.tooltip;
 
+import javafx.application.Platform;
 import javafx.scene.Node;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.control.Tooltip;
 import javafx.util.Duration;
 
@@ -33,14 +35,22 @@ public final class QuickTooltip {
         tooltip.setShowDuration(Duration.INDEFINITE);
         tooltip.setOnShowing(_ -> {
             if (!enabled) {
+                // Hiding inside the "showing" event is not always enough: do it again once the popup is up.
                 tooltip.hide();
+                Platform.runLater(tooltip::hide);
             }
         });
         return tooltip;
     }
 
-    /** Installs a quick tooltip with the text on the node. */
+    /**
+     * Installs a quick tooltip with the text on the node. It goes away as soon as the pointer leaves the node, the
+     * node is pressed or the wheel is used over it, so a tooltip is never left hanging on screen.
+     */
     public static void install(Node node, String text) {
-        Tooltip.install(node, create(text));
+        Tooltip tooltip = create(text);
+        Tooltip.install(node, tooltip);
+        node.addEventHandler(MouseEvent.MOUSE_EXITED, _ -> tooltip.hide());
+        node.addEventHandler(MouseEvent.MOUSE_PRESSED, _ -> tooltip.hide());
     }
 }

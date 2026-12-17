@@ -55,6 +55,8 @@ public final class Banner extends HBox {
         if (actionText != null && action != null) {
             Button button = new Button(actionText);
             button.getStyleClass().add(ACTION_CLASS);
+            // The action keeps its full text: it is the first thing to shrink in a narrow strip otherwise.
+            button.setMinWidth(Region.USE_PREF_SIZE);
             button.setOnAction(event -> action.run());
             getChildren().add(button);
         }

@@ -24,4 +24,6 @@ public final class ColumnSizerConstants {
     public static final double SCROLLBAR_ROOM = 16;
     /** Bisection steps used to find the common width the widest columns are cut down to. */
     public static final int LEVEL_SEARCH_STEPS = 24;
+    /** How long the width must stay still before the columns are measured again (milliseconds). */
+    public static final int REFIT_DELAY_MS = 150;
 }
