@@ -5,7 +5,7 @@ import io.github.gerarc.arqueo.domain.taxentry.model.AddTaxEntryCommand;
 import io.github.gerarc.arqueo.domain.taxentry.model.TaxEntryBlock;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.model.TaxTabContext;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.utils.TaxNumbers;
-import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
+import io.github.gerarc.arqueo.uikit.component.organism.FormDialog;
 import io.github.gerarc.arqueo.uikit.theme.Theme;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
@@ -80,35 +80,21 @@ final class TaxCertificatesTab {
     private void loadForm220() {
         var m = ctx.messages();
         TextField[] fields = new TextField[FORM_220_LABEL_KEYS.length];
-        GridPane grid = new GridPane();
-        grid.setHgap(M);
-        grid.setVgap(S);
-        grid.setPadding(new Insets(M));
-        Label help = new Label(m.get("tax.form220.help"));
-        help.setWrapText(true);
-        help.setMaxWidth(HELP_WIDTH);
-        help.getStyleClass().add("uk-muted");
-        grid.add(help, 0, 0, 2, 1);
+        FormDialog dialog = new FormDialog(window.get(), m.get("tax.form220.title"));
+        dialog.setHint(m.get("tax.form220.help"));
         for (int i = 0; i < fields.length; i++) {
             fields[i] = new TextField();
             fields[i].setPromptText("0");
-            grid.add(new Label(m.get(FORM_220_LABEL_KEYS[i])), 0, i + 1);
-            grid.add(fields[i], 1, i + 1);
+            dialog.addField(m.get(FORM_220_LABEL_KEYS[i]), fields[i]);
         }
-        Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.initOwner(window.get());
-        dialog.setTitle(m.get("tax.form220.title"));
-        dialog.getDialogPane().setContent(grid);
-        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
-        dialog.getDialogPane().sceneProperty().addListener((_, _, scene) -> {
-            if (scene != null) {
-                Theme.apply(scene);
-            }
-        });
-        DialogFrame.undecorate(dialog);
-        if (dialog.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+        dialog.setPreferredWidth(HELP_WIDTH);
+        dialog.setInitialFocus(fields[0]);
+        // The entries are validated after the dialog closes, as before: a bad figure is reported in the window.
+        dialog.setSubmitter((accepted, rejected) -> {
+            accepted.run();
             addEntries(fields);
-        }
+        });
+        dialog.showAndWait();
     }
 
     private void addEntries(TextField[] fields) {

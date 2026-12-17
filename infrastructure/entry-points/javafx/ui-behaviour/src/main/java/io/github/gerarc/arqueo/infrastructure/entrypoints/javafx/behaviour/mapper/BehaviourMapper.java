@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.mapper;
 
+import io.github.gerarc.arqueo.uikit.component.organism.utils.HeatLevels;
 import io.github.gerarc.arqueo.domain.analytics.model.BehaviourReport;
 import io.github.gerarc.arqueo.domain.analytics.model.DailySpend;
 import io.github.gerarc.arqueo.domain.analytics.model.WeekdaySpend;
@@ -59,11 +60,6 @@ public final class BehaviourMapper {
      * first), so each shade holds about the same number of days and one very expensive day does not wash out the rest.
      */
     static int level(BigDecimal spent, List<BigDecimal> sorted) {
-        if (sorted.isEmpty()) {
-            return 1;
-        }
-        long rank = sorted.stream().filter(amount -> amount.compareTo(spent) <= 0).count();
-        int steps = (int) Math.ceil(rank * (double) SPENDING_STEPS / sorted.size());
-        return Math.max(1, Math.min(SPENDING_STEPS, steps));
+        return HeatLevels.quantile(spent, sorted, SPENDING_STEPS);
     }
 }

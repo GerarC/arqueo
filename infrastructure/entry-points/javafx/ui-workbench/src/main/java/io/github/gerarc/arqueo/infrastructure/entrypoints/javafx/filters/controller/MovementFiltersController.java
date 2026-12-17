@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.TextButton;
 import io.github.gerarc.arqueo.uikit.util.convert.OptionConverter;
 import io.github.gerarc.arqueo.uikit.component.atom.CardTitle;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
@@ -65,8 +66,8 @@ public final class MovementFiltersController {
             }
         });
 
-        Button clear = new Button(messages.get("movements.filter.clear"));
-        clear.setOnAction(event -> filter.setMovementExtras(MovementExtras.none()));
+        TextButton clear = new TextButton(messages.get("movements.filter.clear"),
+                () -> filter.setMovementExtras(MovementExtras.none()));
 
         Label title = new CardTitle(messages.get("movements.filter.title"));
         HBox amounts = new HBox(8, min, max);

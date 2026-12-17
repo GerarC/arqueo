@@ -46,9 +46,9 @@ public final class BehaviourCharts {
                 messages.get("summary.axis.amount"),
                 (series, category, value) -> messages.get("summary.tooltip.bar", series, category,
                         money.format(value, currency)));
+        chart.setHighlightPeak(true);
         chart.setSeries(List.of(new BarChartViewSeries(messages.get("behaviour.series.spent"),
                 behaviour.weekdays().stream().map(day -> new Bar(day.label(), day.spent())).toList())));
-        chart.setHighlightPeak(true);
         chart.setPrefHeight(CHART_HEIGHT);
         return chart;
     }

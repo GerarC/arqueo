@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.controller;
 
+import io.github.gerarc.arqueo.uikit.component.organism.FormDialog;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.PanelPreference;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
@@ -134,17 +135,15 @@ public final class PanelController {
             }
         };
         redraw[0].run();
-        Alert dialog = new Alert(Alert.AlertType.NONE, "", ButtonType.OK, ButtonType.CANCEL);
-        dialog.initOwner(owner.get());
-        dialog.setTitle(messages.get("panel.customize.title"));
-        dialog.setHeaderText(null);
-        dialog.getDialogPane().setContent(list);
-        io.github.gerarc.arqueo.uikit.component.organism.DialogFrame.undecorate(dialog);
-        dialog.showAndWait().filter(button -> button == ButtonType.OK).ifPresent(button -> {
+        FormDialog dialog = new FormDialog(owner.get(), messages.get("panel.customize.title"));
+        dialog.addBelow(list);
+        dialog.setSubmitter((accepted, rejected) -> {
             // What is checked, in the order of the list.
             preference.saveShown(order.stream().filter(shown::contains).toList());
+            accepted.run();
             refresh();
         });
+        dialog.showAndWait();
     }
 
     private static Region grow() {
