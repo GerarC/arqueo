@@ -9,6 +9,10 @@ import javafx.geometry.Orientation;
 import javafx.scene.Node;
 import javafx.scene.layout.Pane;
 
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.ResponsiveGridConstants.DEFAULT_GAP;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.ResponsiveGridConstants.DEFAULT_MIN_COLUMN_WIDTH;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.ResponsiveGridConstants.STYLE_CLASS;
+
 /**
  * Lays its children out in as many equal columns as fit: every column is at least {@code minColumnWidth} wide and
  * the columns share the available width, so cards grow when there is room and wrap into fewer columns when there is
@@ -19,12 +23,12 @@ import javafx.scene.layout.Pane;
  */
 public final class ResponsiveGrid extends Pane {
 
-    private final DoubleProperty minColumnWidth = new SimpleDoubleProperty(this, "minColumnWidth", 320);
-    private final DoubleProperty gap = new SimpleDoubleProperty(this, "gap", 12);
+    private final DoubleProperty minColumnWidth = new SimpleDoubleProperty(this, "minColumnWidth", DEFAULT_MIN_COLUMN_WIDTH);
+    private final DoubleProperty gap = new SimpleDoubleProperty(this, "gap", DEFAULT_GAP);
     private final IntegerProperty maxColumns = new SimpleIntegerProperty(this, "maxColumns", 0);
 
     public ResponsiveGrid() {
-        getStyleClass().add("uk-responsive-grid");
+        getStyleClass().add(STYLE_CLASS);
         minColumnWidth.addListener(observable -> requestLayout());
         gap.addListener(observable -> requestLayout());
         maxColumns.addListener(observable -> requestLayout());
@@ -71,13 +75,14 @@ public final class ResponsiveGrid extends Pane {
     protected double computePrefHeight(double width) {
         Insets insets = getInsets();
         double usable = (width < 0 ? minColumnWidth.get() : width - insets.getLeft() - insets.getRight());
-        int count = managedChildrenCount();
+        java.util.List<Node> children = managedChildren();
+        int count = children.size();
         int columns = columnsFor(usable, count);
         double columnWidth = columnWidth(usable, columns);
         double total = 0;
         int rows = 0;
         for (int start = 0; start < count; start += columns) {
-            total += rowHeight(start, Math.min(start + columns, count), columnWidth);
+            total += rowHeight(children, start, Math.min(start + columns, count), columnWidth);
             rows++;
         }
         total += Math.max(rows - 1, 0) * gap.get();
@@ -95,7 +100,7 @@ public final class ResponsiveGrid extends Pane {
         double y = insets.getTop();
         for (int start = 0; start < count; start += columns) {
             int end = Math.min(start + columns, count);
-            double height = rowHeight(start, end, columnWidth);
+            double height = rowHeight(children, start, end, columnWidth);
             for (int i = start; i < end; i++) {
                 double x = insets.getLeft() + (i - start) * (columnWidth + gap.get());
                 children.get(i).resizeRelocate(x, y, columnWidth, height);
@@ -114,17 +119,12 @@ public final class ResponsiveGrid extends Pane {
         return Math.max(0, (usableWidth - (columns - 1) * gap.get()) / columns);
     }
 
-    private double rowHeight(int start, int end, double columnWidth) {
-        java.util.List<Node> children = managedChildren();
+    private double rowHeight(java.util.List<Node> children, int start, int end, double columnWidth) {
         double height = 0;
         for (int i = start; i < end; i++) {
             height = Math.max(height, children.get(i).prefHeight(columnWidth));
         }
         return height;
-    }
-
-    private int managedChildrenCount() {
-        return managedChildren().size();
     }
 
     private java.util.List<Node> managedChildren() {

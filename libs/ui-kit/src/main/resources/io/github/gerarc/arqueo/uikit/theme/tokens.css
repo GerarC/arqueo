@@ -45,7 +45,8 @@
 .uk-icon-rail-button:hover { -fx-background-color: -uk-color-neutral-bg; }
 .uk-icon-rail-button:uk-active { -fx-background-color: -uk-color-neutral-bg; }
 /* Icon buttons take keyboard focus: a thin accent ring instead of the default glow. */
-.uk-icon-rail-button:focused, .uk-icon-button:focused {
+.uk-icon-rail-button:focused, .uk-icon-button:focused, .uk-legend-entry:focused, .uk-window-button:focused,
+.button.uk-banner-action:focused {
     -fx-faint-focus-color: transparent;
     -fx-focus-color: transparent;
     -fx-border-color: -uk-color-accent;
@@ -72,13 +73,8 @@
     -fx-background-radius: 4;
     -fx-padding: 2 4 2 8;
 }
-.uk-chip-remove {
-    -fx-background-color: transparent;
-    -fx-text-fill: -uk-color-text-muted;
-    -fx-padding: 0 6 0 2;
-    -fx-cursor: hand;
-}
-.uk-chip-remove:hover { -fx-text-fill: -uk-color-danger; }
+.uk-chip-remove { -fx-padding: 2; }
+.uk-chip-remove:hover .uk-icon-shape { -fx-stroke: -uk-color-danger; }
 
 .uk-heat-weekday { -fx-font-size: 12px; }
 .uk-heat-cell { -fx-background-radius: 4; }
@@ -92,7 +88,6 @@
 .uk-text-warning { -fx-text-fill: -uk-color-warning; }
 .uk-text-danger { -fx-text-fill: -uk-color-danger; }
 .uk-app-title { -fx-font-size: 16px; -fx-font-family: "Inter SemiBold"; }
-.uk-section-title { -fx-font-size: 16px; -fx-font-family: "Inter SemiBold"; }
 .uk-subtitle { -fx-font-weight: bold; -fx-padding: 6 0 0 0; }
 
 /* Badge */
@@ -115,17 +110,6 @@
 .uk-icon-button:hover { -fx-background-color: -uk-color-neutral-bg; -fx-background-radius: 4; }
 .uk-icon { -fx-fill: -uk-color-text-muted; }
 
-/* Card: a flat panel (hairline border, no stripe, no shadow). A tone only colours the title. */
-.uk-card {
-    -fx-background-color: -uk-color-surface;
-    -fx-border-color: -uk-color-border;
-    -fx-border-radius: 8;
-    -fx-background-radius: 8;
-    -fx-padding: 16;
-    -fx-spacing: 8;
-}
-.uk-card.uk-accented .uk-card-title { -fx-text-fill: -uk-tone; }
-.uk-card-title { -fx-font-size: 13px; -fx-text-fill: -uk-color-text-muted; }
 
 /* Banner */
 .uk-banner {
@@ -138,6 +122,15 @@
     -fx-alignment: center-left;
 }
 .uk-banner-message { -fx-text-fill: -uk-tone; }
+.uk-banner .uk-icon-shape { -fx-stroke: -uk-tone; }
+.uk-banner-close .uk-icon-shape { -fx-stroke: -uk-tone; }
+.uk-banner .button.uk-banner-action {
+    -fx-background-color: transparent;
+    -fx-border-color: -uk-tone;
+    -fx-text-fill: -uk-tone;
+    -fx-effect: null;
+}
+.uk-banner .button.uk-banner-action:hover { -fx-background-color: -uk-tone-bg; }
 
 /* EmptyState */
 .uk-empty-state { -fx-alignment: top-left; -fx-padding: 16 0 16 0; -fx-spacing: 4; }
@@ -147,23 +140,32 @@
 /* SegmentedToggle */
 .uk-segmented { -fx-spacing: 0; }
 .uk-segmented > .toggle-button { -fx-background-radius: 0; }
-.uk-segmented > .toggle-button:selected { -fx-background-color: -uk-color-selection; -fx-text-fill: -color-fg-default; }
+.uk-segmented > .toggle-button:selected {
+    -fx-background-color: -uk-color-selection;
+    -fx-text-fill: -color-fg-default;
+    -fx-font-weight: bold;
+}
 
 /* NavMenu */
 .uk-nav-menu { -fx-spacing: 2; }
 .uk-nav-item {
     -fx-background-color: transparent;
-    -fx-background-radius: 4;
+    -fx-background-radius: 0;
     -fx-padding: 8 12;
     -fx-alignment: center-left;
     -fx-text-fill: -color-fg-default;
     -fx-border-color: transparent;
+    -fx-border-width: 0 0 0 2;
 }
 .uk-nav-item:hover { -fx-background-color: -uk-color-hover; }
 .uk-nav-item:selected,
-.uk-nav-item:selected:hover { -fx-background-color: -uk-color-selection; }
+.uk-nav-item:selected:hover { -fx-background-color: -uk-color-selection; -fx-border-color: transparent transparent transparent -color-fg-default; }
+.uk-nav-item:focused { -fx-faint-focus-color: transparent; -fx-focus-color: transparent; -fx-border-color: transparent transparent transparent -uk-color-accent; }
 .uk-nav-item .uk-nav-label { -fx-text-fill: -color-fg-default; }
-.uk-nav-item:selected .uk-nav-label { -fx-text-fill: -uk-color-accent; }
+.uk-nav-item:selected .uk-nav-label { -fx-text-fill: -color-fg-default; -fx-font-weight: bold; }
+.uk-nav-item:disabled { -fx-opacity: 0.45; }
+.uk-nav-heading { -fx-text-fill: -color-fg-muted; -fx-font-size: 12px; -fx-padding: 12 12 4 14; }
+.uk-nav-separator { -fx-padding: 4 0 4 0; }
 .uk-nav-badge {
     -fx-background-color: -uk-color-neutral-bg;
     -fx-text-fill: -uk-color-text-muted;
@@ -173,7 +175,10 @@
 }
 
 /* DateRangePicker and toolbars */
-.uk-date-range { -fx-spacing: 8; -fx-alignment: center-left; }
+.uk-date-range { -fx-spacing: 4; }
+.uk-date-range-row { -fx-spacing: 8; -fx-alignment: center-left; }
+.uk-date-range:invalid .text-field { -fx-border-color: -uk-color-danger; }
+.uk-date-range:invalid > .uk-text-caption { -fx-text-fill: -uk-color-danger; }
 .uk-toolbar {
     -fx-padding: 8 16 8 16;
     -fx-spacing: 8;
@@ -194,6 +199,11 @@
     -fx-border-width: 3;
 }
 .uk-drop-overlay-message { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -uk-color-info; }
+.uk-drop-overlay .uk-icon-shape { -fx-stroke: -uk-color-info; }
+.uk-drop-overlay-hint { -fx-font-size: 12px; }
+.uk-drop-overlay:reject { -fx-background-color: -uk-color-danger-bg; -fx-border-color: -uk-color-danger; }
+.uk-drop-overlay:reject .uk-drop-overlay-message { -fx-text-fill: -uk-color-danger; }
+.uk-drop-overlay:reject .uk-icon-shape { -fx-stroke: -uk-color-danger; }
 
 /* Tree dots and tables */
 .uk-tone-dot { -fx-fill: -uk-tone; }
@@ -271,8 +281,8 @@
 .uk-window-button:pressed { -fx-background-color: -uk-color-selection; }
 .uk-window-icon { -fx-fill: -color-fg-default; }
 .uk-window-icon-stroke { -fx-fill: transparent; -fx-stroke: -color-fg-default; -fx-stroke-width: 1; }
-.uk-window-close:hover, .uk-window-close:pressed { -fx-background-color: -uk-color-danger; }
-.uk-window-close:hover .uk-window-icon-stroke, .uk-window-close:pressed .uk-window-icon-stroke { -fx-stroke: -color-fg-emphasis; }
+.uk-window-close:hover, .uk-window-close:pressed, .uk-window-close:focused { -fx-background-color: -uk-color-danger; }
+.uk-window-close:hover .uk-window-icon-stroke, .uk-window-close:pressed .uk-window-icon-stroke, .uk-window-close:focused .uk-window-icon-stroke { -fx-stroke: -color-fg-emphasis; }
 
 /*
  * ---- Design scales (phase 13) -------------------------------------------------------------------------------
@@ -284,7 +294,6 @@
 .uk-text-caption { -fx-font-size: 12px; }
 .uk-text-label { -fx-font-size: 12px; }
 .uk-text-body { -fx-font-size: 13px; }
-.uk-text-section { -fx-font-size: 16px; -fx-font-family: "Inter SemiBold"; }
 .uk-text-title { -fx-font-size: 22px; -fx-font-family: "Inter SemiBold"; }
 .uk-text-figure { -fx-font-size: 28px; -fx-font-family: "Inter SemiBold"; }
 
@@ -317,6 +326,7 @@
 .uk-form-row:invalid > .combo-box-base,
 .uk-form-row:invalid > .text-area { -fx-border-color: -uk-color-danger; }
 .uk-form-row:invalid > .uk-text-caption { -fx-text-fill: -uk-color-danger; }
+.uk-required-mark { -fx-text-fill: -uk-color-danger; }
 
 /* ButtonGroup: joined buttons, rounded only at the two ends. */
 .uk-button-group { -fx-spacing: -1; }
@@ -360,6 +370,7 @@
     -fx-cursor: hand;
 }
 .uk-search-launcher:hover, .uk-search-launcher:focused { -fx-border-color: -uk-color-accent; }
+.uk-search-launcher:pressed, .uk-search-launcher:uk-pressed { -fx-background-color: -uk-color-selection; }
 .uk-keycap {
     -fx-border-color: -uk-color-border;
     -fx-border-radius: 4;
@@ -389,16 +400,6 @@
 .menu-button.accent > .label, .menu-button.accent > .arrow-button > .arrow { -fx-text-fill: -color-bg-default; }
 .menu-button.accent > .arrow-button > .arrow { -fx-background-color: -color-bg-default; }
 
-/* Card is a square plate: a hairline frame, and a small iris square marks the start of its title. */
-.uk-card {
-    -fx-background-color: -uk-color-surface;
-    -fx-background-radius: 0;
-    -fx-border-color: -uk-color-border;
-    -fx-border-width: 1;
-    -fx-border-radius: 0;
-    -fx-padding: 16;
-    -fx-spacing: 12;
-}
 .arqueo-inspector { -fx-background-color: -uk-color-surface; }
 
 /* Labels, titles and figures in the monospaced face. */
@@ -412,16 +413,13 @@
 }
 .uk-figure-value, .uk-figure-fraction { -fx-font-family: "CaskaydiaCove NFM"; }
 .uk-figure-value { -fx-font-weight: bold; }
-.uk-section-title, .uk-text-section { -fx-font-family: "CaskaydiaCove NFM"; -fx-font-weight: bold; -fx-font-size: 13px; }
 
 /* Delta chips and badges are square tags. */
 .uk-delta, .uk-badge, .uk-nav-badge, .uk-tree-count, .uk-keycap, .uk-chip { -fx-background-radius: 0; -fx-border-radius: 0; }
 .uk-skeleton { -fx-background-radius: 0; }
 
 /* Navigation and tree selection: square, ink text, no tinted pill. */
-.uk-nav-item, .uk-tree .tree-cell, .uk-icon-rail-button, .uk-icon-button:hover { -fx-background-radius: 0; }
-.uk-nav-item:selected .uk-nav-label { -fx-text-fill: -color-fg-default; -fx-font-weight: bold; }
-.uk-nav-item:selected, .uk-nav-item:selected:hover { -fx-border-color: transparent transparent transparent -color-fg-default; -fx-border-width: 0 0 0 2; }
+.uk-tree .tree-cell, .uk-icon-rail-button, .uk-icon-button:hover { -fx-background-radius: 0; }
 
 /* Tables: a firm rule under the header, nothing between columns. */
 .table-view .column-header-background { -fx-border-color: transparent transparent -color-fg-muted transparent; -fx-border-width: 0 0 1 0; }
@@ -430,10 +428,8 @@
 
 /* Search launcher, banners, hint box and window frame lose their corners. */
 .uk-search-launcher, .uk-banner, .uk-drop-overlay { -fx-background-radius: 0; -fx-border-radius: 0; }
-.uk-segmented > .toggle-button:selected { -fx-background-color: -color-fg-default; -fx-text-fill: -color-bg-default; }
 
 /* Comfort: section titles are readable (13 px bold, full text colour), muted labels keep 12 px. */
-.uk-card-title { -fx-font-family: "CaskaydiaCove NFM"; -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: -color-fg-default; }
 .uk-muted { -fx-text-fill: -color-fg-muted; }
 .arqueo-sidebar-title { -fx-padding: 0 0 4 8; }
 
@@ -540,16 +536,21 @@
    (the page itself is the lighter sheet). A card without a title (a key figure) is a plate, see below. */
 .uk-card {
     -fx-background-color: transparent;
+    -fx-background-radius: 0;
     -fx-border-color: transparent;
     -fx-border-width: 0;
+    -fx-border-radius: 0;
     -fx-padding: 0;
     -fx-spacing: 0;
 }
 .uk-card-body { -fx-padding: 12 0 0 0; -fx-spacing: 12; }
-.uk-panel-title {
-    -fx-font-family: "Inter SemiBold";
-    -fx-font-size: 14px;
-    -fx-font-weight: normal;
+/* Titles: one scale. The page title is the largest (Inter); a section and a panel (card) title share one style in the
+   monospaced face of the ledger identity, told apart by their rule (above a section, under a panel title). */
+.uk-card-title, .uk-section-title, .uk-text-section, .uk-panel-title {
+    -fx-font-family: "CaskaydiaCove NFM";
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
     -fx-padding: 0;
 }
 .uk-panel-header {
@@ -557,11 +558,13 @@
     -fx-border-color: transparent transparent -color-fg-muted transparent;
     -fx-border-width: 0 0 1 0;
 }
-.uk-card.uk-accented .uk-panel-title { -fx-text-fill: -uk-tone; }
+.uk-card.uk-accented .uk-card-title { -fx-text-fill: -uk-tone; }
+/* A tone also draws an edge at the left, so it shows on a card without a title too. */
+.uk-card.uk-accented { -fx-border-color: transparent transparent transparent -uk-tone; -fx-border-width: 0 0 0 3; }
+.uk-card.uk-accented:not(.uk-card-plain) { -fx-padding: 0 0 0 12; }
 /* A card without a title (a key figure) keeps its look (a rule at its left) and only gets a small shadow. The fill has
    the colour of the sheet, so it does not show; it is there so the shadow is cast by the tile and not by its text. */
 .uk-card-plain { -fx-background-color: -uk-color-surface; -fx-padding: 12 16 12 16; -fx-effect: dropshadow(gaussian, -uk-shadow, 8, 0, 0, 3); }
-.uk-card-plain:hover { -fx-effect: dropshadow(gaussian, -uk-shadow, 15, 0, 0, 5); }
 .uk-card-plain .uk-card-body { -fx-padding: 0 0 0 12; -fx-border-color: transparent transparent transparent -uk-color-border; -fx-border-width: 0 0 0 1; }
 
 /* Table cells: right-aligned figure columns (the generic cell rule is more specific, so it is repeated here),
@@ -652,3 +655,13 @@
 /* Page scaffolding: a transparent scroll pane and the padding of the column it scrolls. */
 .uk-page-scroll { -fx-background-color: transparent; -fx-background: transparent; }
 .uk-page-content { -fx-padding: 24; }
+
+/* ---- Molecules (phase 19) ----------------------------------------------------------------------------------------- */
+/* The clear button inside a search field is smaller than a rail button. */
+.uk-field-clear { -fx-padding: 2; }
+/* Tabs: the gap between the header and the content. */
+.uk-tabbed-content { -fx-padding: 12 0 0 0; }
+/* A collapsible panel looks like a panel title over a hairline, without the default box. */
+.uk-collapsible > .title { -fx-background-color: transparent; -fx-background-radius: 0; -fx-border-color: transparent transparent -color-fg-muted transparent; -fx-border-width: 0 0 1 0; -fx-padding: 0 0 8 0; }
+.uk-collapsible > .title > .text { -fx-font-family: "CaskaydiaCove NFM"; -fx-font-size: 13px; -fx-font-weight: bold; }
+.uk-collapsible > .content { -fx-background-color: transparent; -fx-border-width: 0; -fx-padding: 12 0 0 0; }
