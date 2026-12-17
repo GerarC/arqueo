@@ -14,7 +14,7 @@ import java.util.List;
  * @param empty           whether nothing came back in the range
  * @param payments        the recurring movements, the most frequent first
  * @param startingBalance the balance the projection starts from
- * @param projections     the projection for each horizon (30, 60 and 90 days), shortest first
+ * @param projections     the projection for each horizon (30, 60, 90, 180 and 360 days), shortest first
  */
 public record RecurringVm(Currency currency, boolean empty, List<PaymentVm> payments, BigDecimal startingBalance,
         List<ProjectionVm> projections) {

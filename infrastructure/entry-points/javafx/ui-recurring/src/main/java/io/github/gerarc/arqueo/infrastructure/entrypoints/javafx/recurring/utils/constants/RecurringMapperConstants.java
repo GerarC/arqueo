@@ -9,5 +9,5 @@ public final class RecurringMapperConstants {
     }
 
     /** The horizons the user can choose, in days. */
-    public static final List<Integer> HORIZONS = List.of(30, 60, 90);
+    public static final List<Integer> HORIZONS = List.of(30, 60, 90, 180, 360);
 }

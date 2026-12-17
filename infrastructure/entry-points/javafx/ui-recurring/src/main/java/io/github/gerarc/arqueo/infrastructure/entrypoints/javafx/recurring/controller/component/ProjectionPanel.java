@@ -19,7 +19,7 @@ import java.util.function.IntConsumer;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.utils.constants.RecurringControllerConstants.CHART_HEIGHT;
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.S;
 
-/** The projected balance: a toggle for the horizon (30, 60, 90 days) over a line chart. */
+/** The projected balance: a toggle for the horizon (30, 60, 90, 180 or 360 days) over a line chart. */
 public final class ProjectionPanel {
 
     private final Messages messages;
