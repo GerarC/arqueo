@@ -9,6 +9,10 @@ import java.util.function.Function;
 public enum DateRangePreset {
 
     THIS_MONTH(KitText.THIS_MONTH, today -> new LocalDate[] {today.withDayOfMonth(1), today.withDayOfMonth(today.lengthOfMonth())}),
+    LAST_MONTH(KitText.LAST_MONTH, today -> {
+        LocalDate lastMonth = today.withDayOfMonth(1).minusMonths(1);
+        return new LocalDate[] {lastMonth, lastMonth.withDayOfMonth(lastMonth.lengthOfMonth())};
+    }),
     THIS_YEAR(KitText.THIS_YEAR, today -> new LocalDate[] {today.withDayOfYear(1), today.withDayOfYear(today.lengthOfYear())}),
     LAST_30_DAYS(KitText.LAST_30_DAYS, today -> new LocalDate[] {today.minusDays(29), today}),
     LAST_YEAR(KitText.LAST_YEAR, today -> {

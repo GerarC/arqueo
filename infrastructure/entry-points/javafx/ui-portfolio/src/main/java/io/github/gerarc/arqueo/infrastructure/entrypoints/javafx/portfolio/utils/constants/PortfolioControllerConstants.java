@@ -22,12 +22,11 @@ public final class PortfolioControllerConstants {
     /** The distribution bar: its thickness and the corner radius of its segments. */
     public static final double BAR_HEIGHT = 16;
     public static final double BAR_RADIUS = 4;
-    /** The composition donut: the radius of its ring, the thickness of the ring and the side of the square it fits. */
-    public static final double DONUT_RADIUS = 80;
-    public static final double DONUT_THICKNESS = 26;
-    public static final double DONUT_SIDE = 200;
-    public static final double FULL_CIRCLE = 360;
-    public static final double START_ANGLE = 90;
+    /** Positions of one kind are drawn in softer shades of its colour: each is this much lighter, down to the floor. */
+    public static final double SHADE_STEP = 0.22;
+    public static final double SHADE_FLOOR = 0.4;
+    /** The least width of a segment of the distribution bar, in percent, so a small kind can still be pointed at. */
+    public static final double MIN_SEGMENT_PERCENT = 2.5;
     public static final double MIN_COLUMN_WIDTH = 420;
     /** Shown where a figure is missing. */
     public static final String DASH = "-";

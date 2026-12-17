@@ -17,6 +17,7 @@ public enum KitText {
     RANGE_ORDER("The end date is before the start date"),
     RANGE_PRESETS("Quick ranges"),
     THIS_MONTH("This month"),
+    LAST_MONTH("Last month"),
     THIS_YEAR("This year"),
     LAST_30_DAYS("Last 30 days"),
     LAST_YEAR("Last year"),

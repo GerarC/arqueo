@@ -57,7 +57,7 @@ public final class PortfolioController implements View {
         this.tiles = new PortfolioTiles(messages, formats, money);
         this.sections = new HoldingsSections(messages, formats, money, new HoldingsTable(messages, formats, money));
         this.distribution = new DistributionBar(messages, formats, money);
-        this.donut = new CompositionDonut(messages, formats);
+        this.donut = new CompositionDonut(messages, formats, money);
         this.chart = new PortfolioChart(messages, formats, money);
         this.mapper = mapper;
         this.presenter = presenter;

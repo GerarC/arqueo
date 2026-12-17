@@ -25,18 +25,20 @@ class BehaviourMapperTest {
     private static final BigDecimal ZERO = BigDecimal.ZERO;
 
     @Test
-    void levelsRunFromOneToFourAccordingToTheShareOfTheBiggestDay() {
-        BigDecimal max = new BigDecimal("1000");
+    void levelsAreQuartilesOfTheDaysSoOneBigDayDoesNotFlattenTheRest() {
+        List<BigDecimal> days = java.util.stream.Stream.of("10", "11", "12", "13", "14", "15", "16", "1000")
+                .map(BigDecimal::new).toList();
 
-        assertThat(BehaviourMapper.level(new BigDecimal("1000"), max)).isEqualTo(4);
-        assertThat(BehaviourMapper.level(new BigDecimal("500"), max)).isEqualTo(2);
-        assertThat(BehaviourMapper.level(new BigDecimal("250"), max)).isEqualTo(1);
+        assertThat(BehaviourMapper.level(new BigDecimal("1000"), days)).isEqualTo(4);
+        assertThat(BehaviourMapper.level(new BigDecimal("14"), days)).isEqualTo(3);
+        assertThat(BehaviourMapper.level(new BigDecimal("13"), days)).isEqualTo(2);
+        assertThat(BehaviourMapper.level(new BigDecimal("10"), days)).isEqualTo(1);
     }
 
     @Test
-    void aDayWithTinySpendingIsLevelOneAndNoSpendingAtAllIsLevelOne() {
-        assertThat(BehaviourMapper.level(new BigDecimal("0.01"), new BigDecimal("1000"))).isEqualTo(1);
-        assertThat(BehaviourMapper.level(ZERO, ZERO)).isEqualTo(1);
+    void aDayWithTinySpendingIsLevelOneAndNoDaysAtAllIsLevelOne() {
+        assertThat(BehaviourMapper.level(new BigDecimal("0.01"), List.of(new BigDecimal("1000")))).isEqualTo(1);
+        assertThat(BehaviourMapper.level(ZERO, List.of())).isEqualTo(1);
     }
 
     @Test

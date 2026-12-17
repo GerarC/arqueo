@@ -8,13 +8,13 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.MoneyFormat;
 import io.github.gerarc.arqueo.uikit.component.organism.BarChartView;
 import io.github.gerarc.arqueo.uikit.component.organism.CalendarHeatMap;
+import io.github.gerarc.arqueo.uikit.component.organism.DonutChart;
+import io.github.gerarc.arqueo.uikit.component.organism.model.DonutSlice;
+import io.github.gerarc.arqueo.uikit.component.organism.utils.SeriesStyle;
 import io.github.gerarc.arqueo.uikit.component.organism.model.Bar;
 import io.github.gerarc.arqueo.uikit.component.organism.model.BarChartViewSeries;
 import io.github.gerarc.arqueo.uikit.component.organism.model.Cell;
-import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
-import javafx.collections.FXCollections;
 import javafx.scene.Node;
-import javafx.scene.chart.PieChart;
 import javafx.scene.control.ScrollPane;
 
 import java.time.DayOfWeek;
@@ -22,6 +22,7 @@ import java.time.LocalDate;
 import java.time.format.TextStyle;
 import java.util.Currency;
 import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -47,37 +48,26 @@ public final class BehaviourCharts {
                         money.format(value, currency)));
         chart.setSeries(List.of(new BarChartViewSeries(messages.get("behaviour.series.spent"),
                 behaviour.weekdays().stream().map(day -> new Bar(day.label(), day.spent())).toList())));
+        chart.setHighlightPeak(true);
         chart.setPrefHeight(CHART_HEIGHT);
         return chart;
     }
 
+    /** The two halves of the month as a ring with the total of the month in the centre. */
     public Node fortnights(BehaviourVm behaviour, Currency currency) {
-        String first = messages.get("behaviour.fortnight.first") + ": "
-                + money.format(behaviour.firstFortnight(), currency);
-        String second = messages.get("behaviour.fortnight.second") + ": "
-                + money.format(behaviour.secondFortnight(), currency);
-        PieChart chart = new PieChart(FXCollections.observableArrayList(
-                new PieChart.Data(first, behaviour.firstFortnight()),
-                new PieChart.Data(second, behaviour.secondFortnight())));
-        chart.setLegendVisible(true);
-        chart.setLabelsVisible(false);
-        chart.setAnimated(false);
         double total = behaviour.firstFortnight() + behaviour.secondFortnight();
-        for (PieChart.Data slice : chart.getData()) {
-            String share = total <= 0 ? "0" : String.valueOf(Math.round(slice.getPieValue() * 100 / total));
-            String text = slice.getName() + " (" + share + " %)";
-            // A slice gets its node when the chart is laid out, not when the data is added.
-            if (slice.getNode() != null) {
-                QuickTooltip.install(slice.getNode(), text);
-            }
-            slice.nodeProperty().addListener((observable, previous, node) -> {
-                if (node != null) {
-                    QuickTooltip.install(node, text);
-                }
-            });
-        }
-        chart.setPrefHeight(CHART_HEIGHT);
+        List<DonutSlice> slices = new ArrayList<>();
+        slices.add(slice(messages.get("behaviour.fortnight.first"), behaviour.firstFortnight(), total, currency, 0));
+        slices.add(slice(messages.get("behaviour.fortnight.second"), behaviour.secondFortnight(), total, currency, 1));
+        DonutChart chart = new DonutChart();
+        chart.setSlices(slices, money.format(total, currency), messages.get("behaviour.kpi.total"));
         return chart;
+    }
+
+    private DonutSlice slice(String name, double value, double total, Currency currency, int index) {
+        String share = total <= 0 ? "0 %" : String.format(formats.formatLocale(), "%.1f %%", value * 100 / total);
+        return new DonutSlice(name, share, name + ": " + money.format(value, currency) + " (" + share + ")", value,
+                List.of(SeriesStyle.classes(null, index)));
     }
 
     public Node calendar(YearVm year) {
@@ -90,6 +80,8 @@ public final class BehaviourCharts {
                 this::weekdayInitial,
                 date -> messages.get("behaviour.tooltip.noSpending", formats.dateWithWeekday(date)));
         ScrollPane scroll = new ScrollPane(map);
+        // The squares grow to the width of the card, so the year does not leave half of it empty.
+        scroll.viewportBoundsProperty().addListener((_, _, bounds) -> map.fit(bounds.getWidth()));
         scroll.setFitToHeight(true);
         scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scroll.getStyleClass().add("uk-page-scroll");

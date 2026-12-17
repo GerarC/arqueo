@@ -22,6 +22,7 @@ public final class KitTextBindings {
             case RANGE_ORDER -> messages.get("kit.rangeOrder");
             case RANGE_PRESETS -> messages.get("kit.rangePresets");
             case THIS_MONTH -> messages.get("kit.thisMonth");
+            case LAST_MONTH -> messages.get("kit.lastMonth");
             case THIS_YEAR -> messages.get("kit.thisYear");
             case LAST_30_DAYS -> messages.get("kit.last30Days");
             case LAST_YEAR -> messages.get("kit.lastYear");

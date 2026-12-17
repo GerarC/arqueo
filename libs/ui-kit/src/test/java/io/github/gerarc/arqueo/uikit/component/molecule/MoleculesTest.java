@@ -142,6 +142,9 @@ class MoleculesTest {
         LocalDate today = LocalDate.of(2026, 2, 10);
 
         assertThat(DateRangePreset.THIS_MONTH.range(today)).containsExactly(LocalDate.of(2026, 2, 1), LocalDate.of(2026, 2, 28));
+        assertThat(DateRangePreset.LAST_MONTH.range(today)).containsExactly(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31));
+        assertThat(DateRangePreset.LAST_MONTH.range(LocalDate.of(2026, 1, 15)))
+                .containsExactly(LocalDate.of(2025, 12, 1), LocalDate.of(2025, 12, 31));
         assertThat(DateRangePreset.LAST_30_DAYS.range(today)).containsExactly(LocalDate.of(2026, 1, 12), today);
         assertThat(DateRangePreset.LAST_YEAR.range(today)).containsExactly(LocalDate.of(2025, 1, 1), LocalDate.of(2025, 12, 31));
     }

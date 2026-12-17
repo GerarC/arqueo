@@ -26,13 +26,15 @@ public final class SummaryMapper {
     private final Messages messages;
     private final DisplayFormats formats;
     private final Function<UUID, Optional<String>> accountLabel;
-    private final DateTimeFormatter monthFormat;
+    private final DateTimeFormatter shortMonth;
+    private final DateTimeFormatter monthWithYear;
 
     public SummaryMapper(Messages messages, DisplayFormats formats, Function<UUID, Optional<String>> accountLabel) {
         this.messages = messages;
         this.formats = formats;
         this.accountLabel = accountLabel;
-        this.monthFormat = DateTimeFormatter.ofPattern("MMM yyyy", formats.formatLocale());
+        this.shortMonth = DateTimeFormatter.ofPattern("MMM", formats.formatLocale());
+        this.monthWithYear = DateTimeFormatter.ofPattern("MMM yy", formats.formatLocale());
     }
 
     public SummaryVm map(SummaryReport report) {
@@ -40,7 +42,7 @@ public final class SummaryMapper {
                 && report.volumeByKind().isEmpty();
         return new SummaryVm(report.currency(), empty, report.totals().income().amount(),
                 report.totals().expense().amount(), report.totals().net().amount(), report.internalCount(),
-                report.monthly().stream().map(this::month).toList(),
+                report.monthly().stream().map(flow -> month(flow, singleYear(report))).toList(),
                 report.daily().stream().map(this::day).toList(),
                 report.positions().stream().map(this::position).toList(),
                 report.topOutflows().stream().map(this::ranked).toList(),
@@ -54,8 +56,13 @@ public final class SummaryMapper {
         return fraction.map(value -> value.movePointRight(2).doubleValue()).orElse(null);
     }
 
-    private MonthVm month(MonthlyFlow flow) {
-        return new MonthVm(flow.month(), monthFormat.format(flow.month().atDay(1)),
+    /** The months of a single year are labelled by name only: the year is already in the title of the chart. */
+    private static boolean singleYear(SummaryReport report) {
+        return report.monthly().stream().map(flow -> flow.month().getYear()).distinct().count() <= 1;
+    }
+
+    private MonthVm month(MonthlyFlow flow, boolean singleYear) {
+        return new MonthVm(flow.month(), (singleYear ? shortMonth : monthWithYear).format(flow.month().atDay(1)),
                 flow.totals().income().amount().doubleValue(),
                 flow.totals().expense().amount().doubleValue(), flow.totals().net().amount().doubleValue());
     }

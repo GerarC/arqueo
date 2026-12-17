@@ -3,63 +3,57 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.cont
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.model.HoldingVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.model.SectionVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.viewmodel.PortfolioVm;
-import io.github.gerarc.arqueo.uikit.component.molecule.ChartLegend;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.MoneyFormat;
+import io.github.gerarc.arqueo.uikit.component.organism.DonutChart;
+import io.github.gerarc.arqueo.uikit.component.organism.model.DonutSlice;
 import io.github.gerarc.arqueo.uikit.component.organism.utils.SeriesStyle;
-import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.control.Tooltip;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Pane;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Arc;
-import javafx.scene.shape.ArcType;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.utils.constants.PortfolioControllerConstants.*;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.utils.constants.PortfolioControllerConstants.SHADE_STEP;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.utils.constants.PortfolioControllerConstants.SHADE_FLOOR;
 
-/** A ring with one slice per position, sized by its share of the portfolio, and the list of what each slice is. */
+/**
+ * A ring with one slice per position, sized by its share of the portfolio. A slice has the colour of its kind, the same
+ * the distribution bar next to it gives that kind, and the positions of one kind are softer shades of it, so a colour
+ * always means the same thing on this screen.
+ */
 public final class CompositionDonut {
 
+    private final Messages messages;
     private final DisplayFormats formats;
+    private final MoneyFormat money;
 
-    public CompositionDonut(Messages messages, DisplayFormats formats) {
+    public CompositionDonut(Messages messages, DisplayFormats formats, MoneyFormat money) {
+        this.messages = messages;
         this.formats = formats;
+        this.money = money;
     }
 
     public Node build(PortfolioVm portfolio) {
-        Pane ring = new Pane();
-        ring.setMinSize(DONUT_SIDE, DONUT_SIDE);
-        ring.setPrefSize(DONUT_SIDE, DONUT_SIDE);
-        ring.setMaxSize(DONUT_SIDE, DONUT_SIDE);
-        List<HoldingVm> slices = portfolio.holdings().stream().filter(h -> h.share().signum() > 0).toList();
-        List<String> names = new ArrayList<>();
-        List<String[]> styles = new ArrayList<>();
-        double start = START_ANGLE;
-        for (int i = 0; i < slices.size(); i++) {
-            HoldingVm holding = slices.get(i);
-            String text = holding.label() + "  " + HoldingsTable.percent(formats, holding.share());
-            double length = -FULL_CIRCLE * holding.share().doubleValue() / 100;
-            Arc arc = new Arc(DONUT_SIDE / 2, DONUT_SIDE / 2, DONUT_RADIUS, DONUT_RADIUS, start, length);
-            arc.setType(ArcType.OPEN);
-            arc.setFill(Color.TRANSPARENT);
-            arc.setStrokeWidth(DONUT_THICKNESS);
-            arc.getStyleClass().addAll(SeriesStyle.classes(null, i));
-            Tooltip.install(arc, new Tooltip(text));
-            ring.getChildren().add(arc);
-            start += length;
-            names.add(text);
-            styles.add(SeriesStyle.classes(null, i));
+        List<DonutSlice> slices = new ArrayList<>();
+        List<SectionVm> sections = portfolio.sections();
+        for (int kind = 0; kind < sections.size(); kind++) {
+            List<String> style = List.of(SeriesStyle.classes(null, kind));
+            double shade = 1;
+            for (HoldingVm holding : sections.get(kind).holdings()) {
+                if (holding.share() == null || holding.share().signum() <= 0) {
+                    continue;
+                }
+                String share = HoldingsTable.percent(formats, holding.share());
+                slices.add(new DonutSlice(holding.label(), share, holding.label() + "  " + share,
+                        holding.share().doubleValue(), style, shade));
+                shade = Math.max(SHADE_FLOOR, shade - SHADE_STEP);
+            }
         }
-        ChartLegend legend = new ChartLegend();
-        legend.setVertical(true);
-        // The kit asks for a very tall column by default; keep it as tall as the ring and wrap into a next column.
-        legend.setPrefWrapLength(DONUT_SIDE);
-        legend.setEntries(names, styles);
-        HBox box = new HBox(GAP * 2, ring, legend);
-        box.setAlignment(Pos.CENTER_LEFT);
-        return box;
+        DonutChart donut = new DonutChart();
+        donut.setEmptyText(messages.get("portfolio.empty"));
+        donut.setSlices(slices, money.format(portfolio.total(), portfolio.currency()),
+                messages.get("portfolio.composition.total"));
+        return donut;
     }
 }
