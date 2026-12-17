@@ -14,4 +14,7 @@ public final class SearchFieldConstants {
     public static final String CLEAR_CLASS = "uk-field-clear";
     public static final double ICON_SIZE = 16;
     public static final double CLEAR_ICON_SIZE = 12;
+    public static final int MIN_COLUMNS = 12;
+    /** Characters of room for the magnifier and the clear button. */
+    public static final int PROMPT_PADDING = 6;
 }

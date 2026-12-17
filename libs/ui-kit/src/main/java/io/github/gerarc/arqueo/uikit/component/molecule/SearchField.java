@@ -16,6 +16,8 @@ import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.S
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.SearchFieldConstants.CLEAR_ICON_SIZE;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.SearchFieldConstants.DEFAULT_DELAY;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.SearchFieldConstants.ICON_SIZE;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.SearchFieldConstants.MIN_COLUMNS;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.SearchFieldConstants.PROMPT_PADDING;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.SearchFieldConstants.STYLE_CLASS;
 
 /**
@@ -31,6 +33,8 @@ public final class SearchField extends CustomTextField {
     public SearchField(String promptText, Duration delay) {
         getStyleClass().add(STYLE_CLASS);
         setPromptText(promptText);
+        // Wide enough for the whole prompt next to the magnifier and the clear button.
+        setPrefColumnCount(Math.max(MIN_COLUMNS, promptText == null ? 0 : promptText.length() + PROMPT_PADDING));
         pause = new PauseTransition(delay == null ? DEFAULT_DELAY : delay);
         pause.setOnFinished(event -> publish());
         textProperty().addListener((observable, previous, current) -> pause.playFromStart());

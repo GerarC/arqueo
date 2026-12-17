@@ -16,21 +16,25 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.Callback;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.DateRangePickerConstants.CLEAR_ICON_SIZE;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.DateRangePickerConstants.INVALID;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.DateRangePickerConstants.MESSAGE_CLASS;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.DateRangePickerConstants.PICKER_COLUMNS;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.DateRangePickerConstants.ROW_CLASS;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.DateRangePickerConstants.STYLE_CLASS;
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.S;
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.XS;
 
 /**
- * Two date pickers (from, to) with optional bounds, a menu of quick ranges (this month, this year...) and a clear
+ * Two date pickers (from, to) side by side with optional bounds, under them a menu of quick ranges (this month, this year...) and a clear
  * button that is enabled only when there is something to clear. A day after the chosen "to" cannot be picked as
  * "from" and the other way round; if typed dates still end up in the wrong order the control is marked
  * {@code :invalid} and says so. Choosing "from" with the mouse opens "to". The prompts and the tooltip are supplied
@@ -54,13 +58,24 @@ public final class DateRangePicker extends VBox {
         clear.disableProperty().bind(Bindings.createBooleanBinding(
                 () -> fromPicker.getValue() == null && toPicker.getValue() == null,
                 fromPicker.valueProperty(), toPicker.valueProperty()));
-        HBox row = new HBox(S, fromPicker, toPicker, presets(), clear);
+        for (DatePicker picker : List.of(fromPicker, toPicker)) {
+            // Narrow enough for a side panel, and both share the width.
+            picker.getEditor().setPrefColumnCount(PICKER_COLUMNS);
+            picker.setMinWidth(0);
+            picker.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(picker, Priority.ALWAYS);
+        }
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        HBox row = new HBox(S, fromPicker, toPicker);
         row.getStyleClass().add(ROW_CLASS);
         row.setAlignment(Pos.CENTER_LEFT);
+        HBox tools = new HBox(S, presets(), spacer, clear);
+        tools.setAlignment(Pos.CENTER_LEFT);
         message.getStyleClass().add(MESSAGE_CLASS);
         message.setVisible(false);
         message.setManaged(false);
-        getChildren().addAll(row, message);
+        getChildren().addAll(row, tools, message);
         min.addListener((observable, previous, current) -> restrictDays());
         max.addListener((observable, previous, current) -> restrictDays());
         fromPicker.valueProperty().addListener(observable -> checkOrder());
