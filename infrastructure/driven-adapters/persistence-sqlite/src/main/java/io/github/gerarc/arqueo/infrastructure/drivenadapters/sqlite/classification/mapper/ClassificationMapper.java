@@ -55,6 +55,7 @@ public final class ClassificationMapper {
 
     public UnclassifiedMovement toUnclassified(UnclassifiedRow row) {
         return new UnclassifiedMovement(UUID.fromString(row.movementId()), UUID.fromString(row.accountId()),
+                AccountKind.valueOf(row.accountKind()), row.institution(),
                 LocalDate.parse(row.bookingDate()),
                 new Money(new BigDecimal(row.amount()), Currency.getInstance(row.currency())),
                 row.description() == null ? "" : row.description());

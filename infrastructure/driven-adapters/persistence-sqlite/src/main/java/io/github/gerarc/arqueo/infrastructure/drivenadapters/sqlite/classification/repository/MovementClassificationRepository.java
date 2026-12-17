@@ -132,12 +132,12 @@ public final class MovementClassificationRepository {
     public List<UnclassifiedRow> findUnclassified(String from, String to) {
         return handle.select("SELECT m.id, m.account_id, m.booking_date, m.amount, m.currency,"
                         + " (SELECT ms.description" + LIVE_SOURCE
-                        + " ORDER BY s.period_from, d.sha256, ms.row_ordinal LIMIT 1)"
-                        + " FROM movement m" + EffectiveClassificationConstants.JOIN
+                        + " ORDER BY s.period_from, d.sha256, ms.row_ordinal LIMIT 1), a.kind, a.institution_code"
+                        + " FROM movement m JOIN account a ON a.id = m.account_id" + EffectiveClassificationConstants.JOIN
                         + " WHERE m.deleted_at IS NULL AND " + EffectiveClassificationConstants.TYPE + " = 'UNCLASSIFIED'"
                         + " AND m.booking_date >= ? AND m.booking_date <= ?"
                         + " AND EXISTS (SELECT 1" + LIVE_SOURCE + ") ORDER BY m.booking_date DESC, m.id", from, to).map((rs, ctx) -> new UnclassifiedRow(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
-                        rs.getString(5), rs.getString(6))).list();
+                        rs.getString(5), rs.getString(6), rs.getString(7), rs.getString(8))).list();
     }
 
     /** Live movements with a live source per effective type. */
