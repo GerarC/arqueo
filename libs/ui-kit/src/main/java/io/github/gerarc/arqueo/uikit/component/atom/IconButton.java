@@ -29,6 +29,11 @@ public sealed class IconButton extends Button permits CopyIconButton {
         this(icon, tooltip, STYLE_CLASS, ICON_SIZE);
     }
 
+    /** The same button with a smaller or larger drawing (inside a chip, a banner or a text field). */
+    public IconButton(Icon icon, String tooltip, double iconSize) {
+        this(icon, tooltip, STYLE_CLASS, iconSize);
+    }
+
     /** For the kit's own variants: another style class and icon size. */
     IconButton(Icon icon, String tooltip, String styleClass, double iconSize) {
         this.iconSize = iconSize;
