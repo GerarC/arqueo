@@ -5,7 +5,7 @@
  */
 
 .root {
-    -fx-font-family: "Inter";
+    -fx-font-family: "CaskaydiaCove NFM";
     -uk-color-success: #1a7f37;
     -uk-color-success-bg: #dafbe1;
     -uk-color-warning: #9a6700;
@@ -87,7 +87,7 @@
 .uk-text-success { -fx-text-fill: -uk-color-success; }
 .uk-text-warning { -fx-text-fill: -uk-color-warning; }
 .uk-text-danger { -fx-text-fill: -uk-color-danger; }
-.uk-app-title { -fx-font-size: 16px; -fx-font-family: "Inter SemiBold"; }
+.uk-app-title { -fx-font-size: 16px; -fx-font-family: "CaskaydiaCove NFM"; -fx-font-weight: bold; }
 .uk-subtitle { -fx-font-weight: bold; -fx-padding: 6 0 0 0; }
 
 /* Badge */
@@ -294,11 +294,11 @@
 .uk-text-caption { -fx-font-size: 12px; }
 .uk-text-label { -fx-font-size: 12px; }
 .uk-text-body { -fx-font-size: 13px; }
-.uk-text-title { -fx-font-size: 22px; -fx-font-family: "Inter SemiBold"; }
-.uk-text-figure { -fx-font-size: 28px; -fx-font-family: "Inter SemiBold"; }
+.uk-text-title { -fx-font-size: 22px; -fx-font-family: "CaskaydiaCove NFM"; -fx-font-weight: bold; }
+.uk-text-figure { -fx-font-size: 28px; -fx-font-family: "CaskaydiaCove NFM"; -fx-font-weight: bold; }
 
 /* Figure: small muted label over a large value; the fraction (cents) is smaller and lighter. */
-.uk-figure-value { -fx-font-size: 28px; -fx-font-family: "Inter SemiBold"; }
+.uk-figure-value { -fx-font-size: 28px; -fx-font-family: "CaskaydiaCove NFM"; -fx-font-weight: bold; }
 .uk-figure-fraction { -fx-font-size: 20px; -fx-text-fill: -uk-color-text-muted; }
 
 .uk-figure-compact .uk-figure-value { -fx-font-size: 22px; }
@@ -544,11 +544,11 @@
     -fx-spacing: 0;
 }
 .uk-card-body { -fx-padding: 12 0 0 0; -fx-spacing: 12; }
-/* Titles: one scale. The page title is the largest (Inter); a section and a panel (card) title share one style in the
+/* Titles: one scale. The page title is the largest; a section and a panel (card) title share one style in the
    monospaced face of the ledger identity, told apart by their rule (above a section, under a panel title). */
 .uk-card-title, .uk-section-title, .uk-text-section, .uk-panel-title {
     -fx-font-family: "CaskaydiaCove NFM";
-    -fx-font-size: 13px;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-fg-default;
     -fx-padding: 0;
@@ -598,7 +598,8 @@
     -fx-background-color: transparent;
     -fx-border-color: transparent;
     -fx-text-fill: -uk-color-accent;
-    -fx-font-family: "Inter SemiBold";
+    -fx-font-family: "CaskaydiaCove NFM";
+    -fx-font-weight: bold;
     -fx-padding: 4 8 4 8;
     -fx-cursor: hand;
 }
@@ -663,5 +664,5 @@
 .uk-tabbed-content { -fx-padding: 12 0 0 0; }
 /* A collapsible panel looks like a panel title over a hairline, without the default box. */
 .uk-collapsible > .title { -fx-background-color: transparent; -fx-background-radius: 0; -fx-border-color: transparent transparent -color-fg-muted transparent; -fx-border-width: 0 0 1 0; -fx-padding: 0 0 8 0; }
-.uk-collapsible > .title > .text { -fx-font-family: "CaskaydiaCove NFM"; -fx-font-size: 13px; -fx-font-weight: bold; }
+.uk-collapsible > .title > .text { -fx-font-family: "CaskaydiaCove NFM"; -fx-font-size: 16px; -fx-font-weight: bold; }
 .uk-collapsible > .content { -fx-background-color: transparent; -fx-border-width: 0; -fx-padding: 12 0 0 0; }
