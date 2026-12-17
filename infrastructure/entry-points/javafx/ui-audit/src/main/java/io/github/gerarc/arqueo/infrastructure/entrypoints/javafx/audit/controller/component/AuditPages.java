@@ -3,7 +3,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.controll
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.viewmodel.AuditVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
-import io.github.gerarc.arqueo.uikit.component.atom.Figure;
+import io.github.gerarc.arqueo.uikit.component.molecule.Figure;
 import io.github.gerarc.arqueo.uikit.component.molecule.Card;
 import io.github.gerarc.arqueo.uikit.component.molecule.ResponsiveGrid;
 import io.github.gerarc.arqueo.uikit.theme.Tone;

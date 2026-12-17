@@ -2,12 +2,14 @@ package io.github.gerarc.arqueo.uikit.component.atom;
 
 import javafx.scene.control.Label;
 
+import static io.github.gerarc.arqueo.uikit.component.atom.utils.constants.MutedLabelConstants.STYLE_CLASS;
+
 /** A label for secondary text (notes, hints, counts), in the muted text colour. */
 public final class MutedLabel extends Label {
 
     public MutedLabel(String text) {
         super(text);
-        getStyleClass().add("uk-muted");
+        getStyleClass().add(STYLE_CLASS);
     }
 
     public MutedLabel(String text, boolean wrap) {

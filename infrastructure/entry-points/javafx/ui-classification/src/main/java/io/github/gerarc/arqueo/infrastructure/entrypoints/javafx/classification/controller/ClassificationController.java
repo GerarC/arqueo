@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.controller;
 
+import io.github.gerarc.arqueo.domain.classification.model.ClassificationRuleDraft;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.CategoryNames;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.ClassificationErrors;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.mapper.ClassificationMapper;
@@ -55,7 +56,8 @@ public final class ClassificationController {
                 () -> loadCategories(() -> { }), this::ensureOpen, () -> onChanged.run(), window::toast,
                 window::stage);
         categoriesTab = new CategoriesTab(ctx);
-        unclassifiedTab = new UnclassifiedTab(ctx, new ClassifyDialog(messages, labels, names), this::createRuleFor);
+        unclassifiedTab = new UnclassifiedTab(ctx, new ClassifyDialog(messages, labels, names), labels,
+                this::createRuleFor, this::createRuleFrom);
         rulesTab = new RulesTab(ctx, new RuleDialog(messages, labels, names, mapper), unclassifiedTab::reload);
         window.header(messageSlot)
                 .tab(messages.get("classification.tab.rules"), rulesTab.node())
@@ -87,6 +89,11 @@ public final class ClassificationController {
     /** Opens the window and, over it, the rule dialog prefilled for a movement that has no classification. */
     public void createRuleFor(UnclassifiedVm row) {
         rulesTab.createFor(row);
+    }
+
+    /** The rule dialog over a draft built from the filters of the unclassified tab. */
+    private void createRuleFrom(ClassificationRuleDraft draft) {
+        rulesTab.createFrom(draft);
     }
 
     private void ensureOpen() {

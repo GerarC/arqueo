@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.TextButton;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.DashboardFilter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.RangeKind;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
@@ -10,6 +11,7 @@ import io.github.gerarc.arqueo.uikit.component.molecule.DateRangePicker;
 import io.github.gerarc.arqueo.uikit.component.molecule.SearchField;
 import io.github.gerarc.arqueo.uikit.component.molecule.SegmentedToggle;
 import javafx.scene.control.Button;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
@@ -29,7 +31,9 @@ public final class FilterPanelController {
     private final SegmentedToggle<RangeKind> range;
     private final DateRangePicker dates;
     private final SearchField search;
-    private final VBox root = new VBox(12);
+    private final VBox content = new VBox(12);
+    /** The panel scrolls when its filters are taller than the window, instead of spilling over the bars around it. */
+    private final ScrollPane root = new ScrollPane(content);
     /** True while the controls are being set from the filter, so that they do not write back. */
     private boolean syncing;
 
@@ -84,16 +88,20 @@ public final class FilterPanelController {
         PanelHeader header = new PanelHeader(messages.get("filters.panel.title"),
                 messages.get("panel.right.collapse"), collapse);
 
-        Button clear = new Button(messages.get("filters.chip.clearAll"));
-        clear.setOnAction(event -> clearAll.run());
+        TextButton clear = new TextButton(messages.get("filters.chip.clearAll"), clearAll);
 
-        root.getChildren().addAll(header,
+        content.getChildren().addAll(header,
                 new FormRow(messages.get("filters.currency"), currency),
                 new FormRow(messages.get("filters.panel.range"), range),
                 new FormRow(messages.get("filters.panel.dates"), dates),
                 new FormRow(messages.get("filters.panel.search"), search),
                 clear, movementSection);
-        root.getStyleClass().addAll("uk-side-panel", "arqueo-filter-panel");
+        content.getStyleClass().addAll("uk-side-panel", "arqueo-filter-panel");
+        root.getStyleClass().add("uk-page-scroll");
+        root.setFitToWidth(true);
+        root.setFitToHeight(true);
+        root.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        root.setMinHeight(0);
         root.setPrefWidth(WIDTH);
         // Narrower than this the two date pickers would cut the dates.
         root.setMinWidth(MIN_WIDTH);

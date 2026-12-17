@@ -31,7 +31,7 @@ came from.
 | **An income-tax working report** | For natural persons in Colombia (DIAN), per taxable year, ready for you or your accountant. It is *not* tax advice and *not* an official form. Tax rules live in per-year configuration files, never in code.                                                         |
 | **A financial profile**          | Income, spending by category, savings rate, net worth over time, liquidity, debt and financial costs. Computed deterministically and explained. No AI involved.                                                                                                       |
 | **Budgets and planning**         | Monthly caps per category, period comparisons and a flow diagram of where the money goes.                                                                                                                                                                             |
-| **Yours to extend**              | Plugins add statement parsers, colour themes, screens and keyboard-shortcut actions, and every shortcut is rebindable. Nothing external runs until you approve that exact file.                                                                                       |
+| **Yours to extend**              | Plugins add statement parsers, export formats, colour themes, screens and widgets, keyboard-shortcut actions, settings, and data of their own, and every shortcut is rebindable. Nothing external runs until you approve that exact file.                                                                                       |
 
 > **Status:** active development, not released yet. The desktop app already imports and reconciles
 > statements from Bancolombia (savings, cards and funds), Nu (account and card) and Acciones y Valores;
@@ -94,10 +94,11 @@ domain  <-  application  <-  infrastructure/*
 
 | Module                                              | Role                                                                                                                                           |
 |-----------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
-| `domain`                                            | Canonical model, input ports (`api`), output ports (`spi`), domain exceptions, pure utilities. Depends on nothing.                             |
-| `application`                                       | Use case implementations for every feature (import, queries, classification, analytics, tax, profile, certificates). Depends only on `domain`. |
+| `features/<feature>/api`                            | Per feature: canonical model, input ports (`api`), output ports (`spi`), exceptions, pure utilities (package `domain.<feature>`). Depends on nothing. |
+| `features/<feature>/plugin`                         | Per feature: the use cases (import, queries, classification, analytics, tax, profile, portfolio, certificates...) and the `<Feature>Plugin` class that builds them from kernel services. |
+| `features/shared`                                   | The microkernel: `api` holds the plugin contracts and the shared financial vocabulary, `plugin` holds the engine (lifecycle, services, extension points, events). |
 | `infrastructure/driven-adapters/pdf-pdfbox`         | PDF text extraction with coordinates (Apache PDFBox).                                                                                          |
-| `infrastructure/driven-adapters/statement-parsers`  | One parser per statement format, plus the Form 220 certificate parser.                                                                         |
+| `infrastructure/driven-adapters/parsers-*`          | One plugin module per institution (`parsers-bancolombia`, `parsers-nu`, `parsers-accival`) plus `parsers-certificate` for the Form 220 parser. |
 | `infrastructure/driven-adapters/persistence-sqlite` | Repositories on SQLite.                                                                                                                        |
 | `infrastructure/driven-adapters/plugin-host`        | Loads approved plugin JARs, each in its own class loader, and isolates their failures.                                                         |
 | `infrastructure/driven-adapters/secrets`            | Secret storage (OS keychain, or ask the user).                                                                                                 |
@@ -106,7 +107,8 @@ domain  <-  application  <-  infrastructure/*
 | `infrastructure/entry-points/javafx`                | JavaFX desktop UI: `app` (launcher, composition root), `ui-shell` (window frame) and one `ui-*` plugin per view. |
 | `infrastructure/entry-points/plugin-gateway`        | The read ports plugins call, served from the use cases (plugins drive the application like the UI does).                                       |
 | `libs/ui-kit`                                       | Shared JavaFX look and feel, charts, themes and async helpers.                                                                                 |
-| `libs/plugin-api`                                   | The contract between the application and its plugins: its own model and ports, no dependency on `domain`.                                      |
+| `libs/plugin-api`                                   | The contract between the application and user plugins: its own model and ports, no dependency on the domain.                                   |
+| `libs/plugin-api-ui`, `plugin-runner`, `plugin-testkit` | The JavaFX part of the contract, the child-JVM runner for widget-only plugins, and the test kit for plugin authors.                        |
 | `tools/fixtures`                                    | Test tooling: fixture anonymization and generation (not shipped).                                                                              |
 | `tools/diagnostics`                                 | Developer diagnostics for PDF extraction, parsing and import (not shipped).                                                                    |
 
@@ -122,7 +124,7 @@ Adapters never depend on each other; the wiring happens only in `javafx`.
 
 All code, comments, logs and documentation are in English. The UI is bilingual (English and
 Spanish) from day one: user-visible text lives in `messages_en.properties` /
-`messages_es.properties` and a test verifies both define exactly the same keys.
+`messages_es.properties` (each UI module ships its own pair) and a test verifies both define exactly the same keys.
 
 ## TODO
 

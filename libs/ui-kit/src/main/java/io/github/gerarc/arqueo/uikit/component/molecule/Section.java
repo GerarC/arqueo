@@ -1,15 +1,16 @@
 package io.github.gerarc.arqueo.uikit.component.molecule;
 
+import io.github.gerarc.arqueo.uikit.component.atom.SectionTitle;
 import javafx.beans.property.StringProperty;
 import javafx.collections.ObservableList;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.SectionConstants.STYLE_CLASS;
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.M;
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.S;
 
@@ -20,13 +21,12 @@ import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstan
  */
 public final class Section extends VBox {
 
-    private final Label title = new Label();
+    private final SectionTitle title = new SectionTitle(null);
     private final HBox actions = new HBox(S);
 
     public Section(String titleText, Node body) {
         super(M);
-        getStyleClass().add("uk-section");
-        title.getStyleClass().add("uk-text-section");
+        getStyleClass().add(STYLE_CLASS);
         title.setText(titleText);
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);

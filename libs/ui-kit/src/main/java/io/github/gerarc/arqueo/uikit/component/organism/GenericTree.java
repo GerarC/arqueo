@@ -2,12 +2,16 @@ package io.github.gerarc.arqueo.uikit.component.organism;
 
 import io.github.gerarc.arqueo.uikit.component.organism.model.Node;
 import io.github.gerarc.arqueo.uikit.component.organism.model.RowContent;
+import io.github.gerarc.arqueo.uikit.component.organism.utils.CommandRanking;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
+import io.github.gerarc.arqueo.uikit.util.text.KitText;
+import io.github.gerarc.arqueo.uikit.util.text.KitTexts;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.shape.Circle;
 
 import java.util.HashSet;
@@ -19,11 +23,14 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.GenericTreeConstants.AVATAR_SIZE;
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.GenericTreeConstants.TYPE_AHEAD_RESET_MS;
 
 /**
  * A tree of values of any type: the caller says how to label a value and, optionally, which {@link Tone} a small
  * dot next to it has, or (with {@link #rowContent}) gives every row an avatar, two lines of text and a trailing
- * pill. The root is hidden; {@link #setRoots} gives the first level.
+ * pill. The root is hidden; {@link #setRoots} gives the first level. From the keyboard, typing the start of a label
+ * jumps to the next row that begins with it, {@code *} expands everything and {@code /} collapses everything (the
+ * context menu of the tree offers the same).
  */
 public final class GenericTree<T> extends StackPane {
 
@@ -32,11 +39,21 @@ public final class GenericTree<T> extends StackPane {
     private Function<T, RowContent> rowContent;
     private Function<T, javafx.scene.Node> rowAction;
     private final ReadOnlyObjectWrapper<T> selected = new ReadOnlyObjectWrapper<>(this, "selected");
+    private final Function<T, String> label;
+    private final StringBuilder typedText = new StringBuilder();
+    private long lastTyped;
 
     /** The tone function may be null (no dot). */
     public GenericTree(Function<T, String> label, Function<T, Tone> tone) {
+        this.label = label;
         tree.setShowRoot(false);
         tree.getStyleClass().add("uk-tree");
+        tree.addEventHandler(KeyEvent.KEY_TYPED, this::typed);
+        MenuItem expandAll = new MenuItem(KitTexts.get(KitText.EXPAND_ALL));
+        expandAll.setOnAction(event -> expandAll());
+        MenuItem collapseAll = new MenuItem(KitTexts.get(KitText.COLLAPSE_ALL));
+        collapseAll.setOnAction(event -> collapseAll());
+        tree.setContextMenu(new ContextMenu(expandAll, collapseAll));
         tree.setCellFactory(ignored -> new TreeCell<>() {
             {
                 // Zero preferred width: a long row is cut with an ellipsis instead of adding a horizontal scrollbar.
@@ -48,7 +65,7 @@ public final class GenericTree<T> extends StackPane {
                 super.layoutChildren();
                 javafx.scene.Node graphic = getGraphic();
                 if (rowContent != null && graphic instanceof Region row
-                        && row.getStyleClass().contains("uk-tree-row")) {
+                        && row.getStyleClass().contains("uk-tree-row") && row.getLayoutX() > 0) {
                     // Gives the row all the width left after the indentation and the disclosure arrow, so the
                     // trailing pill sits at the right edge.
                     double width = getWidth() - row.getLayoutX() - snappedRightInset();
@@ -63,6 +80,7 @@ public final class GenericTree<T> extends StackPane {
                 super.updateItem(item, empty);
                 setTooltip(null);
                 setContextMenu(null);
+                releaseAction(getGraphic());
                 if (empty || item == null) {
                     setText(null);
                     setGraphic(null);
@@ -127,6 +145,60 @@ public final class GenericTree<T> extends StackPane {
         }
     }
 
+    /** A row about to be replaced lets go of the binding of its action, so the old button can be collected. */
+    private static void releaseAction(javafx.scene.Node graphic) {
+        if (graphic != null) {
+            javafx.scene.Node action = graphic.lookup(".uk-tree-action");
+            if (action != null) {
+                action.visibleProperty().unbind();
+            }
+        }
+    }
+
+    /** Type-ahead: the letters typed within a short time jump to the next row whose label starts with them. */
+    private void typed(KeyEvent event) {
+        String character = event.getCharacter();
+        if (character.isEmpty() || event.isShortcutDown() || event.isAltDown()) {
+            return;
+        }
+        char letter = character.charAt(0);
+        if (letter == '*') {
+            expandAll();
+        } else if (letter == '/') {
+            collapseAll();
+        } else if (Character.isISOControl(letter) || Character.isWhitespace(letter)) {
+            return;
+        } else {
+            long now = System.currentTimeMillis();
+            if (now - lastTyped > TYPE_AHEAD_RESET_MS) {
+                typedText.setLength(0);
+            }
+            lastTyped = now;
+            typedText.append(letter);
+            jumpTo(CommandRanking.fold(typedText.toString()), typedText.length() == 1);
+        }
+        event.consume();
+    }
+
+    private void jumpTo(String prefix, boolean fromNext) {
+        int rows = tree.getExpandedItemCount();
+        int from = Math.max(0, tree.getSelectionModel().getSelectedIndex()) + (fromNext ? 1 : 0);
+        for (int step = 0; step < rows; step++) {
+            int index = (from + step) % rows;
+            TreeItem<T> item = tree.getTreeItem(index);
+            if (item != null && item.getValue() != null
+                    && CommandRanking.fold(labelOf(item.getValue())).startsWith(prefix)) {
+                tree.getSelectionModel().clearAndSelect(index);
+                tree.scrollTo(Math.max(0, index - 2));
+                return;
+            }
+        }
+    }
+
+    private String labelOf(T value) {
+        return rowContent != null ? rowContent.apply(value).primary() : label.apply(value);
+    }
+
     private javafx.scene.Node buildRow(TreeCell<T> cell, T item) {
         RowContent content = rowContent.apply(item);
         HBox row = new HBox(8);
@@ -171,7 +243,9 @@ public final class GenericTree<T> extends StackPane {
         javafx.scene.Node action = rowAction == null ? null : rowAction.apply(item);
         if (action != null) {
             action.getStyleClass().add("uk-tree-action");
-            action.visibleProperty().bind(cell.hoverProperty().or(cell.selectedProperty()));
+            // Also while the row has keyboard focus (or the button itself does), or the action would be mouse-only.
+            action.visibleProperty().bind(cell.hoverProperty().or(cell.selectedProperty())
+                    .or(cell.focusedProperty()).or(cell.focusWithinProperty()));
             row.getChildren().add(action);
         }
         return row;
@@ -200,6 +274,10 @@ public final class GenericTree<T> extends StackPane {
         expand(tree.getRoot());
     }
 
+    public void collapseAll() {
+        collapse(tree.getRoot());
+    }
+
     /** Expands the items whose value matches and collapses the others. */
     public void expandWhere(Predicate<T> shouldExpand) {
         expandWhere(tree.getRoot(), shouldExpand);
@@ -225,6 +303,13 @@ public final class GenericTree<T> extends StackPane {
     private static <T> void expand(TreeItem<T> item) {
         item.setExpanded(true);
         item.getChildren().forEach(GenericTree::expand);
+    }
+
+    private static <T> void collapse(TreeItem<T> item) {
+        for (TreeItem<T> child : item.getChildren()) {
+            child.setExpanded(false);
+            collapse(child);
+        }
     }
 
     private static <T> void expandWhere(TreeItem<T> item, Predicate<T> shouldExpand) {

@@ -35,7 +35,7 @@ class MessagesTest {
     void argumentsFillTheNumberedPlaceholders() {
         Messages messages = new Messages(SupportedLanguage.ENGLISH);
 
-        assertThat(messages.get("source.text", "0123abcd", "3", "17")).isEqualTo("0123abcd · p3 · l17");
+        assertThat(messages.get("nav.account", "Savings", "Bank", "1234")).isEqualTo("Savings Bank ****1234");
     }
 
     @Test

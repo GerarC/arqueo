@@ -1,0 +1,119 @@
+package io.github.gerarc.arqueo.uikit.component.organism;
+
+import io.github.gerarc.arqueo.uikit.component.organism.model.Bar;
+import io.github.gerarc.arqueo.uikit.component.organism.model.BarChartViewTooltipFormatter;
+import io.github.gerarc.arqueo.uikit.util.text.KitText;
+import io.github.gerarc.arqueo.uikit.util.text.KitTexts;
+import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
+import javafx.geometry.Pos;
+import javafx.scene.control.Label;
+import javafx.scene.control.OverrunStyle;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+
+import java.util.List;
+import java.util.function.DoubleFunction;
+
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.RankedBarsConstants.BAR_THICKNESS;
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.RankedBarsConstants.NAME_WIDTH;
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.RankedBarsConstants.ROW_GAP;
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.RankedBarsConstants.VALUE_WIDTH;
+import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.S;
+
+/**
+ * Horizontal bars, one per item, in the order given (biggest first, usually): the name on the left where it can be read
+ * whole, a bar as long as its share of the biggest value and the value on the right. It replaces a vertical bar chart
+ * whose category names are long. Every row has a tooltip, is a stop of the keyboard and shows its focus ring.
+ */
+public final class RankedBars extends VBox {
+
+    private final DoubleFunction<String> valueText;
+    private final BarChartViewTooltipFormatter tooltip;
+    private final Label empty = new Label(KitTexts.get(KitText.NO_DATA));
+    private final GridPane grid = new GridPane();
+    private String series = "";
+
+    /**
+     * @param valueText what to print at the end of a row for a value
+     * @param tooltip   the tooltip of a row, with the series name, the item name and the value
+     */
+    public RankedBars(DoubleFunction<String> valueText, BarChartViewTooltipFormatter tooltip) {
+        super(S);
+        this.valueText = valueText;
+        this.tooltip = tooltip;
+        empty.getStyleClass().add("uk-muted");
+        grid.setVgap(ROW_GAP);
+        grid.setHgap(S);
+        grid.getColumnConstraints().addAll(fixed(NAME_WIDTH), grow(), fixed(VALUE_WIDTH));
+        getChildren().addAll(empty, grid);
+    }
+
+    /** What the chart says when it has no rows. */
+    public void setEmptyText(String text) {
+        empty.setText(text);
+    }
+
+    /** Replaces the rows; {@code seriesName} is what the tooltips call the measure ("Spent"). */
+    public void setBars(String seriesName, List<Bar> bars) {
+        series = seriesName;
+        grid.getChildren().clear();
+        empty.setVisible(bars.isEmpty());
+        empty.setManaged(bars.isEmpty());
+        double max = bars.stream().mapToDouble(bar -> Math.abs(bar.value())).max().orElse(0);
+        for (int index = 0; index < bars.size(); index++) {
+            row(index, bars.get(index), max);
+        }
+    }
+
+    private void row(int index, Bar bar, double max) {
+        Label name = new Label(bar.category());
+        name.getStyleClass().add("uk-text-label");
+        name.setTextOverrun(OverrunStyle.ELLIPSIS);
+        name.setMaxWidth(Double.MAX_VALUE);
+        StackPane track = new StackPane();
+        track.getStyleClass().add("uk-ranked-track");
+        track.setAlignment(Pos.CENTER_LEFT);
+        track.setMinHeight(BAR_THICKNESS);
+        track.setPrefHeight(BAR_THICKNESS);
+        Region fill = new Region();
+        fill.getStyleClass().add("uk-ranked-bar");
+        double share = max <= 0 ? 0 : Math.abs(bar.value()) / max;
+        fill.maxWidthProperty().bind(track.widthProperty().multiply(share));
+        fill.prefWidthProperty().bind(track.widthProperty().multiply(share));
+        track.getChildren().add(fill);
+        Label value = new Label(valueText.apply(bar.value()));
+        value.getStyleClass().add("uk-text-label");
+        value.setMaxWidth(Double.MAX_VALUE);
+        value.setAlignment(Pos.CENTER_RIGHT);
+        String text = tooltip.format(series, bar.category(), bar.value());
+        for (Label label : List.of(name, value)) {
+            label.setMinWidth(0);
+        }
+        grid.add(name, 0, index);
+        grid.add(track, 1, index);
+        grid.add(value, 2, index);
+        GridPane.setHgrow(track, Priority.ALWAYS);
+        for (javafx.scene.Node node : List.of(name, track, value)) {
+            QuickTooltip.install(node, text);
+            node.setFocusTraversable(false);
+        }
+        track.setFocusTraversable(true);
+        track.setAccessibleText(text);
+    }
+
+    private static ColumnConstraints fixed(double width) {
+        ColumnConstraints column = new ColumnConstraints(width, width, width);
+        column.setHgrow(Priority.NEVER);
+        return column;
+    }
+
+    private static ColumnConstraints grow() {
+        ColumnConstraints column = new ColumnConstraints();
+        column.setHgrow(Priority.ALWAYS);
+        return column;
+    }
+}

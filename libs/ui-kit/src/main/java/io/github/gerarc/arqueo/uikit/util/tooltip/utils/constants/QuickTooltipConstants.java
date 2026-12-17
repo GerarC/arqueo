@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.uikit.util.tooltip.utils.constants;
 
+import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
 import javafx.util.Duration;
 
 /** Constants of {@link QuickTooltip}. */

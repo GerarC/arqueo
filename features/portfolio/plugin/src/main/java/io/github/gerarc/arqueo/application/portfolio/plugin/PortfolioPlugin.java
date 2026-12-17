@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.application.portfolio.plugin;
 
 import io.github.gerarc.arqueo.application.portfolio.usecase.GetPortfolioUseCase;
+import io.github.gerarc.arqueo.domain.account.spi.AccountQueryPort;
 import io.github.gerarc.arqueo.domain.portfolio.api.GetPortfolioServicePort;
 import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
 import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
@@ -18,7 +19,8 @@ public final class PortfolioPlugin implements Plugin {
     @Override
     public void start(PluginContext context) {
         StatementQueryPort statementQueryPort = context.service(StatementQueryPort.class);
-        GetPortfolioServicePort getPortfolioServicePort = new GetPortfolioUseCase(statementQueryPort);
+        AccountQueryPort accountQueryPort = context.service(AccountQueryPort.class);
+        GetPortfolioServicePort getPortfolioServicePort = new GetPortfolioUseCase(statementQueryPort, accountQueryPort);
         context.provide(GetPortfolioServicePort.class, getPortfolioServicePort);
     }
 }

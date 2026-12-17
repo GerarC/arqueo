@@ -2,7 +2,13 @@ package io.github.gerarc.arqueo.uikit.component.organism;
 
 import io.github.gerarc.arqueo.uikit.component.organism.model.SankeyLinkSpec;
 import io.github.gerarc.arqueo.uikit.component.organism.model.SankeyNodeSpec;
+import io.github.gerarc.arqueo.uikit.component.organism.utils.FocusTooltip;
+import io.github.gerarc.arqueo.uikit.util.text.KitText;
+import io.github.gerarc.arqueo.uikit.util.text.KitTexts;
 import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
+import javafx.application.Platform;
+import javafx.css.PseudoClass;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
 import javafx.scene.shape.ClosePath;
@@ -29,25 +35,77 @@ import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.S
 /**
  * A three-column Sankey diagram: nodes are stacked bars, bands between them are as thick as the value they carry.
  * It is drawn with plain shapes (no chart library); colours come from the theme's chart colours through style
- * classes, so every theme works. The shapes are rebuilt only when the data or the size changes.
+ * classes, so every theme works. The shapes are rebuilt only when the data or the size changes, and once per pulse
+ * however many of the two changed. With no nodes it says so ({@link #setEmptyText}).
+ *
+ * <p>From the keyboard the chart is one stop: the arrow keys move from node to node (column by column, top to
+ * bottom), the node reached is read out and its tooltip opens beside it; Escape closes the tooltip.
  */
 public final class SankeyChart extends Pane {
 
     private List<SankeyNodeSpec> nodes = List.of();
     private List<SankeyLinkSpec> links = List.of();
+    private final Label empty = new Label(KitTexts.get(KitText.NO_DATA));
+    private final FocusTooltip focusTip = new FocusTooltip();
+    private static final PseudoClass REACHED = PseudoClass.getPseudoClass("uk-reached");
+    /** The nodes in the order the keyboard reads them: by column, then as they are stacked. */
+    private List<SankeyNodeSpec> reading = List.of();
+    private int reached = -1;
+    private boolean keyboardOn;
+    private boolean dirty;
+    private boolean pending;
+    private double builtWidth = -1;
+    private double builtHeight = -1;
 
     public SankeyChart() {
         getStyleClass().add("uk-sankey");
         setPrefHeight(DEFAULT_HEIGHT);
         setMinHeight(DEFAULT_HEIGHT / 2);
-        widthProperty().addListener((observable, previous, current) -> rebuild());
-        heightProperty().addListener((observable, previous, current) -> rebuild());
+        empty.getStyleClass().add("uk-muted");
+        empty.setMouseTransparent(true);
+        widthProperty().addListener((observable, previous, current) -> refresh());
+        heightProperty().addListener((observable, previous, current) -> refresh());
+        setFocusTraversable(true);
+        addEventHandler(KeyEvent.KEY_PRESSED, this::keyPressed);
+        getStyleClass().add("uk-chart-host");
+        focusedProperty().addListener((observable, previous, focused) -> {
+            if (!focused) {
+                keyboardOn = false;
+                focusTip.hide();
+                rebuildMarks(-1);
+            }
+        });
+    }
+
+    /** What the chart says when it has no nodes. */
+    public void setEmptyText(String text) {
+        empty.setText(text);
+    }
+
+    /** A change of width and of height in the same pulse redraws once, and only when something really changed. */
+    private void refresh() {
+        if (pending) {
+            return;
+        }
+        pending = true;
+        Platform.runLater(() -> {
+            pending = false;
+            if (dirty || getWidth() != builtWidth || getHeight() != builtHeight) {
+                rebuild();
+            }
+        });
     }
 
     /** Replaces the data and redraws. Every link must refer to nodes of the given list. */
     public void setData(List<SankeyNodeSpec> newNodes, List<SankeyLinkSpec> newLinks) {
         this.nodes = List.copyOf(newNodes);
         this.links = List.copyOf(newLinks);
+        List<SankeyNodeSpec> ordered = new ArrayList<>(nodes);
+        ordered.sort(java.util.Comparator.comparingInt(SankeyNodeSpec::column));
+        this.reading = ordered;
+        this.reached = -1;
+        focusTip.hide();
+        dirty = true;
         rebuild();
     }
 
@@ -55,7 +113,16 @@ public final class SankeyChart extends Pane {
         getChildren().clear();
         double width = getWidth();
         double height = getHeight();
-        if (nodes.isEmpty() || width <= 2 * LABEL_MARGIN || height <= 0) {
+        builtWidth = width;
+        builtHeight = height;
+        dirty = false;
+        if (nodes.isEmpty()) {
+            empty.setLayoutX(Math.max(0, (width - empty.prefWidth(-1)) / 2));
+            empty.setLayoutY(Math.max(0, (height - empty.prefHeight(-1)) / 2));
+            getChildren().add(empty);
+            return;
+        }
+        if (width <= 2 * LABEL_MARGIN || height <= 0) {
             return;
         }
         Map<String, double[]> boxes = placeNodes(width, height);
@@ -82,11 +149,65 @@ public final class SankeyChart extends Pane {
             Rectangle bar = new Rectangle(box[0], box[1], NODE_WIDTH, Math.max(MIN_BAND, box[2]));
             bar.getStyleClass().addAll("uk-sankey-node", "uk-sankey-node-" + color(node.colorIndex()));
             QuickTooltip.install(bar, node.tooltip());
+            bar.setUserData(node.key());
+            bar.setAccessibleText(node.tooltip());
             bars.add(bar);
             bars.add(label(node, box));
         }
         getChildren().addAll(bands);
         getChildren().addAll(bars);
+        rebuildMarks(keyboardOn ? reached : -1);
+    }
+
+    // ------------------------------------------------------------------------------ keyboard
+
+    private void keyPressed(KeyEvent event) {
+        if (reading.isEmpty()) {
+            return;
+        }
+        if (!keyboardOn && event.getCode().isArrowKey()) {
+            keyboardOn = true;
+            reach(Math.max(reached, 0));
+            event.consume();
+            return;
+        }
+        switch (event.getCode()) {
+            case LEFT, UP -> reach(Math.max(0, reached - 1));
+            case RIGHT, DOWN -> reach(Math.min(reading.size() - 1, reached + 1));
+            case HOME -> reach(0);
+            case END -> reach(reading.size() - 1);
+            case ESCAPE -> {
+                focusTip.hide();
+                return;
+            }
+            default -> {
+                return;
+            }
+        }
+        event.consume();
+    }
+
+    /** Moves the keyboard position to a node: marks it, reads it out and opens its tooltip. */
+    private void reach(int index) {
+        if (reading.isEmpty()) {
+            return;
+        }
+        reached = Math.max(0, Math.min(index, reading.size() - 1));
+        SankeyNodeSpec spec = reading.get(reached);
+        setAccessibleText(spec.tooltip());
+        rebuildMarks(reached);
+        getChildren().stream().filter(child -> spec.key().equals(child.getUserData())).findFirst()
+                .ifPresent(bar -> focusTip.show(bar, spec.tooltip()));
+    }
+
+    /** Puts the "reached" mark on the bar of one node (none when the index is negative). */
+    private void rebuildMarks(int index) {
+        String key = index >= 0 && index < reading.size() ? reading.get(index).key() : null;
+        for (javafx.scene.Node child : getChildren()) {
+            if (child instanceof Rectangle) {
+                child.pseudoClassStateChanged(REACHED, key != null && key.equals(child.getUserData()));
+            }
+        }
     }
 
     /** x, y and height of every node: the columns spread over the width, each one centred vertically. */
@@ -151,23 +272,24 @@ public final class SankeyChart extends Pane {
         label.getStyleClass().add("uk-sankey-label");
         label.setMaxWidth(LABEL_MARGIN - 2 * LABEL_PADDING);
         label.setMouseTransparent(true);
-        double midY = box[1] + box[2] / 2 - 9;
+        // Centred on the node with the real height of the label (it depends on the font), once it has been laid out.
+        double middle = box[1] + box[2] / 2;
         switch (node.column()) {
             case 0 -> {
                 label.setLayoutX(box[0] - LABEL_PADDING - label.getMaxWidth());
                 label.setPrefWidth(label.getMaxWidth());
                 label.setAlignment(javafx.geometry.Pos.CENTER_RIGHT);
-                label.setLayoutY(midY);
+                label.layoutYProperty().bind(label.heightProperty().divide(-2).add(middle));
             }
             case 1 -> {
                 label.setLayoutX(box[0] - label.getMaxWidth() / 2 + NODE_WIDTH / 2);
                 label.setPrefWidth(label.getMaxWidth());
                 label.setAlignment(javafx.geometry.Pos.CENTER);
-                label.setLayoutY(Math.max(0, box[1] - 24));
+                label.layoutYProperty().bind(label.heightProperty().negate().add(box[1] - LABEL_PADDING));
             }
             default -> {
                 label.setLayoutX(box[0] + NODE_WIDTH + LABEL_PADDING);
-                label.setLayoutY(midY);
+                label.layoutYProperty().bind(label.heightProperty().divide(-2).add(middle));
             }
         }
         return label;

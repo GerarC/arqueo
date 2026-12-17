@@ -29,7 +29,9 @@ public final class EntityChangeApplier {
     private final ClockPort clock;
 
     public EntityChangeApplier(List<EntityWriter> writers, ClockPort clock) {
-        this.writers = List.copyOf(writers);
+        // Kept as given, not copied: it is a live view of what the plugins contribute, and plugins that start after
+        // this one must still be seen.
+        this.writers = java.util.Objects.requireNonNull(writers, "writers");
         this.clock = clock;
     }
 

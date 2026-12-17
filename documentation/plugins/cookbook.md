@@ -47,7 +47,7 @@ rules win.
 String css = """
         .button, .menu-button { -fx-background-radius: 12; -fx-border-radius: 12; }
         .uk-card              { -fx-background-radius: 14; }
-        .label                { -fx-font-family: "Inter"; }
+        .label                { -fx-font-family: "CaskaydiaCove NFM"; }
         """;
 context.
 

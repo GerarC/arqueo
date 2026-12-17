@@ -24,7 +24,9 @@ first pull request. (The bot is configured when the repository is made public.)
   English name and a comment saying which document they come from.
 - **No user-visible text in code.** All UI text goes through the resource bundles
   (`messages_en.properties` and `messages_es.properties`, UTF-8) with stable, descriptive keys.
-  Both files must define exactly the same keys; a test enforces it. The `domain` module contains no
+  Each UI module ships its own pair under `<module>/src/main/resources/.../<name>/i18n/` and lists its base name in
+  `META-INF/arqueo/message-bundles`; `ui-core` keeps only the shared texts. A key lives in one bundle only. Both files of
+  a pair must define exactly the same keys; a test enforces it. The `domain` module contains no
   user-facing text: exceptions and validations carry an error code and parameters.
 - **Money is always `BigDecimal` with a currency.** Never `double`.
 - **No global locale.** Each parser defines its own number and date locale.

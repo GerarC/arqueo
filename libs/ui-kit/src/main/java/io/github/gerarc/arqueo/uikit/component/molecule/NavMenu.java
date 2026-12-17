@@ -1,14 +1,20 @@
 package io.github.gerarc.arqueo.uikit.component.molecule;
 
+import io.github.gerarc.arqueo.uikit.component.molecule.utils.NavEntry;
+import io.github.gerarc.arqueo.uikit.component.molecule.utils.SingleSelection;
+import io.github.gerarc.arqueo.uikit.util.icon.Icon;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
+import javafx.scene.control.Separator;
 import javafx.scene.control.ToggleButton;
-import javafx.scene.control.ToggleGroup;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.util.HashMap;
@@ -16,83 +22,93 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.NavMenuConstants.BADGE_CLASS;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.NavMenuConstants.BADGE_SEPARATOR;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.NavMenuConstants.HEADING_CLASS;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.NavMenuConstants.ICON_SIZE;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.NavMenuConstants.ITEM_CLASS;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.NavMenuConstants.LABEL_CLASS;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.NavMenuConstants.SEPARATOR_CLASS;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.NavMenuConstants.STYLE_CLASS;
+import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.S;
+
 /**
- * A vertical list of full-width flat items, exactly one selected, each with an optional badge text. Items can be added
- * and removed later; removing the selected one selects the first item.
+ * A vertical list of full-width flat items, exactly one selected (also when the menu is built empty and filled later),
+ * each with an optional icon and badge text. Items can be added, removed and disabled later, and headings and separators
+ * can group them. The arrow keys, Home and End move the selection; screen readers read an item as its label plus its
+ * badge. Removing the selected item selects the first one.
  */
 public final class NavMenu<T> extends VBox {
 
     private final ObjectProperty<T> selected = new SimpleObjectProperty<>(this, "selected");
-    private final ToggleGroup group = new ToggleGroup();
-    private final Map<T, Label> badges = new HashMap<>();
-    private final Map<T, ToggleButton> buttons = new HashMap<>();
+    private final SingleSelection<T> selection = new SingleSelection<>(selected);
+    private final Map<T, NavEntry> entries = new HashMap<>();
     private final Function<T, String> label;
 
     public NavMenu(List<T> items, Function<T, String> label) {
         this.label = label;
-        getStyleClass().add("uk-nav-menu");
+        getStyleClass().add(STYLE_CLASS);
         items.forEach(this::add);
-        group.selectedToggleProperty().addListener((observable, previous, current) -> {
-            if (current == null) {
-                // Never leave the menu without a selection: put the previous one back, if it is still listed.
-                if (previous != null && group.getToggles().contains(previous)) {
-                    group.selectToggle(previous);
-                }
-                return;
-            }
-            @SuppressWarnings("unchecked")
-            T item = (T) current.getUserData();
-            selected.set(item);
-        });
-        selected.addListener((observable, previous, current) -> group.getToggles().stream()
-                .filter(toggle -> toggle.getUserData().equals(current))
-                .findFirst()
-                .ifPresent(group::selectToggle));
-        if (!items.isEmpty()) {
-            selected.set(items.getFirst());
-        }
+        addEventFilter(KeyEvent.KEY_PRESSED, this::onKey);
     }
 
-    /** Adds an item at the end; nothing when it is listed already. */
+    /** Adds an item at the end; nothing when it is listed already. The first item added becomes the selected one. */
     public void add(T item) {
-        if (buttons.containsKey(item)) {
+        if (entries.containsKey(item)) {
             return;
         }
         ToggleButton button = new ToggleButton();
-        button.getStyleClass().add("uk-nav-item");
-        button.setUserData(item);
-        button.setToggleGroup(group);
+        button.getStyleClass().add(ITEM_CLASS);
         button.setMaxWidth(Double.MAX_VALUE);
+        StackPane iconSlot = new StackPane();
+        iconSlot.setVisible(false);
+        iconSlot.setManaged(false);
         Label text = new Label(label.apply(item));
-        text.getStyleClass().add("uk-nav-label");
+        text.getStyleClass().add(LABEL_CLASS);
         Label badge = new Label();
-        badge.getStyleClass().add("uk-nav-badge");
+        badge.getStyleClass().add(BADGE_CLASS);
         badge.setVisible(false);
         badge.setManaged(false);
-        badges.put(item, badge);
-        buttons.put(item, button);
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox row = new HBox(8, text, spacer, badge);
+        HBox row = new HBox(S, iconSlot, text, spacer, badge);
         row.setAlignment(Pos.CENTER_LEFT);
         button.setGraphic(row);
+        button.setAccessibleText(text.getText());
+        NavEntry entry = new NavEntry(button, text, badge, iconSlot);
+        entries.put(item, entry);
+        selection.add(button, item);
         getChildren().add(button);
+        if (selected.get() == null) {
+            selected.set(item);
+        }
+    }
+
+    /** Adds a small non-selectable heading that starts a group of items. */
+    public void addHeading(String text) {
+        Label heading = new Label(text);
+        heading.getStyleClass().add(HEADING_CLASS);
+        getChildren().add(heading);
+    }
+
+    /** Adds a thin rule between two groups of items. */
+    public void addSeparator() {
+        Separator separator = new Separator();
+        separator.getStyleClass().add(SEPARATOR_CLASS);
+        getChildren().add(separator);
     }
 
     /** Removes an item; when it was selected, the first item is selected instead. */
     public void remove(T item) {
-        ToggleButton button = buttons.remove(item);
-        if (button == null) {
+        NavEntry entry = entries.remove(item);
+        if (entry == null) {
             return;
         }
-        badges.remove(item);
         boolean wasSelected = item.equals(selected.get());
-        button.setToggleGroup(null);
-        getChildren().remove(button);
-        if (wasSelected && !group.getToggles().isEmpty()) {
-            @SuppressWarnings("unchecked")
-            T first = (T) group.getToggles().getFirst().getUserData();
-            selected.set(first);
+        selection.remove(entry.button());
+        getChildren().remove(entry.button());
+        if (wasSelected) {
+            selected.set(selection.first());
         }
     }
 
@@ -110,13 +126,62 @@ public final class NavMenu<T> extends VBox {
 
     /** Shows {@code text} as the item's badge; null or blank hides it. */
     public void setBadge(T item, String text) {
-        Label badge = badges.get(item);
-        if (badge == null) {
+        NavEntry entry = entries.get(item);
+        if (entry == null) {
             return;
         }
         boolean shown = text != null && !text.isBlank();
-        badge.setText(shown ? text : "");
-        badge.setVisible(shown);
-        badge.setManaged(shown);
+        entry.badge().setText(shown ? text : "");
+        entry.badge().setVisible(shown);
+        entry.badge().setManaged(shown);
+        entry.button().setAccessibleText(shown ? entry.text().getText() + BADGE_SEPARATOR + text : entry.text().getText());
+    }
+
+    /** Shows an icon before the item's label (null removes it). */
+    public void setIcon(T item, Icon icon) {
+        NavEntry entry = entries.get(item);
+        if (entry == null) {
+            return;
+        }
+        entry.iconSlot().getChildren().setAll(icon == null ? List.of() : List.of(icon.node(ICON_SIZE)));
+        entry.iconSlot().setVisible(icon != null);
+        entry.iconSlot().setManaged(icon != null);
+    }
+
+    /** A disabled item stays listed but cannot be chosen, and the arrow keys skip it. */
+    public void setItemDisabled(T item, boolean disabled) {
+        NavEntry entry = entries.get(item);
+        if (entry != null) {
+            entry.button().setDisable(disabled);
+        }
+    }
+
+    private void onKey(KeyEvent event) {
+        List<ToggleButton> enabled = getChildren().stream()
+                .filter(ToggleButton.class::isInstance)
+                .map(ToggleButton.class::cast)
+                .filter(button -> !button.isDisable())
+                .toList();
+        if (enabled.isEmpty()) {
+            return;
+        }
+        int at = enabled.indexOf(getScene() == null ? null : getScene().getFocusOwner());
+        KeyCode code = event.getCode();
+        int target = switch (code) {
+            case DOWN -> Math.min(at + 1, enabled.size() - 1);
+            case UP -> Math.max(at - 1, 0);
+            case HOME -> 0;
+            case END -> enabled.size() - 1;
+            default -> -1;
+        };
+        if (target < 0) {
+            return;
+        }
+        ToggleButton button = enabled.get(target);
+        button.requestFocus();
+        @SuppressWarnings("unchecked")
+        T item = (T) button.getUserData();
+        selected.set(item);
+        event.consume();
     }
 }

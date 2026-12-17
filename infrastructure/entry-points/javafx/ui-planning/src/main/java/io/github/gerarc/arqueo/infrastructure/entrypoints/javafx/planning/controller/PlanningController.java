@@ -4,7 +4,7 @@ import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.model.PlanningTab;
 import javafx.scene.Node;
 import javafx.scene.control.Tab;
-import javafx.scene.control.TabPane;
+import io.github.gerarc.arqueo.uikit.component.molecule.TabbedPane;
 
 import java.util.Currency;
 import java.util.List;
@@ -18,18 +18,15 @@ import java.util.UUID;
 public final class PlanningController {
 
     private final List<PlanningTab> tabs;
-    private final TabPane root = new TabPane();
+    private final TabbedPane root = new TabbedPane();
     private Currency currency;
     private DateRange range;
     private Set<UUID> accounts = Set.of();
 
     public PlanningController(List<PlanningTab> tabs) {
         this.tabs = List.copyOf(tabs);
-        root.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
         for (PlanningTab tab : this.tabs) {
-            Tab fxTab = new Tab(tab.title(), tab.root());
-            fxTab.setUserData(tab);
-            root.getTabs().add(fxTab);
+            root.tab(tab.title(), tab.root()).setUserData(tab);
         }
         root.getSelectionModel().selectedItemProperty().addListener((observable, previous, current) -> loadSelected());
     }

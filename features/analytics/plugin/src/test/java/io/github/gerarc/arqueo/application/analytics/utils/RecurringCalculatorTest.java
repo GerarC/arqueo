@@ -140,9 +140,9 @@ class RecurringCalculatorTest {
                 row("2025-01-05", "-100", "RENT"), row("2025-02-04", "-100", "RENT"),
                 row("2025-03-06", "-100", "RENT")), cop("1000"));
 
-        // Cadence 30 days, last on 2025-03-06, 90 days end on 2025-06-04: it comes back on 04-05, 05-05 and 06-04.
+        // Cadence 30 days, last on 2025-03-06: it comes back every 30 days, twelve times in the 360 days of the projection.
         assertThat(report.projection()).hasSize(RecurringCalculatorConstants.PROJECTION_DAYS);
-        assertThat(report.projection().getLast().balance().amount()).isEqualByComparingTo("700");
+        assertThat(report.projection().getLast().balance().amount()).isEqualByComparingTo("-200");
         assertThat(report.projection().getFirst().balance().amount()).isEqualByComparingTo("1000");
     }
 

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.uikit.component.molecule;
 
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
@@ -8,6 +9,10 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.KeyValueRowsConstants.DIVIDED_CLASS;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.KeyValueRowsConstants.ROW_CLASS;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.KeyValueRowsConstants.STYLE_CLASS;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.KeyValueRowsConstants.VALUE_CLASS;
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.S;
 
 /**
@@ -17,7 +22,7 @@ import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstan
 public final class KeyValueRows extends VBox {
 
     public KeyValueRows() {
-        getStyleClass().add("uk-kv");
+        getStyleClass().add(STYLE_CLASS);
     }
 
     /** Adds a row whose value is plain text. */
@@ -32,20 +37,19 @@ public final class KeyValueRows extends VBox {
 
     /** Adds a row whose value is any node (an amount label, a status dot with text). */
     public KeyValueRows add(String label, Node value, String secondary) {
-        Label name = new Label(label);
-        name.getStyleClass().add("uk-muted");
+        Label name = new MutedLabel(label);
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         HBox row = new HBox(S, name, spacer, value);
         row.setAlignment(Pos.CENTER_LEFT);
-        row.getStyleClass().add("uk-kv-row");
+        row.getStyleClass().add(ROW_CLASS);
         if (secondary != null && !secondary.isBlank()) {
-            Label second = new Label(secondary);
-            second.getStyleClass().addAll("uk-muted", "uk-text-caption");
+            Label second = new MutedLabel(secondary);
+            second.getStyleClass().add("uk-text-caption");
             row.getChildren().add(second);
         }
         if (!getChildren().isEmpty()) {
-            row.getStyleClass().add("uk-kv-divided");
+            row.getStyleClass().add(DIVIDED_CLASS);
         }
         getChildren().add(row);
         return this;
@@ -57,7 +61,7 @@ public final class KeyValueRows extends VBox {
 
     private static Label valueLabel(String value) {
         Label label = new Label(value);
-        label.getStyleClass().add("uk-kv-value");
+        label.getStyleClass().add(VALUE_CLASS);
         return label;
     }
 }

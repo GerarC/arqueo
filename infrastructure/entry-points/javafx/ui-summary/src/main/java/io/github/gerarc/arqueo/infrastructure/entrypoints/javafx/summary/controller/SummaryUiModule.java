@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.controller;
 
+import io.github.gerarc.arqueo.domain.profile.api.GetFinancialProfileServicePort;
 import io.github.gerarc.arqueo.uikit.util.icon.Icon;
 import io.github.gerarc.arqueo.domain.analytics.api.GetSummaryReportServicePort;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiContext;
@@ -19,11 +20,11 @@ public final class SummaryUiModule implements UiModule {
     private final UiContext ui;
     private final SummaryController view;
 
-    public SummaryUiModule(GetSummaryReportServicePort report, UiContext ui) {
+    public SummaryUiModule(GetSummaryReportServicePort report, GetFinancialProfileServicePort profile, UiContext ui) {
         this.ui = ui;
         this.view = new SummaryController(ui.messages(), ui.formats(),
                 new SummaryMapper(ui.messages(), ui.formats(), ui.accountLabel()),
-                new GetSummaryReportPresenter(report, ui.background(), ui.ui()));
+                new GetSummaryReportPresenter(report, profile, ui.background(), ui.ui()));
         view.setOnMovementChosen(row -> ui.host().inspect(row.movementId(), row.accountId(), row.date()));
         view.setOnMonthChosen((month, kind) -> ui.host().drillDown(month, kind));
         view.setOnKindChosen(kind -> ui.host().drillDown(kind));

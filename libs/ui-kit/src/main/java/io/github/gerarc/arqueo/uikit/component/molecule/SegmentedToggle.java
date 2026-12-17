@@ -1,47 +1,41 @@
 package io.github.gerarc.arqueo.uikit.component.molecule;
 
+import io.github.gerarc.arqueo.uikit.component.molecule.utils.SingleSelection;
+import io.github.gerarc.arqueo.uikit.util.icon.Icon;
+import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.scene.control.ToggleButton;
-import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.HBox;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 
-/** A row of mutually exclusive buttons (one always selected); items are shown with a caller-supplied label. */
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.SegmentedToggleConstants.ICON_SIZE;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.SegmentedToggleConstants.STYLE_CLASS;
+
+/**
+ * A row of mutually exclusive buttons (one always selected); items are shown with a caller-supplied label. A segment
+ * can later get an icon, a tooltip or be disabled.
+ */
 public final class SegmentedToggle<T> extends HBox {
 
     private final ObjectProperty<T> selected = new SimpleObjectProperty<>(this, "selected");
-    private final ToggleGroup group = new ToggleGroup();
-    private boolean clearing;
+    private final SingleSelection<T> selection = new SingleSelection<>(selected);
+    private final Map<T, ToggleButton> buttons = new HashMap<>();
 
     public SegmentedToggle(List<T> items, Function<T, String> label) {
-        getStyleClass().add("uk-segmented");
+        getStyleClass().add(STYLE_CLASS);
         for (T item : items) {
             ToggleButton button = new ToggleButton(label.apply(item));
-            button.setUserData(item);
-            button.setToggleGroup(group);
+            selection.add(button, item);
+            buttons.put(item, button);
             getChildren().add(button);
         }
-        group.selectedToggleProperty().addListener((observable, previous, current) -> {
-            if (current == null) {
-                // Never leave the control without a selection (unless asked): put the previous one back.
-                if (previous != null && !clearing) {
-                    group.selectToggle(previous);
-                }
-                return;
-            }
-            @SuppressWarnings("unchecked")
-            T item = (T) current.getUserData();
-            selected.set(item);
-        });
-        selected.addListener((observable, previous, current) -> group.getToggles().stream()
-                .filter(toggle -> toggle.getUserData().equals(current))
-                .findFirst()
-                .ifPresent(group::selectToggle));
         if (!items.isEmpty()) {
-            selected.set(items.get(0));
+            selected.set(items.getFirst());
         }
     }
 
@@ -51,13 +45,8 @@ public final class SegmentedToggle<T> extends HBox {
 
     /** Shows no segment as chosen (the value stands for something no segment names); a click selects one again. */
     public void clearSelection() {
-        clearing = true;
-        try {
-            group.selectToggle(null);
-            selected.set(null);
-        } finally {
-            clearing = false;
-        }
+        selection.clear();
+        selected.set(null);
     }
 
     public T getSelected() {
@@ -66,5 +55,29 @@ public final class SegmentedToggle<T> extends HBox {
 
     public void setSelected(T item) {
         selected.set(item);
+    }
+
+    /** Shows an icon before the segment's label (null removes it). */
+    public void setIcon(T item, Icon icon) {
+        ToggleButton button = buttons.get(item);
+        if (button != null) {
+            button.setGraphic(icon == null ? null : icon.node(ICON_SIZE));
+        }
+    }
+
+    /** Explains the segment in a tooltip (null removes it). */
+    public void setTooltip(T item, String text) {
+        ToggleButton button = buttons.get(item);
+        if (button != null) {
+            button.setTooltip(text == null ? null : QuickTooltip.create(text));
+        }
+    }
+
+    /** A disabled segment stays visible but cannot be chosen. */
+    public void setItemDisabled(T item, boolean disabled) {
+        ToggleButton button = buttons.get(item);
+        if (button != null) {
+            button.setDisable(disabled);
+        }
     }
 }

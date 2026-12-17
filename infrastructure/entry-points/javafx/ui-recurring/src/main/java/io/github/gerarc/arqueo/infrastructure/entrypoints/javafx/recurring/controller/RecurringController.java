@@ -26,7 +26,7 @@ import java.util.Currency;
 
 /**
  * The Recurring view: the movements that come back (same description, direction and currency at least twice) and
- * a projection of the balance from them over 30, 60 or 90 days. Its root is a scroll pane.
+ * a projection of the balance from them over 30, 60, 90, 180 or 360 days. Its root is a scroll pane.
  */
 public final class RecurringController implements View {
 

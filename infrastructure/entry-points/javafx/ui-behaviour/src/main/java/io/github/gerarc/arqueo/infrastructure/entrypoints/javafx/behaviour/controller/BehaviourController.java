@@ -16,7 +16,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.Mo
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.MoneyParts;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
-import io.github.gerarc.arqueo.uikit.component.atom.Figure;
+import io.github.gerarc.arqueo.uikit.component.molecule.Figure;
 import io.github.gerarc.arqueo.uikit.component.molecule.Card;
 import io.github.gerarc.arqueo.uikit.component.molecule.ResponsiveGrid;
 import javafx.scene.Node;

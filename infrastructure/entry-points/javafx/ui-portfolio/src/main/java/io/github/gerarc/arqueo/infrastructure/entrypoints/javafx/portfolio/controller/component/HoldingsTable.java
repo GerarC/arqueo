@@ -10,6 +10,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.viewm
 
 import java.math.BigDecimal;
 import java.util.Currency;
+import java.util.List;
 import java.util.function.Function;
 
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.utils.constants.PortfolioControllerConstants.DASH;
@@ -31,7 +32,10 @@ public final class HoldingsTable {
     }
 
     public DataTable<HoldingVm> build(PortfolioVm portfolio) {
-        Currency currency = portfolio.currency();
+        return build(portfolio.currency(), portfolio.holdings());
+    }
+
+    public DataTable<HoldingVm> build(Currency currency, List<HoldingVm> holdings) {
         DataTable<HoldingVm> table = new DataTable<HoldingVm>()
                 .column(messages.get("portfolio.column.kind"), HoldingVm::kindLabel)
                 .column(messages.get("portfolio.column.name"), HoldingVm::label)
@@ -50,8 +54,8 @@ public final class HoldingsTable {
                         h -> h.gainPercent() == null ? DASH : percent(formats, h.gainPercent()), ColumnOption.RIGHT)
                 .column(messages.get("portfolio.column.share"), h -> percent(formats, h.share()), ColumnOption.RIGHT)
                 .placeholder(messages.get("portfolio.empty"), null);
-        table.setItems(portfolio.holdings());
-        table.setPrefHeight(Math.max(TABLE_MIN_HEIGHT, TABLE_HEADER + TABLE_ROW * portfolio.holdings().size()));
+        table.setItems(holdings);
+        table.setPrefHeight(Math.max(TABLE_MIN_HEIGHT, TABLE_HEADER + TABLE_ROW * holdings.size()));
         return table;
     }
 

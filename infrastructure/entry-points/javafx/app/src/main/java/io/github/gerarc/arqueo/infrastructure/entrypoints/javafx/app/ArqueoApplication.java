@@ -13,6 +13,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.ThemePre
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition.DemoDatabase;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.DashboardFilter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.KitTextBindings;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.AccountNode;
@@ -161,6 +162,7 @@ public final class ArqueoApplication extends Application {
 
     private MainWindow buildWindow() {
         Messages messages = new Messages(language);
+        KitTextBindings.install(messages);
         DisplayFormats formats = DisplayFormats.forLanguage(language, Locale.getDefault());
         return new MainWindow(messages, formats, options.demo(), language, this::switchLanguage, presenters,
                 java.util.Map.of(WorkbenchState.class, workbenchState), stage);

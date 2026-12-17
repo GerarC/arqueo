@@ -4,78 +4,46 @@ plugins {
 }
 
 // Entry adapter + composition root: the only module that wires adapters together.
+//
+// Every feature, parser and screen module is picked up by its path, so adding one needs no edit here (settings.gradle.kts
+// finds the folders the same way). The plugins are found at run time through ServiceLoader (see SystemKernel).
+val featureApis = Regex(":features:[^:]+:api")
+val systemPlugins = listOf(
+    Regex(":features:[^:]+:plugin"),
+    Regex(":infrastructure:driven-adapters:parsers-[^:]+"),
+    Regex(":infrastructure:entry-points:javafx:ui-[^:]+"),
+)
+
 dependencies {
-    implementation(project(":features:shared:api"))
-    implementation(project(":features:account:api"))
-    implementation(project(":features:analytics:api"))
-    implementation(project(":features:audit:api"))
-    implementation(project(":features:certificate:api"))
-    implementation(project(":features:classification:api"))
-    implementation(project(":features:coverage:api"))
-    implementation(project(":features:data:api"))
-    implementation(project(":features:export:api"))
-    implementation(project(":features:extraction:api"))
-    implementation(project(":features:importing:api"))
-    implementation(project(":features:keybinding:api"))
-    implementation(project(":features:movement:api"))
-    implementation(project(":features:planning:api"))
-    implementation(project(":features:plugin:api"))
-    implementation(project(":features:portfolio:api"))
-    implementation(project(":features:profile:api"))
-    implementation(project(":features:statement:api"))
-    implementation(project(":features:tax:api"))
-    implementation(project(":features:taxentry:api"))
-    implementation(project(":features:transfer:api"))
-    implementation(project(":features:analytics:plugin"))
-    implementation(project(":features:audit:plugin"))
-    implementation(project(":features:certificate:plugin"))
-    implementation(project(":features:classification:plugin"))
-    implementation(project(":features:coverage:plugin"))
-    implementation(project(":features:data:plugin"))
-    implementation(project(":features:export:plugin"))
-    implementation(project(":features:importing:plugin"))
-    implementation(project(":features:keybinding:plugin"))
-    implementation(project(":features:movement:plugin"))
-    implementation(project(":features:planning:plugin"))
-    implementation(project(":features:plugin:plugin"))
-    implementation(project(":features:portfolio:plugin"))
-    implementation(project(":features:profile:plugin"))
-    implementation(project(":features:tax:plugin"))
-    implementation(project(":features:taxentry:plugin"))
-    implementation(project(":features:transfer:plugin"))
-    runtimeOnly(project(":features:account:plugin"))
-    runtimeOnly(project(":features:statement:plugin"))
+    rootProject.subprojects.forEach { module ->
+        if (featureApis.matches(module.path)) implementation(module)
+        if (systemPlugins.any { it.matches(module.path) }) runtimeOnly(module)
+    }
     implementation(project(":infrastructure:driven-adapters:pdf-pdfbox"))
     implementation(project(":infrastructure:driven-adapters:persistence-sqlite"))
     implementation(project(":infrastructure:driven-adapters:export"))
     implementation(project(":infrastructure:driven-adapters:secrets"))
     implementation(project(":infrastructure:driven-adapters:tax-parameters"))
-    implementation(project(":infrastructure:driven-adapters:statement-parsers"))
-    // System plugins found at run time through ServiceLoader (see SystemKernel); the composition does not name them.
-    runtimeOnly(project(":infrastructure:driven-adapters:parsers-nu"))
-    implementation(project(":features:shared:plugin"))
     implementation(project(":infrastructure:driven-adapters:plugin-host"))
     implementation(project(":infrastructure:entry-points:plugin-gateway"))
     implementation(project(":libs:plugin-api"))
     implementation(project(":libs:plugin-api-ui"))
+    implementation(project(":features:shared:plugin"))
+    // Feature plugins whose use cases the composition root still hands to the host and the user-plugin runtime.
+    implementation(project(":features:data:plugin"))
+    implementation(project(":features:export:plugin"))
+    implementation(project(":features:importing:plugin"))
+    implementation(project(":features:keybinding:plugin"))
+    implementation(project(":features:planning:plugin"))
+    implementation(project(":features:plugin:plugin"))
+    // The window frame and the UI modules the application itself builds with; every other screen is a plugin picked up above.
     implementation(project(":infrastructure:entry-points:javafx:ui-shell"))
     implementation(project(":infrastructure:entry-points:javafx:ui-core"))
     implementation(project(":infrastructure:entry-points:javafx:ui-workbench"))
     implementation(project(":infrastructure:entry-points:javafx:ui-importing"))
-    runtimeOnly(project(":infrastructure:entry-points:javafx:ui-privacy"))
     implementation(project(":infrastructure:entry-points:javafx:ui-keybinding"))
     implementation(project(":infrastructure:entry-points:javafx:ui-plugins"))
     implementation(project(":infrastructure:entry-points:javafx:ui-settings"))
-    runtimeOnly(project(":infrastructure:entry-points:javafx:ui-audit"))
-    runtimeOnly(project(":infrastructure:entry-points:javafx:ui-classification"))
-    runtimeOnly(project(":infrastructure:entry-points:javafx:ui-tax"))
-    runtimeOnly(project(":infrastructure:entry-points:javafx:ui-transfers"))
-    runtimeOnly(project(":infrastructure:entry-points:javafx:ui-planning"))
-    runtimeOnly(project(":infrastructure:entry-points:javafx:ui-profile"))
-    runtimeOnly(project(":infrastructure:entry-points:javafx:ui-portfolio"))
-    runtimeOnly(project(":infrastructure:entry-points:javafx:ui-recurring"))
-    runtimeOnly(project(":infrastructure:entry-points:javafx:ui-behaviour"))
-    runtimeOnly(project(":infrastructure:entry-points:javafx:ui-summary"))
     implementation(project(":libs:ui-kit"))
     // Logging backend: the code logs through System.Logger; this is the only module that knows logback.
     implementation(libs.logback.classic)
@@ -83,6 +51,12 @@ dependencies {
     testImplementation(libs.archunit)
     // Test-only: reads the synthetic extraction fixtures of the statement parsers (end-to-end import test).
     testImplementation(project(":tools:fixtures"))
+    // Test-only: the detection test checks that no parser claims another institution's document.
+    testImplementation(project(":infrastructure:driven-adapters:parsers-bancolombia"))
+    testImplementation(project(":infrastructure:driven-adapters:parsers-nu"))
+    testImplementation(project(":features:coverage:plugin"))
+    testImplementation(project(":features:statement:api"))
+    testImplementation(project(":features:extraction:api"))
 }
 
 application {

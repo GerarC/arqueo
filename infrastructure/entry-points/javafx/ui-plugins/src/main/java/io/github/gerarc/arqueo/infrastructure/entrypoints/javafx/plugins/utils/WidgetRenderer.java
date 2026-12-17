@@ -12,17 +12,24 @@ import io.github.gerarc.arqueo.pluginapi.domain.widget.model.TableSpec;
 import io.github.gerarc.arqueo.pluginapi.domain.widget.model.ValueFormat;
 import io.github.gerarc.arqueo.pluginapi.domain.widget.model.WidgetSize;
 import io.github.gerarc.arqueo.pluginapi.domain.widget.model.WidgetSpec;
-import io.github.gerarc.arqueo.uikit.component.atom.Figure;
+import io.github.gerarc.arqueo.uikit.component.molecule.Figure;
+import io.github.gerarc.arqueo.pluginapi.domain.widget.model.ChartKind;
+import io.github.gerarc.arqueo.uikit.component.organism.BarChartView;
+import io.github.gerarc.arqueo.uikit.component.organism.CalendarHeatMap;
+import io.github.gerarc.arqueo.uikit.component.organism.DonutChart;
+import io.github.gerarc.arqueo.uikit.component.organism.LineChartView;
+import io.github.gerarc.arqueo.uikit.component.organism.model.Bar;
+import io.github.gerarc.arqueo.uikit.component.organism.model.BarChartViewSeries;
+import io.github.gerarc.arqueo.uikit.component.organism.model.Cell;
+import io.github.gerarc.arqueo.uikit.component.organism.model.DonutSlice;
+import io.github.gerarc.arqueo.uikit.component.organism.model.LineChartViewSeries;
+import io.github.gerarc.arqueo.uikit.component.organism.model.Point;
+import io.github.gerarc.arqueo.uikit.component.organism.utils.HeatLevels;
+import io.github.gerarc.arqueo.uikit.component.organism.utils.SeriesStyle;
+import java.util.Locale;
 import javafx.application.Platform;
 import javafx.scene.Node;
-import javafx.scene.chart.BarChart;
-import javafx.scene.chart.CategoryAxis;
-import javafx.scene.chart.LineChart;
-import javafx.scene.chart.NumberAxis;
-import javafx.scene.chart.PieChart;
-import javafx.scene.chart.XYChart;
 import javafx.scene.control.Label;
-import javafx.scene.control.Tooltip;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.GridPane;
@@ -33,15 +40,12 @@ import javafx.scene.layout.VBox;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.utils.constants.WidgetConstants.CALENDAR_CELL;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.utils.constants.WidgetConstants.CALENDAR_GAP;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.utils.constants.WidgetConstants.CALENDAR_MIN_OPACITY;
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.utils.constants.WidgetConstants.CALENDAR_STYLE;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.utils.constants.WidgetConstants.HEAT_STEPS;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.utils.constants.WidgetConstants.LARGE_HEIGHT;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.utils.constants.WidgetConstants.MEDIUM_HEIGHT;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.utils.constants.WidgetConstants.NOTICE_STYLE;
@@ -144,23 +148,51 @@ public final class WidgetRenderer {
         return table;
     }
 
+    /** A pie is a donut, a line over dates a line chart and anything else bars, all of the kit's own charts. */
     private static Node chart(ChartSpec spec, DataRows rows) {
-        if (spec.kind() == io.github.gerarc.arqueo.pluginapi.domain.widget.model.ChartKind.PIE) {
-            PieChart pie = new PieChart();
-            rows.rows().forEach(row -> pie.getData().add(new PieChart.Data(
-                    String.valueOf(row.get(spec.xField())), number(row.get(spec.yField())))));
-            return pie;
+        NumberFormat numbers = NumberFormat.getNumberInstance();
+        List<Bar> bars = rows.rows().stream()
+                .map(row -> new Bar(String.valueOf(row.get(spec.xField())), number(row.get(spec.yField())))).toList();
+        if (spec.kind() == ChartKind.PIE) {
+            double total = bars.stream().mapToDouble(Bar::value).filter(value -> value > 0).sum();
+            List<DonutSlice> slices = new java.util.ArrayList<>();
+            for (int index = 0; index < bars.size(); index++) {
+                Bar bar = bars.get(index);
+                String share = total <= 0 ? "0 %" : String.format("%.1f %%", bar.value() * 100 / total);
+                slices.add(new DonutSlice(bar.category(), share,
+                        bar.category() + ": " + numbers.format(bar.value()) + " (" + share + ")", bar.value(),
+                        List.of(SeriesStyle.classes(null, index))));
+            }
+            DonutChart donut = new DonutChart();
+            donut.setSlices(slices, numbers.format(total), "");
+            return donut;
         }
-        CategoryAxis x = new CategoryAxis();
-        NumberAxis y = new NumberAxis();
-        XYChart<String, Number> chart = spec.kind() == io.github.gerarc.arqueo.pluginapi.domain.widget.model.ChartKind.LINE
-                ? new LineChart<>(x, y) : new BarChart<>(x, y);
-        XYChart.Series<String, Number> series = new XYChart.Series<>();
-        rows.rows().forEach(row -> series.getData().add(new XYChart.Data<>(
-                String.valueOf(row.get(spec.xField())), number(row.get(spec.yField())))));
-        chart.getData().add(series);
-        chart.setLegendVisible(false);
+        List<Point> points = datedPoints(rows, spec);
+        if (spec.kind() == ChartKind.LINE && points != null) {
+            LineChartView line = new LineChartView(spec.xField(), spec.yField(), LocalDate::toString,
+                    (series, date, value) -> date + ": " + numbers.format(value));
+            line.setSeries(List.of(new LineChartViewSeries(spec.yField(), points)));
+            return line;
+        }
+        BarChartView chart = new BarChartView(spec.xField(), spec.yField(),
+                (series, category, value) -> category + ": " + numbers.format(value));
+        chart.setSeries(List.of(new BarChartViewSeries(spec.yField(), bars)));
         return chart;
+    }
+
+    /** The rows as dated points, or null when some x is not a date (then the line is drawn as bars). */
+    private static List<Point> datedPoints(DataRows rows, ChartSpec spec) {
+        List<Point> points = new java.util.ArrayList<>();
+        for (Map<String, Object> row : rows.rows()) {
+            Object x = row.get(spec.xField());
+            try {
+                points.add(new Point(x instanceof LocalDate date ? date : LocalDate.parse(String.valueOf(x)),
+                        number(row.get(spec.yField()))));
+            } catch (java.time.format.DateTimeParseException _) {
+                return null;
+            }
+        }
+        return points.isEmpty() ? null : points;
     }
 
     /** Only for drawing: charts take doubles, nothing is ever added up with them. */
@@ -168,6 +200,7 @@ public final class WidgetRenderer {
         return value instanceof Number number ? number.doubleValue() : 0;
     }
 
+    /** One heat map per year of the data, the newest first; the steps are quartiles of the days that have a value. */
     private static Node calendar(CalendarSpec spec, DataRows rows) {
         // Amounts of different currencies are never added: a calendar needs a query that keeps one currency.
         if (rows.rows().stream().map(row -> row.get("currency")).filter(java.util.Objects::nonNull).distinct().count() > 1) {
@@ -182,25 +215,17 @@ public final class WidgetRenderer {
         if (perDay.isEmpty()) {
             return notice("");
         }
-        BigDecimal max = perDay.values().stream().map(BigDecimal::abs).max(BigDecimal::compareTo).orElse(BigDecimal.ONE);
-        LocalDate first = ((TreeMap<LocalDate, BigDecimal>) perDay).firstKey();
-        LocalDate last = ((TreeMap<LocalDate, BigDecimal>) perDay).lastKey();
-        LocalDate start = first.minusDays(first.getDayOfWeek().getValue() - 1L);
-        GridPane grid = new GridPane();
-        grid.setHgap(CALENDAR_GAP);
-        grid.setVgap(CALENDAR_GAP);
-        for (LocalDate day = first; !day.isAfter(last); day = day.plusDays(1)) {
-            Region square = new Region();
-            square.setMinSize(CALENDAR_CELL, CALENDAR_CELL);
-            square.getStyleClass().add(CALENDAR_STYLE);
-            BigDecimal value = perDay.get(day);
-            double intensity = value == null ? 0 : CALENDAR_MIN_OPACITY + (1 - CALENDAR_MIN_OPACITY)
-                    * value.abs().divide(max, 4, java.math.RoundingMode.HALF_UP).doubleValue();
-            square.setOpacity(value == null ? CALENDAR_MIN_OPACITY / 2 : intensity);
-            Tooltip.install(square, new Tooltip(day + (value == null ? "" : ": " + value.toPlainString())));
-            grid.add(square, (int) (ChronoUnit.DAYS.between(start, day) / 7), day.getDayOfWeek().getValue() - 1);
-        }
-        return grid;
+        List<BigDecimal> sorted = perDay.values().stream().map(BigDecimal::abs).sorted().toList();
+        Map<Integer, Map<LocalDate, Cell>> years = new TreeMap<>(java.util.Comparator.reverseOrder());
+        perDay.forEach((day, value) -> years.computeIfAbsent(day.getYear(), year -> new java.util.HashMap<>())
+                .put(day, new Cell(HeatLevels.quantile(value.abs(), sorted, HEAT_STEPS),
+                        day + ": " + value.toPlainString())));
+        Locale locale = Locale.getDefault();
+        VBox box = new VBox(CALENDAR_GAP * 4);
+        years.forEach((year, cells) -> box.getChildren().add(new CalendarHeatMap(year, cells,
+                month -> month.getDisplayName(java.time.format.TextStyle.SHORT, locale),
+                day -> day.getDisplayName(java.time.format.TextStyle.NARROW, locale), day -> day.toString())));
+        return box;
     }
 
     private static Node notice(String code) {

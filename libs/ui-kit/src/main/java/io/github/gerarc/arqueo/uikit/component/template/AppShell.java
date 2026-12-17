@@ -7,6 +7,7 @@ import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.scene.Node;
 import javafx.scene.control.SplitPane;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Region;
 
@@ -55,10 +56,10 @@ public final class AppShell extends BorderPane {
      * @param bottom    the bottom panel
      */
     public AppShell(Node top, Node left, Node leftRail, Node center, Node right, Node rightRail, Node bottom) {
-        this.left = left;
+        this.left = scrolling(left);
         this.leftRail = leftRail;
         this.center = center;
-        this.right = right;
+        this.right = scrolling(right);
         this.rightRail = rightRail;
         setTop(top);
         setBottom(bottom);
@@ -66,23 +67,23 @@ public final class AppShell extends BorderPane {
         split.setMinHeight(0);
         setMinHeight(0);
         setCenter(split);
-        leftWidth.set(widthOf(left, DEFAULT_LEFT_WIDTH));
-        rightWidth.set(widthOf(right, DEFAULT_RIGHT_WIDTH));
+        leftWidth.set(widthOf(this.left, DEFAULT_LEFT_WIDTH));
+        rightWidth.set(widthOf(this.right, DEFAULT_RIGHT_WIDTH));
         // Minimum widths: a divider can never crush a panel.
-        if (left instanceof Region region) {
+        if (this.left instanceof Region region) {
             region.setMinWidth(MIN_LEFT_WIDTH);
         }
-        if (right instanceof Region region) {
+        if (this.right instanceof Region region) {
             region.setMinWidth(MIN_RIGHT_WIDTH);
         }
         if (center instanceof Region region) {
             region.setMinWidth(MIN_CENTER_WIDTH);
         }
-        if (left != null) {
-            SplitPane.setResizableWithParent(left, false);
+        if (this.left != null) {
+            SplitPane.setResizableWithParent(this.left, false);
         }
-        if (right != null) {
-            SplitPane.setResizableWithParent(right, false);
+        if (this.right != null) {
+            SplitPane.setResizableWithParent(this.right, false);
         }
         leftExpanded.addListener((_, _, _) -> rebuild());
         rightExpanded.addListener((_, _, _) -> rebuild());
@@ -110,6 +111,27 @@ public final class AppShell extends BorderPane {
     /** Width of the right panel; changes when the user drags its divider, and may be set to restore a saved width. */
     public DoubleProperty rightWidthProperty() {
         return rightWidth;
+    }
+
+    /**
+     * Puts a side panel in a scroll pane (unless it is one) so that a panel taller than the window scrolls instead of
+     * spilling over the bars around it. The pane keeps the panel's width and fills the height when the panel is shorter.
+     */
+    private static Node scrolling(Node panel) {
+        if (panel == null || panel instanceof ScrollPane) {
+            return panel;
+        }
+        ScrollPane scroll = new ScrollPane(panel);
+        scroll.setFitToWidth(true);
+        scroll.setFitToHeight(true);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.setMinHeight(0);
+        scroll.getStyleClass().add("uk-page-scroll");
+        if (panel instanceof Region region) {
+            scroll.setPrefWidth(region.getPrefWidth());
+            scroll.setMinWidth(region.getMinWidth());
+        }
+        return scroll;
     }
 
     private static double widthOf(Node panel, double fallback) {

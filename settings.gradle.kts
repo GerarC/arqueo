@@ -11,76 +11,34 @@ dependencyResolutionManagement {
 
 rootProject.name = "arqueo"
 
+// Modules found by folder: a new feature, parser or screen needs only its own folder with a build.gradle.kts, with no
+// edit here and none in the application module (which picks them up the same way).
+fun foldersWithBuild(parent: String, nameFilter: (String) -> Boolean = { true }): List<File> =
+    file(parent).listFiles().orEmpty()
+        .filter { it.isDirectory && nameFilter(it.name) && File(it, "build.gradle.kts").exists() }
+        .sortedBy { it.name }
+
+val discovered = buildList {
+    file("features").listFiles().orEmpty().filter { it.isDirectory }.sortedBy { it.name }.forEach { feature ->
+        listOf("api", "plugin").forEach { role ->
+            if (File(feature, "$role/build.gradle.kts").exists()) add("features:${feature.name}:$role")
+        }
+    }
+    foldersWithBuild("infrastructure/driven-adapters") { it.startsWith("parsers-") }
+        .forEach { add("infrastructure:driven-adapters:${it.name}") }
+    foldersWithBuild("infrastructure/entry-points/javafx") { it.startsWith("ui-") }
+        .forEach { add("infrastructure:entry-points:javafx:${it.name}") }
+}
+include(discovered)
+
 include(
     "architecture",
-    "features:shared:api",
-    "features:shared:plugin",
-    "features:account:api",
-    "features:analytics:api",
-    "features:audit:api",
-    "features:certificate:api",
-    "features:classification:api",
-    "features:coverage:api",
-    "features:data:api",
-    "features:export:api",
-    "features:extraction:api",
-    "features:importing:api",
-    "features:keybinding:api",
-    "features:movement:api",
-    "features:planning:api",
-    "features:plugin:api",
-    "features:portfolio:api",
-    "features:profile:api",
-    "features:statement:api",
-    "features:sync:api",
-    "features:tax:api",
-    "features:taxentry:api",
-    "features:transfer:api",
-    "features:account:plugin",
-    "features:analytics:plugin",
-    "features:audit:plugin",
-    "features:certificate:plugin",
-    "features:classification:plugin",
-    "features:coverage:plugin",
-    "features:data:plugin",
-    "features:export:plugin",
-    "features:importing:plugin",
-    "features:keybinding:plugin",
-    "features:movement:plugin",
-    "features:planning:plugin",
-    "features:plugin:plugin",
-    "features:portfolio:plugin",
-    "features:profile:plugin",
-    "features:statement:plugin",
-    "features:tax:plugin",
-    "features:taxentry:plugin",
-    "features:transfer:plugin",
     "infrastructure:driven-adapters:pdf-pdfbox",
-    "infrastructure:driven-adapters:statement-parsers",
-    "infrastructure:driven-adapters:parsers-nu",
     "infrastructure:driven-adapters:plugin-host",
     "infrastructure:driven-adapters:persistence-sqlite",
     "infrastructure:driven-adapters:secrets",
     "infrastructure:driven-adapters:tax-parameters",
     "infrastructure:driven-adapters:export",
-    "infrastructure:entry-points:javafx:ui-core",
-    "infrastructure:entry-points:javafx:ui-workbench",
-    "infrastructure:entry-points:javafx:ui-importing",
-    "infrastructure:entry-points:javafx:ui-keybinding",
-    "infrastructure:entry-points:javafx:ui-plugins",
-    "infrastructure:entry-points:javafx:ui-settings",
-    "infrastructure:entry-points:javafx:ui-privacy",
-    "infrastructure:entry-points:javafx:ui-shell",
-    "infrastructure:entry-points:javafx:ui-audit",
-    "infrastructure:entry-points:javafx:ui-summary",
-    "infrastructure:entry-points:javafx:ui-behaviour",
-    "infrastructure:entry-points:javafx:ui-recurring",
-    "infrastructure:entry-points:javafx:ui-profile",
-    "infrastructure:entry-points:javafx:ui-portfolio",
-    "infrastructure:entry-points:javafx:ui-planning",
-    "infrastructure:entry-points:javafx:ui-transfers",
-    "infrastructure:entry-points:javafx:ui-tax",
-    "infrastructure:entry-points:javafx:ui-classification",
     "infrastructure:entry-points:javafx:app",
     "infrastructure:entry-points:plugin-gateway",
     "libs:ui-kit",

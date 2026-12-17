@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.inspector.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.IconButton;
+import io.github.gerarc.arqueo.uikit.util.icon.Icon;
 import io.github.gerarc.arqueo.uikit.util.node.Nodes;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDetailQuery;
@@ -54,8 +56,7 @@ public final class MovementInspectorController implements View {
         title.setText(messages.get("inspector.title"));
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        Button close = new Button("×");
-        close.getStyleClass().add("uk-chip-remove");
+        IconButton close = new IconButton(Icon.CLOSE, messages.get("window.close"));
         close.setOnAction(event -> hide());
         HBox header = new HBox(8, title, spacer, close);
         header.setAlignment(Pos.CENTER_LEFT);

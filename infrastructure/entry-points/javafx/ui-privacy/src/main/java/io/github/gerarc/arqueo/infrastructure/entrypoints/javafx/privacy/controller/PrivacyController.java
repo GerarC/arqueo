@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.StateToggleButton;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
 import javafx.animation.KeyFrame;
@@ -32,9 +33,7 @@ public final class PrivacyController {
         QuickTooltip.setEnabled(true);
         sweep.getKeyFrames().add(new KeyFrame(SWEEP, event -> apply()));
         sweep.setCycleCount(Timeline.INDEFINITE);
-        button = new ToggleButton(messages.get("privacy.button"));
-        button.setTooltip(new Tooltip(messages.get("privacy.tooltip")));
-        button.selectedProperty().bindBidirectional(enabled);
+        button = new StateToggleButton(messages.get("privacy.button"), messages.get("privacy.tooltip"), enabled);
         enabled.addListener((observable, previous, on) -> changed(on));
     }
 
