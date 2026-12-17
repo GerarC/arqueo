@@ -1,5 +1,9 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.presenter;
 
+import io.github.gerarc.arqueo.domain.profile.api.GetFinancialProfileServicePort;
+import io.github.gerarc.arqueo.domain.profile.model.NetWorthPoint;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.SummaryAnswer;
+import java.util.Optional;
 import io.github.gerarc.arqueo.domain.analytics.api.GetSummaryReportServicePort;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryReport;
@@ -19,6 +23,7 @@ import java.util.concurrent.Executor;
 public final class GetSummaryReportPresenter {
 
     private final GetSummaryReportServicePort service;
+    private final GetFinancialProfileServicePort profile;
     private final Executor background;
     private final Executor ui;
     private View view;
@@ -26,12 +31,14 @@ public final class GetSummaryReportPresenter {
     private Currency currency;
     private DateRange range;
     private Set<UUID> accounts = Set.of();
-    private SummaryReport last;
+    private SummaryAnswer last;
     private long request;
     private SummaryQuery inFlight;
 
-    public GetSummaryReportPresenter(GetSummaryReportServicePort service, Executor background, Executor ui) {
+    public GetSummaryReportPresenter(GetSummaryReportServicePort service, GetFinancialProfileServicePort profile,
+            Executor background, Executor ui) {
         this.service = Objects.requireNonNull(service, "service");
+        this.profile = profile;
         this.background = Objects.requireNonNull(background, "background");
         this.ui = Objects.requireNonNull(ui, "ui");
     }
@@ -41,7 +48,7 @@ public final class GetSummaryReportPresenter {
         this.view = Objects.requireNonNull(newView, "view");
         this.mapper = Objects.requireNonNull(newMapper, "mapper");
         if (last != null) {
-            view.showSummary(mapper.map(last));
+            view.showSummary(mapper.map(last.report(), last.position()));
         }
     }
 
@@ -63,6 +70,20 @@ public final class GetSummaryReportPresenter {
         run();
     }
 
+    /** The report and, without failing the summary if it cannot be had, the position at the end of the range. */
+    private SummaryAnswer answer(SummaryQuery query) {
+        SummaryReport report = service.getSummaryReport(query);
+        Optional<NetWorthPoint> position = Optional.empty();
+        if (profile != null) {
+            try {
+                position = profile.getFinancialProfile(query).latest();
+            } catch (RuntimeException _) {
+                position = Optional.empty();
+            }
+        }
+        return new SummaryAnswer(report, position);
+    }
+
     private void run() {
         long mine = ++request;
         if (view == null) {
@@ -77,11 +98,11 @@ public final class GetSummaryReportPresenter {
         SummaryQuery query = new SummaryQuery(currency, range, accounts);
         inFlight = query;
         view.showLoading();
-        BackgroundCalls.run(background, ui, () -> service.getSummaryReport(query), report -> {
+        BackgroundCalls.run(background, ui, () -> answer(query), report -> {
             if (mine == request) {
                 inFlight = null;
                 last = report;
-                view.showSummary(mapper.map(report));
+                view.showSummary(mapper.map(report.report(), report.position()));
             }
         }, error -> {
             if (mine == request) {

@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.mapper;
 
+import io.github.gerarc.arqueo.domain.profile.model.NetWorthPoint;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.BalanceVm;
 import io.github.gerarc.arqueo.domain.analytics.model.*;
 import io.github.gerarc.arqueo.domain.analytics.model.AccountPosition;
 import io.github.gerarc.arqueo.domain.analytics.model.DailyFlow;
@@ -38,6 +40,10 @@ public final class SummaryMapper {
     }
 
     public SummaryVm map(SummaryReport report) {
+        return map(report, Optional.empty());
+    }
+
+    public SummaryVm map(SummaryReport report, Optional<NetWorthPoint> position) {
         boolean empty = report.monthly().isEmpty() && report.daily().isEmpty() && report.internalCount() == 0
                 && report.volumeByKind().isEmpty();
         return new SummaryVm(report.currency(), empty, report.totals().income().amount(),
@@ -49,7 +55,9 @@ public final class SummaryMapper {
                 report.topInflows().stream().map(this::ranked).toList(),
                 report.volumeByKind().stream().map(this::kind).toList(),
                 new InsightsVm(percent(report.savingsRate()), percent(report.incomeChange()),
-                        percent(report.expenseChange()), percent(report.netChange())));
+                        percent(report.expenseChange()), percent(report.netChange())),
+                position.map(point -> new BalanceVm(point.netWorth().amount(), point.assets().amount(),
+                        point.debts().amount())).orElse(null));
     }
 
     private static Double percent(Optional<BigDecimal> fraction) {
