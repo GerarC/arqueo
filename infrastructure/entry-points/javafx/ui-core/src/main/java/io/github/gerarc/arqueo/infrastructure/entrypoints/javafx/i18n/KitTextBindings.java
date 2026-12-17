@@ -28,6 +28,7 @@ public final class KitTextBindings {
             case LAST_YEAR -> messages.get("kit.lastYear");
             case DROP_REJECTED -> messages.get("kit.dropRejected");
             case OK -> messages.get("kit.ok");
+            case SAVE -> messages.get("kit.save");
             case CANCEL -> messages.get("kit.cancel");
             case RESULTS -> messages.get("kit.results");
             case COPY_ROW -> messages.get("kit.copyRow");

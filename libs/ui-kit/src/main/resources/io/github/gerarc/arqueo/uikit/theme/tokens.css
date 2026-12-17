@@ -596,10 +596,10 @@
 /* A tone also draws an edge at the left, so it shows on a card without a title too. */
 .uk-card.uk-accented { -fx-border-color: transparent transparent transparent -uk-tone; -fx-border-width: 0 0 0 3; }
 .uk-card.uk-accented:not(.uk-card-plain) { -fx-padding: 0 0 0 12; }
-/* A card without a title (a key figure) keeps its look (a rule at its left) and only gets a small shadow. The fill has
+/* A card without a title (a key figure) is a plate with a small shadow; only a toned one has an edge at its left. The fill has
    the colour of the sheet, so it does not show; it is there so the shadow is cast by the tile and not by its text. */
 .uk-card-plain { -fx-background-color: -uk-color-surface; -fx-padding: 12 16 12 16; -fx-effect: dropshadow(gaussian, -uk-shadow, 8, 0, 0, 3); }
-.uk-card-plain .uk-card-body { -fx-padding: 0 0 0 12; -fx-border-color: transparent transparent transparent -uk-color-border; -fx-border-width: 0 0 0 1; }
+.uk-card-plain .uk-card-body { -fx-padding: 0; }
 
 /* Table cells: right-aligned figure columns (the generic cell rule is more specific, so it is repeated here),
    figure columns in the monospaced face, headers aligned with their column, no ruled filler rows below the data. */

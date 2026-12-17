@@ -22,6 +22,7 @@ public enum KitText {
     LAST_30_DAYS("Last 30 days"),
     LAST_YEAR("Last year"),
     OK("OK"),
+    SAVE("Save"),
     CANCEL("Cancel"),
     RESULTS("Results"),
     COPY_ROW("Copy row"),

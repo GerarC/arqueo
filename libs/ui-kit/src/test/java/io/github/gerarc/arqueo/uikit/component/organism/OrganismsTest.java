@@ -1,6 +1,10 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
 import io.github.gerarc.arqueo.uikit.component.organism.model.DonutSlice;
+import io.github.gerarc.arqueo.uikit.component.atom.AmountField;
+import io.github.gerarc.arqueo.uikit.component.atom.DigitsField;
+import io.github.gerarc.arqueo.uikit.component.organism.utils.HeatLevels;
+import io.github.gerarc.arqueo.uikit.component.template.AppShell;
 import io.github.gerarc.arqueo.uikit.component.organism.model.Bar;
 import io.github.gerarc.arqueo.uikit.component.organism.model.BarChartViewSeries;
 import io.github.gerarc.arqueo.uikit.component.organism.model.LineChartViewSeries;
@@ -229,6 +233,46 @@ class OrganismsTest {
             chart.setMarkerSeries(new BarChartViewSeries("Net", List.of(new Bar("A", 1), new Bar("B", 2))));
     
             assertThat(chart.getChildren().get(0).isVisible()).isTrue();
+        });
+    }
+
+    @Test
+    void anAmountFieldRefusesLettersAndExtraDecimalsAndAHeatLevelIsAQuartile() throws Exception {
+        onFx(() -> {
+            AmountField money = new AmountField(null, 2);
+            money.setText("12.5");
+            money.setText("12a");
+            assertThat(money.getText()).isEqualTo("12.5");
+            money.setText("12.555");
+            assertThat(money.getText()).isEqualTo("12.5");
+            assertThat(money.amount()).contains(new java.math.BigDecimal("12.5"));
+            money.setText("");
+            assertThat(money.amount()).isEmpty();
+            DigitsField day = new DigitsField(2, "");
+            day.setText("123");
+            assertThat(day.getText()).isEmpty();
+        });
+        List<java.math.BigDecimal> sorted = java.util.stream.Stream.of("10", "11", "12", "13", "14", "15", "16", "1000")
+                .map(java.math.BigDecimal::new).toList();
+        assertThat(HeatLevels.quantile(new java.math.BigDecimal("1000"), sorted, 4)).isEqualTo(4);
+        assertThat(HeatLevels.quantile(new java.math.BigDecimal("13"), sorted, 4)).isEqualTo(2);
+        assertThat(HeatLevels.quantile(new java.math.BigDecimal("10"), sorted, 4)).isEqualTo(1);
+    }
+
+    @Test
+    void theShellPutsATallSidePanelInAScrollPaneSoItCannotCoverTheBars() throws Exception {
+        onFx(() -> {
+            VBox tall = new VBox(new Label("filters"));
+            tall.setPrefWidth(300);
+            AppShell shell = new AppShell(new Label("top"), new VBox(), null, new Label("centre"), tall, null,
+                    new Label("bottom"));
+
+            new javafx.scene.Scene(shell, 900, 600);
+            shell.applyCss();
+            shell.layout();
+
+            assertThat(tall.getParent()).isInstanceOf(javafx.scene.Parent.class);
+            assertThat(shell.lookupAll(".scroll-pane")).isNotEmpty();
         });
     }
 }

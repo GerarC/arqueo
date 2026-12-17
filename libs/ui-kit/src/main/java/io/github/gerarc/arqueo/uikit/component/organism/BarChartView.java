@@ -84,7 +84,7 @@ public final class BarChartView extends VBox {
         clickable.set(handler != null);
     }
 
-    /** With a single series, draws its highest bar in full colour and the others softer. */
+    /** With a single series, draws its highest bar in full colour and the others softer. Call it before {@link #setSeries}. */
     public void setHighlightPeak(boolean value) {
         highlightPeak = value;
         chart.getStyleClass().remove("uk-chart-peaks");

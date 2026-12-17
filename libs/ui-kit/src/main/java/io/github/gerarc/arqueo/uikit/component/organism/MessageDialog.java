@@ -4,6 +4,7 @@ import io.github.gerarc.arqueo.uikit.component.organism.utils.DialogIcons;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import io.github.gerarc.arqueo.uikit.util.text.KitText;
 import io.github.gerarc.arqueo.uikit.util.text.KitTexts;
+import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
@@ -24,6 +25,18 @@ public final class MessageDialog {
             alert.setTitle(title);
         }
         alert.setHeaderText(null);
+        DialogFrame.undecorate(alert, DialogIcons.of(toneOf(type)));
+        alert.showAndWait();
+    }
+
+    /** Like {@link #show} with a node of its own as the content (a read-only list, a log) instead of a text. */
+    public static void showContent(Window owner, Alert.AlertType type, String title, Node content) {
+        ButtonType ok = new ButtonType(KitTexts.get(KitText.OK), ButtonBar.ButtonData.OK_DONE);
+        Alert alert = new Alert(type, "", ok);
+        alert.initOwner(owner);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.getDialogPane().setContent(content);
         DialogFrame.undecorate(alert, DialogIcons.of(toneOf(type)));
         alert.showAndWait();
     }

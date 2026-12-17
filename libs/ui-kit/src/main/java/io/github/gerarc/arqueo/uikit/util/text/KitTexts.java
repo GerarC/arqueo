@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.uikit.util.text;
 
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 
 /**
@@ -8,17 +9,17 @@ import java.util.function.Function;
  */
 public final class KitTexts {
 
-    private static volatile Function<KitText, String> provider = KitText::fallback;
+    private static final AtomicReference<Function<KitText, String>> PROVIDER = new AtomicReference<>(KitText::fallback);
 
     private KitTexts() {
     }
 
     /** Uses the given function for every text of the kit (null goes back to the English fallbacks). */
     public static void use(Function<KitText, String> texts) {
-        provider = texts == null ? KitText::fallback : texts;
+        PROVIDER.set(texts == null ? KitText::fallback : texts);
     }
 
     public static String get(KitText text) {
-        return provider.apply(text);
+        return PROVIDER.get().apply(text);
     }
 }
