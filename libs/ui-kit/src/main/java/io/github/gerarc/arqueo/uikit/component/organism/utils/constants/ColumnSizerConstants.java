@@ -17,6 +17,8 @@ public final class ColumnSizerConstants {
     public static final int SAMPLE_ROWS = 200;
     /** The share of the rows that a text column is sized to fit; the longer ones wrap. */
     public static final double TARGET_PERCENTILE = 0.9;
+    /** Text whose longest row is no wider than this is never cut or wrapped, like a figure. */
+    public static final double SHORT_TEXT_WIDTH = 150;
     /** A text column is never forced wider than this to keep a long word whole (the cell ends in an ellipsis). */
     public static final double MAX_WORD_WIDTH = 160;
     /** Property set while the sizer itself changes the width of a column, to tell it from a drag by the user. */

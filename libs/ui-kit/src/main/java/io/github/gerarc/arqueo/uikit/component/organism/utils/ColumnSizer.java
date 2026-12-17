@@ -109,6 +109,11 @@ public final class ColumnSizer {
             double width = Math.min(widest, MAX_PREF_WIDTH);
             return new ColumnFit(width, width, width, true, false);
         }
+        if (widest <= SHORT_TEXT_WIDTH) {
+            // Short text (a date, a type, a name) is never cut: it is as unforgiving as a figure.
+            double width = Math.min(widest, MAX_PREF_WIDTH);
+            return new ColumnFit(width, width, width, false, false);
+        }
         double percentile = widths[Math.max(0, (int) Math.ceil(TARGET_PERCENTILE * measured) - 1)];
         double target = Math.min(Math.max(header, percentile), MAX_PREF_WIDTH);
         double max = Math.min(widest, MAX_PREF_WIDTH);
