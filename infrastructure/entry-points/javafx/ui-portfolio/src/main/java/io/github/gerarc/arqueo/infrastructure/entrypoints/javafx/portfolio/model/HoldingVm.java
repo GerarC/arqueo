@@ -12,6 +12,7 @@ public record HoldingVm(
         BigDecimal costPrice,
         BigDecimal unitPrice,
         BigDecimal value,
+        BigDecimal invested,
         BigDecimal gain,
         BigDecimal gainPercent,
         BigDecimal share) {

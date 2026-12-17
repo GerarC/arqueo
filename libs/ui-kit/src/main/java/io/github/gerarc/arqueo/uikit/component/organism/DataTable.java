@@ -13,27 +13,47 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.scene.layout.StackPane;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.Label;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.TableRow;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
+import javafx.animation.PauseTransition;
 import javafx.application.Platform;
+import io.github.gerarc.arqueo.uikit.util.text.KitText;
+import io.github.gerarc.arqueo.uikit.util.text.KitTexts;
+import javafx.util.Duration;
 
 import java.math.BigDecimal;
+import javafx.collections.ListChangeListener;
+
 import java.util.*;
 import java.util.function.Function;
 
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.ColumnSizerConstants.MAX_FIT_ATTEMPTS;
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.ColumnSizerConstants.REFIT_DELAY_MS;
 
 /**
  * A table with declaratively built columns: each column is a title plus a function from the row to its value.
- * Texts (titles, empty message) come already translated from the caller.
+ * Texts (titles, empty message) come already translated from the caller. The table can be given an accessible name
+ * and a row count; Ctrl+C (or "Copy row" in the context menu) copies the selected rows as tab-separated text, and a
+ * cell whose text is cut shows the whole text in a tooltip. The columns are measured again when the width changes.
  */
-public final class DataTable<T> extends StackPane {
+public final class DataTable<T> extends VBox {
 
     private final TableView<T> table = new TableView<>();
+    private final Label rowCount = new Label();
+    private final List<Function<T, String>> copiers = new ArrayList<>();
+    private final PauseTransition refit = new PauseTransition(Duration.millis(REFIT_DELAY_MS));
     private final Map<TableColumn<T, ?>, ColumnSample<T>> samples = new HashMap<>();
     private boolean fitPending;
     private final ObjectProperty<ObservableList<T>> items =
@@ -42,13 +62,33 @@ public final class DataTable<T> extends StackPane {
     public DataTable() {
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         table.itemsProperty().bind(items);
-        getChildren().add(table);
-        items.addListener((observable, previous, current) -> scheduleFit());
+        VBox.setVgrow(table, Priority.ALWAYS);
+        rowCount.getStyleClass().addAll("uk-muted", "uk-table-count");
+        rowCount.setVisible(false);
+        rowCount.setManaged(false);
+        getChildren().addAll(table, rowCount);
+        items.addListener((observable, previous, current) -> {
+            scheduleFit();
+            updateCount();
+        });
+        table.getItems().addListener((ListChangeListener<T>) change -> updateCount());
+        items.addListener((observable, previous, current) -> current.addListener((ListChangeListener<T>) change -> updateCount()));
+        table.setRowFactory(ignored -> copyableRow());
+        table.addEventHandler(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.C && event.isShortcutDown()) {
+                copySelected();
+                event.consume();
+            }
+        });
+        refit.setOnFinished(event -> scheduleFit());
         // The fonts are only known once the table is styled, so it is measured again when it first appears.
         table.skinProperty().addListener((observable, previous, current) -> scheduleFit());
         table.widthProperty().addListener((observable, previous, width) -> {
             if (previous.doubleValue() == 0 && width.doubleValue() > 0) {
                 scheduleFit();
+            } else {
+                // While the window is being dragged the width changes on every pulse: measure once it settles.
+                refit.playFromStart();
             }
         });
     }
@@ -65,7 +105,9 @@ public final class DataTable<T> extends StackPane {
         TableColumn<T, V> column = newColumn(title, chosen);
         column.setCellValueFactory(cell -> valueOf(value.apply(cell.getValue())));
         column.setCellFactory(ignored -> new TextCell<>(format, chosen));
-        samples.put(column, new ColumnSample<>(row -> format.apply(value.apply(row)), chosen.contains(ColumnOption.MONO)));
+        samples.put(column, new ColumnSample<>(row -> format.apply(value.apply(row)), chosen.contains(ColumnOption.MONO),
+                chosen.contains(ColumnOption.SINGLE_LINE)));
+        copiers.add(row -> format.apply(value.apply(row)));
         table.getColumns().add(column);
         return this;
     }
@@ -74,15 +116,21 @@ public final class DataTable<T> extends StackPane {
     public DataTable<T> amountColumn(String title, Function<T, BigDecimal> value,
             Function<BigDecimal, String> format) {
         TableColumn<T, BigDecimal> column = newColumn(title, EnumSet.of(ColumnOption.RIGHT));
-        samples.put(column, new ColumnSample<>(row -> format.apply(value.apply(row)), true));
+        samples.put(column, new ColumnSample<>(row -> format.apply(value.apply(row)), true, true));
         column.setCellValueFactory(cell -> valueOf(value.apply(cell.getValue())));
         column.setCellFactory(ignored -> new TableCell<>() {
+            {
+                getStyleClass().add("uk-table-right");
+            }
+
             @Override
             protected void updateItem(BigDecimal item, boolean empty) {
                 super.updateItem(item, empty);
                 setGraphic(empty || item == null ? null : new AmountLabel(item, format));
+                setAccessibleText(empty || item == null ? null : format.apply(item));
             }
         });
+        copiers.add(row -> format.apply(value.apply(row)));
         table.getColumns().add(column);
         return this;
     }
@@ -110,14 +158,16 @@ public final class DataTable<T> extends StackPane {
         }
         column.setCellValueFactory(cell -> valueOf(cell.getValue()));
         if (sampleText != null) {
-            samples.put(column, new ColumnSample<>(sampleText, chosen.contains(ColumnOption.MONO)));
+            samples.put(column, new ColumnSample<>(sampleText, chosen.contains(ColumnOption.MONO),
+                    chosen.contains(ColumnOption.SINGLE_LINE)));
         }
         column.setCellFactory(ignored -> new TableCell<>() {
             {
+                // The same style classes as the text cells, so one rule aligns every kind of cell.
                 if (chosen.contains(ColumnOption.RIGHT)) {
-                    setAlignment(Pos.CENTER_RIGHT);
+                    getStyleClass().add("uk-table-right");
                 } else if (chosen.contains(ColumnOption.CENTER)) {
-                    setAlignment(Pos.CENTER);
+                    getStyleClass().add("uk-table-center");
                 }
             }
 
@@ -125,8 +175,11 @@ public final class DataTable<T> extends StackPane {
             protected void updateItem(T item, boolean empty) {
                 super.updateItem(item, empty);
                 setGraphic(empty || item == null ? null : node.apply(item));
+                // A node says nothing to a screen reader: the sample text is what the cell reads out.
+                setAccessibleText(empty || item == null || sampleText == null ? null : sampleText.apply(item));
             }
         });
+        copiers.add(sampleText == null ? row -> "" : sampleText);
         table.getColumns().add(column);
         return this;
     }
@@ -134,6 +187,20 @@ public final class DataTable<T> extends StackPane {
     /** Message (and optional hint) shown when there are no rows. */
     public DataTable<T> placeholder(String message, String hint) {
         table.setPlaceholder(new EmptyState(message, hint));
+        return this;
+    }
+
+    /** The name a screen reader gives the table. */
+    public DataTable<T> accessibleName(String name) {
+        table.setAccessibleText(name);
+        return this;
+    }
+
+    /** Shows "label: n" under the table, with the number of rows it has now. */
+    public DataTable<T> showRowCount() {
+        rowCount.setVisible(true);
+        rowCount.setManaged(true);
+        updateCount();
         return this;
     }
 
@@ -154,6 +221,12 @@ public final class DataTable<T> extends StackPane {
         return table;
     }
 
+    /** Forgets the widths the user set by dragging the headers and sizes the columns to their content again. */
+    public void resetColumnWidths() {
+        ColumnSizer.reset(table);
+        scheduleFit();
+    }
+
     /** Measures the columns once per pulse, however many times the rows changed in it. */
     private void scheduleFit() {
         scheduleFit(0);
@@ -172,6 +245,45 @@ public final class DataTable<T> extends StackPane {
                 scheduleFit(attempt + 1);
             }
         });
+    }
+
+    private void updateCount() {
+        int rows = table.getItems() == null ? 0 : table.getItems().size();
+        rowCount.setText(KitTexts.get(KitText.ROWS) + ": " + rows);
+    }
+
+    /** A row with a context menu to copy it; empty rows have none. */
+    private TableRow<T> copyableRow() {
+        TableRow<T> row = new TableRow<>();
+        MenuItem copy = new MenuItem(KitTexts.get(KitText.COPY_ROW));
+        copy.setOnAction(event -> copyRows(row.isSelected() ? table.getSelectionModel().getSelectedItems()
+                : List.of(row.getItem())));
+        ContextMenu menu = new ContextMenu(copy);
+        row.contextMenuProperty().bind(Bindings.when(row.emptyProperty()).then((ContextMenu) null).otherwise(menu));
+        return row;
+    }
+
+    private void copySelected() {
+        copyRows(table.getSelectionModel().getSelectedItems());
+    }
+
+    /** Puts the rows on the clipboard, one per line and the cells separated by tabs (it pastes into a sheet). */
+    private void copyRows(List<T> rows) {
+        if (rows.isEmpty()) {
+            return;
+        }
+        StringBuilder text = new StringBuilder();
+        for (T row : rows) {
+            StringJoiner line = new StringJoiner("\t");
+            for (Function<T, String> copier : copiers) {
+                String cell = copier.apply(row);
+                line.add(cell == null ? "" : cell);
+            }
+            text.append(line).append('\n');
+        }
+        ClipboardContent content = new ClipboardContent();
+        content.putString(text.toString().stripTrailing());
+        Clipboard.getSystemClipboard().setContent(content);
     }
 
     private static <T, V> TableColumn<T, V> newColumn(String title, Set<ColumnOption> options) {

@@ -10,6 +10,9 @@ public final class LineChartViewConstants {
 
     public static final double TOOLTIP_OFFSET = 14;
 
+    /** Radius of the dot that marks the point the tooltip talks about. */
+    public static final double DOT_RADIUS = 5;
+
     /** With more lines than this the tooltip names only the line nearest to the pointer. */
     public static final int MAX_ROWS_IN_TOOLTIP = 3;
 

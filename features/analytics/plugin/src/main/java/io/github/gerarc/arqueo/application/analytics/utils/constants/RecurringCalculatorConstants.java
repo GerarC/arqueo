@@ -9,7 +9,7 @@ public final class RecurringCalculatorConstants {
     }
 
     /** How many days after the last movement the projection covers. */
-    public static final int PROJECTION_DAYS = 90;
+    public static final int PROJECTION_DAYS = 360;
 
     /** Movements that come back more often than this many days are not projected (too noisy). */
     public static final int MIN_CADENCE_DAYS = 5;

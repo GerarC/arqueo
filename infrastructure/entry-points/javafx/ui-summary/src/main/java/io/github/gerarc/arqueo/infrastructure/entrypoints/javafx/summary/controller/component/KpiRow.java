@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.controller.component;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.BalanceVm;
+import java.util.ArrayList;
+import java.util.List;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.MoneyFormat;
@@ -35,12 +38,25 @@ public final class KpiRow {
     public Node build(SummaryVm summary) {
         Currency currency = summary.currency();
         InsightsVm insights = summary.insights();
-        return MetricTile.row(KPI_MIN_WIDTH, GAP,
+        List<Card> tiles = new ArrayList<>();
+        if (summary.balance() != null) {
+            tiles.add(balanceTile(summary.balance(), currency));
+        }
+        tiles.addAll(List.of(
                 amountTile("summary.kpi.income", summary.income(), currency, insights.incomeChangePercent(), true),
                 amountTile("summary.kpi.expense", summary.expense(), currency, insights.expenseChangePercent(), false),
                 amountTile("summary.kpi.net", summary.net(), currency, insights.netChangePercent(), true),
                 savingsRateTile(insights.savingsRatePercent()),
-                internalTile(summary.internalCount()));
+                internalTile(summary.internalCount())));
+        return MetricTile.row(KPI_MIN_WIDTH, GAP, tiles.toArray(Card[]::new));
+    }
+
+    /** What the selected accounts hold at the end of the range, a card in debt subtracting. */
+    private Card balanceTile(BalanceVm balance, Currency currency) {
+        MoneyParts parts = money.parts(balance.net(), currency);
+        String tooltip = messages.get("summary.balance.tooltip", money.format(balance.assets(), currency),
+                money.format(balance.debts(), currency));
+        return MetricTile.amount(messages.get("summary.kpi.balance"), parts.whole(), parts.fraction(), null, tooltip);
     }
 
     /** An amount with, beside it, how much it changed in the last month against the one before (when known). */

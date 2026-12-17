@@ -6,6 +6,8 @@ import io.github.gerarc.arqueo.uikit.util.window.WindowChrome;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -14,11 +16,15 @@ import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.FramedWindowConstants.BAR_HEIGHT;
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.FramedWindowConstants.MIN_HEIGHT;
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.FramedWindowConstants.MIN_WIDTH;
 
 /**
  * Gives a secondary window the same frame as the main one: no native title bar, a bar of its own with the title and
  * the minimize, maximize and close buttons, dragging by that bar, resizing from the edges and a thin border. It
- * must be called before the stage is shown. The texts of the buttons come from the caller (the kit has no bundles).
+ * must be called before the stage is shown. The window cannot be made smaller than a minimum size, and Escape closes it
+ * (unless a control inside already used the key, such as an open drop-down or a cell being edited). The texts of the
+ * buttons come from the caller (the kit has no bundles).
  */
 public final class FramedWindow {
 
@@ -28,6 +34,8 @@ public final class FramedWindow {
     /** Makes the stage undecorated and returns the root to put in its scene: the title bar above the content. */
     public static Region frame(Stage stage, String title, Node content, FramedWindowTexts texts) {
         stage.initStyle(StageStyle.UNDECORATED);
+        stage.setMinWidth(MIN_WIDTH);
+        stage.setMinHeight(MIN_HEIGHT);
         Label label = new Label(title == null ? "" : title);
         label.getStyleClass().add("uk-app-title");
         Region spacer = new Region();
@@ -42,6 +50,12 @@ public final class FramedWindow {
         BorderPane root = new BorderPane(content);
         root.setTop(bar);
         root.setStyle("-fx-border-color: -uk-color-border; -fx-border-width: 1;");
+        root.addEventHandler(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.ESCAPE && !event.isConsumed()) {
+                stage.close();
+                event.consume();
+            }
+        });
         WindowChrome.install(stage, root, bar);
         return root;
     }

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.mapper;
 
+import io.github.gerarc.arqueo.uikit.component.organism.utils.HeatLevels;
 import io.github.gerarc.arqueo.domain.analytics.model.BehaviourReport;
 import io.github.gerarc.arqueo.domain.analytics.model.DailySpend;
 import io.github.gerarc.arqueo.domain.analytics.model.WeekdaySpend;
@@ -41,12 +42,12 @@ public final class BehaviourMapper {
     }
 
     private List<YearVm> years(BehaviourReport report) {
-        BigDecimal max = report.days().stream().map(day -> day.spent().amount()).max(Comparator.naturalOrder())
-                .orElse(BigDecimal.ZERO);
+        List<BigDecimal> spending = report.days().stream().map(day -> day.spent().amount())
+                .filter(amount -> amount.signum() > 0).sorted().toList();
         Map<Integer, List<HeatCellVm>> byYear = new TreeMap<>(Comparator.reverseOrder());
         for (DailySpend day : report.days()) {
             byYear.computeIfAbsent(day.date().getYear(), year -> new ArrayList<>()).add(new HeatCellVm(day.date(),
-                    level(day.spent().amount(), max),
+                    level(day.spent().amount(), spending),
                     messages.get("behaviour.tooltip.day", formats.dateWithWeekday(day.date()), formats.money(day.spent()))));
         }
         List<YearVm> years = new ArrayList<>();
@@ -54,13 +55,11 @@ public final class BehaviourMapper {
         return years;
     }
 
-    /** 1 to {@value #SPENDING_STEPS}: the share of the biggest day, rounded up (a day with spending is never 0). */
-    static int level(BigDecimal spent, BigDecimal max) {
-        if (max.signum() <= 0) {
-            return 1;
-        }
-        BigDecimal steps = spent.multiply(BigDecimal.valueOf(SPENDING_STEPS)).divide(max, 0,
-                java.math.RoundingMode.CEILING);
-        return Math.max(1, Math.min(SPENDING_STEPS, steps.intValue()));
+    /**
+     * 1 to {@value #SPENDING_STEPS}: the quartile of the day among all the days with spending ({@code sorted}, smallest
+     * first), so each shade holds about the same number of days and one very expensive day does not wash out the rest.
+     */
+    static int level(BigDecimal spent, List<BigDecimal> sorted) {
+        return HeatLevels.quantile(spent, sorted, SPENDING_STEPS);
     }
 }

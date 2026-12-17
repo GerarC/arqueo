@@ -7,7 +7,10 @@ import io.github.gerarc.arqueo.domain.portfolio.model.Portfolio;
 import io.github.gerarc.arqueo.domain.portfolio.model.PortfolioHolding;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
+import io.github.gerarc.arqueo.domain.shared.model.SourcedDecimal;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
+import io.github.gerarc.arqueo.domain.statement.model.FundFigure;
+import io.github.gerarc.arqueo.domain.statement.model.FundStatement;
 import io.github.gerarc.arqueo.domain.statement.model.PortfolioFigure;
 import io.github.gerarc.arqueo.domain.statement.model.PortfolioPosition;
 import io.github.gerarc.arqueo.domain.statement.model.PortfolioSnapshot;
@@ -33,6 +36,24 @@ class PortfolioCalculatorTest {
             new Institution("example-broker"), AccountKind.BROKERAGE, "900011112222");
     private static final LocalDate MARCH = LocalDate.of(2026, 3, 31);
     private static final LocalDate APRIL = LocalDate.of(2026, 4, 30);
+
+    private static final Account FUND_ACCOUNT = Account.identify(
+            new Institution("example-broker"), AccountKind.INVESTMENT_FUND, "900033334444");
+
+    private static FundStatement fund(LocalDate from, LocalDate to, String opening, String closing, String units,
+            String additions, String withdrawals, String yield) {
+        SourceRef ref = new SourceRef(SHA, 4, 10);
+        Map<FundFigure, SourcedMoney> figures = new EnumMap<>(FundFigure.class);
+        figures.put(FundFigure.ADDITIONS, new SourcedMoney(money(additions, "COP"), ref));
+        figures.put(FundFigure.WITHDRAWALS, new SourcedMoney(money(withdrawals, "COP"), ref));
+        figures.put(FundFigure.NET_YIELD, new SourcedMoney(money(yield, "COP"), ref));
+        figures.put(FundFigure.WITHHOLDING, new SourcedMoney(money("0.00", "COP"), ref));
+        return new FundStatement(SHA, FUND_ACCOUNT, new StatementPeriod(from, to),
+                new SourcedMoney(money(opening, "COP"), ref), new SourcedMoney(money(closing, "COP"), ref),
+                new SourcedDecimal(BigDecimal.ZERO, ref), new SourcedDecimal(new BigDecimal(units), ref),
+                new SourcedDecimal(new BigDecimal("100.5"), ref), figures, new SourcedDecimal(BigDecimal.ZERO, ref),
+                new SourcedDecimal(BigDecimal.ZERO, ref), List.of(), ReconciliationStatus.RECONCILED);
+    }
 
     private static Money money(String amount, String currency) {
         return Money.of(amount, currency);
@@ -60,7 +81,7 @@ class PortfolioCalculatorTest {
 
     @Test
     void nothingToShowWithoutSnapshots() {
-        assertThat(PortfolioCalculator.calculate(List.of())).isEmpty();
+        assertThat(PortfolioCalculator.calculate(List.of(), List.of(), Map.of())).isEmpty();
     }
 
     @Test
@@ -71,7 +92,7 @@ class PortfolioCalculatorTest {
                 share("AAA", "10", "100.00", "120.00", "1200.00"),
                 share("BBB", "4", "50.00", "40.00", "160.00"));
 
-        Portfolio portfolio = PortfolioCalculator.calculate(List.of(march)).orElseThrow();
+        Portfolio portfolio = PortfolioCalculator.calculate(List.of(march), List.of(), Map.of()).orElseThrow();
 
         assertThat(portfolio.holdings()).extracting(PortfolioHolding::label)
                 .containsExactly("AAA", "BBB", "FUND ONE", "CASH");
@@ -93,7 +114,7 @@ class PortfolioCalculatorTest {
     void aShareWithoutCostPriceHasNoGainAndDoesNotBreakTheTotals() {
         PortfolioSnapshot march = snapshot(MARCH, "COP", share("AAA", "10", null, "120.00", "1200.00"));
 
-        Portfolio portfolio = PortfolioCalculator.calculate(List.of(march)).orElseThrow();
+        Portfolio portfolio = PortfolioCalculator.calculate(List.of(march), List.of(), Map.of()).orElseThrow();
 
         PortfolioHolding holding = portfolio.holdings().getFirst();
         assertThat(holding.cost()).isEmpty();
@@ -110,7 +131,7 @@ class PortfolioCalculatorTest {
         PortfolioSnapshot april = snapshot(APRIL, "COP", share("AAA", "10", "100.00", "130.00", "1300.00"),
                 other(PositionKind.FUND, "FUND ONE", "2500.00", "COP"));
 
-        Portfolio portfolio = PortfolioCalculator.calculate(List.of(april, march)).orElseThrow();
+        Portfolio portfolio = PortfolioCalculator.calculate(List.of(april, march), List.of(), Map.of()).orElseThrow();
 
         assertThat(portfolio.asOf()).isEqualTo(APRIL);
         assertThat(portfolio.total().amount()).isEqualByComparingTo("3800.00");
@@ -124,10 +145,75 @@ class PortfolioCalculatorTest {
         PortfolioSnapshot march = snapshot(MARCH, "USD", other(PositionKind.CASH_ACCOUNT, "CASH", "10.00", "USD"));
         PortfolioSnapshot april = snapshot(APRIL, "COP", other(PositionKind.CASH_ACCOUNT, "CASH", "900.00", "COP"));
 
-        Portfolio portfolio = PortfolioCalculator.calculate(List.of(march, april)).orElseThrow();
+        Portfolio portfolio = PortfolioCalculator.calculate(List.of(march, april), List.of(), Map.of()).orElseThrow();
 
         assertThat(portfolio.currency().getCurrencyCode()).isEqualTo("COP");
         assertThat(portfolio.history()).hasSize(1);
         assertThat(portfolio.total().amount()).isEqualByComparingTo("900.00");
+    }
+
+    @Test
+    void aFundGetsItsUnitsUnitValueAndTheYieldOfTheStatementsRead() {
+        FundStatement march = fund(LocalDate.of(2026, 3, 1), MARCH, "1000.00", "1520.00", "15.2", "500.00", "0.00",
+                "20.00");
+        FundStatement april = fund(LocalDate.of(2026, 4, 1), APRIL, "1520.00", "1410.00", "14.1", "0.00", "100.00",
+                "-10.00");
+        PortfolioSnapshot snapshot = snapshot(APRIL, "COP", other(PositionKind.FUND, "FUND ONE", "1410.00", "COP"));
+
+        Portfolio portfolio = PortfolioCalculator.calculate(List.of(snapshot), List.of(march, april), Map.of()).orElseThrow();
+
+        PortfolioHolding fund = portfolio.holdings().getFirst();
+        assertThat(fund.quantity()).contains(new BigDecimal("14.1"));
+        assertThat(fund.unitPrice().orElseThrow()).isEqualByComparingTo("100.5");
+        // Capital: 1000 opening + 500 deposited - 100 withdrawn; yield: +20 and -10.
+        assertThat(fund.cost().orElseThrow().amount()).isEqualByComparingTo("1400.00");
+        assertThat(fund.gain().orElseThrow().amount()).isEqualByComparingTo("10.00");
+        assertThat(fund.gainPercent().orElseThrow()).isEqualByComparingTo("0.71");
+        assertThat(portfolio.equityGain()).isEmpty();
+    }
+
+    @Test
+    void aFundTakesTheNameTheUserGaveItsAccountWhenNoSnapshotNamesIt() {
+        FundStatement april = fund(LocalDate.of(2026, 4, 1), APRIL, "1520.00", "1410.00", "14.1", "0.00", "100.00",
+                "-10.00");
+
+        Portfolio portfolio = PortfolioCalculator.calculate(List.of(), List.of(april),
+                Map.of(FUND_ACCOUNT.id(), "My fund")).orElseThrow();
+
+        assertThat(portfolio.holdings()).singleElement().satisfies(fund -> {
+            assertThat(fund.label()).isEqualTo("My fund");
+            assertThat(fund.quantity()).contains(new BigDecimal("14.1"));
+        });
+        assertThat(portfolio.asOf()).isEqualTo(APRIL);
+        assertThat(portfolio.funds().amount()).isEqualByComparingTo("1410.00");
+        assertThat(portfolio.total().amount()).isEqualByComparingTo("1410.00");
+        assertThat(portfolio.history()).singleElement().satisfies(p -> assertThat(p.funds()).isEqualByComparingTo("1410.00"));
+    }
+
+    @Test
+    void aFundWithoutNameOrAliasIsNamedByItsInstitutionAndLastDigits() {
+        FundStatement april = fund(LocalDate.of(2026, 4, 1), APRIL, "1520.00", "1410.00", "14.1", "0.00", "100.00",
+                "-10.00");
+
+        PortfolioHolding fund = PortfolioCalculator.calculate(List.of(), List.of(april), Map.of()).orElseThrow()
+                .holdings().getFirst();
+
+        assertThat(fund.label()).isEqualTo("example-broker ****4444");
+    }
+
+    @Test
+    void aFundThatTheSnapshotListsWithoutAStatementKeepsOnlyItsValueAndAClosedFundIsLeftOut() {
+        FundStatement closed = fund(LocalDate.of(2026, 4, 1), APRIL, "500.00", "0.00", "0", "0.00", "500.00", "0.00");
+        PortfolioSnapshot snapshot = snapshot(APRIL, "COP", other(PositionKind.FUND, "FUND TWO", "999.00", "COP"));
+
+        Portfolio portfolio = PortfolioCalculator.calculate(List.of(snapshot), List.of(closed), Map.of())
+                .orElseThrow();
+
+        assertThat(portfolio.holdings()).singleElement().satisfies(fund -> {
+            assertThat(fund.label()).isEqualTo("FUND TWO");
+            assertThat(fund.quantity()).isEmpty();
+            assertThat(fund.gain()).isEmpty();
+        });
+        assertThat(portfolio.total().amount()).isEqualByComparingTo("999.00");
     }
 }

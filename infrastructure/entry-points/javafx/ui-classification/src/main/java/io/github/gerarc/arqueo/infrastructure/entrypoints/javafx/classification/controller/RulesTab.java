@@ -88,6 +88,11 @@ final class RulesTab {
         ctx.presenters().listRules().list(list -> rules.setItems(ctx.mapper().rules(list)), ctx.onError()::accept);
     }
 
+    /** The rule dialog over a draft already filled in (from the filters of the unclassified tab). */
+    void createFrom(ClassificationRuleDraft draft) {
+        showRuleDialog(false, draft, this::createSubmitter);
+    }
+
     /** Opens the rule dialog prefilled for a movement that has no classification. */
     void createFor(UnclassifiedVm row) {
         ClassificationRuleDraft draft = new ClassificationRuleDraft(MatchMode.CONTAINS, row.description(),
@@ -154,7 +159,8 @@ final class RulesTab {
     }
 
     private void deleteRule(RuleVm row) {
-        if (!ConfirmDialog.ask(ctx.window().get(), ctx.messages().get( "classification.rule.deleteConfirm", row.patternText()))) {
+        if (!ConfirmDialog.ask(ctx.window().get(), ctx.messages().get( "classification.rule.deleteConfirm", row.patternText()),
+                ctx.messages().get("classification.button.delete"), true)) {
             return;
         }
         ctx.presenters().deleteRule().delete(row.id(), id -> ctx.changed().run(), error -> {

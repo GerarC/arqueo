@@ -139,7 +139,7 @@ public final class ImportDiagnostic {
                 + " (" + p.equityGainPercent().map(java.math.BigDecimal::toPlainString).orElse("-") + " %)");
         p.holdings().forEach(h -> out.println("  " + h.kind() + " " + h.label() + " qty=" + h.quantity().orElse(null)
                 + " cost=" + h.costPrice().map(m -> m.amount().toPlainString()).orElse("-")
-                + " price=" + h.unitPrice().map(m -> m.amount().toPlainString()).orElse("-")
+                + " price=" + h.unitPrice().map(java.math.BigDecimal::toPlainString).orElse("-")
                 + " value=" + h.value().amount() + " gain=" + h.gain().map(m -> m.amount().toPlainString()).orElse("-")
                 + " (" + h.gainPercent().map(java.math.BigDecimal::toPlainString).orElse("-") + " %) share=" + h.share()));
         out.println("  history points: " + p.history().size() + " from " + p.history().getFirst().date() + " to "

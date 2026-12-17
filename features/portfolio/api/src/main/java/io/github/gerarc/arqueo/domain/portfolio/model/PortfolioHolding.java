@@ -16,7 +16,8 @@ import java.util.Optional;
  * @param quantity    number of units or shares, when the statement prints it
  * @param acquiredOn  purchase date, when the statement prints it
  * @param costPrice   price paid for one unit, when the statement prints it
- * @param unitPrice   price of one unit at the date of the statement, when it prints it
+ * @param unitPrice   price of one unit at the date of the statement, in the currency of the portfolio and with the
+ *                    precision the statement prints (a fund unit has more decimals than a currency allows)
  * @param value       value of the position at that date
  * @param cost        what the position cost (quantity times cost price); empty when either is missing
  * @param gain        value minus cost; empty when there is no cost
@@ -29,7 +30,7 @@ public record PortfolioHolding(
         Optional<BigDecimal> quantity,
         Optional<LocalDate> acquiredOn,
         Optional<Money> costPrice,
-        Optional<Money> unitPrice,
+        Optional<BigDecimal> unitPrice,
         Money value,
         Optional<Money> cost,
         Optional<Money> gain,

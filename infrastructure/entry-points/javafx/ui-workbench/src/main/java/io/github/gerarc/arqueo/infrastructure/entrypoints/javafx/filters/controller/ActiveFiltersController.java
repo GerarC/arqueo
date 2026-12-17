@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.TextButton;
 import io.github.gerarc.arqueo.uikit.util.node.Nodes;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.DashboardFilter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.MovementExtras;
@@ -8,7 +9,6 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFor
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.uikit.component.molecule.Chip;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.FlowPane;
 
@@ -100,9 +100,8 @@ public final class ActiveFiltersController {
             any = true;
         }
         if (any) {
-            Button clearAll = new Button(messages.get("filters.chip.clearAll"));
-            clearAll.setOnAction(event -> clearAll());
-            root.getChildren().add(0, new Label(messages.get("filters.chip.active")));
+            TextButton clearAll = new TextButton(messages.get("filters.chip.clearAll"), this::clearAll);
+            root.getChildren().addFirst(new Label(messages.get("filters.chip.active")));
             root.getChildren().add(clearAll);
         }
         Nodes.show(root, any);

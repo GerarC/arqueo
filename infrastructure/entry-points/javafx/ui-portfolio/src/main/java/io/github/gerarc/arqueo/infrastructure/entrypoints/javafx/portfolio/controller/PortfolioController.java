@@ -8,7 +8,11 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmode
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.uikit.component.molecule.Card;
+import io.github.gerarc.arqueo.uikit.component.molecule.ResponsiveGrid;
 import io.github.gerarc.arqueo.uikit.component.template.ReportPage;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.controller.component.CompositionDonut;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.controller.component.DistributionBar;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.controller.component.HoldingsSections;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.controller.component.HoldingsTable;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.controller.component.PortfolioChart;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.controller.component.PortfolioTiles;
@@ -19,6 +23,9 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.viewm
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.utils.constants.PortfolioControllerConstants.GAP;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.utils.constants.PortfolioControllerConstants.MIN_COLUMN_WIDTH;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,7 +40,9 @@ public final class PortfolioController implements View {
     private final DisplayFormats formats;
     private final CodeMessages codes;
     private final PortfolioTiles tiles;
-    private final HoldingsTable table;
+    private final HoldingsSections sections;
+    private final DistributionBar distribution;
+    private final CompositionDonut donut;
     private final PortfolioChart chart;
     private final PortfolioMapper mapper;
     private final GetPortfolioPresenter presenter;
@@ -46,7 +55,9 @@ public final class PortfolioController implements View {
         this.codes = new CodeMessages(messages);
         MoneyFormat money = new MoneyFormat(formats);
         this.tiles = new PortfolioTiles(messages, formats, money);
-        this.table = new HoldingsTable(messages, formats, money);
+        this.sections = new HoldingsSections(messages, formats, money, new HoldingsTable(messages, formats, money));
+        this.distribution = new DistributionBar(messages, formats, money);
+        this.donut = new CompositionDonut(messages, formats, money);
         this.chart = new PortfolioChart(messages, formats, money);
         this.mapper = mapper;
         this.presenter = presenter;
@@ -94,7 +105,12 @@ public final class PortfolioController implements View {
         Label asOf = new MutedLabel(messages.get("portfolio.asOf", formats.date(portfolio.asOf())));
         nodes.add(asOf);
         nodes.add(tiles.row(portfolio));
-        nodes.add(new Card(messages.get("portfolio.card.holdings"), table.build(portfolio)));
+        ResponsiveGrid overview = new ResponsiveGrid(MIN_COLUMN_WIDTH, GAP);
+        overview.getChildren().addAll(
+                new Card(messages.get("portfolio.card.distribution"), distribution.build(portfolio)),
+                new Card(messages.get("portfolio.card.composition"), donut.build(portfolio)));
+        nodes.add(overview);
+        nodes.add(new Card(messages.get("portfolio.card.holdings"), sections.build(portfolio)));
         if (portfolio.history().size() > 1) {
             nodes.add(new Card(messages.get("portfolio.card.evolution"), chart.evolution(portfolio)));
         }

@@ -19,17 +19,17 @@ flowchart LR
         UI["javafx\n(composition root)"]
         GW["plugin-gateway\n(what plugins read)"]
     end
-    subgraph app["application"]
+    subgraph app["application\n(features/&lt;f&gt;/plugin)"]
         UC["Use cases\n(*UseCase)"]
     end
-    subgraph dom["domain"]
+    subgraph dom["domain\n(features/&lt;f&gt;/api)"]
         API["api\n(*ServicePort)"]
         SPI["spi\n(*CommandPort, *QueryPort, ...)"]
         MODEL["model, exceptions, utils"]
     end
     subgraph driven["Driven adapters"]
         PDF["pdf-pdfbox"]
-        PARSERS["statement-parsers"]
+        PARSERS["parsers-bancolombia, parsers-nu,\nparsers-accival, parsers-certificate"]
         SQL["persistence-sqlite"]
         HOST["plugin-host"]
         OTHER["secrets, export,\ntax-parameters"]
@@ -49,12 +49,14 @@ flowchart LR
 
 | Layer                              | Contains                                                                                                                          | May depend on           |
 |------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|-------------------------|
-| `domain`                           | The canonical model, the input ports (`api`), the output ports (`spi`), domain exceptions, pure helpers. No framework.            | nothing                 |
-| `application`                      | One use case per operation, implementing an `api` port using only `spi` ports. The tax and profile calculations live here.        | `domain`                |
+| `domain` (`features/<f>/api`)      | The canonical model, the input ports (`api`), the output ports (`spi`), domain exceptions, pure helpers. No framework.            | nothing                 |
+| `application` (`features/<f>/plugin`) | One use case per operation, implementing an `api` port using only `spi` ports. The tax and profile calculations live here. The feature's `<Feature>Plugin` builds them from kernel services. | `domain`                |
 | `infrastructure/driven-adapters/*` | Implementations of `spi` ports: PDF extraction, parsers, SQLite, secrets, export, tax-parameter templates, the plugin host.       | `domain`                |
 | `infrastructure/entry-points/*`    | Things that drive the use cases through `api` ports: the JavaFX desktop UI, and the plugin gateway that serves what plugins read. | `domain`, `application` |
 
-Adapters never depend on each other. The only place where everything meets is the composition root in
+Since the microkernel (see below) `domain` and `application` are no longer Gradle modules of their own: each feature has a
+`features/<f>/api` module (packages `domain.<f>.*`) and a `features/<f>/plugin` module (packages `application.<f>.*`), and
+the rule above is enforced between them. Adapters never depend on each other. The only place where everything meets is the composition root in
 `javafx/app`, which wires the objects by hand with constructor injection. Two more rules keep the roles apart, and
 ArchUnit checks both:
 
@@ -70,6 +72,22 @@ ArchUnit checks both:
 The kernel knows plugins, not Arqueo: it imports no type about money, statements, accounts, SQL or JavaFX
 (`KernelArchitectureTest` fails the build if it does). It lives in `features/shared/plugin` (the engine) and
 `features/shared/api` (the contracts and the shared financial vocabulary).
+
+```mermaid
+flowchart LR
+    subgraph kernel["Kernel (features/shared)"]
+        SVC["Typed services\nprovide / service"]
+        EXT["Extension points\ncontribute / contributions"]
+        EVT["Events\npublish / subscribe"]
+    end
+    FEAT["Feature plugins\n(use cases)"] -- "provide use cases" --> SVC
+    PERS["persistence-sqlite plugin"] -- "provide storage ports" --> SVC
+    NU["Parser plugins\n(parsers-bancolombia, parsers-nu, ...)"] -- "contribute statement.parser" --> EXT
+    SCREENS["ui-* plugins\n(screens)"] -- "contribute ui.module" --> EXT
+    FEAT -- "publish" --> EVT
+```
+
+A plugin only reaches the plugins its descriptor names, and only through these three doors.
 
 - **Plugin.** An entry class (`<Feature>Plugin`) found with `ServiceLoader`, with a descriptor: id, version, the plugins it
   requires and the ones it only uses when present. The kernel starts them in dependency order and stops them in reverse.
@@ -198,8 +216,10 @@ is a palette of named colours. A web frontend can therefore reuse the same ports
 ## Internationalisation
 
 All code, comments, logs and documentation are in English. User-visible text lives in
-`messages_en.properties` and `messages_es.properties`; a test fails when the two files differ in keys, and another
-when an error code has no translation. Presentation formats (numbers, dates, currency) are independent of the UI
+`messages_en.properties` and `messages_es.properties`. Each UI module ships its own pair and registers it in
+`META-INF/arqueo/message-bundles`, so a new screen never edits another module's texts (`MessageBundles` merges them at
+run time). A test fails when the two files of a pair differ in keys or a key is defined twice, and another when an error
+code has no translation. Presentation formats (numbers, dates, currency) are independent of the UI
 language, and each parser defines its own locale: there is no global locale.
 
 ## Module map
@@ -210,7 +230,7 @@ language, and each parser defines its own locale: there is no global locale.
 | `features/<feature>/api`                                | Model, ports (`*ServicePort`, `spi`), exceptions of one feature.                               |
 | `features/<feature>/plugin`                             | The use cases of the feature and its plugin class.                                             |
 | `infrastructure/driven-adapters/pdf-pdfbox`             | PDF text extraction with coordinates.                                                          |
-| `infrastructure/driven-adapters/statement-parsers`      | Parser support code, the Form 220 parser, one module per institution beside it.                |
+| `infrastructure/driven-adapters/parsers-*`              | One plugin module per institution: `parsers-bancolombia`, `parsers-nu`, `parsers-accival`, and `parsers-certificate` (Form 220). |
 | `infrastructure/driven-adapters/persistence-sqlite`     | Repositories and versioned migrations on SQLite; the persistence plugin.                       |
 | `infrastructure/driven-adapters/plugin-host`            | Loads and isolates approved user-plugin JARs.                                                  |
 | `infrastructure/driven-adapters/secrets`                | Secret storage.                                                                                |
@@ -219,10 +239,23 @@ language, and each parser defines its own locale: there is no global locale.
 | `infrastructure/entry-points/javafx/app`                | Launcher, composition root, user-plugin runtime and the jpackage build.                        |
 | `infrastructure/entry-points/javafx/ui-core`            | The screen contract (`UiModule`, slots) and the host services screens use.                     |
 | `infrastructure/entry-points/javafx/ui-shell`           | The window frame only.                                                                         |
-| `infrastructure/entry-points/javafx/ui-*`               | One module per screen: workbench, importing, privacy, settings, keybinding, plugins, audit, summary, behaviour, recurring, profile, planning, transfers, tax, classification. |
+| `infrastructure/entry-points/javafx/ui-*`               | One module per screen: workbench, importing, privacy, settings, keybinding, plugins, audit, summary, portfolio, behaviour, recurring, profile, planning, transfers, tax, classification. |
 | `infrastructure/entry-points/plugin-gateway`            | The read ports user plugins call, served from the use cases.                                   |
 | `libs/ui-kit`                                           | Shared JavaFX look and feel, charts, themes.                                                   |
 | `libs/plugin-api`, `plugin-api-ui`, `plugin-runner`, `plugin-testkit` | The contract between the application and user plugins, and their tooling.        |
 | `architecture`                                          | ArchUnit rules for every layer and for the kernel.                                             |
 | `tools/fixtures`                                        | Test tooling for anonymised fixtures (not shipped).                                            |
 | `tools/diagnostics`                                     | Developer diagnostics for extraction, parsing and import (not shipped).                        |
+
+## Adding a feature, a parser or a screen
+
+Nothing existing is edited. `settings.gradle.kts` includes every folder that matches the layout and holds a
+`build.gradle.kts`, and the `app` module adds them to its class path by path:
+
+| You add | Folder | Picked up as |
+|---|---|---|
+| A feature | `features/<f>/api` and `features/<f>/plugin` | `Plugin` found by `ServiceLoader` |
+| A bank parser | `infrastructure/driven-adapters/parsers-<name>` | `Plugin` contributing to `statement.parser` |
+| A screen | `infrastructure/entry-points/javafx/ui-<name>` | `Plugin` contributing to `ui.module`, texts in its own bundle |
+
+Each module registers its `Plugin` in `META-INF/services/io.github.gerarc.arqueo.domain.shared.spi.Plugin`.

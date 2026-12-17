@@ -2,7 +2,7 @@ package io.github.gerarc.arqueo.uikit.demo;
 
 import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
 import io.github.gerarc.arqueo.uikit.component.atom.DeltaChip;
-import io.github.gerarc.arqueo.uikit.component.atom.Figure;
+import io.github.gerarc.arqueo.uikit.component.molecule.Figure;
 import io.github.gerarc.arqueo.uikit.component.atom.StatusDot;
 import io.github.gerarc.arqueo.uikit.component.molecule.ButtonGroup;
 import io.github.gerarc.arqueo.uikit.component.molecule.FormRow;

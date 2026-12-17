@@ -9,6 +9,7 @@ base.archivesName = "ui-summary"
 dependencies {
     implementation(project(":features:shared:api"))
     implementation(project(":features:analytics:api"))
+    implementation(project(":features:profile:api"))
     implementation(project(":infrastructure:entry-points:javafx:ui-core"))
     implementation(project(":libs:ui-kit"))
     testImplementation(libs.archunit)

@@ -1,13 +1,14 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n;
 
 import java.text.MessageFormat;
+import java.util.List;
 import java.util.Optional;
+import java.util.MissingResourceException;
 import java.util.ResourceBundle;
 
-import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.utils.constants.MessagesConstants.BUNDLE_BASE_NAME;
-
 /**
- * Looks up user-visible texts in the {@code messages_<lang>.properties} bundles (UTF-8).
+ * Looks up user-visible texts in the {@code messages_<lang>.properties} bundles (UTF-8): the shared one and the ones each UI module registers
+ * (see {@link MessageBundles}).
  *
  * <p>Every user-visible string must come from here: never write UI text directly in code.
  * Keys are stable, descriptive and dot-separated (e.g. {@code import.button.selectFolder}).
@@ -17,11 +18,11 @@ import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.uti
 public final class Messages {
 
     private final SupportedLanguage language;
-    private final ResourceBundle bundle;
+    private final List<ResourceBundle> bundles;
 
     public Messages(SupportedLanguage language) {
         this.language = language;
-        this.bundle = ResourceBundle.getBundle(BUNDLE_BASE_NAME, language.locale());
+        this.bundles = MessageBundles.load(language.locale());
     }
 
     public SupportedLanguage language() {
@@ -29,7 +30,8 @@ public final class Messages {
     }
 
     public String get(String key, Object... args) {
-        String pattern = bundle.getString(key);
+        String pattern = pattern(key).orElseThrow(() -> new MissingResourceException(
+                "Can't find message " + key, Messages.class.getName(), key));
         if (args.length == 0) {
             return pattern;
         }
@@ -38,9 +40,14 @@ public final class Messages {
 
     /** Like {@link #get} but returns empty instead of throwing when the key is not defined. */
     public Optional<String> find(String key, Object... args) {
-        if (!bundle.containsKey(key)) {
+        if (pattern(key).isEmpty()) {
             return Optional.empty();
         }
         return Optional.of(get(key, args));
+    }
+
+    private Optional<String> pattern(String key) {
+        return bundles.stream().filter(bundle -> bundle.containsKey(key)).findFirst()
+                .map(bundle -> bundle.getString(key));
     }
 }

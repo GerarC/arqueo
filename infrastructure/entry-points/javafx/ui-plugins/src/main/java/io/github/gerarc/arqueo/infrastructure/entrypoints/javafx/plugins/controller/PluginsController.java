@@ -189,13 +189,8 @@ public final class PluginsController {
             area.setEditable(false);
             area.setPrefRowCount(14);
             area.setPrefColumnCount(60);
-            Alert dialog = new Alert(Alert.AlertType.INFORMATION, "", ButtonType.OK);
-            dialog.initOwner(owner.get());
-            dialog.setTitle(messages.get("settings.plugins.changes.title", plugin.title()));
-            dialog.setHeaderText(null);
-            dialog.getDialogPane().setContent(area);
-            DialogFrame.undecorate(dialog);
-            dialog.showAndWait();
+            MessageDialog.showContent(owner.get(), Alert.AlertType.INFORMATION,
+                    messages.get("settings.plugins.changes.title", plugin.title()), area);
         }, this::showError);
     }
 

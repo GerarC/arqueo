@@ -12,7 +12,9 @@ public final class DescribeEntitiesUseCase implements DescribeEntitiesServicePor
     private final List<EntitySource> sources;
 
     public DescribeEntitiesUseCase(List<EntitySource> sources) {
-        this.sources = List.copyOf(sources);
+        // Kept as given, not copied: it is a live view of what the plugins contribute, and plugins that start after
+        // this one must still be seen.
+        this.sources = java.util.Objects.requireNonNull(sources, "sources");
     }
 
     @Override

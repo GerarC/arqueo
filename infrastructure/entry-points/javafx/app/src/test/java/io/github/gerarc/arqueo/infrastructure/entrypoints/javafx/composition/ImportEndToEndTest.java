@@ -51,7 +51,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class ImportEndToEndTest {
 
-    private static final Path FIXTURES = Path.of("..", "..", "..", "driven-adapters", "statement-parsers",
+    private static final Path BANCOLOMBIA_FIXTURES = Path.of("..", "..", "..", "driven-adapters",
+            "parsers-bancolombia", "src", "test", "resources", "fixtures");
+    private static final Path NU_FIXTURES = Path.of("..", "..", "..", "driven-adapters", "parsers-nu",
             "src", "test", "resources", "fixtures");
     private static final String BANCOLOMBIA_FIXTURE = "bancolombia-savings-synthetic.json";
     private static final String NU_FIXTURE = "nu-account-synthetic.json";
@@ -73,9 +75,10 @@ class ImportEndToEndTest {
     @BeforeEach
     void createSyntheticFilesAndFakeExtractions() throws IOException {
         tempDir = TestWorkDirs.create("e2e-");
-        assertThat(FIXTURES).as("fixtures folder reachable from the module directory").isDirectory();
-        bancolombiaFixture = FixtureJson.read(FIXTURES.resolve(BANCOLOMBIA_FIXTURE));
-        nuFixture = FixtureJson.read(FIXTURES.resolve(NU_FIXTURE));
+        assertThat(BANCOLOMBIA_FIXTURES).as("fixtures folder reachable from the module directory").isDirectory();
+        assertThat(NU_FIXTURES).as("fixtures folder reachable from the module directory").isDirectory();
+        bancolombiaFixture = FixtureJson.read(BANCOLOMBIA_FIXTURES.resolve(BANCOLOMBIA_FIXTURE));
+        nuFixture = FixtureJson.read(NU_FIXTURES.resolve(NU_FIXTURE));
         assertThat(words(bancolombiaFixture)).contains(BANCOLOMBIA_NUMBER);
         assertThat(words(nuFixture)).contains(NU_NUMBER);
 

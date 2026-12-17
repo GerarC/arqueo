@@ -1,47 +1,67 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.controller;
 
+import io.github.gerarc.arqueo.domain.classification.model.ClassificationRuleDraft;
+import io.github.gerarc.arqueo.domain.classification.model.ClassifyMovementCommand;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.model.ClassificationTabContext;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.model.UnclassifiedFilter;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.UnclassifiedMatcher;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.viewmodel.UnclassifiedVm;
 import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
 import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
+import io.github.gerarc.arqueo.uikit.theme.Tone;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.constants.RuleDialogConstants.MAX_PATTERN;
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.S;
 
-/** The unclassified tab: movements with no type or category, to classify by hand or to turn into a rule. */
+/**
+ * The unclassified tab: movements with no type or category, filtered as a rule would filter them (and by account and
+ * date besides), to classify by hand, all the filtered ones at once, or to turn the filter into a rule.
+ */
 final class UnclassifiedTab {
 
     private final ClassificationTabContext ctx;
     private final ClassifyDialog classifyDialog;
     private final Consumer<UnclassifiedVm> createRule;
+    private final Consumer<ClassificationRuleDraft> createRuleFromFilter;
+    private final UnclassifiedFilterBar filters;
     private final DataTable<UnclassifiedVm> unclassified = new DataTable<>();
     private final Label count = new Label();
+    private final Button classifyFiltered = new Button();
+    private List<UnclassifiedVm> all = List.of();
+    private List<UnclassifiedVm> shown = List.of();
 
-    UnclassifiedTab(ClassificationTabContext ctx, ClassifyDialog classifyDialog,
-            Consumer<UnclassifiedVm> createRule) {
+    UnclassifiedTab(ClassificationTabContext ctx, ClassifyDialog classifyDialog, EnumLabels labels,
+            Consumer<UnclassifiedVm> createRule, Consumer<ClassificationRuleDraft> createRuleFromFilter) {
         this.ctx = ctx;
         this.classifyDialog = classifyDialog;
         this.createRule = createRule;
+        this.createRuleFromFilter = createRuleFromFilter;
+        this.filters = new UnclassifiedFilterBar(ctx.messages(), labels, ctx.mapper());
         var m = ctx.messages();
-        unclassified.column(m.get("classification.column.date"), UnclassifiedVm::dateText)
+        unclassified.column(m.get("classification.column.date"), UnclassifiedVm::dateText, ColumnOption.SINGLE_LINE)
                 .column(m.get("classification.column.account"), UnclassifiedVm::accountLabel)
                 .column(m.get("classification.column.description"), UnclassifiedVm::description)
                 .nodeColumn(m.get("classification.column.amount"),
                         row -> new AmountLabel(row.amount(), ignored -> row.amountText()),
-                        Comparator.comparing(UnclassifiedVm::amount), ColumnOption.RIGHT)
+                        Comparator.comparing(UnclassifiedVm::amount), UnclassifiedVm::amountText,
+                        ColumnOption.RIGHT, ColumnOption.MONO, ColumnOption.SINGLE_LINE)
                 .placeholder(m.get("classification.unclassified.empty"), m.get("classification.unclassified.hint"));
+        filters.filterProperty().addListener((observable, previous, current) -> applyFilter());
     }
 
     Node node() {
@@ -50,24 +70,42 @@ final class UnclassifiedTab {
         classify.setOnAction(event -> selected().ifPresent(this::classify));
         Button rule = new Button(m.get("classification.button.createRule"));
         rule.setOnAction(event -> selected().ifPresent(createRule));
+        classifyFiltered.setOnAction(event -> classifyAllShown());
+        Button ruleFromFilters = new Button(m.get("classification.button.ruleFromFilters"));
+        ruleFromFilters.setOnAction(event -> ruleFromFilters());
+        ruleFromFilters.disableProperty().bind(filters.filterProperty().map(UnclassifiedFilter::isNone));
         Button refresh = new Button(m.get("classification.button.refresh"));
         refresh.setOnAction(event -> reload());
         classify.disableProperty().bind(unclassified.selectedProperty().isNull());
         rule.disableProperty().bind(unclassified.selectedProperty().isNull());
         count.getStyleClass().add("uk-muted");
-        HBox actions = new HBox(S, classify, rule, refresh, count);
+        FlowPane actions = new FlowPane(S, S, classify, rule, classifyFiltered, ruleFromFilters, refresh, count);
         actions.setAlignment(Pos.CENTER_LEFT);
-        VBox box = new VBox(S, actions, unclassified);
+        VBox box = new VBox(S, filters.node(), actions, unclassified);
         box.setPadding(new Insets(S, 0, 0, 0));
         VBox.setVgrow(unclassified, Priority.ALWAYS);
+        actions.prefWrapLengthProperty().bind(box.widthProperty());
+        applyFilter();
         return box;
     }
 
     void reload() {
         ctx.presenters().listUnclassified().list(list -> {
-            unclassified.setItems(ctx.mapper().unclassified(list));
-            count.setText(ctx.messages().get("classification.unclassified.count", list.size()));
+            all = ctx.mapper().unclassified(list);
+            filters.setOptions(all);
+            applyFilter();
         }, ctx.onError()::accept);
+    }
+
+    private void applyFilter() {
+        UnclassifiedFilter filter = filters.filterProperty().get();
+        shown = UnclassifiedMatcher.apply(filter, all);
+        unclassified.setItems(shown);
+        var m = ctx.messages();
+        count.setText(filter.isNone() ? m.get("classification.unclassified.count", all.size())
+                : m.get("classification.filter.count", shown.size(), all.size()));
+        classifyFiltered.setText(m.get("classification.button.classifyFiltered", shown.size()));
+        classifyFiltered.setDisable(shown.isEmpty());
     }
 
     private Optional<UnclassifiedVm> selected() {
@@ -78,5 +116,37 @@ final class UnclassifiedTab {
         classifyDialog.show(ctx.window().get(), row).ifPresent(command ->
                 ctx.presenters().classifyMovement().classify(command, id -> ctx.changed().run(),
                         ctx.onError()::accept));
+    }
+
+    /** One type and category for every filtered movement, written one after the other and refreshed once at the end. */
+    private void classifyAllShown() {
+        List<UnclassifiedVm> targets = List.copyOf(shown);
+        classifyDialog.showMany(ctx.window().get(), targets.size()).ifPresent(choice ->
+                classifyFrom(targets, 0, choice));
+    }
+
+    private void classifyFrom(List<UnclassifiedVm> targets, int index, ClassifyMovementCommand choice) {
+        if (index >= targets.size()) {
+            ctx.changed().run();
+            ctx.toast().accept(ctx.messages().get("classification.filter.classified", targets.size()), Tone.SUCCESS);
+            return;
+        }
+        ClassifyMovementCommand command = new ClassifyMovementCommand(targets.get(index).movementId(), choice.type(),
+                choice.categoryId());
+        ctx.presenters().classifyMovement().classify(command, id -> classifyFrom(targets, index + 1, choice), error -> {
+            ctx.onError().accept(error);
+            ctx.changed().run();
+        });
+    }
+
+    /** The rule dialog, filled with what a rule can express of the filter; the rest is said in a toast. */
+    private void ruleFromFilters() {
+        UnclassifiedFilter f = filters.filterProperty().get();
+        String pattern = f.text().length() > MAX_PATTERN ? f.text().substring(0, MAX_PATTERN) : f.text();
+        if (!f.ruleCanExpress()) {
+            ctx.toast().accept(ctx.messages().get("classification.filter.ruleNote"), Tone.WARNING);
+        }
+        createRuleFromFilter.accept(new ClassificationRuleDraft(f.mode(), pattern, f.kind(), f.institution(), f.sign(),
+                Optional.empty(), Optional.empty(), true, f.min(), f.max(), f.day()));
     }
 }

@@ -36,14 +36,15 @@ class RecurringMapperTest {
     }
 
     @Test
-    void projectionsAreCutAtEachHorizonAndTheHorizonsAreTheThreeChoices() {
+    void projectionsAreCutAtEachHorizonAndTheHorizonsAreTheFiveChoices() {
         RecurringVm vm = MAPPER.map(report(40, day -> "100"));
 
         assertThat(vm.projections()).extracting(ProjectionVm::horizonDays)
-                .containsExactly(30, 60, 90);
+                .containsExactly(30, 60, 90, 180, 360);
         assertThat(vm.projections().get(0).points()).hasSize(30);
         assertThat(vm.projections().get(1).points()).hasSize(40);
         assertThat(vm.projections().get(2).points()).hasSize(40);
+        assertThat(vm.projections().get(4).points()).hasSize(40);
     }
 
     @Test

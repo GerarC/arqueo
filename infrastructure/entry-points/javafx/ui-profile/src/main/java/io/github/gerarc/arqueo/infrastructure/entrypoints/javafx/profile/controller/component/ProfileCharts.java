@@ -5,10 +5,9 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.model.CategoryVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.viewmodel.ProfileVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.MoneyFormat;
-import io.github.gerarc.arqueo.uikit.component.organism.BarChartView;
+import io.github.gerarc.arqueo.uikit.component.organism.RankedBars;
 import io.github.gerarc.arqueo.uikit.component.organism.LineChartView;
 import io.github.gerarc.arqueo.uikit.component.organism.model.Bar;
-import io.github.gerarc.arqueo.uikit.component.organism.model.BarChartViewSeries;
 import io.github.gerarc.arqueo.uikit.component.organism.model.LineChartViewSeries;
 import io.github.gerarc.arqueo.uikit.component.organism.model.Point;
 import javafx.scene.Node;
@@ -32,17 +31,16 @@ public final class ProfileCharts {
         this.money = money;
     }
 
+    /** Horizontal bars, the biggest category first: category names are long and read badly under a vertical bar. */
     public Node categories(ProfileVm profile) {
         Currency currency = profile.currency();
-        BarChartView chart = new BarChartView(messages.get("profile.axis.category"),
-                messages.get("summary.axis.amount"),
+        RankedBars bars = new RankedBars(value -> money.format(value, currency),
                 (series, category, value) -> messages.get("summary.tooltip.bar", series, category,
                         money.format(value, currency)));
         List<CategoryVm> top = profile.categories().stream().limit(TOP_CATEGORIES).toList();
-        chart.setSeries(List.of(new BarChartViewSeries(messages.get("profile.series.spent"),
-                top.stream().map(c -> new Bar(c.label(), c.amount())).toList())));
-        chart.setPrefHeight(CHART_HEIGHT);
-        return chart;
+        bars.setBars(messages.get("profile.series.spent"),
+                top.stream().map(c -> new Bar(c.label(), c.amount())).toList());
+        return bars;
     }
 
     public Node netWorth(ProfileVm profile) {

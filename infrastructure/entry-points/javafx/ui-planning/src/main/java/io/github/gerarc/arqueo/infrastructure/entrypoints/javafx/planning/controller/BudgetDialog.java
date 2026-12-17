@@ -1,27 +1,14 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller;
 
 import io.github.gerarc.arqueo.uikit.util.convert.OptionConverter;
-import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.planning.model.SaveBudgetCommand;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.viewmodel.CategoryOptionVm;
-import io.github.gerarc.arqueo.uikit.component.molecule.Banner;
-import io.github.gerarc.arqueo.uikit.component.organism.DialogFrame;
-import io.github.gerarc.arqueo.uikit.theme.Tone;
+import io.github.gerarc.arqueo.uikit.component.atom.AmountField;
+import io.github.gerarc.arqueo.uikit.component.organism.FormDialog;
 import javafx.beans.binding.Bindings;
-import javafx.event.ActionEvent;
-import javafx.geometry.Insets;
-import javafx.scene.control.Button;
-import javafx.scene.control.ButtonBar;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
-import javafx.scene.control.Dialog;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
-import javafx.scene.control.TextFormatter;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 
 import java.math.BigDecimal;
@@ -39,8 +26,6 @@ import java.util.function.Consumer;
 final class BudgetDialog {
 
     private static final double FIELD_WIDTH = 280;
-    private static final String AMOUNT_PATTERN = "\\d{0,15}([.]\\d{0,2})?";
-
     /** Saves a command; calls {@code done} on success or {@code fail} with the text of the error. */
     @FunctionalInterface
     interface Saver {
@@ -59,67 +44,33 @@ final class BudgetDialog {
      */
     void show(Window owner, Currency currency, List<CategoryOptionVm> categories, Optional<UUID> category,
             Optional<BigDecimal> cap, Saver saver) {
-        Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.initOwner(owner);
-        dialog.setTitle(messages.get(category.isPresent() ? "planning.budget.title.edit"
+        FormDialog dialog = new FormDialog(owner, messages.get(category.isPresent() ? "planning.budget.title.edit"
                 : "planning.budget.title.add"));
-        ButtonType save = new ButtonType(messages.get("classification.button.save"), ButtonBar.ButtonData.OK_DONE);
-        ButtonType cancel = new ButtonType(messages.get("classification.button.cancel"),
-                ButtonBar.ButtonData.CANCEL_CLOSE);
-        dialog.getDialogPane().getButtonTypes().addAll(save, cancel);
-
         ComboBox<CategoryOptionVm> box = new ComboBox<>();
         box.getItems().setAll(categories);
         box.setConverter(new OptionConverter<>(option -> option == null ? "" : option.label()));
         category.flatMap(id -> categories.stream().filter(option -> option.id().equals(id)).findFirst())
                 .ifPresent(box::setValue);
         box.setDisable(category.isPresent());
-        TextField amount = new TextField(cap.map(BigDecimal::toPlainString).orElse(""));
+        AmountField amount = new AmountField(cap.orElse(null), 2);
         amount.setPrefWidth(FIELD_WIDTH);
-        amount.setTextFormatter(new TextFormatter<String>(
-                change -> change.getControlNewText().matches(AMOUNT_PATTERN) ? change : null));
-        VBox errorSlot = new VBox();
-
-        GridPane grid = new GridPane();
-        grid.setHgap(12);
-        grid.setVgap(8);
-        grid.setPadding(new Insets(8, 0, 0, 0));
-        grid.addRow(0, new Label(messages.get("planning.budget.field.category")), box);
-        grid.addRow(1, new Label(messages.get("planning.budget.field.cap", currency.getCurrencyCode())), amount);
-        Label hint = new MutedLabel(messages.get("planning.budget.hint"), true);
-        VBox content = new VBox(8, hint, grid, errorSlot);
-        content.setPrefWidth(FIELD_WIDTH + 140);
-        dialog.getDialogPane().setContent(content);
-
-        Button saveButton = (Button) dialog.getDialogPane().lookupButton(save);
-        saveButton.addEventFilter(ActionEvent.ACTION, event -> {
-            event.consume();
-            saveButton.setDisable(true);
-            errorSlot.getChildren().clear();
-            SaveBudgetCommand command = new SaveBudgetCommand(box.getValue().id(),
-                    new Money(new BigDecimal(amount.getText().trim()), currency));
-            saver.save(command, () -> {
-                saveButton.setDisable(false);
-                dialog.setResult(save);
-                dialog.close();
-            }, message -> {
-                saveButton.setDisable(false);
-                errorSlot.getChildren().setAll(new Banner(Tone.DANGER, message));
-            });
-        });
-        DialogFrame.undecorate(dialog);
-        DialogFrame.requireValid(dialog, save, Bindings.createStringBinding(
-                () -> problem(box.getValue(), amount.getText()), box.valueProperty(), amount.textProperty()));
+        dialog.setHint(messages.get("planning.budget.hint"));
+        dialog.addField(messages.get("planning.budget.field.category"), box);
+        dialog.addField(messages.get("planning.budget.field.cap", currency.getCurrencyCode()), amount);
+        dialog.setPreferredWidth(FIELD_WIDTH + 140);
+        dialog.setProblem(Bindings.createStringBinding(() -> problem(box.getValue(), amount.amount()),
+                box.valueProperty(), amount.textProperty()));
+        dialog.setSubmitter((accepted, rejected) -> saver.save(new SaveBudgetCommand(box.getValue().id(),
+                new Money(amount.amount().orElseThrow(), currency)), accepted, rejected));
         dialog.showAndWait();
     }
 
     /** Why the budget cannot be saved yet, or null when it can. */
-    private String problem(CategoryOptionVm category, String amount) {
+    private String problem(CategoryOptionVm category, Optional<BigDecimal> amount) {
         if (category == null) {
             return messages.get("planning.budget.problem.category");
         }
-        if (amount == null || amount.isBlank() || !amount.matches("\\d+([.]\\d+)?")
-                || new BigDecimal(amount).signum() <= 0) {
+        if (amount.isEmpty() || amount.get().signum() <= 0) {
             return messages.get("planning.budget.problem.cap");
         }
         return null;
