@@ -26,6 +26,8 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
@@ -65,8 +67,9 @@ public final class KitDemoApplication extends Application {
                 section("Copyable text, empty state, banners", textsAndBanners()),
                 section("Cards (with and without accent)", cards()),
                 section("Search, segmented toggle, date range", inputs()),
+                section("Molecules: menu, form rows, legend, tabs, loading, drop overlay, toasts", molecules()),
                 section("Collapsible panel", new CollapsiblePanel("A panel that folds its content",
-                        new Label("Hidden until the title is clicked."))),
+                        new Label("Hidden until the title is clicked."), true)),
                 section("Data table", table()),
                 section("Generic tree (plain labels and dots)", tree()),
                 section("Generic tree (rich rows: avatar, two lines, count, hover action)", richTree()),
@@ -75,6 +78,9 @@ public final class KitDemoApplication extends Application {
                 status);
         if ("foundations".equals(options.get("only"))) {
             sections.getChildren().subList(1, sections.getChildren().size()).clear();
+        } else if ("molecules".equals(options.get("only"))) {
+            List<Node> kept = List.copyOf(sections.getChildren().subList(5, 9));
+            sections.getChildren().setAll(kept);
         } else if ("atoms".equals(options.get("only"))) {
             // The badge, amount, text and control sections: the atoms of the kit.
             sections.getChildren().subList(5, sections.getChildren().size()).clear();
@@ -163,6 +169,72 @@ public final class KitDemoApplication extends Application {
             box.getChildren().add(new Banner(tone, "A " + tone.name().toLowerCase() + " banner message."));
         }
         box.getChildren().add(new Banner(Tone.INFO, "A banner with an action.", "Do it", () -> { }));
+        return box;
+    }
+
+    private static Node molecules() {
+        NavMenu<String> menu = new NavMenu<>(List.of("Accounts", "Summary", "Documents", "Settings"), Function.identity());
+        menu.setIcon("Accounts", Icon.ACCOUNTS);
+        menu.setIcon("Summary", Icon.SUMMARY);
+        menu.setIcon("Documents", Icon.DOCUMENTS);
+        menu.setBadge("Documents", "12");
+        menu.setItemDisabled("Settings", true);
+        menu.setPrefWidth(200);
+        FormRow plain = new FormRow("Concept", new TextField("Salary"), "A short name for the entry");
+        plain.setRequired(true);
+        FormRow failing = new FormRow("Amount", new TextField("abc"), "A number");
+        failing.setError("Enter a number such as 1250.00");
+        SegmentedToggle<String> segments = new SegmentedToggle<>(List.of("Day", "Week", "Month"), Function.identity());
+        segments.setIcon("Day", Icon.BEHAVIOUR);
+        segments.setItemDisabled("Month", true);
+        ChartLegend legend = new ChartLegend();
+        boolean[] off = new boolean[4];
+        legend.setOnEntryClick(index -> {
+            off[index] = !off[index];
+            legend.setHidden(index, off[index]);
+        });
+        legend.setEntries(List.of("Main account", "Savings", "Card", "Fund"), List.of(new String[] {"uk-series-0"},
+                new String[] {"uk-series-1"}, new String[] {"uk-series-2"}, new String[] {"uk-series-3"}));
+        off[1] = true;
+        legend.setHidden(1, true);
+        TabbedPane tabs = new TabbedPane();
+        Tab movements = tabs.tab("Movements", new Label("Rows"), Icon.ACCOUNTS);
+        tabs.setBadge(movements, "128");
+        tabs.tab("Documents", new Label("Files"), Icon.DOCUMENTS);
+        DropOverlay accepted = new DropOverlay("Drop the files to import them");
+        accepted.setHint("PDF statements");
+        accepted.setVisible(true);
+        DropOverlay rejected = new DropOverlay("Drop the files to import them");
+        rejected.setRejecting(true);
+        rejected.setVisible(true);
+        ToastHost toasts = new ToastHost();
+        Button fire = new Button("Show toasts");
+        fire.setOnAction(event -> {
+            toasts.show("Saved.", Tone.SUCCESS);
+            toasts.show("The file could not be read.", Tone.DANGER);
+        });
+        StackPane toastArea = new StackPane(new VBox(fire), toasts);
+        toastArea.setMinHeight(150);
+        toastArea.setAlignment(javafx.geometry.Pos.TOP_LEFT);
+        Banner changing = new Banner(Tone.INFO, "Press the button to change this banner's tone.");
+        Button change = new Button("Next tone");
+        change.setOnAction(event -> changing.toneProperty().set(Tone.values()[
+                (changing.toneProperty().get().ordinal() + 1) % Tone.values().length]));
+        return new VBox(12,
+                new HBox(24, menu, new VBox(8, plain, failing)),
+                segments,
+                new HBox(8, new Chip("Filter: salary", "Remove filter", () -> { }), new Chip("2026", "Remove filter", () -> { })),
+                legend,
+                tabs,
+                LoadingRow.shaped(1.0, 0.4, 0.7),
+                new HBox(12, framed(accepted), framed(rejected)),
+                new HBox(8, changing, change),
+                toastArea);
+    }
+
+    private static Node framed(DropOverlay overlay) {
+        StackPane box = new StackPane(overlay);
+        box.setPrefSize(280, 150);
         return box;
     }
 
