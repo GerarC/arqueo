@@ -6,6 +6,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.M;
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.S;
@@ -23,6 +24,8 @@ public final class FormGrid extends GridPane {
         super(M, S);
         ColumnConstraints labels = new ColumnConstraints();
         labels.setHalignment(HPos.LEFT);
+        // The longest label sets the column: a label is never cut to make room for its field.
+        labels.setMinWidth(Region.USE_PREF_SIZE);
         ColumnConstraints fields = new ColumnConstraints();
         fields.setHgrow(Priority.ALWAYS);
         getColumnConstraints().addAll(labels, fields);
