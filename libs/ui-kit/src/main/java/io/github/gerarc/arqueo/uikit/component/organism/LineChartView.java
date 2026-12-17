@@ -132,14 +132,14 @@ public final class LineChartView extends VBox {
         chart.getStyleClass().addAll("uk-chart", "uk-chart-dated");
         chart.setOnMouseMoved(this::pointAt);
         // The popup never outlives the pointer: wheel, a press or the chart leaving the window also close it.
-        chart.setOnScroll(event -> closeHover());
-        chart.setOnMousePressed(event -> closeHover());
-        sceneProperty().addListener((observable, previous, scene) -> {
+        chart.setOnScroll(_ -> closeHover());
+        chart.setOnMousePressed(_ -> closeHover());
+        sceneProperty().addListener((_, _, scene) -> {
             if (scene == null) {
                 closeHover();
             }
         });
-        chart.setOnMouseExited(event -> {
+        chart.setOnMouseExited(_ -> {
             lastScreenX = Double.NaN;
             overlay.setVisible(false);
             hover.hide();
@@ -173,8 +173,8 @@ public final class LineChartView extends VBox {
         setFocusTraversable(true);
         addEventHandler(KeyEvent.KEY_PRESSED, this::keyPressed);
         getStyleClass().add("uk-chart-host");
-        focusedProperty().addListener((observable, previous, focused) -> {
-            if (!focused) {
+        focusedProperty().addListener((_, _, focused) -> {
+            if (Boolean.FALSE.equals(focused)) {
                 reading = false;
                 hover.hide();
                 emphasize(-1);
@@ -200,7 +200,7 @@ public final class LineChartView extends VBox {
         long last = Long.MIN_VALUE;
         for (int index = 0; index < lines.size(); index++) {
             names.add(lines.get(index).name());
-            swatches.add(SeriesStyle.classes(null, index));
+            swatches.add(SeriesStyle.classes(lines.get(index).tone(), index));
             for (Point point : lines.get(index).points()) {
                 first = Math.min(first, point.date().toEpochDay());
                 last = Math.max(last, point.date().toEpochDay());
@@ -223,6 +223,22 @@ public final class LineChartView extends VBox {
         // A line of a single point has no segment to draw: show the point itself.
         chart.setCreateSymbols(lines.stream().allMatch(line -> line.points().size() <= 1));
         dayCursor = -1;
+        rebuild();
+    }
+
+    /**
+     * Shows only the first {@code count} lines; the rest start hidden and the legend turns them on with a click. A
+     * caller sorts its lines by importance and keeps a crowded chart readable.
+     */
+    public void showOnly(int count) {
+        hidden.clear();
+        for (int index = 0; index < lines.size(); index++) {
+            boolean hide = index >= count;
+            if (hide) {
+                hidden.add(index);
+            }
+            legend.setHidden(index, hide);
+        }
         rebuild();
     }
 
@@ -273,15 +289,15 @@ public final class LineChartView extends VBox {
                 data.add(new XYChart.Data<>(point.date().toEpochDay(), point.value()));
             }
             series.getData().setAll(data);
-            String[] style = SeriesStyle.classes(null, lineIndex);
-            series.nodeProperty().addListener((observable, previous, node) -> {
+            String[] style = SeriesStyle.classes(line.tone(), lineIndex);
+            series.nodeProperty().addListener((_, _, node) -> {
                 if (node != null) {
                     StyleKeeper.keep(node, style);
                     paint(node, lineIndex);
                 }
             });
             for (XYChart.Data<Number, Number> point : data) {
-                point.nodeProperty().addListener((observable, previous, node) -> {
+                point.nodeProperty().addListener((_, _, node) -> {
                     if (node != null) {
                         StyleKeeper.keep(node, style);
                     }
@@ -418,7 +434,7 @@ public final class LineChartView extends VBox {
         dot.setCenterX(at.getX());
         dot.setCenterY(atValue.getY());
         dot.getStyleClass().removeIf(name -> name.startsWith("uk-series-") || name.startsWith("uk-dash-"));
-        dot.getStyleClass().addAll(SeriesStyle.classes(null, hit.lineIndex()));
+        dot.getStyleClass().addAll(SeriesStyle.classes(lines.get(hit.lineIndex()).tone(), hit.lineIndex()));
         overlay.setVisible(true);
     }
 

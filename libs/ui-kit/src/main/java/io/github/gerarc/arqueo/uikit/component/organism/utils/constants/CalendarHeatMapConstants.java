@@ -13,6 +13,9 @@ public final class CalendarHeatMapConstants {
 
     public static final double CELL = 13;
 
+    /** The biggest a square grows to when the map is fitted to a wide window. */
+    public static final double MAX_CELL = 26;
+
     public static final int DAYS_IN_WEEK = 7;
 
     public static final int MONTH_LABEL_SPAN = 4;

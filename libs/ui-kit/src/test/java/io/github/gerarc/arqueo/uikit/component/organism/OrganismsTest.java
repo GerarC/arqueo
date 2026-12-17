@@ -1,9 +1,16 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
+import io.github.gerarc.arqueo.uikit.component.organism.model.DonutSlice;
+import io.github.gerarc.arqueo.uikit.component.organism.model.Bar;
+import io.github.gerarc.arqueo.uikit.component.organism.model.BarChartViewSeries;
+import io.github.gerarc.arqueo.uikit.component.organism.model.LineChartViewSeries;
+import io.github.gerarc.arqueo.uikit.component.organism.model.Point;
 import io.github.gerarc.arqueo.uikit.component.organism.model.Cell;
 import io.github.gerarc.arqueo.uikit.component.organism.model.Command;
 import io.github.gerarc.arqueo.uikit.component.organism.model.EditableListTexts;
 import io.github.gerarc.arqueo.uikit.component.organism.utils.CommandRanking;
+import io.github.gerarc.arqueo.uikit.theme.Tone;
+import javafx.scene.shape.Arc;
 import javafx.application.Platform;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -38,6 +45,28 @@ class OrganismsTest {
             started.countDown();
         }
         started.await();
+    }
+
+    /** Runs the body on the FX thread and rethrows what it threw, so assertions fail the test. */
+    private static void onFx(Runnable body) throws Exception {
+        AtomicReference<Throwable> thrown = new AtomicReference<>();
+        CountDownLatch done = new CountDownLatch(1);
+        Platform.runLater(() -> {
+            try {
+                body.run();
+            } catch (Throwable e) {
+                thrown.set(e);
+            } finally {
+                done.countDown();
+            }
+        });
+        assertThat(done.await(5, TimeUnit.SECONDS)).isTrue();
+        if (thrown.get() instanceof Error error) {
+            throw error;
+        }
+        if (thrown.get() != null) {
+            throw new AssertionError(thrown.get());
+        }
     }
 
     private static Command command(String group, String title) {
@@ -152,5 +181,54 @@ class OrganismsTest {
         // 365 days, plus the five squares of the legend.
         assertThat(map.lookupAll(".uk-heat-cell")).hasSize(365 + 5);
         assertThat(map.isFocusTraversable()).isTrue();
+    }
+
+    @Test
+    void aDonutKeepsEverySliceVisibleEvenWhenOneIsTiny() throws Exception {
+        onFx(() -> {
+            List<DonutSlice> slices = List.of(
+                    new DonutSlice("Big", "99.9 %", "Big", 999, List.of("uk-series-0")),
+                    new DonutSlice("Tiny", "0.1 %", "Tiny", 1, List.of("uk-series-1")));
+            DonutChart donut = new DonutChart();
+    
+            donut.setSlices(slices, "1,000", "Total");
+    
+            List<Arc> arcs = donut.lookupAll(".uk-donut-arc").stream().map(Arc.class::cast).toList();
+            assertThat(arcs).hasSize(2);
+            assertThat(arcs).allSatisfy(arc -> assertThat(Math.abs(arc.getLength())).isGreaterThan(2));
+            assertThat(arcs.stream().mapToDouble(arc -> Math.abs(arc.getLength())).sum()).isBetween(355.0, 365.0);
+        });
+    }
+
+    @Test
+    void aLineWithAToneTakesItsColourAndShowOnlyStartsTheRestHidden() throws Exception {
+        onFx(() -> {
+            LineChartView chart = new LineChartView("x", "y", Object::toString, (series, date, value) -> series);
+            List<LineChartViewSeries> lines = new java.util.ArrayList<>();
+            for (int index = 0; index < 4; index++) {
+                lines.add(new LineChartViewSeries("L" + index, List.of(new Point(LocalDate.of(2025, 1, 1), 1),
+                        new Point(LocalDate.of(2025, 2, 1), 2 + index)), index == 0 ? Tone.SUCCESS : null));
+            }
+            chart.setSeries(lines);
+    
+            chart.showOnly(2);
+    
+            assertThat(chart.chart().getData()).hasSize(2);
+            assertThat(chart.lookupAll(".uk-swatch").iterator().next().getStyleClass()).contains("uk-series-success");
+        });
+    }
+
+    @Test
+    void aMarkerSeriesIsDrawnOverTheBarsAndALoneSeriesNeedsNoLegend() throws Exception {
+        onFx(() -> {
+            BarChartView chart = new BarChartView("x", "y", (series, category, value) -> series);
+            chart.setSeries(List.of(new BarChartViewSeries("Spent", List.of(new Bar("A", 1), new Bar("B", 3)))));
+    
+            assertThat(chart.getChildren().get(0).isVisible()).isFalse();
+    
+            chart.setMarkerSeries(new BarChartViewSeries("Net", List.of(new Bar("A", 1), new Bar("B", 2))));
+    
+            assertThat(chart.getChildren().get(0).isVisible()).isTrue();
+        });
     }
 }

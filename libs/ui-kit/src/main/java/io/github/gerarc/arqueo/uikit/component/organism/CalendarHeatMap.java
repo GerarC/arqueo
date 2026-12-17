@@ -17,7 +17,9 @@ import javafx.scene.layout.Region;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.Month;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -41,6 +43,8 @@ public final class CalendarHeatMap extends GridPane {
     private final Map<LocalDate, String> texts = new HashMap<>();
     private final Function<LocalDate, String> emptyTooltip;
     private final FocusTooltip focusTip = new FocusTooltip();
+    private final List<Label> weekdayLabels = new ArrayList<>();
+    private final int weeks;
     private LocalDate current;
     private boolean reading;
 
@@ -67,11 +71,13 @@ public final class CalendarHeatMap extends GridPane {
             label.setMinHeight(CELL);
             label.setPrefHeight(CELL);
             label.setMaxHeight(CELL);
+            weekdayLabels.add(label);
             add(label, 0, day.getValue());
         }
         LocalDate first = LocalDate.of(year, 1, 1);
         int offset = first.getDayOfWeek().getValue() - DayOfWeek.MONDAY.getValue();
         int days = first.lengthOfYear();
+        weeks = columnsOfYear(offset, days);
         for (int index = 0; index < days; index++) {
             LocalDate date = first.plusDays(index);
             int position = index + offset;
@@ -99,12 +105,32 @@ public final class CalendarHeatMap extends GridPane {
         addEventHandler(KeyEvent.KEY_PRESSED, this::keyPressed);
         getStyleClass().add("uk-chart-host");
         focusedProperty().addListener((observable, previous, focused) -> {
-            if (!focused) {
+            if (Boolean.FALSE.equals(focused)) {
                 reading = false;
                 focusTip.hide();
                 mark(null);
             }
         });
+    }
+
+    /**
+     * Grows or shrinks the squares so the year fills the given width (never smaller than the default size nor bigger
+     * than a comfortable one); the caller passes the width it has, and again when that changes.
+     */
+    public void fit(double availableWidth) {
+        double names = weekdayLabels.isEmpty() ? 0 : weekdayLabels.getFirst().prefWidth(-1);
+        double size = (availableWidth - names - weeks * getHgap() - getHgap()) / weeks;
+        double side = Math.max(CELL, Math.min(MAX_CELL, Math.floor(size)));
+        for (Region square : squares.values()) {
+            square.setMinSize(side, side);
+            square.setPrefSize(side, side);
+            square.setMaxSize(side, side);
+        }
+        for (Label label : weekdayLabels) {
+            label.setMinHeight(side);
+            label.setPrefHeight(side);
+            label.setMaxHeight(side);
+        }
     }
 
     private static Region square(int level) {

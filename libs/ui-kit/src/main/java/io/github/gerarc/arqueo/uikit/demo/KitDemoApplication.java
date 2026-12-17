@@ -78,6 +78,8 @@ public final class KitDemoApplication extends Application {
                 section("Bar chart (grouped, clickable bars)", barChart(status)),
                 section("Calendar heat map (arrow keys move over the days)", heatMap()),
                 section("Sankey chart", sankey()),
+                section("Donut chart (hover or arrow keys; the smallest slice stays visible)", donut()),
+                section("Ranked bars (long names read whole)", rankedBars()),
                 section("Editable list (Enter edits, Delete deletes, double click edits)", editableList(status)),
                 section("Stateful pane (loading, empty, error with retry)", statefulPane()),
                 section("Dialogs and pickers", dialogs(status)),
@@ -88,10 +90,10 @@ public final class KitDemoApplication extends Application {
             List<Node> kept = List.copyOf(sections.getChildren().subList(5, 9));
             sections.getChildren().setAll(kept);
         } else if ("charts".equals(options.get("only"))) {
-            List<Node> kept = List.copyOf(sections.getChildren().subList(12, 16));
+            List<Node> kept = List.copyOf(sections.getChildren().subList(12, 18));
             sections.getChildren().setAll(kept);
         } else if ("lists".equals(options.get("only"))) {
-            List<Node> kept = List.copyOf(sections.getChildren().subList(16, 18));
+            List<Node> kept = List.copyOf(sections.getChildren().subList(18, 20));
             sections.getChildren().setAll(kept);
         } else if ("organisms".equals(options.get("only"))) {
             List<Node> kept = List.copyOf(sections.getChildren().subList(9, sections.getChildren().size() - 1));
@@ -380,9 +382,49 @@ public final class KitDemoApplication extends Application {
         }
         chart.setSeries(List.of(new BarChartViewSeries("Income", income, Tone.SUCCESS),
                 new BarChartViewSeries("Expenses", expense, Tone.DANGER)));
+        List<Bar> net = new java.util.ArrayList<>();
+        for (int index = 0; index < months.length; index++) {
+            net.add(new Bar(months[index], income.get(index).value() + expense.get(index).value()));
+        }
+        chart.setMarkerSeries(new BarChartViewSeries("Net", net, Tone.NEUTRAL));
         chart.setOnBarClicked((series, category) -> status.setText("Clicked " + series + " in " + category));
         chart.setPrefHeight(280);
         return chart;
+    }
+
+    private static Node donut() {
+        String[][] items = {{"Cash", "130"}, {"A long fund name that does not fit in the legend column", "2253"},
+                {"Shares", "15"}, {"Second fund", "800"}, {"Tiny position", "4"}};
+        double total = 0;
+        for (String[] item : items) {
+            total += Double.parseDouble(item[1]);
+        }
+        List<io.github.gerarc.arqueo.uikit.component.organism.model.DonutSlice> slices = new java.util.ArrayList<>();
+        for (int index = 0; index < items.length; index++) {
+            double value = Double.parseDouble(items[index][1]);
+            String share = String.format("%.1f %%", value * 100 / total);
+            slices.add(new io.github.gerarc.arqueo.uikit.component.organism.model.DonutSlice(items[index][0], share,
+                    items[index][0] + "  " + share, value,
+                    List.of(io.github.gerarc.arqueo.uikit.component.organism.utils.SeriesStyle.classes(null, index))));
+        }
+        io.github.gerarc.arqueo.uikit.component.organism.DonutChart chart =
+                new io.github.gerarc.arqueo.uikit.component.organism.DonutChart();
+        chart.setSlices(slices, "COP " + String.format("%,.2f", total * 1000), "Total");
+        // A card of a narrow window: the legend goes under the ring instead of being squeezed.
+        VBox narrow = new VBox(chart);
+        narrow.setMaxWidth(400);
+        return narrow;
+    }
+
+    private static Node rankedBars() {
+        io.github.gerarc.arqueo.uikit.component.organism.RankedBars bars =
+                new io.github.gerarc.arqueo.uikit.component.organism.RankedBars(
+                        value -> String.format("%,.0f", value), (series, category, value) -> category + ": "
+                                + String.format("%,.0f", value));
+        bars.setBars("Spent", List.of(new Bar("Sent transfers", 12000), new Bar("Uncategorised", 7000),
+                new Bar("Telecommunications and internet services of the household", 2100), new Bar("Shopping", 1700),
+                new Bar("Cash", 900)));
+        return bars;
     }
 
     private static Node heatMap() {

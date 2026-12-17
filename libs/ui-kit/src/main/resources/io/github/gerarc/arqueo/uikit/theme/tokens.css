@@ -89,7 +89,7 @@
 .uk-heat-focus { -fx-border-color: -color-fg-default; -fx-border-radius: 4; -fx-border-width: 2; }
 .uk-heat-cell:hover { -fx-border-color: -uk-color-text-muted; -fx-border-radius: 4; -fx-border-width: 1; }
 .uk-heat-0 { -fx-background-color: -uk-color-neutral-bg; }
-.uk-heat-1 { -fx-background-color: -uk-color-heat; -fx-opacity: 0.25; }
+.uk-heat-1 { -fx-background-color: -uk-color-heat; -fx-opacity: 0.35; }
 .uk-heat-2 { -fx-background-color: -uk-color-heat; -fx-opacity: 0.5; }
 .uk-heat-3 { -fx-background-color: -uk-color-heat; -fx-opacity: 0.75; }
 .uk-heat-4 { -fx-background-color: -uk-color-heat; -fx-opacity: 1; }
@@ -506,7 +506,7 @@
 .uk-dash-3.chart-series-line { -fx-stroke-dash-array: 8 3 2 3; }
 /* Focus: the pointed line is thick, the others fade. */
 .uk-line-active { -fx-stroke-width: 3; }
-.uk-line-dim { -fx-opacity: 0.3; }
+.uk-line-dim { -fx-opacity: 0.5; }
 /* The ring is always laid out (transparent) and only takes its colour on focus, so focusing never moves the chart. */
 .uk-chart-host { -fx-border-color: transparent; -fx-border-width: 1; -fx-faint-focus-color: transparent; -fx-focus-color: transparent; }
 .uk-chart-host:focused { -fx-border-color: -uk-color-accent; }
@@ -700,3 +700,18 @@
 .uk-collapsible > .title { -fx-background-color: transparent; -fx-background-radius: 0; -fx-border-color: transparent transparent -color-fg-muted transparent; -fx-border-width: 0 0 1 0; -fx-padding: 0 0 8 0; }
 .uk-collapsible > .title > .text { -fx-font-family: "CaskaydiaCove NFM"; -fx-font-size: 16px; -fx-font-weight: bold; }
 .uk-collapsible > .content { -fx-background-color: transparent; -fx-border-width: 0; -fx-padding: 12 0 0 0; }
+
+/* Marker series over bars, the highest bar of a lone series, the ranked bars and the donut. */
+.uk-series-marker { -fx-background-color: -color-fg-default; -fx-background-radius: 2; }
+.uk-bar-marker { -fx-fill: -color-fg-default; -fx-stroke: -color-bg-default; -fx-stroke-width: 1.5; }
+.uk-chart-peaks .chart-bar { -fx-opacity: 0.55; }
+.uk-chart-peaks .chart-bar.uk-bar-peak { -fx-opacity: 1; }
+.uk-chart-peaks .chart-bar:hover { -fx-opacity: 0.85; }
+.uk-ranked-row { -fx-background-radius: 6; -fx-padding: 3 6 3 6; }
+.uk-ranked-row:hover, .uk-ranked-row:focused, .uk-ranked-track:focused { -fx-background-color: -uk-color-neutral-bg; }
+.uk-ranked-track { -fx-background-color: -uk-color-neutral-bg; -fx-background-radius: 4; }
+.uk-ranked-bar { -fx-background-color: -color-chart-1; -fx-background-radius: 4; }
+.uk-donut-arc { -fx-fill: transparent; -fx-stroke-line-cap: butt; }
+.uk-donut-arc.uk-dim { -fx-opacity: 0.35; }
+.uk-donut-total { -fx-font-size: 16px; -fx-font-weight: bold; -fx-fill: -color-fg-default; }
+.uk-donut-caption { -fx-font-size: 12px; -fx-fill: -color-fg-muted; }
