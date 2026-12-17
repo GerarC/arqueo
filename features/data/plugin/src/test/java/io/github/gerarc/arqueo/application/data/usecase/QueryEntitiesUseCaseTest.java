@@ -29,4 +29,17 @@ class QueryEntitiesUseCaseTest {
         assertThatThrownBy(() -> useCase.queryEntities(EntityQuery.all("nothing")))
                 .isInstanceOfSatisfying(DataQueryException.class, e -> assertThat(e.code()).isEqualTo("data.unknownEntity"));
     }
+
+    @Test
+    void aSourceContributedAfterTheUseCaseWasBuiltIsStillFound() {
+        // The list is a live view of what plugins contribute: plugins that start later must be seen.
+        List<io.github.gerarc.arqueo.domain.data.spi.EntitySource> live = new java.util.ArrayList<>();
+        QueryEntitiesUseCase query = new QueryEntitiesUseCase(live);
+        DescribeEntitiesUseCase describe = new DescribeEntitiesUseCase(live);
+
+        live.add(new CategoryEntitySource(() -> List.of()));
+
+        assertThat(describe.describeEntities()).extracting(descriptor -> descriptor.name()).containsExactly("category");
+        assertThat(query.queryEntities(EntityQuery.all("category")).rows()).isEmpty();
+    }
 }
