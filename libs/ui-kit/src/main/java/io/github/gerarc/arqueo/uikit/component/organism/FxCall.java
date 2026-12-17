@@ -21,7 +21,8 @@ final class FxCall {
         Platform.runLater(() -> {
             try {
                 answer.complete(action.get());
-            } catch (RuntimeException e) {
+            } catch (Throwable e) {
+                // An Error (not only an exception) must also end the wait, or the worker thread would block forever.
                 answer.completeExceptionally(e);
             }
         });

@@ -20,6 +20,18 @@ public enum KitText {
     THIS_YEAR("This year"),
     LAST_30_DAYS("Last 30 days"),
     LAST_YEAR("Last year"),
+    OK("OK"),
+    CANCEL("Cancel"),
+    RESULTS("Results"),
+    COPY_ROW("Copy row"),
+    ROWS("Rows"),
+    RETRY("Retry"),
+    EXPAND_ALL("Expand all"),
+    COLLAPSE_ALL("Collapse all"),
+    HEAT_LESS("Less"),
+    HEAT_MORE("More"),
+    NO_DATA("No data"),
+    CHART_HINT("Use the arrow keys to read the values"),
     DROP_REJECTED("This kind of file is not accepted");
 
     private final String fallback;

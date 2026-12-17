@@ -185,7 +185,8 @@ public final class BudgetsTab implements PlanningTab, BudgetsView {
     }
 
     private void confirmDelete(BudgetVm budget) {
-        if (!ConfirmDialog.ask(owner.get(), messages.get("planning.budget.deleteConfirm", budget.categoryLabel()))) {
+        if (!ConfirmDialog.ask(owner.get(), messages.get("planning.budget.deleteConfirm", budget.categoryLabel()),
+                messages.get("classification.button.delete"), true)) {
             return;
         }
         delete.delete(budget.id(), list::refresh, error -> {

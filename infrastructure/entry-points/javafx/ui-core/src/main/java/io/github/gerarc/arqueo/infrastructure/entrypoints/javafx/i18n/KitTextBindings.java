@@ -26,6 +26,18 @@ public final class KitTextBindings {
             case LAST_30_DAYS -> messages.get("kit.last30Days");
             case LAST_YEAR -> messages.get("kit.lastYear");
             case DROP_REJECTED -> messages.get("kit.dropRejected");
+            case OK -> messages.get("kit.ok");
+            case CANCEL -> messages.get("kit.cancel");
+            case RESULTS -> messages.get("kit.results");
+            case COPY_ROW -> messages.get("kit.copyRow");
+            case ROWS -> messages.get("kit.rows");
+            case RETRY -> messages.get("kit.retry");
+            case EXPAND_ALL -> messages.get("kit.expandAll");
+            case COLLAPSE_ALL -> messages.get("kit.collapseAll");
+            case HEAT_LESS -> messages.get("kit.heatLess");
+            case HEAT_MORE -> messages.get("kit.heatMore");
+            case NO_DATA -> messages.get("kit.noData");
+            case CHART_HINT -> messages.get("kit.chartHint");
         });
     }
 }

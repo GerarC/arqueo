@@ -1,6 +1,9 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
 import io.github.gerarc.arqueo.uikit.component.organism.model.SecretPromptDialogTexts;
+import io.github.gerarc.arqueo.uikit.util.text.KitText;
+import io.github.gerarc.arqueo.uikit.util.text.KitTexts;
+import javafx.beans.binding.Bindings;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
@@ -43,6 +46,9 @@ public final class SecretPromptDialog {
             return secret;
         });
         DialogFrame.undecorate(dialog);
+        // An empty secret is never an answer: the button stays off until something is typed.
+        DialogFrame.requireValid(dialog, ok, Bindings.createStringBinding(
+                () -> field.getText().isEmpty() ? KitTexts.get(KitText.REQUIRED) : "", field.textProperty()));
         return dialog.showAndWait();
     }
 

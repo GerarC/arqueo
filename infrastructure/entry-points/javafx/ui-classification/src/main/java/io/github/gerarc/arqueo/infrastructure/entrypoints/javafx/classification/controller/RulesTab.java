@@ -154,7 +154,8 @@ final class RulesTab {
     }
 
     private void deleteRule(RuleVm row) {
-        if (!ConfirmDialog.ask(ctx.window().get(), ctx.messages().get( "classification.rule.deleteConfirm", row.patternText()))) {
+        if (!ConfirmDialog.ask(ctx.window().get(), ctx.messages().get( "classification.rule.deleteConfirm", row.patternText()),
+                ctx.messages().get("classification.button.delete"), true)) {
             return;
         }
         ctx.presenters().deleteRule().delete(row.id(), id -> ctx.changed().run(), error -> {
