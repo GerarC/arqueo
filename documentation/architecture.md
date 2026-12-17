@@ -216,8 +216,10 @@ is a palette of named colours. A web frontend can therefore reuse the same ports
 ## Internationalisation
 
 All code, comments, logs and documentation are in English. User-visible text lives in
-`messages_en.properties` and `messages_es.properties`; a test fails when the two files differ in keys, and another
-when an error code has no translation. Presentation formats (numbers, dates, currency) are independent of the UI
+`messages_en.properties` and `messages_es.properties`. Each UI module ships its own pair and registers it in
+`META-INF/arqueo/message-bundles`, so a new screen never edits another module's texts (`MessageBundles` merges them at
+run time). A test fails when the two files of a pair differ in keys or a key is defined twice, and another when an error
+code has no translation. Presentation formats (numbers, dates, currency) are independent of the UI
 language, and each parser defines its own locale: there is no global locale.
 
 ## Module map
@@ -244,3 +246,16 @@ language, and each parser defines its own locale: there is no global locale.
 | `architecture`                                          | ArchUnit rules for every layer and for the kernel.                                             |
 | `tools/fixtures`                                        | Test tooling for anonymised fixtures (not shipped).                                            |
 | `tools/diagnostics`                                     | Developer diagnostics for extraction, parsing and import (not shipped).                        |
+
+## Adding a feature, a parser or a screen
+
+Nothing existing is edited. `settings.gradle.kts` includes every folder that matches the layout and holds a
+`build.gradle.kts`, and the `app` module adds them to its class path by path:
+
+| You add | Folder | Picked up as |
+|---|---|---|
+| A feature | `features/<f>/api` and `features/<f>/plugin` | `Plugin` found by `ServiceLoader` |
+| A bank parser | `infrastructure/driven-adapters/parsers-<name>` | `Plugin` contributing to `statement.parser` |
+| A screen | `infrastructure/entry-points/javafx/ui-<name>` | `Plugin` contributing to `ui.module`, texts in its own bundle |
+
+Each module registers its `Plugin` in `META-INF/services/io.github.gerarc.arqueo.domain.shared.spi.Plugin`.

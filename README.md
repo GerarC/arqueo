@@ -124,7 +124,7 @@ Adapters never depend on each other; the wiring happens only in `javafx`.
 
 All code, comments, logs and documentation are in English. The UI is bilingual (English and
 Spanish) from day one: user-visible text lives in `messages_en.properties` /
-`messages_es.properties` and a test verifies both define exactly the same keys.
+`messages_es.properties` (each UI module ships its own pair) and a test verifies both define exactly the same keys.
 
 ## TODO
 
