@@ -275,4 +275,43 @@ class OrganismsTest {
             assertThat(shell.lookupAll(".scroll-pane")).isNotEmpty();
         });
     }
+
+    @Test
+    void columnsFitMostRowsNotTheLongestAndALeftAloneColumnKeepsTheUsersWidth() throws Exception {
+        onFx(() -> {
+            javafx.scene.control.TableView<String> table = new javafx.scene.control.TableView<>();
+            javafx.scene.control.TableColumn<String, String> text = new javafx.scene.control.TableColumn<>("Text");
+            javafx.scene.control.TableColumn<String, String> figure = new javafx.scene.control.TableColumn<>("Figure");
+            table.getColumns().add(text);
+            table.getColumns().add(figure);
+            List<String> rows = new java.util.ArrayList<>();
+            for (int i = 0; i < 40; i++) {
+                rows.add("shop " + i);
+            }
+            rows.add("an extremely long description that only one single row of the whole list has, much longer than"
+                    + " all the others put together so it must not decide the width");
+            table.setItems(javafx.collections.FXCollections.observableList(rows));
+            new javafx.scene.Scene(table, 900, 300);
+            table.applyCss();
+            table.layout();
+            java.util.Map<javafx.scene.control.TableColumn<String, ?>, io.github.gerarc.arqueo.uikit.component.organism.model.ColumnSample<String>> samples =
+                    new java.util.HashMap<>();
+            samples.put(text, new io.github.gerarc.arqueo.uikit.component.organism.model.ColumnSample<>(row -> row, false, false));
+            samples.put(figure, new io.github.gerarc.arqueo.uikit.component.organism.model.ColumnSample<>(row -> "1,234,567.00", true, true));
+
+            io.github.gerarc.arqueo.uikit.component.organism.utils.ColumnSizer.fit(table, samples);
+
+            // The outlier wraps instead of widening the column; the figure column keeps its whole number.
+            assertThat(text.getProperties().get("uk.wrap")).isEqualTo(true);
+            assertThat(figure.getPrefWidth()).isGreaterThan(80);
+            assertThat(text.getPrefWidth() + figure.getPrefWidth()).isLessThanOrEqualTo(900);
+
+            text.setPrefWidth(123);
+            io.github.gerarc.arqueo.uikit.component.organism.utils.ColumnSizer.fit(table, samples);
+            assertThat(text.getPrefWidth()).isEqualTo(123);
+            io.github.gerarc.arqueo.uikit.component.organism.utils.ColumnSizer.reset(table);
+            io.github.gerarc.arqueo.uikit.component.organism.utils.ColumnSizer.fit(table, samples);
+            assertThat(text.getPrefWidth()).isNotEqualTo(123);
+        });
+    }
 }

@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.uikit.component.organism.utils;
 
+import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnFit;
 import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnSample;
-import javafx.collections.ObservableList;
 import javafx.scene.Node;
 import javafx.scene.control.Labeled;
 import javafx.scene.control.TableColumn;
@@ -9,16 +9,22 @@ import javafx.scene.control.TableView;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.ColumnSizerConstants.*;
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.FontsConstants.MONOSPACE_FAMILY;
 
 /**
- * Gives table columns a width that fits what they show. The widest of the header and of the first few rows decides
- * it; figure columns never shrink below that, text columns may (down to a cap, so long descriptions still yield) and the table's resize
- * policy lets the last column take the leftover space. Only a bounded number of rows is measured, so a big table
- * costs no more than a small one.
+ * Gives table columns a width that fits what they show, the way CSS auto table layout does. Each column has a narrowest
+ * width (its longest word), a target (the width that fits most of its rows: a high percentile, so a few very long rows
+ * do not inflate it, and the longer ones wrap) and a widest (its longest row). Figure columns are never cut: their
+ * target is their widest row. When the targets fit the table the room left goes to the text columns in proportion to
+ * how much more they could use; when they do not fit, the columns shrink towards their narrowest in proportion to how
+ * much they can give. The rows measured are spread over the whole list. A column the user resized by hand is left alone
+ * until {@link #reset(TableView)}. Only a bounded number of rows is measured, so a big table costs no more than a small one.
  */
 public final class ColumnSizer {
 
@@ -35,74 +41,153 @@ public final class ColumnSizer {
         Font bodyFont = fontOf(bodyCell);
         Font headerFont = fontOf(headerLabel);
         Font monospaced = Font.font(MONOSPACE_FAMILY, bodyFont.getSize());
-        ObservableList<T> rows = table.getItems();
-        int measured = Math.min(rows.size(), SAMPLE_ROWS);
+        List<TableColumn<T, ?>> auto = new ArrayList<>();
+        List<ColumnFit> fits = new ArrayList<>();
+        double fixed = 0;
+        boolean wrapChanged = false;
         for (TableColumn<T, ?> column : table.getColumns()) {
-            double width = textWidth(column.getText(), headerFont) + HEADER_EXTRA;
-            ColumnSample<T> sample = samples.get(column);
-            boolean figures = sample != null && sample.monospaced();
-            if (sample != null) {
-                Font font = sample.monospaced() ? monospaced : bodyFont;
-                for (int i = 0; i < measured; i++) {
-                    width = Math.max(width, textWidth(sample.text().apply(rows.get(i)), font) + CELL_PADDING);
-                }
+            watch(column);
+            if (Boolean.TRUE.equals(column.getProperties().get(MANUAL_KEY))) {
+                fixed += column.getPrefWidth();
+                continue;
             }
-            // Figures (amounts, codes) never shrink: a cut number is a wrong number. Text yields when space is short.
-            column.setMinWidth(Math.min(width, figures ? MAX_PREF_WIDTH : MAX_MIN_WIDTH));
-            column.setPrefWidth(Math.min(width, MAX_PREF_WIDTH));
+            ColumnFit fit = measure(table, column, samples.get(column), headerFont, bodyFont, monospaced);
+            wrapChanged |= fit.wraps() != Boolean.TRUE.equals(column.getProperties().get(WRAP_KEY));
+            column.getProperties().put(WRAP_KEY, fit.wraps());
+            auto.add(column);
+            fits.add(fit);
         }
-        shrinkToFit(table, samples);
+        double[] widths = distribute(fits, table.getWidth() - SCROLLBAR_ROOM - fixed, widestText(auto, fits));
+        for (int i = 0; i < auto.size(); i++) {
+            TableColumn<T, ?> column = auto.get(i);
+            column.getProperties().put(SIZING_KEY, Boolean.TRUE);
+            try {
+                column.setMinWidth(Math.min(fits.get(i).min(), widths[i]));
+                column.setPrefWidth(widths[i]);
+            } finally {
+                column.getProperties().remove(SIZING_KEY);
+            }
+        }
+        if (wrapChanged) {
+            table.refresh();
+        }
         return bodyCell != null && headerLabel != null || table.getItems().isEmpty() && headerLabel != null;
     }
 
-    /**
-     * When the columns together are wider than the table, the text columns give up the excess (never below their
-     * minimum) so that the figure columns on the right stay visible without scrolling sideways.
-     */
-    private static <T> void shrinkToFit(TableView<T> table, Map<TableColumn<T, ?>, ColumnSample<T>> samples) {
-        double available = table.getWidth() - SCROLLBAR_ROOM;
-        double total = table.getColumns().stream().mapToDouble(TableColumn::getPrefWidth).sum();
-        double elastic = table.getColumns().stream().mapToDouble(c -> c.getPrefWidth() - c.getMinWidth()).sum();
-        if (available <= 0) {
-            return;
-        }
-        if (total < available) {
-            growFirstText(table, samples, available - total);
-            return;
-        }
-        if (elastic <= 0) {
-            return;
-        }
-        // The widest columns give up width first: all of them are cut down to one common level, never below their
-        // minimum, so a short column keeps its natural width while a long text column yields.
-        double low = 0;
-        double high = table.getColumns().stream().mapToDouble(TableColumn::getPrefWidth).max().orElse(0);
-        for (int step = 0; step < LEVEL_SEARCH_STEPS; step++) {
-            double level = (low + high) / 2;
-            double sum = table.getColumns().stream()
-                    .mapToDouble(c -> Math.max(c.getMinWidth(), Math.min(c.getPrefWidth(), level))).sum();
-            if (sum > available) {
-                high = level;
-            } else {
-                low = level;
-            }
-        }
-        double level = low;
-        for (TableColumn<T, ?> column : table.getColumns()) {
-            column.setPrefWidth(Math.max(column.getMinWidth(), Math.min(column.getPrefWidth(), level)));
-        }
+    /** Forgets the columns the user resized, so the next fit sizes them again. */
+    public static <T> void reset(TableView<T> table) {
+        table.getColumns().forEach(column -> column.getProperties().remove(MANUAL_KEY));
     }
 
-    /** The leftover width goes to the first text column, so the figure columns sit against the right edge. */
-    private static <T> void growFirstText(TableView<T> table, Map<TableColumn<T, ?>, ColumnSample<T>> samples,
-            double surplus) {
-        for (TableColumn<T, ?> column : table.getColumns()) {
-            ColumnSample<T> sample = samples.get(column);
-            if (sample == null || !sample.monospaced()) {
-                column.setPrefWidth(column.getPrefWidth() + surplus);
-                return;
+    private static <T> ColumnFit measure(TableView<T> table, TableColumn<T, ?> column, ColumnSample<T> sample,
+            Font headerFont, Font bodyFont, Font monospaced) {
+        double header = textWidth(column.getText(), headerFont) + HEADER_EXTRA;
+        boolean figures = sample != null && sample.monospaced();
+        int rows = table.getItems().size();
+        int measured = Math.min(rows, SAMPLE_ROWS);
+        if (sample == null || measured == 0) {
+            double width = Math.min(header, MAX_PREF_WIDTH);
+            return new ColumnFit(Math.min(header, MAX_MIN_WIDTH), width, width, figures, false);
+        }
+        Font font = figures ? monospaced : bodyFont;
+        double[] widths = new double[measured];
+        double longestWord = 0;
+        for (int i = 0; i < measured; i++) {
+            // Spread over the whole list, first and last rows included.
+            int index = measured == 1 ? 0 : (int) ((long) i * (rows - 1) / (measured - 1));
+            String text = sample.text().apply(table.getItems().get(index));
+            widths[i] = textWidth(text, font) + CELL_PADDING;
+            if (!figures && text != null) {
+                for (String word : text.split("\\s+")) {
+                    longestWord = Math.max(longestWord, textWidth(word, font) + CELL_PADDING);
+                }
             }
         }
+        Arrays.sort(widths);
+        double widest = Math.max(header, widths[measured - 1]);
+        if (figures) {
+            double width = Math.min(widest, MAX_PREF_WIDTH);
+            return new ColumnFit(width, width, width, true, false);
+        }
+        double percentile = widths[Math.max(0, (int) Math.ceil(TARGET_PERCENTILE * measured) - 1)];
+        double target = Math.min(Math.max(header, percentile), MAX_PREF_WIDTH);
+        double max = Math.min(widest, MAX_PREF_WIDTH);
+        double min = Math.min(Math.max(Math.min(header, MAX_MIN_WIDTH), Math.min(longestWord, MAX_WORD_WIDTH)), target);
+        boolean wraps = !sample.singleLine() && widths[measured - 1] > target + 1;
+        return new ColumnFit(min, target, Math.max(max, target), false, wraps);
+    }
+
+    /**
+     * The width of each column for the room there is. Targets that fit grow towards the widest in proportion to what
+     * each can still use, and what is left goes to the widest text column so the figures sit at the right edge;
+     * targets that do not fit shrink towards the narrowest in proportion to what each can give.
+     */
+    private static double[] distribute(List<ColumnFit> fits, double available, int widestText) {
+        double[] widths = fits.stream().mapToDouble(ColumnFit::target).toArray();
+        if (available <= 0 || fits.isEmpty()) {
+            return widths;
+        }
+        double total = Arrays.stream(widths).sum();
+        if (total <= available) {
+            double surplus = available - total;
+            double room = countRoom(fits);
+            double used = Math.min(surplus, room);
+            for (int i = 0; i < widths.length && room > 0; i++) {
+                ColumnFit fit = fits.get(i);
+                widths[i] += fit.figures() ? 0 : used * (fit.max() - fit.target()) / room;
+            }
+            if (widestText >= 0) {
+                widths[widestText] += surplus - used;
+            }
+            return widths;
+        }
+        double give = countGiveTarget(fits);
+        double need = total - available;
+        for (int i = 0; i < widths.length; i++) {
+            ColumnFit fit = fits.get(i);
+            widths[i] = give <= 0 ? fit.min()
+                    : fit.target() - Math.min(need, give) * (fit.target() - fit.min()) / give;
+        }
+        return widths;
+    }
+
+    private static double countRoom(List<ColumnFit> fits) {
+        double room = 0;
+        for (ColumnFit fit : fits) {
+            room += fit.figures() ? 0 : fit.max() - fit.target();
+        }
+        return room;
+    }
+
+    private static double countGiveTarget(List<ColumnFit> fits) {
+        double give = 0;
+        for (ColumnFit fit : fits) {
+            give += fit.target() - fit.min();
+        }
+        return give;
+    }
+
+    /** The index of the text column with the widest target, or -1 when there is none. */
+    private static <T> int widestText(List<TableColumn<T, ?>> columns, List<ColumnFit> fits) {
+        int best = -1;
+        for (int i = 0; i < columns.size(); i++) {
+            if (!fits.get(i).figures() && (best < 0 || fits.get(i).target() > fits.get(best).target())) {
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    /** Notes a width the user set by dragging the header: a change the sizer did not make itself. */
+    private static void watch(TableColumn<?, ?> column) {
+        if (column.getProperties().putIfAbsent(WATCHED_KEY, Boolean.TRUE) != null) {
+            return;
+        }
+        column.prefWidthProperty().addListener((observable, previous, current) -> {
+            if (!Boolean.TRUE.equals(column.getProperties().get(SIZING_KEY))) {
+                column.getProperties().put(MANUAL_KEY, Boolean.TRUE);
+            }
+        });
     }
 
     private static double textWidth(String text, Font font) {

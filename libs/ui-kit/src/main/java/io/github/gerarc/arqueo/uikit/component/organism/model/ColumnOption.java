@@ -10,8 +10,10 @@ public enum ColumnOption {
     CENTER,
     /** The user cannot sort by this column. */
     UNSORTABLE,
-    /** Long text wraps instead of being cut. */
+    /** Text wraps onto more lines instead of being cut, whatever its length. */
     WRAP,
+    /** The text is never wrapped, even when the column is too narrow for some rows (dates, short labels). */
+    SINGLE_LINE,
     /** The cells use the monospaced font (amounts, codes); it only affects how the column width is measured. */
     MONO
 }

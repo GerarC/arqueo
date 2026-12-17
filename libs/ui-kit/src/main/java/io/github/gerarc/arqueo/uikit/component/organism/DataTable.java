@@ -105,7 +105,8 @@ public final class DataTable<T> extends VBox {
         TableColumn<T, V> column = newColumn(title, chosen);
         column.setCellValueFactory(cell -> valueOf(value.apply(cell.getValue())));
         column.setCellFactory(ignored -> new TextCell<>(format, chosen));
-        samples.put(column, new ColumnSample<>(row -> format.apply(value.apply(row)), chosen.contains(ColumnOption.MONO)));
+        samples.put(column, new ColumnSample<>(row -> format.apply(value.apply(row)), chosen.contains(ColumnOption.MONO),
+                chosen.contains(ColumnOption.SINGLE_LINE)));
         copiers.add(row -> format.apply(value.apply(row)));
         table.getColumns().add(column);
         return this;
@@ -115,7 +116,7 @@ public final class DataTable<T> extends VBox {
     public DataTable<T> amountColumn(String title, Function<T, BigDecimal> value,
             Function<BigDecimal, String> format) {
         TableColumn<T, BigDecimal> column = newColumn(title, EnumSet.of(ColumnOption.RIGHT));
-        samples.put(column, new ColumnSample<>(row -> format.apply(value.apply(row)), true));
+        samples.put(column, new ColumnSample<>(row -> format.apply(value.apply(row)), true, true));
         column.setCellValueFactory(cell -> valueOf(value.apply(cell.getValue())));
         column.setCellFactory(ignored -> new TableCell<>() {
             {
@@ -157,7 +158,8 @@ public final class DataTable<T> extends VBox {
         }
         column.setCellValueFactory(cell -> valueOf(cell.getValue()));
         if (sampleText != null) {
-            samples.put(column, new ColumnSample<>(sampleText, chosen.contains(ColumnOption.MONO)));
+            samples.put(column, new ColumnSample<>(sampleText, chosen.contains(ColumnOption.MONO),
+                    chosen.contains(ColumnOption.SINGLE_LINE)));
         }
         column.setCellFactory(ignored -> new TableCell<>() {
             {
@@ -217,6 +219,12 @@ public final class DataTable<T> extends VBox {
     /** The wrapped table, for settings the wrapper does not cover. */
     public TableView<T> tableView() {
         return table;
+    }
+
+    /** Forgets the widths the user set by dragging the headers and sizes the columns to their content again. */
+    public void resetColumnWidths() {
+        ColumnSizer.reset(table);
+        scheduleFit();
     }
 
     /** Measures the columns once per pulse, however many times the rows changed in it. */

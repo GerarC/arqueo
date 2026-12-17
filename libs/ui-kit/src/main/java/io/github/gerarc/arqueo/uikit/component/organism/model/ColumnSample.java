@@ -10,6 +10,7 @@ import java.util.function.Function;
  *
  * @param text        the text of the row in that column
  * @param monospaced  whether the cells use the monospaced font (amounts, codes)
+ * @param singleLine  whether the text must never wrap onto a second line
  */
-public record ColumnSample<T>(Function<T, String> text, boolean monospaced) {
+public record ColumnSample<T>(Function<T, String> text, boolean monospaced, boolean singleLine) {
 }

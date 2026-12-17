@@ -280,20 +280,22 @@ public final class KitDemoApplication extends Application {
     }
 
     private static Node table() {
-        record Row(String name, LocalDate date, BigDecimal amount) {
+        record Row(String name, LocalDate date, BigDecimal amount, String note) {
         }
         DataTable<Row> table = new DataTable<Row>()
                 .column("Name", Row::name)
+                .column("Note", Row::note)
                 .formattedColumn("Date", Row::date, DATE::format, ColumnOption.CENTER)
                 .amountColumn("Amount", Row::amount, MONEY)
                 .nodeColumn("Reference", row -> new CopyableText("ref-" + row.name().length(), "full-value-" + row.name(), "Copy"),
                         java.util.Comparator.comparing(Row::name), ColumnOption.CENTER)
                 .placeholder("No rows", "Nothing matches the filter");
         table.setItems(List.of(
-                new Row("Sample income", LocalDate.of(2025, 1, 15), new BigDecimal("2500.00")),
-                new Row("Sample expense", LocalDate.of(2025, 1, 18), new BigDecimal("-310.40")),
-                new Row("Sample neutral", LocalDate.of(2025, 2, 1), BigDecimal.ZERO)));
-        table.setPrefHeight(180);
+                new Row("Sample income", LocalDate.of(2025, 1, 15), new BigDecimal("2500.00"), "Monthly pay"),
+                new Row("Sample expense", LocalDate.of(2025, 1, 18), new BigDecimal("-310.40"),
+                        "A long description that does not fit in one line and so goes on to the next one, as long text should"),
+                new Row("Sample neutral", LocalDate.of(2025, 2, 1), BigDecimal.ZERO, "Short")));
+        table.setPrefHeight(220);
         return table;
     }
 

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.uikit.component.organism.utils;
 
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.ColumnSizerConstants.WRAP_KEY;
 import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
 import javafx.scene.control.TableCell;
@@ -28,10 +29,8 @@ public final class TextCell<T, V> extends TableCell<T, V> {
         // The tooltip goes with the pointer: leaving the cell, pressing it or scrolling new text under it hides it.
         addEventHandler(MouseEvent.MOUSE_EXITED, event -> cut.hide());
         addEventHandler(MouseEvent.MOUSE_PRESSED, event -> cut.hide());
-        wraps = options.contains(ColumnOption.WRAP);
-        if (wraps) {
-            setWrapText(true);
-        }
+        forcedWrap = options.contains(ColumnOption.WRAP);
+        setWrapText(forcedWrap);
     }
 
     /**
@@ -49,11 +48,17 @@ public final class TextCell<T, V> extends TableCell<T, V> {
     }
 
     private final Tooltip cut = QuickTooltip.create("");
-    private final boolean wraps;
+    private final boolean forcedWrap;
+
+    /** Whether the text wraps: the column asked for it or the sizer found rows longer than the column. */
+    private boolean wraps() {
+        return forcedWrap || getTableColumn() != null
+                && Boolean.TRUE.equals(getTableColumn().getProperties().get(WRAP_KEY));
+    }
 
     private boolean isCut() {
         String text = getText();
-        if (wraps || text == null || text.isEmpty()) {
+        if (wraps() || text == null || text.isEmpty()) {
             return false;
         }
         Text measure = new Text(text);
@@ -65,6 +70,7 @@ public final class TextCell<T, V> extends TableCell<T, V> {
     @Override
     protected void updateItem(V item, boolean empty) {
         super.updateItem(item, empty);
+        setWrapText(wraps());
         String text = empty || item == null ? null : format.apply(item);
         setText(text);
         cut.hide();
