@@ -1,27 +1,30 @@
 package io.github.gerarc.arqueo.uikit.component.atom;
 
 import io.github.gerarc.arqueo.uikit.util.clipboard.Clipboards;
-import javafx.scene.control.Button;
-import javafx.scene.control.Tooltip;
-import javafx.scene.shape.SVGPath;
+import io.github.gerarc.arqueo.uikit.util.icon.Icon;
+import javafx.animation.PauseTransition;
 
 import java.util.function.Supplier;
 
-import static io.github.gerarc.arqueo.uikit.component.atom.utils.constants.CopyIconButtonConstants.COPY_ICON;
+import static io.github.gerarc.arqueo.uikit.component.atom.utils.constants.CopyIconButtonConstants.CONFIRMATION_TIME;
+import static io.github.gerarc.arqueo.uikit.component.atom.utils.constants.CopyIconButtonConstants.ICON_SIZE;
+import static io.github.gerarc.arqueo.uikit.component.atom.utils.constants.CopyIconButtonConstants.STYLE_CLASS;
 
-/** A small icon-only button that copies a text to the clipboard. */
-public final class CopyIconButton extends Button {
+/**
+ * A small icon-only button that copies a text to the clipboard and shows a tick for a moment to confirm it. It is an
+ * {@link IconButton}, so it takes keyboard focus and has the tooltip as its accessible name.
+ */
+public final class CopyIconButton extends IconButton {
+
+    private final PauseTransition confirmation = new PauseTransition(CONFIRMATION_TIME);
 
     CopyIconButton(String tooltip, Supplier<String> source) {
-        SVGPath icon = new SVGPath();
-        icon.setContent(COPY_ICON);
-        icon.setScaleX(0.6);
-        icon.setScaleY(0.6);
-        icon.getStyleClass().add("uk-icon");
-        setGraphic(icon);
-        getStyleClass().add("uk-icon-button");
-        setTooltip(new Tooltip(tooltip));
-        setFocusTraversable(false);
-        setOnAction(event -> Clipboards.copy(source.get()));
+        super(Icon.COPY, tooltip, STYLE_CLASS, ICON_SIZE);
+        confirmation.setOnFinished(event -> setIcon(Icon.COPY));
+        setOnAction(event -> {
+            Clipboards.copy(source.get());
+            setIcon(Icon.CHECK);
+            confirmation.playFromStart();
+        });
     }
 }

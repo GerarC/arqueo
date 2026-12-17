@@ -40,7 +40,11 @@ public enum Icon {
     /** A window with its left panel marked. */
     PANEL_LEFT("M4 5 H20 V19 H4 Z M9 5 V19"),
     /** A window with its right panel marked. */
-    PANEL_RIGHT("M4 5 H20 V19 H4 Z M15 5 V19");
+    PANEL_RIGHT("M4 5 H20 V19 H4 Z M15 5 V19"),
+    /** Two overlapping sheets (copy). */
+    COPY("M9 9 H20 V20 H9 Z M5 15 V4 H16"),
+    /** A tick (done). */
+    CHECK("M5 12 L10 17 L19 7");
 
     private static final double SIZE = 24;
     private static final double STROKE_WIDTH = 1.8;

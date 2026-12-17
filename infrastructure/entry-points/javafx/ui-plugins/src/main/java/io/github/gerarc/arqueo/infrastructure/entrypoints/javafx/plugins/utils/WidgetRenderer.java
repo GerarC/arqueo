@@ -12,7 +12,7 @@ import io.github.gerarc.arqueo.pluginapi.domain.widget.model.TableSpec;
 import io.github.gerarc.arqueo.pluginapi.domain.widget.model.ValueFormat;
 import io.github.gerarc.arqueo.pluginapi.domain.widget.model.WidgetSize;
 import io.github.gerarc.arqueo.pluginapi.domain.widget.model.WidgetSpec;
-import io.github.gerarc.arqueo.uikit.component.atom.Figure;
+import io.github.gerarc.arqueo.uikit.component.molecule.Figure;
 import javafx.application.Platform;
 import javafx.scene.Node;
 import javafx.scene.chart.BarChart;

@@ -9,4 +9,6 @@ public final class StatusDotConstants {
     }
 
     public static final double RADIUS = 4;
+
+    public static final String STYLE_CLASS = "uk-tone-dot";
 }

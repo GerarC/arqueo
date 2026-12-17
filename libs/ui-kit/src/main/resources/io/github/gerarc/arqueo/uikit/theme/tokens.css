@@ -43,7 +43,14 @@
     -fx-cursor: hand;
 }
 .uk-icon-rail-button:hover { -fx-background-color: -uk-color-neutral-bg; }
-.uk-icon-rail-button.uk-icon-active { -fx-background-color: -uk-color-neutral-bg; }
+.uk-icon-rail-button:uk-active { -fx-background-color: -uk-color-neutral-bg; }
+/* Icon buttons take keyboard focus: a thin accent ring instead of the default glow. */
+.uk-icon-rail-button:focused, .uk-icon-button:focused {
+    -fx-faint-focus-color: transparent;
+    -fx-focus-color: transparent;
+    -fx-border-color: -uk-color-accent;
+    -fx-border-radius: 4;
+}
 .uk-rail { -fx-padding: 8 4 8 4; -fx-spacing: 4; -fx-alignment: top-center; -fx-border-color: -uk-color-border; }
 .uk-rail-left { -fx-border-width: 0 1 0 0; }
 .uk-rail-right { -fx-border-width: 0 0 0 1; }

@@ -1,6 +1,5 @@
 package io.github.gerarc.arqueo.uikit.component.molecule;
 
-import io.github.gerarc.arqueo.uikit.component.atom.Figure;
 import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import javafx.scene.Node;
