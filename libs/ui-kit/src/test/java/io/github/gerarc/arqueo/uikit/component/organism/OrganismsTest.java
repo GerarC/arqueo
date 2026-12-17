@@ -1,0 +1,156 @@
+package io.github.gerarc.arqueo.uikit.component.organism;
+
+import io.github.gerarc.arqueo.uikit.component.organism.model.Cell;
+import io.github.gerarc.arqueo.uikit.component.organism.model.Command;
+import io.github.gerarc.arqueo.uikit.component.organism.model.EditableListTexts;
+import io.github.gerarc.arqueo.uikit.component.organism.utils.CommandRanking;
+import javafx.application.Platform;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+/** The behaviour of the organisms that used to break or be left out: ranking, buttons, waits, framing, states. */
+class OrganismsTest {
+
+    @BeforeAll
+    static void startToolkit() throws InterruptedException {
+        CountDownLatch started = new CountDownLatch(1);
+        try {
+            Platform.startup(started::countDown);
+        } catch (IllegalStateException alreadyRunning) {
+            started.countDown();
+        }
+        started.await();
+    }
+
+    private static Command command(String group, String title) {
+        return new Command(group, title, () -> { });
+    }
+
+    @Test
+    void thePaletteRanksWordStartsFirstAndAcceptsLettersInOrderAndMissingAccents() {
+        List<Command> all = List.of(command("Go", "Show configuration"), command("Go", "Open the summary"),
+                command("File", "Configurar importación"));
+
+        assertThat(CommandRanking.rank(all, "").stream().map(Command::title))
+                .containsExactly("Show configuration", "Open the summary", "Configurar importación");
+        // "sum" starts a word of one command and is inside no other.
+        assertThat(CommandRanking.rank(all, "sum").stream().map(Command::title)).containsExactly("Open the summary");
+        // The letters of "cfg" appear in order in both configuration commands, none in the summary.
+        assertThat(CommandRanking.rank(all, "cfg").stream().map(Command::title))
+                .containsExactly("Show configuration", "Configurar importación");
+        assertThat(CommandRanking.rank(all, "importacion")).hasSize(1);
+        // Every word must match.
+        assertThat(CommandRanking.rank(all, "go summary")).hasSize(1);
+        assertThat(CommandRanking.rank(all, "zzz")).isEmpty();
+    }
+
+    @Test
+    void anEditableListKeepsTheButtonOrderAndDisablesMovesAtTheEnds() {
+        EditableList<String> list = new EditableList<String>(text -> text,
+                new EditableListTexts("Add", "Edit", "Delete", "Up", "Down", "Empty"))
+                .onMove((row, step) -> { })
+                .onDelete(row -> { })
+                .onAdd(() -> { });
+        HBox bar = (HBox) list.getChildren().get(1);
+        assertThat(bar.getChildren()).extracting(node -> ((Button) node).getText())
+                .containsExactly("Add", "Delete", "Up", "Down");
+
+        list.setItems(List.of("a", "b", "c"));
+        Button up = (Button) bar.getChildren().get(2);
+        Button down = (Button) bar.getChildren().get(3);
+        assertThat(up.isDisabled()).isTrue();
+        assertThat(down.isDisabled()).isTrue();
+
+        ((javafx.scene.control.ListView<?>) list.getChildren().getFirst()).getSelectionModel().select(0);
+        assertThat(up.isDisabled()).isTrue();
+        assertThat(down.isDisabled()).isFalse();
+        ((javafx.scene.control.ListView<?>) list.getChildren().getFirst()).getSelectionModel().select(2);
+        assertThat(up.isDisabled()).isFalse();
+        assertThat(down.isDisabled()).isTrue();
+
+        // After the rows are set again (a row moved), the selected row is still the selected one.
+        list.setItems(List.of("a", "c", "b"));
+        assertThat(list.selected().get()).isEqualTo("c");
+    }
+
+    @Test
+    void aWorkerThreadDoesNotWaitForeverWhenTheDialogFailsWithAnError() throws Exception {
+        AtomicReference<Throwable> thrown = new AtomicReference<>();
+        Thread worker = new Thread(() -> {
+            try {
+                FxCall.onFxThread(() -> {
+                    throw new AssertionError("broken dialog");
+                });
+            } catch (Throwable e) {
+                thrown.set(e);
+            }
+        });
+        worker.start();
+        worker.join(TimeUnit.SECONDS.toMillis(5));
+        assertThat(worker.isAlive()).isFalse();
+        assertThat(thrown.get()).isInstanceOf(IllegalStateException.class).hasRootCauseInstanceOf(AssertionError.class);
+    }
+
+    @Test
+    void framingADialogTwiceDoesNotDuplicateItsFrame() throws Exception {
+        AtomicReference<Integer> frames = new AtomicReference<>();
+        CountDownLatch done = new CountDownLatch(1);
+        Platform.runLater(() -> {
+            Dialog<Void> dialog = new Dialog<>();
+            dialog.setTitle("Title");
+            dialog.getDialogPane().getButtonTypes().add(ButtonType.OK);
+            DialogFrame.undecorate(dialog);
+            Node header = dialog.getDialogPane().getHeader();
+            DialogFrame.undecorate(dialog);
+            assertThat(dialog.getDialogPane().getHeader()).isSameAs(header);
+            frames.set((int) dialog.getDialogPane().getStyleClass().stream().filter("uk-dialog"::equals).count());
+            done.countDown();
+        });
+        assertThat(done.await(5, TimeUnit.SECONDS)).isTrue();
+        assertThat(frames.get()).isEqualTo(1);
+    }
+
+    @Test
+    void aStatefulPaneShowsTheFirstLoadAtOnceButDelaysTheNextOne() {
+        StatefulPane pane = new StatefulPane(new Label("content"));
+        Node loading = pane.getChildren().get(1);
+
+        pane.showLoading();
+        assertThat(loading.isVisible()).isTrue();
+
+        pane.showContent();
+        assertThat(loading.isVisible()).isFalse();
+        // A new load after a result waits a moment: the content stays until then, so a quick load flashes nothing.
+        pane.showLoading();
+        assertThat(loading.isVisible()).isFalse();
+        pane.showError("failed", () -> { });
+        assertThat(loading.isVisible()).isFalse();
+    }
+
+    @Test
+    void aHeatMapDrawsEveryDayPlusTheLegendAndIsOneKeyboardStop() {
+        CalendarHeatMap map = new CalendarHeatMap(2025, Map.of(LocalDate.of(2025, 3, 1), new Cell(3, "busy")),
+                month -> month.name(), DayOfWeek::name, date -> "none");
+        // 365 days, plus the five squares of the legend.
+        assertThat(map.lookupAll(".uk-heat-cell")).hasSize(365 + 5);
+        assertThat(map.isFocusTraversable()).isTrue();
+    }
+}

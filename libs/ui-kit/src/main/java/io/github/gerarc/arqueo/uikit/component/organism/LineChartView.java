@@ -9,7 +9,16 @@ import io.github.gerarc.arqueo.uikit.component.organism.utils.CompactNumbers;
 import io.github.gerarc.arqueo.uikit.component.organism.utils.SeriesStyle;
 import io.github.gerarc.arqueo.uikit.component.organism.utils.StyleKeeper;
 import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
+import io.github.gerarc.arqueo.uikit.util.text.KitText;
+import io.github.gerarc.arqueo.uikit.util.text.KitTexts;
+import javafx.geometry.Point2D;
 import javafx.scene.Node;
+import javafx.scene.control.Label;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.Line;
 import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
@@ -28,8 +37,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Function;
 
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.LineChartViewConstants.DOT_RADIUS;
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.LineChartViewConstants.LEGEND_SIDE_WIDTH;
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.LineChartViewConstants.MANY_SERIES;
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.LineChartViewConstants.MAX_POINTS;
@@ -50,6 +61,10 @@ import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstan
  *
  * The x axis is a number axis in epoch days shown as dates. The axis titles are not drawn (the panel that holds the
  * chart says what it measures) but are kept as the accessible names of the axes; the value axis uses short labels.
+ *
+ * <p>With no lines it says so ({@link #setEmptyText}); a chart whose lines have a single point each draws that point as
+ * a dot. From the keyboard the chart is one stop: Left and Right move from day to day, Up and Down from line to line,
+ * Home and End go to the first and last day; the value reached is read out and its tooltip opens.
  */
 public final class LineChartView extends VBox {
 
@@ -66,6 +81,17 @@ public final class LineChartView extends VBox {
     private final List<Integer> shownIndexes = new ArrayList<>();
     private List<LineChartViewSeries> lines = List.of();
     private int emphasized = -1;
+    private final Label empty = new Label(KitTexts.get(KitText.NO_DATA));
+    /** The days that have a point in some visible line, in order; the keyboard moves along them. */
+    private List<Long> days = List.of();
+    private int dayCursor = -1;
+    private int lineCursor;
+    private boolean reading;
+    private final Pane overlay = new Pane();
+    private final Line guide = new Line();
+    private final Circle dot = new Circle(DOT_RADIUS);
+    private double lastScreenX = Double.NaN;
+    private double lastScreenY = Double.NaN;
 
     public LineChartView(String xLabel, String yLabel, Function<LocalDate, String> dateText,
             LineChartViewTooltipFormatter tooltip) {
@@ -105,7 +131,17 @@ public final class LineChartView extends VBox {
         chart.setVerticalGridLinesVisible(false);
         chart.getStyleClass().addAll("uk-chart", "uk-chart-dated");
         chart.setOnMouseMoved(this::pointAt);
+        // The popup never outlives the pointer: wheel, a press or the chart leaving the window also close it.
+        chart.setOnScroll(event -> closeHover());
+        chart.setOnMousePressed(event -> closeHover());
+        sceneProperty().addListener((observable, previous, scene) -> {
+            if (scene == null) {
+                closeHover();
+            }
+        });
         chart.setOnMouseExited(event -> {
+            lastScreenX = Double.NaN;
+            overlay.setVisible(false);
             hover.hide();
             emphasize(-1);
         });
@@ -116,11 +152,40 @@ public final class LineChartView extends VBox {
         legendSide.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         legendSide.setPrefWidth(LEGEND_SIDE_WIDTH);
         legendSide.setMinWidth(LEGEND_SIDE_WIDTH);
-        HBox.setHgrow(chart, Priority.ALWAYS);
-        HBox plot = new HBox(S, chart, legendSide);
+        empty.getStyleClass().add("uk-muted");
+        empty.setMouseTransparent(true);
+        guide.getStyleClass().add("uk-chart-guide");
+        guide.setManaged(false);
+        dot.getStyleClass().add("uk-chart-dot");
+        dot.setManaged(false);
+        overlay.getChildren().addAll(guide, dot);
+        overlay.setMouseTransparent(true);
+        overlay.setPickOnBounds(false);
+        overlay.setVisible(false);
+        StackPane chartBox = new StackPane(chart, empty, overlay);
+        HBox.setHgrow(chartBox, Priority.ALWAYS);
+        HBox plot = new HBox(S, chartBox, legendSide);
         VBox.setVgrow(plot, Priority.ALWAYS);
         getChildren().addAll(legendTop, plot);
         placeLegend(false);
+        setAccessibleText(xLabel + ", " + yLabel);
+        setAccessibleHelp(KitTexts.get(KitText.CHART_HINT));
+        setFocusTraversable(true);
+        addEventHandler(KeyEvent.KEY_PRESSED, this::keyPressed);
+        getStyleClass().add("uk-chart-host");
+        focusedProperty().addListener((observable, previous, focused) -> {
+            if (!focused) {
+                reading = false;
+                hover.hide();
+                emphasize(-1);
+                overlay.setVisible(false);
+            }
+        });
+    }
+
+    /** What the chart says when it has no lines. */
+    public void setEmptyText(String text) {
+        empty.setText(text);
     }
 
     /** Replaces the lines of the chart. */
@@ -148,8 +213,23 @@ public final class LineChartView extends VBox {
             xAxis.setLowerBound(first);
             xAxis.setUpperBound(last == first ? first + 1 : last);
             xAxis.setTickUnit(Math.max(1, span / 6.0));
+        } else {
+            // No points: do not keep the range of the previous data.
+            xAxis.setLowerBound(0);
+            xAxis.setUpperBound(1);
+            xAxis.setTickUnit(1);
         }
+        empty.setVisible(first > last);
+        // A line of a single point has no segment to draw: show the point itself.
+        chart.setCreateSymbols(lines.stream().allMatch(line -> line.points().size() <= 1));
+        dayCursor = -1;
         rebuild();
+    }
+
+    private void closeHover() {
+        hover.hide();
+        overlay.setVisible(false);
+        emphasize(-1);
     }
 
     /** Few lines: the legend is one row above the chart. Many lines: a scrolling column beside it. */
@@ -200,9 +280,23 @@ public final class LineChartView extends VBox {
                     paint(node, lineIndex);
                 }
             });
+            for (XYChart.Data<Number, Number> point : data) {
+                point.nodeProperty().addListener((observable, previous, node) -> {
+                    if (node != null) {
+                        StyleKeeper.keep(node, style);
+                    }
+                });
+            }
             shownIndexes.add(index);
             chart.getData().add(series);
         }
+        Set<Long> distinct = new TreeSet<>();
+        for (int index : shownIndexes) {
+            lines.get(index).points().forEach(point -> distinct.add(point.date().toEpochDay()));
+        }
+        days = List.copyOf(distinct);
+        dayCursor = Math.min(dayCursor, days.size() - 1);
+        lineCursor = Math.max(0, Math.min(lineCursor, shownIndexes.size() - 1));
     }
 
     /** A line with more points than the chart can tell apart keeps evenly spaced ones, and always the last. */
@@ -258,6 +352,12 @@ public final class LineChartView extends VBox {
             hover.hide();
             return;
         }
+        // The text only changes when the pointer reaches another day or line: do not redo the work for a pixel.
+        if (Math.abs(event.getScreenX() - lastScreenX) < 2 && Math.abs(event.getScreenY() - lastScreenY) < 2) {
+            return;
+        }
+        lastScreenX = event.getScreenX();
+        lastScreenY = event.getScreenY();
         double day = xAxis.getValueForDisplay(xAxis.sceneToLocal(event.getSceneX(), event.getSceneY()).getX())
                 .doubleValue();
         double value = yAxis.getValueForDisplay(yAxis.sceneToLocal(event.getSceneX(), event.getSceneY()).getY())
@@ -267,6 +367,11 @@ public final class LineChartView extends VBox {
             emphasize(-1);
             return;
         }
+        present(day, value, event.getScreenX() + TOOLTIP_OFFSET, event.getScreenY() + TOOLTIP_OFFSET);
+    }
+
+    /** Highlights the line closest to the value on the nearest day and shows the tooltip at the given position. */
+    private void present(double day, double value, double screenX, double screenY) {
         List<LineChartHit> hits = new ArrayList<>();
         for (int index : shownIndexes) {
             nearestPoint(lines.get(index), day).ifPresent(point -> hits.add(new LineChartHit(index, point)));
@@ -278,14 +383,104 @@ public final class LineChartView extends VBox {
             return;
         }
         emphasize(closest.get().lineIndex());
+        mark(closest.get());
         List<String> rows = new ArrayList<>();
         if (hits.size() <= MAX_ROWS_IN_TOOLTIP) {
             hits.forEach(hit -> rows.add(row(hit)));
         } else {
             rows.add(row(closest.get()));
         }
-        hover.setText(String.join("\n", rows));
-        hover.show(chart, event.getScreenX() + TOOLTIP_OFFSET, event.getScreenY() + TOOLTIP_OFFSET);
+        String text = String.join("\n", rows);
+        if (hover.isShowing() && text.equals(hover.getText())) {
+            // Same content: only follow the pointer instead of laying the popup out again.
+            hover.setAnchorX(screenX);
+            hover.setAnchorY(screenY);
+        } else {
+            hover.setText(text);
+            hover.show(chart, screenX, screenY);
+        }
+    }
+
+    /** A dashed guide at the day and a dot on the point the tooltip talks about, in the colour of its line. */
+    private void mark(LineChartHit hit) {
+        Point2D top = overlay.sceneToLocal(yAxis.localToScene(0, 0));
+        Point2D bottom = overlay.sceneToLocal(yAxis.localToScene(0, yAxis.getHeight()));
+        Point2D at = overlay.sceneToLocal(xAxis.localToScene(
+                xAxis.getDisplayPosition(hit.point().date().toEpochDay()), 0));
+        Point2D atValue = overlay.sceneToLocal(yAxis.localToScene(0, yAxis.getDisplayPosition(hit.point().value())));
+        if (top == null || bottom == null || at == null || atValue == null) {
+            return;
+        }
+        guide.setStartX(at.getX());
+        guide.setEndX(at.getX());
+        guide.setStartY(top.getY());
+        guide.setEndY(bottom.getY());
+        dot.setCenterX(at.getX());
+        dot.setCenterY(atValue.getY());
+        dot.getStyleClass().removeIf(name -> name.startsWith("uk-series-") || name.startsWith("uk-dash-"));
+        dot.getStyleClass().addAll(SeriesStyle.classes(null, hit.lineIndex()));
+        overlay.setVisible(true);
+    }
+
+    // ------------------------------------------------------------------------------ keyboard
+
+    private void keyPressed(KeyEvent event) {
+        if (days.isEmpty() || shownIndexes.isEmpty()) {
+            return;
+        }
+        if (!reading && event.getCode().isArrowKey()) {
+            // The first arrow key only starts reading, at the latest day: nothing is emphasized before it.
+            reading = true;
+            if (dayCursor < 0) {
+                dayCursor = days.size() - 1;
+            }
+            reach();
+            event.consume();
+            return;
+        }
+        switch (event.getCode()) {
+            case LEFT -> dayCursor = Math.max(0, dayCursor - 1);
+            case RIGHT -> dayCursor = Math.min(days.size() - 1, dayCursor + 1);
+            case HOME -> dayCursor = 0;
+            case END -> dayCursor = days.size() - 1;
+            case UP -> lineCursor = Math.floorMod(lineCursor - 1, shownIndexes.size());
+            case DOWN -> lineCursor = Math.floorMod(lineCursor + 1, shownIndexes.size());
+            case ESCAPE -> {
+                hover.hide();
+                overlay.setVisible(false);
+                return;
+            }
+            default -> {
+                return;
+            }
+        }
+        reach();
+        event.consume();
+    }
+
+    /** Moves the keyboard position to the chosen line on the chosen day: highlights it, reads it out, shows it. */
+    private void reach() {
+        if (days.isEmpty() || shownIndexes.isEmpty() || dayCursor < 0) {
+            return;
+        }
+        double day = days.get(dayCursor);
+        LineChartViewSeries line = lines.get(shownIndexes.get(Math.min(lineCursor, shownIndexes.size() - 1)));
+        Optional<Point> point = nearestPoint(line, day);
+        if (point.isEmpty()) {
+            return;
+        }
+        double value = point.get().value();
+        Point2D atDay = xAxis.localToScreen(xAxis.getDisplayPosition(day), 0);
+        Point2D atValue = yAxis.localToScreen(0, yAxis.getDisplayPosition(value));
+        if (atDay == null || atValue == null) {
+            return;
+        }
+        double screenX = atDay.getX() + TOOLTIP_OFFSET;
+        double screenY = atValue.getY() + TOOLTIP_OFFSET;
+        setAccessibleText(tooltip.format(line.name(), point.get().date(), value));
+        if (QuickTooltip.isEnabled()) {
+            present(day, value, screenX, screenY);
+        }
     }
 
     private Optional<Point> nearestPoint(LineChartViewSeries line, double day) {

@@ -50,6 +50,7 @@ import static io.github.gerarc.arqueo.uikit.demo.utils.constants.KitDemoApplicat
 public final class KitDemoApplication extends Application {
 
     private Stage stage;
+    private final CommandPalette palette = new CommandPalette("Type a command", "No command matches");
 
     @Override
     public void start(Stage primaryStage) {
@@ -74,6 +75,11 @@ public final class KitDemoApplication extends Application {
                 section("Generic tree (plain labels and dots)", tree()),
                 section("Generic tree (rich rows: avatar, two lines, count, hover action)", richTree()),
                 section("Line chart (two series)", chart()),
+                section("Bar chart (grouped, clickable bars)", barChart(status)),
+                section("Calendar heat map (arrow keys move over the days)", heatMap()),
+                section("Sankey chart", sankey()),
+                section("Editable list (Enter edits, Delete deletes, double click edits)", editableList(status)),
+                section("Stateful pane (loading, empty, error with retry)", statefulPane()),
                 section("Dialogs and pickers", dialogs(status)),
                 status);
         if ("foundations".equals(options.get("only"))) {
@@ -81,6 +87,16 @@ public final class KitDemoApplication extends Application {
         } else if ("molecules".equals(options.get("only"))) {
             List<Node> kept = List.copyOf(sections.getChildren().subList(5, 9));
             sections.getChildren().setAll(kept);
+        } else if ("charts".equals(options.get("only"))) {
+            List<Node> kept = List.copyOf(sections.getChildren().subList(12, 16));
+            sections.getChildren().setAll(kept);
+        } else if ("lists".equals(options.get("only"))) {
+            List<Node> kept = List.copyOf(sections.getChildren().subList(16, 18));
+            sections.getChildren().setAll(kept);
+        } else if ("organisms".equals(options.get("only"))) {
+            List<Node> kept = List.copyOf(sections.getChildren().subList(9, sections.getChildren().size() - 1));
+            sections.getChildren().setAll(kept);
+            sections.getChildren().add(status);
         } else if ("atoms".equals(options.get("only"))) {
             // The badge, amount, text and control sections: the atoms of the kit.
             sections.getChildren().subList(5, sections.getChildren().size()).clear();
@@ -103,7 +119,8 @@ public final class KitDemoApplication extends Application {
 
         DropOverlay overlay = new DropOverlay("Drop files here");
         StackPane content = overlay.over(new AppShell(top, side, scroll, bottom));
-        Scene scene = new Scene(content, 1100, 760);
+        content.getChildren().add(palette);
+        Scene scene = new Scene(content, 1100, Double.parseDouble(options.getOrDefault("height", "760")));
         Theme.apply(scene);
         FileDrop.install(scene, overlay, paths -> status.setText("Dropped " + paths.size() + " file(s)."));
         stage.setScene(scene);
@@ -351,7 +368,104 @@ public final class KitDemoApplication extends Application {
         return chart;
     }
 
+    private static Node barChart(Label status) {
+        BarChartView chart = new BarChartView("Month", "Amount",
+                (series, category, value) -> series + ", " + category + ": " + String.format("%,.0f", value));
+        List<Bar> income = new java.util.ArrayList<>();
+        List<Bar> expense = new java.util.ArrayList<>();
+        String[] months = {"Jan", "Feb", "Mar", "Apr", "May", "Jun"};
+        for (int index = 0; index < months.length; index++) {
+            income.add(new Bar(months[index], 2400 + index * 150));
+            expense.add(new Bar(months[index], -(1500 + (index % 3) * 420)));
+        }
+        chart.setSeries(List.of(new BarChartViewSeries("Income", income, Tone.SUCCESS),
+                new BarChartViewSeries("Expenses", expense, Tone.DANGER)));
+        chart.setOnBarClicked((series, category) -> status.setText("Clicked " + series + " in " + category));
+        chart.setPrefHeight(280);
+        return chart;
+    }
+
+    private static Node heatMap() {
+        Map<LocalDate, Cell> cells = new java.util.HashMap<>();
+        LocalDate day = LocalDate.of(2025, 1, 1);
+        for (int index = 0; index < 365; index++) {
+            int level = (index * 7 + index / 5) % 11 < 4 ? 0 : (index * 3) % 5;
+            if (level > 0) {
+                cells.put(day.plusDays(index), new Cell(level, day.plusDays(index) + ": level " + level));
+            }
+        }
+        java.time.format.DateTimeFormatter month = java.time.format.DateTimeFormatter.ofPattern("MMM", java.util.Locale.ENGLISH);
+        java.time.format.DateTimeFormatter weekday = java.time.format.DateTimeFormatter.ofPattern("EEE", java.util.Locale.ENGLISH);
+        CalendarHeatMap map = new CalendarHeatMap(2025, cells, value -> month.format(LocalDate.of(2025, value, 1)),
+                value -> weekday.format(java.time.LocalDate.of(2025, 1, 6).plusDays(value.getValue() - 1)),
+                date -> date + ": nothing");
+        // A year is about 900px wide: in a narrow area it scrolls sideways instead of widening the page.
+        ScrollPane sideways = new ScrollPane(map);
+        sideways.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        sideways.setMinHeight(210);
+        sideways.setStyle("-fx-background-color: transparent;");
+        return sideways;
+    }
+
+    private static Node sankey() {
+        SankeyChart chart = new SankeyChart();
+        chart.setData(List.of(
+                new SankeyNodeSpec("pay", "Payroll", 0, 3000, 0, "Payroll: 3,000"),
+                new SankeyNodeSpec("other", "Other income", 0, 500, 1, "Other income: 500"),
+                new SankeyNodeSpec("total", "Income", 1, 3500, 2, "Income: 3,500"),
+                new SankeyNodeSpec("home", "Housing", 2, 1400, 3, "Housing: 1,400"),
+                new SankeyNodeSpec("food", "Food", 2, 900, 4, "Food: 900"),
+                new SankeyNodeSpec("save", "Savings", 2, 1200, 5, "Savings: 1,200")),
+                List.of(new SankeyLinkSpec("pay", "total", 3000, 0, "Payroll to income: 3,000"),
+                        new SankeyLinkSpec("other", "total", 500, 1, "Other income to income: 500"),
+                        new SankeyLinkSpec("total", "home", 1400, 3, "Income to housing: 1,400"),
+                        new SankeyLinkSpec("total", "food", 900, 4, "Income to food: 900"),
+                        new SankeyLinkSpec("total", "save", 1200, 5, "Income to savings: 1,200")));
+        chart.setPrefHeight(280);
+        return chart;
+    }
+
+    private static Node editableList(Label status) {
+        EditableList<String> list = new EditableList<String>(Function.identity(),
+                new EditableListTexts("Add", "Edit", "Delete", "Up", "Down", "Nothing here yet"))
+                .onDelete(row -> status.setText("Delete " + row))
+                .onMove((row, step) -> status.setText("Move " + row + " by " + step))
+                .onEdit(row -> status.setText("Edit " + row))
+                .onAdd(() -> status.setText("Add"));
+        list.setItems(List.of("First rule", "Second rule", "Third rule"));
+        list.setPrefHeight(170);
+        return list;
+    }
+
+    private static Node statefulPane() {
+        Label content = new Label("The real content.");
+        StatefulPane loading = new StatefulPane(content);
+        loading.showLoading();
+        StatefulPane empty = new StatefulPane(content);
+        empty.showEmpty("There is nothing to show", "Import a statement to begin");
+        StatefulPane error = new StatefulPane(content);
+        error.showError("The data could not be loaded.", () -> { });
+        HBox row = new HBox(16, loading, empty, error);
+        for (Node pane : row.getChildren()) {
+            HBox.setHgrow(pane, javafx.scene.layout.Priority.ALWAYS);
+            ((StackPane) pane).setPrefWidth(300);
+        }
+        return row;
+    }
+
     private Node dialogs(Label status) {
+        Button palettes = new Button("Command palette");
+        palettes.setOnAction(_ -> palette.open(List.of(
+                new Command("Go to", "Open configuration", () -> status.setText("Configuration")),
+                new Command("Go to", "Open summary", () -> status.setText("Summary")),
+                new Command("File", "Import statements", () -> status.setText("Import")),
+                new Command("File", "Export report", () -> status.setText("Export")))));
+        Button confirm = new Button("Confirm (destructive)");
+        confirm.setOnAction(_ -> status.setText(ConfirmDialog.ask(stage, "Delete this sample rule?", "Delete", true)
+                ? "Deleted." : "Kept."));
+        Button message = new Button("Message (error)");
+        message.setOnAction(_ -> MessageDialog.show(stage, javafx.scene.control.Alert.AlertType.ERROR, "Error",
+                "The sample file could not be read."));
         Button secret = new Button("Secret prompt");
         secret.setOnAction(_ -> {
             var answer = SecretPromptDialog.show(stage, new SecretPromptDialogTexts(
@@ -362,7 +476,7 @@ public final class KitDemoApplication extends Application {
         });
         Button text = new Button("Text prompt");
         text.setOnAction(_ -> status.setText(TextPromptDialog.show(stage, new TextPromptDialogTexts(
-                "Text", "Enter a short text", "Text", "OK", "Cancel"), "initial", 20)
+                "Text", "Enter a short text", "Text", "OK", "Cancel"), "initial", 20, true)
                 .map(value -> "Text received: " + value).orElse("Text prompt cancelled.")));
         Button files = new Button("Open files");
         files.setOnAction(_ -> status.setText(FilePickers.openFiles(stage, "Choose files", "Text files", "txt")
@@ -370,7 +484,7 @@ public final class KitDemoApplication extends Application {
         Button folder = new Button("Choose folder");
         folder.setOnAction(_ -> status.setText(FilePickers.chooseDirectory(stage, "Choose a folder")
                 .map(_ -> "Folder chosen.").orElse("Folder choice cancelled.")));
-        return new HBox(8, secret, text, files, folder);
+        return new HBox(8, palettes, confirm, message, secret, text, files, folder);
     }
 
     // --------------------------------------------------------------------------- --screenshot=<file>
@@ -382,6 +496,9 @@ public final class KitDemoApplication extends Application {
 
             @Override
             public void handle(long now) {
+                if (++pulses == SCREENSHOT_PULSES / 2 && getParameters().getNamed().containsKey("hover")) {
+                    pointAtChart(scene, getParameters().getNamed().get("hover"));
+                }
                 if (++pulses < SCREENSHOT_PULSES) {
                     return;
                 }
@@ -397,6 +514,27 @@ public final class KitDemoApplication extends Application {
             }
         };
         pulse.start();
+    }
+
+    /** --hover=line|bar: moves a synthetic pointer over the first such chart, to see its hover state in a screenshot. */
+    private static void pointAtChart(Scene scene, String kind) {
+        Node chart = scene.getRoot().lookupAll(".uk-chart").stream()
+                .filter(node -> "line".equals(kind) ? node.getStyleClass().contains("uk-chart-dated")
+                        : !node.getStyleClass().contains("uk-chart-dated"))
+                .findFirst().orElse(null);
+        if (chart == null) {
+            return;
+        }
+        javafx.geometry.Bounds bounds = chart.localToScene(chart.getBoundsInLocal());
+        javafx.geometry.Bounds onScreen = chart.localToScreen(chart.getBoundsInLocal());
+        double x = bounds.getMinX() + bounds.getWidth() * ("line".equals(kind) ? 0.45 : 0.3);
+        double y = bounds.getMinY() + bounds.getHeight() * ("line".equals(kind) ? 0.45 : 0.3);
+        javafx.scene.input.MouseEvent move = new javafx.scene.input.MouseEvent(
+                javafx.scene.input.MouseEvent.MOUSE_MOVED, x, y,
+                onScreen.getMinX() + (x - bounds.getMinX()), onScreen.getMinY() + (y - bounds.getMinY()),
+                javafx.scene.input.MouseButton.NONE, 0, false, false, false, false, false, false, false, true, false,
+                false, null);
+        javafx.event.Event.fireEvent(chart, move);
     }
 
     // ------------------------------------------------------------------- --check-startup

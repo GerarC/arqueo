@@ -11,6 +11,8 @@
     -uk-color-warning: #9a6700;
     -uk-color-warning-bg: #fff8c5;
     -uk-color-danger: #cf222e;
+    /* The colour of the calendar heat map (a theme may use another one than danger). */
+    -uk-color-heat: -uk-color-danger;
     -uk-color-danger-bg: #ffebe9;
     -uk-color-info: #0969da;
     -uk-color-info-bg: #ddf4ff;
@@ -66,6 +68,12 @@
 
 /* Command palette: a dimmed layer over the window and a card at the top. */
 .uk-palette-scrim { -fx-background-color: black; -fx-opacity: 0.45; }
+.uk-palette-panel {
+    -fx-background-color: -uk-color-surface;
+    -fx-border-color: -uk-color-border;
+    -fx-border-width: 1;
+}
+.uk-palette-count { -fx-font-size: 12px; -fx-padding: 0 4 0 4; }
 
 /* Chips: small removable tags (the active filters). */
 .uk-chip {
@@ -78,12 +86,13 @@
 
 .uk-heat-weekday { -fx-font-size: 12px; }
 .uk-heat-cell { -fx-background-radius: 4; }
+.uk-heat-focus { -fx-border-color: -color-fg-default; -fx-border-radius: 4; -fx-border-width: 2; }
 .uk-heat-cell:hover { -fx-border-color: -uk-color-text-muted; -fx-border-radius: 4; -fx-border-width: 1; }
 .uk-heat-0 { -fx-background-color: -uk-color-neutral-bg; }
-.uk-heat-1 { -fx-background-color: -uk-color-danger; -fx-opacity: 0.25; }
-.uk-heat-2 { -fx-background-color: -uk-color-danger; -fx-opacity: 0.5; }
-.uk-heat-3 { -fx-background-color: -uk-color-danger; -fx-opacity: 0.75; }
-.uk-heat-4 { -fx-background-color: -uk-color-danger; -fx-opacity: 1; }
+.uk-heat-1 { -fx-background-color: -uk-color-heat; -fx-opacity: 0.25; }
+.uk-heat-2 { -fx-background-color: -uk-color-heat; -fx-opacity: 0.5; }
+.uk-heat-3 { -fx-background-color: -uk-color-heat; -fx-opacity: 0.75; }
+.uk-heat-4 { -fx-background-color: -uk-color-heat; -fx-opacity: 1; }
 .uk-text-success { -fx-text-fill: -uk-color-success; }
 .uk-text-warning { -fx-text-fill: -uk-color-warning; }
 .uk-text-danger { -fx-text-fill: -uk-color-danger; }
@@ -339,6 +348,8 @@
 .uk-skeleton { -fx-background-color: -uk-color-neutral-bg; -fx-background-radius: 4; }
 
 /* ---- Look (phase 13, block B) ---------------------------------------------------------------------------- */
+/* The type scale (JavaFX cannot look a font size up from a variable, so the numbers are written out): captions 12px
+   (axis labels, table headers, secondary text), body 13px, titles 16px. Change them together. */
 .root { -fx-font-size: 13px; }
 
 /* Inputs: the text uses the normal text colour (it was black on the dark themes). */
@@ -467,6 +478,11 @@
 .uk-chart .axis { -fx-tick-label-fill: -color-fg-muted; -fx-tick-label-font-size: 12px; -fx-tick-label-font-family: "CaskaydiaCove NFM"; }
 .uk-chart .axis-tick-mark, .uk-chart .axis-minor-tick-mark { -fx-stroke: transparent; }
 .uk-chart .axis:left, .uk-chart .axis:bottom { -fx-border-color: transparent; }
+.uk-chart .chart-bar:uk-reached { -fx-border-color: -color-fg-default; -fx-border-width: 2; }
+.uk-sankey-node:uk-reached { -fx-stroke: -color-fg-default; -fx-stroke-width: 2; }
+.uk-dialog-icon .uk-icon-shape { -fx-stroke: -uk-tone; }
+.uk-dialog-problem { -fx-font-size: 12px; }
+.uk-table-count { -fx-font-size: 12px; -fx-padding: 4 8 0 8; }
 .uk-chart .chart-bar { -fx-background-radius: 0; -fx-background-insets: 0; -fx-border-color: transparent; }
 .uk-chart .chart-series-line { -fx-stroke-width: 2; }
 
@@ -490,7 +506,25 @@
 .uk-dash-3.chart-series-line { -fx-stroke-dash-array: 8 3 2 3; }
 /* Focus: the pointed line is thick, the others fade. */
 .uk-line-active { -fx-stroke-width: 3; }
-.uk-line-dim { -fx-opacity: 0.2; }
+.uk-line-dim { -fx-opacity: 0.3; }
+/* The ring is always laid out (transparent) and only takes its colour on focus, so focusing never moves the chart. */
+.uk-chart-host { -fx-border-color: transparent; -fx-border-width: 1; -fx-faint-focus-color: transparent; -fx-focus-color: transparent; }
+.uk-chart-host:focused { -fx-border-color: -uk-color-accent; }
+.uk-chart-guide { -fx-stroke: -uk-color-text-muted; -fx-stroke-width: 1; -fx-stroke-dash-array: 3 3; }
+.uk-chart-dot.uk-series-0 { -fx-fill: -color-chart-1; -fx-stroke: -color-bg-default; }
+.uk-chart-dot.uk-series-1 { -fx-fill: -color-chart-2; -fx-stroke: -color-bg-default; }
+.uk-chart-dot.uk-series-2 { -fx-fill: -color-chart-3; -fx-stroke: -color-bg-default; }
+.uk-chart-dot.uk-series-3 { -fx-fill: -color-chart-4; -fx-stroke: -color-bg-default; }
+.uk-chart-dot.uk-series-4 { -fx-fill: -color-chart-5; -fx-stroke: -color-bg-default; }
+.uk-chart-dot.uk-series-5 { -fx-fill: -color-chart-6; -fx-stroke: -color-bg-default; }
+.uk-chart-dot.uk-series-6 { -fx-fill: -color-chart-7; -fx-stroke: -color-bg-default; }
+.uk-chart-dot.uk-series-7 { -fx-fill: -color-chart-8; -fx-stroke: -color-bg-default; }
+.uk-chart-dot.uk-series-success { -fx-fill: -uk-color-success; -fx-stroke: -color-bg-default; }
+.uk-chart-dot.uk-series-danger { -fx-fill: -uk-color-danger; -fx-stroke: -color-bg-default; }
+.uk-chart-dot.uk-series-warning { -fx-fill: -uk-color-warning; -fx-stroke: -color-bg-default; }
+.uk-chart-dot.uk-series-info { -fx-fill: -uk-color-info; -fx-stroke: -color-bg-default; }
+.uk-chart-dot { -fx-stroke: -color-bg-default; -fx-stroke-width: 2; }
+.uk-chart .chart-bar:hover { -fx-opacity: 0.8; }
 
 /* Legend as a control: entries react to the pointer and a hidden entry is crossed out and faded. */
 .uk-chart-legend { -fx-padding: 0 0 4 0; }
