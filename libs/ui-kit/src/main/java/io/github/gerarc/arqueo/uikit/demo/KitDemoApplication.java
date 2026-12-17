@@ -4,6 +4,9 @@ import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
 import io.github.gerarc.arqueo.uikit.component.atom.Badge;
 import io.github.gerarc.arqueo.uikit.component.atom.CopyableText;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
+import io.github.gerarc.arqueo.uikit.component.atom.IconButton;
+import io.github.gerarc.arqueo.uikit.component.atom.StatusDot;
+import io.github.gerarc.arqueo.uikit.component.atom.UsageBar;
 import io.github.gerarc.arqueo.uikit.component.molecule.*;
 import io.github.gerarc.arqueo.uikit.component.organism.*;
 import io.github.gerarc.arqueo.uikit.component.organism.model.*;
@@ -14,6 +17,7 @@ import io.github.gerarc.arqueo.uikit.theme.ThemeVariant;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import io.github.gerarc.arqueo.uikit.util.dnd.FileDrop;
 import io.github.gerarc.arqueo.uikit.util.file.FilePickers;
+import io.github.gerarc.arqueo.uikit.util.icon.Icon;
 import io.github.gerarc.arqueo.uikit.util.snapshot.SceneSnapshots;
 import javafx.animation.AnimationTimer;
 import javafx.application.Application;
@@ -57,6 +61,7 @@ public final class KitDemoApplication extends Application {
                 section("Foundations (phase 13)", FoundationsGallery.build()),
                 section("Badges (every tone)", badges()),
                 section("Amount labels (positive, negative, zero)", amounts()),
+                section("Icon buttons (Tab reaches them), status dots, usage bars", controls()),
                 section("Copyable text, empty state, banners", textsAndBanners()),
                 section("Cards (with and without accent)", cards()),
                 section("Search, segmented toggle, date range", inputs()),
@@ -70,6 +75,10 @@ public final class KitDemoApplication extends Application {
                 status);
         if ("foundations".equals(options.get("only"))) {
             sections.getChildren().subList(1, sections.getChildren().size()).clear();
+        } else if ("atoms".equals(options.get("only"))) {
+            // The badge, amount, text and control sections: the atoms of the kit.
+            sections.getChildren().subList(5, sections.getChildren().size()).clear();
+            sections.getChildren().removeFirst();
         }
         sections.setStyle("-fx-padding: 16;");
         ScrollPane scroll = new ScrollPane(sections);
@@ -122,6 +131,29 @@ public final class KitDemoApplication extends Application {
                 new AmountLabel(new BigDecimal("1234.50"), MONEY),
                 new AmountLabel(new BigDecimal("-980.25"), MONEY),
                 new AmountLabel(BigDecimal.ZERO, MONEY));
+    }
+
+    private static Node controls() {
+        IconButton plain = new IconButton(Icon.SEARCH, "Search");
+        IconButton active = new IconButton(Icon.ACCOUNTS, "Accounts (the view on screen)");
+        active.setActive(true);
+        HBox buttons = new HBox(8, plain, active, new CopyableText("reference-0042", "Copy to the clipboard"));
+        buttons.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        HBox dots = new HBox(16);
+        dots.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        for (Tone tone : Tone.values()) {
+            dots.getChildren().add(new HBox(6, new StatusDot(tone), new Label(tone.name().toLowerCase())));
+        }
+        VBox bars = new VBox(8, usage("Low (25%)", 0.25, Tone.SUCCESS), usage("High (80%)", 0.8, Tone.WARNING),
+                usage("Over the limit (140%)", 1.4, Tone.DANGER), usage("Not a number (empty)", Double.NaN, Tone.NEUTRAL));
+        bars.setMaxWidth(320);
+        return new VBox(12, buttons, dots, bars);
+    }
+
+    private static Node usage(String text, double fraction, Tone tone) {
+        Label label = new Label(text);
+        label.getStyleClass().add("uk-muted");
+        return new VBox(4, label, new UsageBar(fraction, tone, text));
     }
 
     private static Node textsAndBanners() {
