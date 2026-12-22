@@ -54,7 +54,7 @@ public final class ProfileMapper {
     private CategoryVm category(CategorySpend spend, Map<UUID, String> labels) {
         String label = spend.categoryId().map(id -> labels.getOrDefault(id, messages.get("profile.uncategorised")))
                 .orElseGet(() -> messages.get("profile.uncategorised"));
-        return new CategoryVm(label, spend.amount().amount().doubleValue(), spend.share().doubleValue());
+        return new CategoryVm(spend.categoryId(), label, spend.amount().amount().doubleValue(), spend.share().doubleValue());
     }
 
     private static Double number(Optional<BigDecimal> value) {

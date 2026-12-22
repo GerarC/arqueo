@@ -44,7 +44,7 @@ public final class ComparisonMapper {
                 figure("profile.kpi.costs", comparison.costs(), false));
         boolean empty = figures.stream().allMatch(f -> f.current() == 0 && f.previous() == 0);
         return new ComparisonVm(comparison.currency(), empty, range(comparison.current()),
-                range(comparison.previous()), figures, number(comparison.currentSavingsRate()),
+                range(comparison.previous()), comparison.current(), figures, number(comparison.currentSavingsRate()),
                 number(comparison.previousSavingsRate()),
                 comparison.spendingByCategory().stream().map(change -> category(change, labels)).toList());
     }
@@ -59,7 +59,7 @@ public final class ComparisonMapper {
         String label = change.categoryId().map(id -> labels.getOrDefault(id, messages.get("profile.uncategorised")))
                 .orElseGet(() -> messages.get("profile.uncategorised"));
         MoneyChange spending = change.spending();
-        return new CategoryChangeVm(label, spending.current().amount().doubleValue(),
+        return new CategoryChangeVm(change.categoryId(), label, spending.current().amount().doubleValue(),
                 spending.previous().amount().doubleValue(), spending.difference().amount().doubleValue(),
                 number(spending.ratio()));
     }

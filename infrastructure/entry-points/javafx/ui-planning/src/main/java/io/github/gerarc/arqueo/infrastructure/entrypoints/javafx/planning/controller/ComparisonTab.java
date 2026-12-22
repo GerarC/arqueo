@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller;
 
+import javafx.scene.input.KeyCode;
+import java.util.Optional;
+import java.util.function.BiConsumer;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.planning.model.ComparisonMode;
@@ -53,11 +56,13 @@ public final class ComparisonTab implements PlanningTab, ComparisonView {
     private final MoneyFormat money;
     private final ComparisonMapper mapper;
     private final GetPeriodComparisonPresenter presenter;
+    private final BiConsumer<Optional<UUID>, DateRange> openCategory;
     private final ReportPage page = new ReportPage();
     private final VBox root;
 
     public ComparisonTab(Messages messages, DisplayFormats formats, ComparisonMapper mapper,
-            GetPeriodComparisonPresenter presenter) {
+            GetPeriodComparisonPresenter presenter, BiConsumer<Optional<UUID>, DateRange> openCategory) {
+        this.openCategory = openCategory;
         this.messages = messages;
         this.formats = formats;
         this.codes = new CodeMessages(messages);
@@ -175,11 +180,26 @@ public final class ComparisonTab implements PlanningTab, ComparisonView {
                         row -> chip(row.ratio(), row.difference(), false), null,
                         io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption.RIGHT);
         table.setItems(comparison.categories());
+        // A click or Enter opens the movements; moving with the arrows only selects.
+        table.tableView().setOnMouseClicked(event -> openSelected(table, comparison));
+        table.tableView().setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ENTER) {
+                openSelected(table, comparison);
+            }
+        });
         table.setPrefHeight(Math.min(420, 56 + 36.0 * comparison.categories().size()));
         return table;
     }
 
     /** A change as a percentage chip; without an earlier figure there is no percentage to show. */
+    private void openSelected(DataTable<CategoryChangeVm> table, ComparisonVm comparison) {
+        CategoryChangeVm row = table.selectedProperty().get();
+        if (row != null) {
+            table.tableView().getSelectionModel().clearSelection();
+            openCategory.accept(row.categoryId(), comparison.current());
+        }
+    }
+
     private DeltaChip chip(Double ratio, double difference, boolean upIsGood) {
         if (ratio == null) {
             return new DeltaChip(messages.get("planning.delta.noBase"), Tone.NEUTRAL);

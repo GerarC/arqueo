@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.application.movement.utils;
 
+import io.github.gerarc.arqueo.domain.movement.model.CategorySelection;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
 import io.github.gerarc.arqueo.domain.movement.model.MovementFilter;
 import io.github.gerarc.arqueo.domain.movement.model.MovementView;
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -88,5 +90,24 @@ class MovementFiltersTest {
 
         assertThat(MovementFilters.matches(view("Pago Tarjeta", "-30.00"), inflowsWithText)).isFalse();
         assertThat(MovementFilters.matches(view("Pago Tarjeta", "30.00"), inflowsWithText)).isTrue();
+    }
+
+    @Test
+    void theCategoryFilterKeepsOneCategoryOrOnlyTheUncategorised() {
+        UUID groceries = UUID.randomUUID();
+        MovementView uncategorised = view("Plain", "-10.00");
+        MovementView categorised = new MovementView(uncategorised.movementId(), ACCOUNT, uncategorised.date(),
+                uncategorised.amount(), uncategorised.description(), Optional.empty(), uncategorised.sources(),
+                uncategorised.type(), false, false, Optional.of(groceries));
+
+        assertThat(MovementFilters.matches(categorised, category(Optional.of(groceries)))).isTrue();
+        assertThat(MovementFilters.matches(uncategorised, category(Optional.of(groceries)))).isFalse();
+        assertThat(MovementFilters.matches(uncategorised, category(Optional.empty()))).isTrue();
+        assertThat(MovementFilters.matches(categorised, category(Optional.empty()))).isFalse();
+    }
+
+    private static MovementFilter category(Optional<UUID> category) {
+        return new MovementFilter(Optional.empty(), MovementDirection.ALL, Set.of(), Optional.empty(),
+                Optional.empty(), false, false, Optional.of(new CategorySelection(category)));
     }
 }

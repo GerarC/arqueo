@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.TextButton;
+import java.util.function.BiConsumer;
 import io.github.gerarc.arqueo.uikit.component.organism.ConfirmDialog;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
@@ -60,6 +62,7 @@ public final class BudgetsTab implements PlanningTab, BudgetsView {
     private final DeleteBudgetPresenter delete;
     private final Supplier<Window> owner;
     private final BudgetDialog dialog;
+    private final BiConsumer<Optional<UUID>, DateRange> openCategory;
     private final ReportPage page = new ReportPage();
     private final Button add;
     private final VBox root;
@@ -67,7 +70,9 @@ public final class BudgetsTab implements PlanningTab, BudgetsView {
 
     public BudgetsTab(Messages messages, DisplayFormats formats, BudgetsMapper mapper,
             ListBudgetProgressPresenter list, SaveBudgetPresenter save, DeleteBudgetPresenter delete,
-            Supplier<Window> owner) {
+            Supplier<Window> owner,
+            BiConsumer<Optional<UUID>, DateRange> openCategory) {
+        this.openCategory = openCategory;
         this.messages = messages;
         this.codes = new CodeMessages(messages);
         this.money = new MoneyFormat(formats);
@@ -138,18 +143,19 @@ public final class BudgetsTab implements PlanningTab, BudgetsView {
         Label month = new MutedLabel(messages.get("planning.budget.month", budgets.month()));
         nodes.add(month);
         VBox rows = new VBox(GAP);
-        budgets.budgets().forEach(budget -> rows.getChildren().add(row(budget, budgets.currency())));
+        budgets.budgets().forEach(budget -> rows.getChildren().add(row(budget, budgets.currency(), budgets.period())));
         nodes.add(new Card(null, rows));
         page.content().getChildren().setAll(nodes);
     }
 
-    private Node row(BudgetVm budget, Currency currency) {
+    private Node row(BudgetVm budget, Currency currency, DateRange period) {
         Tone tone = switch (budget.status()) {
             case OK -> Tone.SUCCESS;
             case ALERT -> Tone.WARNING;
             case EXCEEDED -> Tone.DANGER;
         };
-        Label name = new Label(budget.categoryLabel());
+        TextButton name = new TextButton(budget.categoryLabel(),
+                () -> openCategory.accept(Optional.of(budget.categoryId()), period));
         Label figures = new Label(messages.get("planning.budget.spentOfCap", money.format(budget.spent(), currency),
                 money.format(budget.cap(), currency)));
         figures.getStyleClass().add("uk-muted");

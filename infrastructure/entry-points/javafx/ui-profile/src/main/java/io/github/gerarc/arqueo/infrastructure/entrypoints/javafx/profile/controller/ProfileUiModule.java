@@ -23,7 +23,8 @@ public final class ProfileUiModule implements UiModule {
     public ProfileUiModule(GetFinancialProfileServicePort profile, ListCategoriesServicePort categories, UiContext ui) {
         this.ui = ui;
         this.view = new ProfileController(ui.messages(), ui.formats(), new ProfileMapper(ui.messages()),
-                new GetFinancialProfilePresenter(profile, categories, ui.background(), ui.ui()));
+                new GetFinancialProfilePresenter(profile, categories, ui.background(), ui.ui()),
+                (category, range) -> ui.host().drillDownCategory(category, range));
     }
 
     @Override

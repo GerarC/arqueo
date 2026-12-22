@@ -18,17 +18,26 @@ import java.util.Set;
  * @param maxAmount       largest absolute amount to keep, when set
  * @param excludeInternal drops the movements that are one side of an internal transfer
  * @param anomaliesOnly   keeps only the movements whose amount is unusually large for their kind
+ * @param category        keeps only the movements of one category, or without any; empty keeps every movement
  */
 public record MovementFilter(Optional<String> text, MovementDirection direction, Set<TransactionType> types,
         Optional<BigDecimal> minAmount, Optional<BigDecimal> maxAmount, boolean excludeInternal,
-        boolean anomaliesOnly) {
+        boolean anomaliesOnly, Optional<CategorySelection> category) {
 
     public MovementFilter {
         Objects.requireNonNull(text, "text");
         Objects.requireNonNull(direction, "direction");
         Objects.requireNonNull(minAmount, "minAmount");
         Objects.requireNonNull(maxAmount, "maxAmount");
+        Objects.requireNonNull(category, "category");
         types = Set.copyOf(types);
+    }
+
+    /** A filter that keeps every category. */
+    public MovementFilter(Optional<String> text, MovementDirection direction, Set<TransactionType> types,
+            Optional<BigDecimal> minAmount, Optional<BigDecimal> maxAmount, boolean excludeInternal,
+            boolean anomaliesOnly) {
+        this(text, direction, types, minAmount, maxAmount, excludeInternal, anomaliesOnly, Optional.empty());
     }
 
     /** A filter on the text and the direction only. */
