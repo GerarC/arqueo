@@ -107,8 +107,7 @@ public final class BancolombiaSavingsParser implements StatementParser {
 
         StatementPeriod period = listedDays(printedPeriod, transactions);
         return new AccountStatement(sha, account, period, opening, closing, transactions,
-                new AccountStatementSummary(credits, debits, interestPaid, withholding,
-                        Optional.empty(), Optional.empty()),
+                new AccountStatementSummary(credits, debits),
                 ReconciliationStatus.RECONCILED, facts(interestPaid, withholding));
     }
 

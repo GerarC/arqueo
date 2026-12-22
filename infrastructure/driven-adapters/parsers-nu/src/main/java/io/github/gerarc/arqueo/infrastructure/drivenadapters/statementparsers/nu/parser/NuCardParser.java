@@ -102,7 +102,8 @@ public final class NuCardParser implements StatementParser {
 
         SourcedMoney totalDebt = figures.get(CardFigure.TOTAL_DEBT);
         SourcedMoney closing = new SourcedMoney(totalDebt.money().negate(), totalDebt.source());
-        return new CardStatement(sha, account, period, closing, transactions(table, period), figures,
+        return new CardStatement(sha, account, period, closing, transactions(table, period),
+                FactMapper.untranslated(figures, FACTS),
                 ReconciliationStatus.RECONCILED, FactMapper.map(figures, FACTS, WITHOUT_FACT));
     }
 

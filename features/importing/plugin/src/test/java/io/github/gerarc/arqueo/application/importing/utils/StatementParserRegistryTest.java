@@ -20,7 +20,6 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -38,8 +37,7 @@ class StatementParserRegistryTest {
                 new Account(new Institution(institution), AccountKind.SAVINGS, "1234", HASH),
                 new StatementPeriod(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31)),
                 zero, zero, List.of(),
-                new AccountStatementSummary(zero, zero, Optional.empty(), Optional.empty(),
-                        Optional.empty(), Optional.empty()),
+                new AccountStatementSummary(zero, zero),
                 ReconciliationStatus.RECONCILED);
     }
 

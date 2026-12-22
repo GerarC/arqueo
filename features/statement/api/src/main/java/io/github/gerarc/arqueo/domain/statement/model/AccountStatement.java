@@ -45,7 +45,7 @@ public record AccountStatement(
     }
 
     public AccountStatement {
-        facts = List.copyOf(facts);
+        facts = Fact.ordered(facts);
         Objects.requireNonNull(fileSha256, "fileSha256");
         Objects.requireNonNull(account, "account");
         Objects.requireNonNull(period, "period");

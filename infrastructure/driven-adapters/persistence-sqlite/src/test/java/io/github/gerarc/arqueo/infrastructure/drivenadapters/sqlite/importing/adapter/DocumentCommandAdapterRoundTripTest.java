@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.adapter;
 
+import io.github.gerarc.arqueo.domain.shared.model.FactKind;
+import io.github.gerarc.arqueo.domain.shared.model.Fact;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
@@ -22,7 +24,6 @@ import org.junit.jupiter.api.Test;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.SyntheticData.*;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -79,38 +80,21 @@ class DocumentCommandAdapterRoundTripTest {
     }
 
     @Test
-    void summaryWithEveryOptionalComponentRoundTrips() {
+    void factsRoundTripWithTheirKindAndDetail() {
         SqliteDatabase database = SyntheticData.openDatabase(directory);
-        AccountStatementSummary full = new AccountStatementSummary(
-                new SourcedMoney(cop("250000.50"), new SourceRef(SHA, 3, 1)),
-                new SourcedMoney(cop("286000.00"), new SourceRef(SHA, 3, 2)),
-                Optional.of(new SourcedMoney(cop("1500.00"), new SourceRef(SHA, 3, 3))),
-                Optional.of(new SourcedMoney(cop("300.00"), new SourceRef(SHA, 3, 4))),
-                Optional.of(new SourcedMoney(cop("4000.00"), new SourceRef(SHA, 3, 5))),
-                Optional.of(new SourcedMoney(cop("5000.00"), new SourceRef(SHA, 3, 6))));
-        AccountStatement statement = statement(SHA, account(), MARCH, transactions(), full);
+        AccountStatement plain = statement(SHA, account(), MARCH, transactions());
+        AccountStatement statement = new AccountStatement(plain.fileSha256(), plain.account(), plain.period(),
+                plain.openingBalance(), plain.closingBalance(), plain.transactions(), plain.summary(),
+                plain.reconciliation(), List.of(
+                        new Fact(FactKind.INTEREST_EARNED, "",
+                                new SourcedMoney(cop("1500.00"), new SourceRef(SHA, 3, 3))),
+                        new Fact(FactKind.TAX, "withholding",
+                                new SourcedMoney(cop("-300.00"), new SourceRef(SHA, 3, 4)))));
 
         new DocumentCommandAdapter(database).saveImported(importOf(SHA, statement));
         AccountStatement stored = (AccountStatement) new StatementQueryAdapter(database)
                 .findBySha256(SHA).get(0);
 
-        assertThat(stored.summary()).isEqualTo(full);
-        assertThat(stored).isEqualTo(statement);
-    }
-
-    @Test
-    void summaryWithoutOptionalComponentsReadsBackAsAbsent() {
-        SqliteDatabase database = SyntheticData.openDatabase(directory);
-        AccountStatement statement = statement(SHA, account(), MARCH, transactions());
-
-        new DocumentCommandAdapter(database).saveImported(importOf(SHA, statement));
-        AccountStatement stored = (AccountStatement) new StatementQueryAdapter(database)
-                .findBySha256(SHA).get(0);
-
-        assertThat(stored.summary().interestPaid()).isEmpty();
-        assertThat(stored.summary().withholdingTax()).isEmpty();
-        assertThat(stored.summary().financialTransactionTax()).isEmpty();
-        assertThat(stored.summary().withdrawalCosts()).isEmpty();
         assertThat(stored).isEqualTo(statement);
     }
 

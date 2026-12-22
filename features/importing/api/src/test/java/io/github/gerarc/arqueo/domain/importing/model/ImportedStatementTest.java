@@ -42,8 +42,7 @@ class ImportedStatementTest {
         return new AccountStatement(HASH, ACCOUNT,
                 new StatementPeriod(LocalDate.of(2026, 2, 1), LocalDate.of(2026, 2, 28)),
                 zero, zero, transactions,
-                new AccountStatementSummary(zero, zero, Optional.empty(), Optional.empty(),
-                        Optional.empty(), Optional.empty()),
+                new AccountStatementSummary(zero, zero),
                 ReconciliationStatus.RECONCILED);
     }
 

@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser;
 
+import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
+import io.github.gerarc.arqueo.domain.shared.model.FactKind;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
 import io.github.gerarc.arqueo.domain.extraction.model.TextLine;
@@ -98,9 +100,8 @@ class BancolombiaSavingsParserTest {
         assertThat(statement.closingBalance().money()).isEqualTo(cop(expected.closingBalance()));
         assertThat(statement.summary().totalCredits().money()).isEqualTo(cop(expected.totalCredits()));
         assertThat(statement.summary().totalDebits().money()).isEqualTo(cop(expected.totalDebits()));
-        assertThat(statement.summary().interestPaid().orElseThrow().money()).isEqualTo(cop(expected.interestPaid()));
-        assertThat(statement.summary().withholdingTax().orElseThrow().money())
-                .isEqualTo(cop(expected.withholdingTax()));
+        assertThat(printed(statement, FactKind.INTEREST_EARNED).money()).isEqualTo(cop(expected.interestPaid()));
+        assertThat(printed(statement, FactKind.TAX).money().negate()).isEqualTo(cop(expected.withholdingTax()));
     }
 
     @Test
@@ -159,7 +160,7 @@ class BancolombiaSavingsParserTest {
         assertSource(statement.closingBalance().source(), expected.sources().get("closingBalance"));
         assertSource(statement.summary().totalCredits().source(), expected.sources().get("totalCredits"));
         assertSource(statement.summary().totalDebits().source(), expected.sources().get("totalDebits"));
-        assertSource(statement.summary().interestPaid().orElseThrow().source(), expected.sources().get("interestPaid"));
+        assertSource(printed(statement, FactKind.INTEREST_EARNED).source(), expected.sources().get("interestPaid"));
     }
 
     private static void assertSource(SourceRef actual, ExpectedRef want) {
@@ -459,5 +460,9 @@ class BancolombiaSavingsParserTest {
                 .containsExactly("INTEREST_EARNED", "TAX");
         assertThat(statement.facts()).allSatisfy(fact -> assertThat(fact.value().source().fileSha256())
                 .isEqualTo(statement.fileSha256()));
+    }
+
+    private static SourcedMoney printed(AccountStatement statement, FactKind kind) {
+        return statement.facts().stream().filter(fact -> fact.kind() == kind).findFirst().orElseThrow().value();
     }
 }

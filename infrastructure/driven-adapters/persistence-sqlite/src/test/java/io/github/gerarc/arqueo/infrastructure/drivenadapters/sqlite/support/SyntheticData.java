@@ -121,7 +121,7 @@ public final class SyntheticData {
                 new SourceRef(sha, page, line));
     }
 
-    /** Totals computed from the transactions; every optional component is absent. */
+    /** Totals computed from the transactions; no other figure is printed. */
     public static AccountStatementSummary summaryOf(String sha, List<Transaction> transactions) {
         BigDecimal credits = BigDecimal.ZERO;
         BigDecimal debits = BigDecimal.ZERO;
@@ -135,11 +135,7 @@ public final class SyntheticData {
         }
         return new AccountStatementSummary(
                 new SourcedMoney(cop(credits.toPlainString()), new SourceRef(sha, 1, 30)),
-                new SourcedMoney(cop(debits.toPlainString()), new SourceRef(sha, 1, 31)),
-                Optional.empty(),
-                Optional.empty(),
-                Optional.empty(),
-                Optional.empty());
+                new SourcedMoney(cop(debits.toPlainString()), new SourceRef(sha, 1, 31)));
     }
 
     /** A reconciled statement whose closing balance is the opening balance plus the transactions. */

@@ -125,8 +125,7 @@ class ImportStatementsUseCaseTest {
         SourcedMoney opening = new SourcedMoney(Money.of("80000", "COP"), ref);
         SourcedMoney closing = new SourcedMoney(Money.of("138000", "COP"), ref);
         return new AccountStatement(SHA, ACCOUNT, JANUARY, opening, closing, transactions,
-                new AccountStatementSummary(closing, opening, Optional.empty(), Optional.empty(),
-                        Optional.empty(), Optional.empty()),
+                new AccountStatementSummary(closing, opening),
                 status);
     }
 
@@ -664,8 +663,7 @@ class ImportStatementsUseCaseTest {
         SourcedMoney opening = new SourcedMoney(Money.of("100", currency), ref);
         SourcedMoney closing = new SourcedMoney(Money.of("60", currency), ref);
         return new AccountStatement(SHA, ACCOUNT, JANUARY, opening, closing, transactions,
-                new AccountStatementSummary(closing, opening, Optional.empty(), Optional.empty(),
-                        Optional.empty(), Optional.empty()),
+                new AccountStatementSummary(closing, opening),
                 status);
     }
 

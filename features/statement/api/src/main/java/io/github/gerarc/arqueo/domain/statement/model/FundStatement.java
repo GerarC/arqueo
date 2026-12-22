@@ -62,7 +62,7 @@ public record FundStatement(
     }
 
     public FundStatement {
-        facts = List.copyOf(facts);
+        facts = Fact.ordered(facts);
         Objects.requireNonNull(fileSha256, "fileSha256");
         Objects.requireNonNull(account, "account");
         Objects.requireNonNull(period, "period");
@@ -79,7 +79,7 @@ public record FundStatement(
 
         Map<FundFigure, SourcedMoney> copy = new EnumMap<>(FundFigure.class);
         copy.putAll(figures);
-        for (FundFigure figure : FundFigure.values()) {
+        for (FundFigure figure : List.of(FundFigure.ADDITIONS, FundFigure.WITHDRAWALS)) {
             if (!copy.containsKey(figure)) {
                 throw new IllegalArgumentException("a fund statement needs the figure " + figure);
             }

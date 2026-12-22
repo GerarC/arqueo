@@ -123,8 +123,7 @@ public final class NuAccountParser implements StatementParser {
         reconcile(new NuAccountSummary(opening, credits, debits, tax, interest, closing, costs), movements);
 
         return new AccountStatement(sha, account, period, opening, closing, movements.transactions(),
-                new AccountStatementSummary(credits, debits, Optional.of(interest), Optional.empty(),
-                        Optional.of(tax), costs),
+                new AccountStatementSummary(credits, debits),
                 ReconciliationStatus.RECONCILED, facts(interest, tax, costs));
     }
 

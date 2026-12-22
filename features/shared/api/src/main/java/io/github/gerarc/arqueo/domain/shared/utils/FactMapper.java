@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.domain.shared.utils;
 
+import java.util.LinkedHashMap;
 import io.github.gerarc.arqueo.domain.shared.model.Fact;
 import io.github.gerarc.arqueo.domain.shared.model.FactMapping;
 import io.github.gerarc.arqueo.domain.shared.model.FactSign;
@@ -40,6 +41,14 @@ public final class FactMapper {
                 facts.add(new Fact(mapping.kind(), mapping.detail(), signed));
             }
         });
-        return List.copyOf(facts);
+        return Fact.ordered(facts);
+    }
+
+    /** The figures that have no common name: they keep their own, for reconciliation and audit. */
+    public static <K> Map<K, SourcedMoney> untranslated(
+            Map<K, SourcedMoney> printed, Map<K, FactMapping> dictionary) {
+        Map<K, SourcedMoney> rest = new LinkedHashMap<>(printed);
+        rest.keySet().removeAll(dictionary.keySet());
+        return rest;
     }
 }

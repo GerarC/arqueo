@@ -95,8 +95,7 @@ class MultiStatementDocumentTest {
                 new SourcedMoney(Money.of("1000.00", USD.getCurrencyCode()), new SourceRef(SHA, 2, 4)),
                 new SourcedMoney(Money.of(closing.toPlainString(), USD.getCurrencyCode()), new SourceRef(SHA, 2, 40)),
                 rows,
-                new AccountStatementSummary(zero, zero, Optional.empty(), Optional.empty(), Optional.empty(),
-                        Optional.empty()),
+                new AccountStatementSummary(zero, zero),
                 ReconciliationStatus.RECONCILED);
     }
 

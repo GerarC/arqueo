@@ -98,7 +98,8 @@ public final class BancolombiaCardStatements {
             transactions.add(new Transaction(row.date(), row.printed().negate(), row.description(), type(row),
                     Optional.empty(), Optional.empty(), row.source()));
         }
-        return new CardStatement(sha, account, section.summary().period(), closing, transactions, figures,
+        return new CardStatement(sha, account, section.summary().period(), closing, transactions,
+                FactMapper.untranslated(figures, BancolombiaCardSectionsConstants.FACTS),
                 ReconciliationStatus.RECONCILED,
                 FactMapper.map(figures, BancolombiaCardSectionsConstants.FACTS,
                         BancolombiaCardSectionsConstants.WITHOUT_FACT));

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.domain.statement.model;
 
+import java.util.List;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
@@ -81,8 +82,8 @@ class FundStatementTest {
     }
 
     @Test
-    void aStatementWithoutOneOfTheFourFiguresIsRefusedAndNamesTheMissingOne() {
-        for (FundFigure missing : FundFigure.values()) {
+    void aStatementWithoutAdditionsOrWithdrawalsIsRefusedAndNamesTheMissingOne() {
+        for (FundFigure missing : List.of(FundFigure.ADDITIONS, FundFigure.WITHDRAWALS)) {
             Map<FundFigure, SourcedMoney> figures = allFigures();
             figures.remove(missing);
 

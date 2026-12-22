@@ -74,8 +74,7 @@ class ImportFileUseCaseTest {
                 TransactionType.PURCHASE, Optional.empty(), Optional.empty(), ref);
         return new AccountStatement(sha, ACCOUNT, new StatementPeriod(LocalDate.of(2026, 1, 1),
                 LocalDate.of(2026, 1, 31)), opening, closing, List.of(credit),
-                new AccountStatementSummary(closing, opening, Optional.empty(), Optional.empty(), Optional.empty(),
-                        Optional.empty()), status);
+                new AccountStatementSummary(closing, opening), status);
     }
 
     @Test

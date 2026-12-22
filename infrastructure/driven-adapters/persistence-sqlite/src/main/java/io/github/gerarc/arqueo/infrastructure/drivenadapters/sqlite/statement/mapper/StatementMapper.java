@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.mapper;
 
+import io.github.gerarc.arqueo.domain.shared.model.Fact;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
@@ -70,13 +71,6 @@ public final class StatementMapper {
         AccountStatementSummary summary = statement.summary();
         figures.add(figure(statementId, FigureNames.TOTAL_CREDITS, summary.totalCredits()));
         figures.add(figure(statementId, FigureNames.TOTAL_DEBITS, summary.totalDebits()));
-        summary.interestPaid().ifPresent(value -> figures.add(figure(statementId, FigureNames.INTEREST_PAID, value)));
-        summary.withholdingTax()
-                .ifPresent(value -> figures.add(figure(statementId, FigureNames.WITHHOLDING_TAX, value)));
-        summary.financialTransactionTax()
-                .ifPresent(value -> figures.add(figure(statementId, FigureNames.FINANCIAL_TRANSACTION_TAX, value)));
-        summary.withdrawalCosts()
-                .ifPresent(value -> figures.add(figure(statementId, FigureNames.WITHDRAWAL_COSTS, value)));
         return rows(imported, entry, StatementKinds.ACCOUNT_STATEMENT, figures);
     }
 
@@ -207,7 +201,9 @@ public final class StatementMapper {
                     balance.map(money -> money.amount().toPlainString()).orElse(null),
                     balance.map(money -> money.currency().getCurrencyCode()).orElse(null)));
         }
-        return new StatementRows(accountRow, statementRow, figures, movements, sources);
+        List<FigureRow> all = new ArrayList<>(figures);
+        statement.facts().forEach(fact -> all.add(figure(statementId, FigureNames.of(fact), fact.value())));
+        return new StatementRows(accountRow, statementRow, all, movements, sources);
     }
 
     private FigureRow figure(UUID statementId, String name, SourcedMoney value) {
@@ -299,6 +295,9 @@ public final class StatementMapper {
             if (name.equals(FigureNames.OPENING_BALANCE) || name.equals(FigureNames.CLOSING_BALANCE)) {
                 continue; // the opening balance is recomputed from the closing balance and the movements
             }
+            if (FigureNames.isFact(name)) {
+                continue;
+            }
             if (!name.startsWith(FigureNames.CARD_PREFIX)) {
                 throw new IllegalStateException("Unknown card statement figure in the database: " + name);
             }
@@ -315,7 +314,8 @@ public final class StatementMapper {
                 sourced(sha, required(byName(figures), FigureNames.CLOSING_BALANCE)),
                 toTransactions(sha, rows),
                 printed,
-                ReconciliationStatus.valueOf(head.reconciliation()));
+                ReconciliationStatus.valueOf(head.reconciliation()),
+                toFacts(sha, figures));
     }
 
     private PortfolioSnapshot toPortfolioSnapshot(
@@ -369,7 +369,7 @@ public final class StatementMapper {
         for (FigureRow row : figures) {
             String name = row.name();
             if (name.equals(FigureNames.OPENING_BALANCE) || name.equals(FigureNames.CLOSING_BALANCE)
-                    || FUND_DECIMALS.contains(name)) {
+                    || FUND_DECIMALS.contains(name) || FigureNames.isFact(name)) {
                 continue;
             }
             if (!name.startsWith(FigureNames.FUND_PREFIX)) {
@@ -394,7 +394,13 @@ public final class StatementMapper {
                 sourcedDecimal(sha, required(byName, FigureNames.FUND_NET_RETURN_PERCENT)),
                 sourcedDecimal(sha, required(byName, FigureNames.FUND_ANNUAL_FEE_PERCENT)),
                 toTransactions(sha, rows),
-                ReconciliationStatus.valueOf(head.reconciliation()));
+                ReconciliationStatus.valueOf(head.reconciliation()),
+                toFacts(sha, figures));
+    }
+
+    private static List<Fact> toFacts(String sha, List<FigureRow> figures) {
+        return figures.stream().filter(row -> FigureNames.isFact(row.name()))
+                .map(row -> FigureNames.toFact(row.name(), sourced(sha, row))).toList();
     }
 
     private static SourcedDecimal sourcedDecimal(String sha, FigureRow row) {
@@ -425,11 +431,7 @@ public final class StatementMapper {
         Map<String, FigureRow> byName = byName(figures);
         AccountStatementSummary summary = new AccountStatementSummary(
                 sourced(sha, required(byName, FigureNames.TOTAL_CREDITS)),
-                sourced(sha, required(byName, FigureNames.TOTAL_DEBITS)),
-                optional(sha, byName, FigureNames.INTEREST_PAID),
-                optional(sha, byName, FigureNames.WITHHOLDING_TAX),
-                optional(sha, byName, FigureNames.FINANCIAL_TRANSACTION_TAX),
-                optional(sha, byName, FigureNames.WITHDRAWAL_COSTS));
+                sourced(sha, required(byName, FigureNames.TOTAL_DEBITS)));
         List<Transaction> transactions = toTransactions(sha, rows);
         return new AccountStatement(
                 sha,
@@ -439,7 +441,8 @@ public final class StatementMapper {
                 sourced(sha, required(byName, FigureNames.CLOSING_BALANCE)),
                 transactions,
                 summary,
-                ReconciliationStatus.valueOf(head.reconciliation()));
+                ReconciliationStatus.valueOf(head.reconciliation()),
+                toFacts(sha, figures));
     }
 
     private static Map<String, FigureRow> byName(List<FigureRow> figures) {

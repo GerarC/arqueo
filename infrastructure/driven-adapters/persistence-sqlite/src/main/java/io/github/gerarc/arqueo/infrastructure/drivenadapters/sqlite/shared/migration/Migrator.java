@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.migration;
 
+import java.nio.file.Path;
 import org.jdbi.v3.core.Handle;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.exception.SqliteAdapterException;
@@ -37,11 +38,16 @@ public final class Migrator {
             handle.select("SELECT version, checksum_sha256 FROM schema_version")
                     .map((rs, ctx) -> applied.put(rs.getInt(1), rs.getString(2))).list();
             log.log(System.Logger.Level.INFO, "Schema versions found: {0}", applied.size());
+            boolean backedUp = false;
             for (Migration migration : migrations) {
                 String script = read(migration);
                 String checksum = sha256(script);
                 String previous = applied.get(migration.version());
                 if (previous == null) {
+                    if (!applied.isEmpty() && !backedUp) {
+                        backup(handle, migration.version());
+                        backedUp = true;
+                    }
                     apply(handle, migration, script, checksum);
                     log.log(System.Logger.Level.INFO, "Migration applied: version {0}", migration.version());
                 } else if (!previous.equals(checksum)) {
@@ -51,6 +57,16 @@ public final class Migrator {
                 }
             }
         });
+    }
+
+    /** Copies an existing database next to itself before its schema or data change; outside any transaction. */
+    private void backup(Handle handle, int version) {
+        Path file = database.file();
+        Path target = file.resolveSibling(file.getFileName() + ".before-v" + version + "-"
+                + Instant.now().toString().replace(':', '-') + ".bak");
+        // The path is ours, never the user's: a quote in it would only break the statement.
+        handle.execute("VACUUM INTO '" + target.toString().replace("'", "''") + "'");
+        log.log(System.Logger.Level.INFO, "Database backed up before migration {0}", version);
     }
 
     private void apply(Handle handle, Migration migration, String script, String checksum) {

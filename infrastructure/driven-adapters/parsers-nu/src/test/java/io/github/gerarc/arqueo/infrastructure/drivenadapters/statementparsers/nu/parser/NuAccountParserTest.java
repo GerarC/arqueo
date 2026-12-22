@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.parser;
 
+import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
+import io.github.gerarc.arqueo.domain.shared.model.FactKind;
 import io.github.gerarc.arqueo.domain.extraction.model.*;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.model.NumberedLine;
@@ -112,12 +114,11 @@ class NuAccountParserTest {
         assertThat(statement.closingBalance().money()).isEqualTo(cop(expected.closingBalance()));
         assertThat(statement.summary().totalCredits().money()).isEqualTo(cop(expected.totalCredits()));
         assertThat(statement.summary().totalDebits().money()).isEqualTo(cop(expected.totalDebits()));
-        assertThat(statement.summary().financialTransactionTax().orElseThrow().money())
+        assertThat(printed(statement, FactKind.TAX).money().negate())
                 .isEqualTo(cop(expected.financialTransactionTax()));
-        assertThat(statement.summary().withdrawalCosts().orElseThrow().money())
+        assertThat(printed(statement, FactKind.FEE_CHARGED).money().negate())
                 .isEqualTo(cop(expected.withdrawalCosts()));
-        assertThat(statement.summary().interestPaid().orElseThrow().money()).isEqualTo(cop(expected.interestPaid()));
-        assertThat(statement.summary().withholdingTax()).isEmpty();
+        assertThat(printed(statement, FactKind.INTEREST_EARNED).money()).isEqualTo(cop(expected.interestPaid()));
     }
 
     @Test
@@ -160,10 +161,9 @@ class NuAccountParserTest {
         assertSource(statement.closingBalance().source(), ref("closingBalance"));
         assertSource(statement.summary().totalCredits().source(), ref("totalCredits"));
         assertSource(statement.summary().totalDebits().source(), ref("totalDebits"));
-        assertSource(statement.summary().financialTransactionTax().orElseThrow().source(),
-                ref("financialTransactionTax"));
-        assertSource(statement.summary().withdrawalCosts().orElseThrow().source(), ref("withdrawalCosts"));
-        assertSource(statement.summary().interestPaid().orElseThrow().source(), ref("interestPaid"));
+        assertSource(printed(statement, FactKind.TAX).source(), ref("financialTransactionTax"));
+        assertSource(printed(statement, FactKind.FEE_CHARGED).source(), ref("withdrawalCosts"));
+        assertSource(printed(statement, FactKind.INTEREST_EARNED).source(), ref("interestPaid"));
     }
 
     private static void assertSource(SourceRef actual, ExpectedRef want) {
@@ -750,8 +750,12 @@ class NuAccountParserTest {
         AccountStatement statement = (AccountStatement) single(parser.parse(fixture));
 
         assertThat(statement.facts()).extracting(fact -> fact.kind().name())
-                .containsExactly("INTEREST_EARNED", "TAX", "FEE_CHARGED");
+                .containsExactly("INTEREST_EARNED", "FEE_CHARGED", "TAX");
         assertThat(statement.facts()).allSatisfy(fact -> assertThat(fact.value().source().fileSha256())
                 .isEqualTo(statement.fileSha256()));
+    }
+
+    private static SourcedMoney printed(AccountStatement statement, FactKind kind) {
+        return statement.facts().stream().filter(fact -> fact.kind() == kind).findFirst().orElseThrow().value();
     }
 }

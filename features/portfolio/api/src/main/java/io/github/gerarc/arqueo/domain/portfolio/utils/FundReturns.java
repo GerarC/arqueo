@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.domain.portfolio.utils;
 
+import io.github.gerarc.arqueo.domain.shared.model.FactKind;
+import io.github.gerarc.arqueo.domain.shared.model.Fact;
 import io.github.gerarc.arqueo.domain.portfolio.model.FundReturn;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.FundFigure;
@@ -34,7 +36,11 @@ final class FundReturns {
         for (FundStatement statement : own.values()) {
             capital = capital.plus(statement.figures().get(FundFigure.ADDITIONS).money())
                     .minus(statement.figures().get(FundFigure.WITHDRAWALS).money());
-            gain = gain.plus(statement.figures().get(FundFigure.NET_YIELD).money());
+            for (Fact fact : statement.facts()) {
+                if (fact.kind() == FactKind.INVESTMENT_RETURN) {
+                    gain = gain.plus(fact.value().money());
+                }
+            }
         }
         return new FundReturn(latest.closingUnits().value(), latest.unitValue().value(), capital, gain,
                 capital.signum() > 0 ? PortfolioCalculator.percent(gain.amount(), capital.amount())
