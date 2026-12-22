@@ -31,7 +31,16 @@ public record StatementOverview(
         StatementPeriod period,
         Optional<SourcedMoney> openingBalance,
         SourcedMoney closingBalance,
-        ReconciliationStatus reconciliation) {
+        ReconciliationStatus reconciliation,
+        boolean readAgain) {
+
+    /** A statement of a document that was read once. */
+    public StatementOverview(UUID statementId, UUID documentId, String sha256, String parserId, Account account,
+            StatementPeriod period, Optional<SourcedMoney> openingBalance, SourcedMoney closingBalance,
+            ReconciliationStatus reconciliation) {
+        this(statementId, documentId, sha256, parserId, account, period, openingBalance, closingBalance,
+                reconciliation, false);
+    }
 
     public StatementOverview {
         Objects.requireNonNull(statementId, "statementId");

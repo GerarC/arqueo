@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.adapter;
 
+import io.github.gerarc.arqueo.domain.importing.model.DocumentImport;
+import java.util.UUID;
 import io.github.gerarc.arqueo.domain.shared.model.FactKind;
 import io.github.gerarc.arqueo.domain.shared.model.Fact;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
@@ -137,5 +139,30 @@ class DocumentCommandAdapterRoundTripTest {
                 // Same day, description and amount as the first row: a legitimate repeat.
                 transaction(SHA, LocalDate.of(2026, 3, 2), "-138000.00", "Compra Tienda Ejemplo",
                         TransactionType.PURCHASE, "464000.50", 2, 4));
+    }
+
+    @Test
+    void readingAgainReplacesTheFiguresKeepsTheMovementsAndMarksTheDocument() {
+        SqliteDatabase database = SyntheticData.openDatabase(directory);
+        DocumentCommandAdapter documents = new DocumentCommandAdapter(database);
+        AccountStatement first = statement(SHA, account(), MARCH, transactions());
+        documents.saveImported(importOf(SHA, first));
+        DocumentImport original = importOf(SHA, first);
+        List<List<UUID>> movements = documents.findMovementIds(original.documentId());
+        AccountStatement richer = new AccountStatement(first.fileSha256(), first.account(), first.period(),
+                first.openingBalance(), first.closingBalance(), first.transactions(), first.summary(),
+                first.reconciliation(), List.of(new Fact(FactKind.INTEREST_EARNED, "",
+                        new SourcedMoney(cop("1500.00"), new SourceRef(SHA, 3, 3)))));
+        DocumentImport again = importOf(SHA, richer);
+
+        documents.replaceReading(new DocumentImport(again.documentId(), again.sha256(), again.parserId(),
+                again.statements(), List.of(), again.at(), 2));
+
+        StatementQueryAdapter query = new StatementQueryAdapter(database);
+        assertThat(query.findBySha256(SHA).get(0)).isEqualTo(richer);
+        assertThat(documents.findMovementIds(original.documentId())).isEqualTo(movements);
+        assertThat(documents.findBySha256(SHA).orElseThrow().parserRevision()).isEqualTo(2);
+        assertThat(query.findOverviews()).singleElement()
+                .satisfies(overview -> assertThat(overview.readAgain()).isTrue());
     }
 }

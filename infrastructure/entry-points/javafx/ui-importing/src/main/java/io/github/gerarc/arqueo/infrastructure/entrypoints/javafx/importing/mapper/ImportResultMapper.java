@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.mapper;
 
+import io.github.gerarc.arqueo.domain.importing.model.ReadAgain;
 import io.github.gerarc.arqueo.domain.importing.model.*;
 import io.github.gerarc.arqueo.domain.importing.model.AlreadyImported;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentIssue;
@@ -58,6 +59,7 @@ public final class ImportResultMapper {
         return switch (result) {
             case Imported imported -> Tone.SUCCESS;
             case AlreadyImported already -> Tone.NEUTRAL;
+            case ReadAgain again -> Tone.SUCCESS;
             case Failed failed -> Tone.DANGER;
             case Unsupported unsupported -> Tone.WARNING;
         };
@@ -67,6 +69,7 @@ public final class ImportResultMapper {
         return switch (result) {
             case Imported imported -> imported(imported);
             case AlreadyImported already -> messages.get("import.detail.alreadyImported");
+            case ReadAgain again -> messages.get("import.detail.readAgain");
             case Failed failed -> codes.describe(failed.code(), failed.params());
             case Unsupported unsupported -> switch (unsupported.reason()) {
                 case NO_PARSER -> messages.get("import.unsupported.noParser");

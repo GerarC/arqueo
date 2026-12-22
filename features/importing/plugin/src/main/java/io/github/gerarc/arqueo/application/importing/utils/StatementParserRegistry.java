@@ -61,6 +61,12 @@ public final class StatementParserRegistry {
         return matches.getFirst();
     }
 
+    /** The current revision of a parser; 0 when no parser has that id. */
+    public int revision(String parserId) {
+        return parsers.get().stream().filter(parser -> parser.id().equals(parserId))
+                .mapToInt(StatementParser::revision).findFirst().orElse(0);
+    }
+
     public List<Statement> parse(ExtractedDocument document) {
         return select(document).parse(document);
     }

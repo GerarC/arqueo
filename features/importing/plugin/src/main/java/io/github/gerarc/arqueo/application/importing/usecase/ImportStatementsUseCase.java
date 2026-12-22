@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.application.importing.usecase;
 
+import io.github.gerarc.arqueo.domain.importing.model.ReadAgain;
 import io.github.gerarc.arqueo.application.importing.utils.OverlapCheck;
 import io.github.gerarc.arqueo.application.importing.utils.ProtectedPdfOpener;
 import io.github.gerarc.arqueo.application.importing.utils.StatementParserRegistry;
@@ -138,7 +139,7 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
             if (file.sha256().isPresent() && !seen.add(file.sha256().get())) {
                 result = new AlreadyImported(file.sha256().get());
             } else {
-                result = importFile(file);
+                result = importFile(file, request.readAgain());
             }
             results.add(result);
             announce(result);
@@ -182,6 +183,7 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
             case Failed failed -> failed.sha256();
             case Unsupported unsupported -> unsupported.sha256();
             case AlreadyImported already -> Optional.of(already.sha256());
+            case ReadAgain again -> Optional.of(again.sha256());
             case Imported imported -> Optional.of(imported.sha256());
             default -> Optional.empty();
         };
@@ -260,16 +262,21 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
         }
     }
 
-    private FileImportResult importFile(SourceFile file) {
+    private FileImportResult importFile(SourceFile file, boolean readAgain) {
         Optional<String> sha = file.sha256();
         if (file.kind() != SourceFileKind.PDF) {
             sha.ifPresent(hash -> reject(hash, DocumentStatus.UNSUPPORTED, NOT_A_PDF_CODE, Map.of()));
             return new Unsupported(sha, UnsupportedReason.NOT_A_PDF);
         }
+        Optional<KnownDocument> outdated = Optional.empty();
         if (sha.isPresent()) {
             Optional<KnownDocument> known = documents.findBySha256(sha.get());
             if (known.isPresent() && known.get().status() == DocumentStatus.IMPORTED) {
-                return new AlreadyImported(sha.get());
+                // without something new to learn the file is not even opened
+                if (!readAgain || !hasNewData(known.get())) {
+                    return new AlreadyImported(sha.get());
+                }
+                outdated = known;
             }
         }
 
@@ -311,7 +318,41 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
             return failed(STAGE_PARSE, parser.id(), knownSha, UNEXPECTED_ERROR, Map.of("exception", "EmptyParseResult"));
         }
 
-        return store(hash, parser.id(), parsed);
+        if (outdated.isPresent()) {
+            return replace(outdated.get(), parser, parsed);
+        }
+        return store(hash, parser, parsed);
+    }
+
+    private boolean hasNewData(KnownDocument known) {
+        return known.parserId().map(id -> registry.revision(id) > known.parserRevision()).orElse(false);
+    }
+
+    /**
+     * Nothing changes unless the new reading reconciles, comes from the same parser and holds exactly the stored
+     * movements: what the user classified must stay where it is.
+     */
+    private FileImportResult replace(KnownDocument known, StatementParser parser, List<Statement> statements) {
+        String sha256 = known.sha256();
+        if (!known.parserId().equals(Optional.of(parser.id()))
+                || statements.stream().anyMatch(s -> s.reconciliation() == ReconciliationStatus.NOT_RECONCILED)) {
+            return failed(STAGE_RECONCILE, parser.id(), Optional.of(sha256), NOT_RECONCILED, Map.of());
+        }
+        List<ImportedStatement> reading = new ArrayList<>();
+        List<List<UUID>> movements = new ArrayList<>();
+        for (int ordinal = 0; ordinal < statements.size(); ordinal++) {
+            Statement statement = statements.get(ordinal);
+            List<MovementKey> keys = MovementKeys.of(statement.transactions());
+            UUID accountId = statement.account().id();
+            movements.add(keys.stream().map(key -> FactIds.movement(accountId, key.value())).toList());
+            reading.add(new ImportedStatement(ordinal, statement, keys));
+        }
+        if (!movements.equals(documents.findMovementIds(known.documentId()))) {
+            return failed(STAGE_RECONCILE, parser.id(), Optional.of(sha256), MOVEMENTS_DIFFER, Map.of());
+        }
+        documents.replaceReading(new DocumentImport(known.documentId(), sha256, parser.id(), reading, List.of(),
+                clock.now(), parser.revision()));
+        return new ReadAgain(sha256, parser.id());
     }
 
     /**
@@ -319,7 +360,8 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
      * fails and nothing is stored. The overlap with the stored statements is checked per ledger, that is per account
      * and currency, and the statements are stored together in one transaction.
      */
-    private FileImportResult store(String sha256, String parserId, List<Statement> statements) {
+    private FileImportResult store(String sha256, StatementParser parser, List<Statement> statements) {
+        String parserId = parser.id();
         if (statements.stream().anyMatch(s -> s.reconciliation() == ReconciliationStatus.NOT_RECONCILED)) {
             List<Statement> broken = statements.stream()
                     .filter(statement -> statement.reconciliation() == ReconciliationStatus.NOT_RECONCILED).toList();
@@ -341,7 +383,8 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
         }
 
         ImportCounts counts = documents.saveImported(
-                new DocumentImport(FactIds.document(sha256), sha256, parserId, imported, issues, clock.now()));
+                new DocumentImport(FactIds.document(sha256), sha256, parserId, imported, issues, clock.now(),
+                        parser.revision()));
         Statement first = statements.getFirst();
         return new Imported(sha256, parserId, first.account(), first.period(),
                 counts.newMovements(), counts.matchedMovements(), issues);

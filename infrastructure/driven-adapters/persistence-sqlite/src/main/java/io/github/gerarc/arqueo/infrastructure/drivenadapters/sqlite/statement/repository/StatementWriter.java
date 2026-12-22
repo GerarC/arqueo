@@ -44,6 +44,30 @@ public final class StatementWriter {
         return new ImportCounts(created, matched);
     }
 
+    /**
+     * Replaces the figures and positions of a stored statement. A figure the new reading no longer has is soft
+     * deleted; movements are not touched.
+     */
+    public void replaceFigures(StatementRows rows, Instant at) {
+        String now = at.toString();
+        String statementId = rows.statement().id();
+        handle.execute("UPDATE statement_figure SET deleted_at = ?, updated_at = ?, version = version + 1"
+                + " WHERE statement_id = ? AND deleted_at IS NULL", now, now, statementId);
+        for (FigureRow row : rows.figures()) {
+            handle.execute("INSERT INTO statement_figure (id, statement_id, name, amount, currency, page, line,"
+                    + " created_at, updated_at, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)"
+                    + " ON CONFLICT(statement_id, name) DO UPDATE SET amount = excluded.amount,"
+                    + " currency = excluded.currency, page = excluded.page, line = excluded.line,"
+                    + " deleted_at = NULL, updated_at = excluded.updated_at, version = statement_figure.version + 1",
+                    row.id(), row.statementId(), row.name(), row.amount(), row.currency(), row.page(), row.line(),
+                    now, now);
+        }
+        handle.execute("DELETE FROM portfolio_position WHERE statement_id = ?", statementId);
+        for (PositionRow position : rows.positions()) {
+            insertPosition(position, now);
+        }
+    }
+
     private void insertAccount(AccountRow row, String now) {
         handle.execute("INSERT INTO account (id, institution_code, kind, last4, number_hash,"
                         + " created_at, updated_at, version) VALUES (?, ?, ?, ?, ?, ?, ?, 1) ON CONFLICT DO NOTHING", row.id(), row.institutionCode(), row.kind(), row.last4(), row.numberHash(), now, now);

@@ -20,7 +20,8 @@ public final class DocumentMapper {
                 row.sha256(),
                 DocumentStatus.valueOf(row.status()),
                 Optional.ofNullable(row.parserId()),
-                row.attempts());
+                row.attempts(),
+                row.parserRevision());
     }
 
     public DocumentOverview toOverview(DocumentRow row, String code, Map<String, String> params) {

@@ -15,6 +15,14 @@ public interface StatementParser {
     String id();
 
     /**
+     * Raised by one only when the parser learns to extract more from the same documents: the files read with a lower
+     * revision can then be read again (ADR 0032).
+     */
+    default int revision() {
+        return 1;
+    }
+
+    /**
      * Decides from the document CONTENT (never the file name) whether this parser can read it. Cheap and
      * free of side effects.
      */

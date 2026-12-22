@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.application.importing.usecase;
 
+import java.util.Optional;
+import java.util.UUID;
 import io.github.gerarc.arqueo.application.importing.utils.constants.OverlapCheckConstants;
 import io.github.gerarc.arqueo.application.importing.utils.StatementParserRegistry;
 import io.github.gerarc.arqueo.domain.classification.model.ApplyResult;
@@ -636,6 +638,16 @@ class ImportStatementsUseCaseTest {
             public void saveRejected(DocumentRejection rejection) {
                 // not reached in this test
             }
+
+            @Override
+            public List<List<UUID>> findMovementIds(UUID documentId) {
+                return List.of();
+            }
+
+            @Override
+            public void replaceReading(DocumentImport reading) {
+                // not reached in this test
+            }
         };
         ImportStatementsUseCase useCase = useCaseWith(extractor, brokenStore,
                 parserReturning("example-parser", twoMovements()));
@@ -845,5 +857,78 @@ class ImportStatementsUseCaseTest {
         assertThat(onlyResult(report)).isInstanceOfSatisfying(Imported.class,
                 imported -> assertThat(imported.newMovements()).isEqualTo(2));
         assertThat(store.savedImports()).hasSize(1);
+    }
+
+    // ------------------------------------------------------------------ reading documents again (ADR 0032)
+
+    private static final ImportRequest READ_AGAIN =
+            new ImportRequest(List.of(Path.of("inbox")), ImportProgressListener.NONE, true);
+
+    private static StatementParser newerParser() {
+        StatementParser base = parserReturning("example-parser", twoMovements());
+        return new StatementParser() {
+            public String id() {
+                return base.id();
+            }
+
+            public int revision() {
+                return 2;
+            }
+
+            public boolean supports(ExtractedDocument document) {
+                return base.supports(document);
+            }
+
+            public List<Statement> parse(ExtractedDocument document) {
+                return base.parse(document);
+            }
+        };
+    }
+
+    private void storedWithTheFirstRevision(List<List<UUID>> movementIds) {
+        files.add(pdf(FILE, SHA));
+        extractor.prepare(FILE, DOCUMENT);
+        store.withKnown(new KnownDocument(FactIds.document(SHA), SHA, DocumentStatus.IMPORTED,
+                Optional.of("example-parser"), 1)).withMovementIds(movementIds);
+    }
+
+    private static List<List<UUID>> idsOfTwoMovements() {
+        UUID account = statement(twoMovements(), ReconciliationStatus.RECONCILED).account().id();
+        return List.of(MovementKeys.of(twoMovements()).stream()
+                .map(key -> FactIds.movement(account, key.value())).toList());
+    }
+
+    @Test
+    void anImportedFileIsNotOpenedWhenItsParserHasNothingNew() {
+        storedWithTheFirstRevision(idsOfTwoMovements());
+
+        ImportReport report = useCase(parserReturning("example-parser", twoMovements()))
+                .importStatements(READ_AGAIN);
+
+        assertThat(onlyResult(report)).isInstanceOf(AlreadyImported.class);
+        assertThat(extractor.calls()).isZero();
+    }
+
+    @Test
+    void aNewerParserReadsTheFileAgainOnlyWhenAsked() {
+        storedWithTheFirstRevision(idsOfTwoMovements());
+
+        assertThat(onlyResult(useCase(newerParser()).importStatements(REQUEST)))
+                .isInstanceOf(AlreadyImported.class);
+        assertThat(onlyResult(useCase(newerParser()).importStatements(READ_AGAIN)))
+                .isInstanceOf(ReadAgain.class);
+        assertThat(store.replacedReadings()).singleElement()
+                .satisfies(reading -> assertThat(reading.parserRevision()).isEqualTo(2));
+    }
+
+    @Test
+    void nothingChangesWhenTheNewReadingHasOtherMovements() {
+        storedWithTheFirstRevision(List.of(List.of(UUID.randomUUID())));
+
+        ImportReport report = useCase(newerParser()).importStatements(READ_AGAIN);
+
+        assertThat(onlyResult(report)).isInstanceOfSatisfying(Failed.class,
+                failed -> assertThat(failed.code()).isEqualTo("readAgainMovementsDiffer"));
+        assertThat(store.replacedReadings()).isEmpty();
     }
 }

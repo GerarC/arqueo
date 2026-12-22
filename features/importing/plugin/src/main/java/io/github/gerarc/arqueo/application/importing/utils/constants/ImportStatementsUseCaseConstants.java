@@ -14,6 +14,7 @@ public final class ImportStatementsUseCaseConstants {
 
     public static final String UNEXPECTED_ERROR = "import.unexpectedError";
 
+    public static final String MOVEMENTS_DIFFER = "readAgainMovementsDiffer";
     public static final String NOT_RECONCILED = "import.notReconciled";
 
     public static final String NO_PARSER_CODE = "statement.unsupported";

@@ -54,7 +54,7 @@ public final class CoverageCalculator {
 
         List<CoveredDocument> documents = sorted.stream()
                 .map(s -> new CoveredDocument(s.documentId(), s.sha256(), s.parserId(), s.period(),
-                        s.reconciliation()))
+                        s.reconciliation(), s.readAgain()))
                 .toList();
 
         List<BalanceBreak> breaks = getBalanceBreaks(sorted);

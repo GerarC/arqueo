@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.migration;
 
+import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.account.model.AccountSummary;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
@@ -64,16 +65,14 @@ class MigrationV0002Test {
                 transaction(SHA, LocalDate.of(2026, 4, 9), "150000.00", "Abono Ejemplo",
                         TransactionType.INTERNAL_TRANSFER, null, 2, 1)));
         SqliteDatabase database = atVersionOne(statement);
-        StatementQueryAdapter statements = new StatementQueryAdapter(database);
-        // The movement reader joins the transfer matches (a V0004 table), so it cannot read a V0001 database:
-        // the statement read back is what must survive the upgrade unchanged.
-        var readBefore = statements.findBySha256(SHA);
+        // The current readers need the current schema: what was stored is what must survive the upgrade unchanged.
+        var readBefore = java.util.List.<Statement>of(statement);
         String checksumBefore = Sql.text(database, "SELECT checksum_sha256 FROM schema_version WHERE version = 1");
 
         SqliteDatabase upgraded = SqliteDatabase.open(file);
 
         assertThat(Sql.column(upgraded, "SELECT version FROM schema_version ORDER BY version"))
-                .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19");
+                .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20");
         assertThat(Sql.text(upgraded, "SELECT description FROM schema_version WHERE version = 2"))
                 .isEqualTo("account alias");
         assertThat(Sql.text(upgraded, "SELECT checksum_sha256 FROM schema_version WHERE version = 1"))
@@ -109,7 +108,7 @@ class MigrationV0002Test {
         SqliteDatabase.open(file);
         new Migrator(upgraded, Migrations.all()).migrate();
 
-        assertThat(Sql.column(upgraded, versions)).isEqualTo(versionsBefore).hasSize(19);
+        assertThat(Sql.column(upgraded, versions)).isEqualTo(versionsBefore).hasSize(20);
         assertThat(Sql.column(upgraded, tables)).isEqualTo(tablesBefore);
         assertThat(new StatementQueryAdapter(upgraded).findBySha256(SHA)).contains(statement);
     }
@@ -121,6 +120,10 @@ class MigrationV0002Test {
     private SqliteDatabase atVersionOne(AccountStatement statement) {
         SqliteDatabase database = SqliteDatabase.open(file);
         new DocumentCommandAdapter(database).saveImported(importOf(SHA, statement));
+        Sql.execute(database, "DELETE FROM schema_version WHERE version = ?", 20);
+        Sql.execute(database, "ALTER TABLE document DROP COLUMN parser_revision");
+        Sql.execute(database, "ALTER TABLE document DROP COLUMN read_again_at");
+        Sql.execute(database, "ALTER TABLE document DROP COLUMN read_again_count");
         Sql.execute(database, "DELETE FROM schema_version WHERE version = ?", 19);
         Sql.execute(database, "DELETE FROM schema_version WHERE version = ?", 18);
         Sql.execute(database, "DELETE FROM schema_version WHERE version = ?", 17);

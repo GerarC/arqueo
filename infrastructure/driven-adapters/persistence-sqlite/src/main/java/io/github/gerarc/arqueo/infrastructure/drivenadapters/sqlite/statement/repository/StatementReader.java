@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.repository;
 
+import java.util.UUID;
 import org.jdbi.v3.core.Handle;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.*;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.utils.constants.FigureNames;
@@ -56,6 +57,16 @@ public final class StatementReader {
                         rs.getString(10), rs.getString(11), rs.getInt(12), rs.getInt(13))).list();
     }
 
+    /** The movement ids of each statement of a document, by statement ordinal and in row order. */
+    public List<List<UUID>> findMovementIds(String documentId) {
+        List<String> statements = handle.select("SELECT id FROM statement WHERE document_id = ?"
+                        + " AND deleted_at IS NULL ORDER BY ordinal", documentId)
+                .map((rs, ctx) -> rs.getString(1)).list();
+        return statements.stream().map(statement -> handle.select("SELECT movement_id FROM movement_source"
+                        + " WHERE statement_id = ? AND deleted_at IS NULL ORDER BY row_ordinal", statement)
+                .map((rs, ctx) -> UUID.fromString(rs.getString(1))).list()).toList();
+    }
+
     /** The key columns of the movements a statement lists, in document order. */
     public List<KeyRow> findKeys(String statementId) {
         return handle.select("SELECT m.booking_date, m.amount, m.currency, m.description_key, m.occurrence"
@@ -77,6 +88,7 @@ public final class StatementReader {
                 rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5),
                 rs.getString(6), rs.getString(7), rs.getString(8),
                 new AccountRow(rs.getString(9), rs.getString(10), rs.getString(11), rs.getString(12),
-                        rs.getString(13)));
+                        rs.getString(13)),
+                rs.getString(14) != null);
     }
 }

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n;
 
+import io.github.gerarc.arqueo.domain.importing.model.ReadAgain;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.importing.model.*;
@@ -98,6 +99,7 @@ public final class EnumLabels {
         return switch (result) {
             case Imported imported -> messages.get("import.status.imported");
             case AlreadyImported already -> messages.get("import.status.alreadyImported");
+            case ReadAgain again -> messages.get("import.status.readAgain");
             case Failed failed -> messages.get("import.status.failed");
             case Unsupported unsupported -> messages.get("import.status.unsupported");
         };

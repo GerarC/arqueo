@@ -265,7 +265,8 @@ public final class StatementMapper {
                 toPeriod(head),
                 optional(head.sha256(), byName, FigureNames.OPENING_BALANCE),
                 sourced(head.sha256(), required(byName, FigureNames.CLOSING_BALANCE)),
-                ReconciliationStatus.valueOf(head.reconciliation()));
+                ReconciliationStatus.valueOf(head.reconciliation()),
+                head.readAgain());
     }
 
     /** Rebuilds the stored document; an unknown kind fails with a clear exception. */

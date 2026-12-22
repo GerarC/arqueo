@@ -69,6 +69,7 @@ public final class DocumentCommandAdapter implements DocumentCommandPort {
                         imported.documentId(),
                         documentMapper.toIssueRows(imported.documentId(), imported.issues()),
                         imported.at());
+                documents.setRevision(imported.documentId(), imported.parserRevision());
                 StatementWriter writer = new StatementWriter(handle);
                 int created = 0;
                 int matched = 0;
@@ -83,6 +84,24 @@ public final class DocumentCommandAdapter implements DocumentCommandPort {
                     imported.sha256().substring(0, 8), saved.newMovements(), saved.matchedMovements());
             return saved;
         });
+    }
+
+    @Override
+    public List<List<UUID>> findMovementIds(UUID documentId) {
+        return database.jdbi().withHandle(handle ->
+                new StatementReader(handle).findMovementIds(documentId.toString()));
+    }
+
+    @Override
+    public void replaceReading(DocumentImport reading) {
+        List<StatementRows> rows = statementMapper.toRows(reading);
+        database.jdbi().useHandle(handle -> handle.inTransaction(inner -> {
+            StatementWriter writer = new StatementWriter(handle);
+            rows.forEach(statement -> writer.replaceFigures(statement, reading.at()));
+            new DocumentRepository(handle)
+                    .markReadAgain(reading.documentId(), reading.parserRevision(), reading.at());
+            return null;
+        }));
     }
 
     @Override

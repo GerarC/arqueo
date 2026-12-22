@@ -101,4 +101,26 @@ final class FakeDocumentCommandPort implements DocumentCommandPort {
     private int attemptsOf(String sha256) {
         return known.containsKey(sha256) ? known.get(sha256).attempts() : 0;
     }
+
+    private List<List<UUID>> movementIds = List.of();
+    private final List<DocumentImport> replacedReadings = new ArrayList<>();
+
+    FakeDocumentCommandPort withMovementIds(List<List<UUID>> ids) {
+        movementIds = ids;
+        return this;
+    }
+
+    List<DocumentImport> replacedReadings() {
+        return replacedReadings;
+    }
+
+    @Override
+    public List<List<UUID>> findMovementIds(UUID documentId) {
+        return movementIds;
+    }
+
+    @Override
+    public void replaceReading(DocumentImport reading) {
+        replacedReadings.add(reading);
+    }
 }

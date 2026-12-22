@@ -20,7 +20,13 @@ public record DocumentImport(
         String parserId,
         List<ImportedStatement> statements,
         List<DocumentIssue> issues,
-        Instant at) {
+        Instant at,
+        int parserRevision) {
+
+    public DocumentImport(UUID documentId, String sha256, String parserId, List<ImportedStatement> statements,
+            List<DocumentIssue> issues, Instant at) {
+        this(documentId, sha256, parserId, statements, issues, at, 1);
+    }
 
     public DocumentImport {
         Objects.requireNonNull(documentId, "documentId");

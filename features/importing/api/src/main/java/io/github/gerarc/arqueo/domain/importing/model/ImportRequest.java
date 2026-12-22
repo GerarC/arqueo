@@ -10,11 +10,15 @@ import java.util.Objects;
  * @param sources  files and folders to read; folders are searched recursively
  * @param listener told about the progress of the run
  */
-public record ImportRequest(List<Path> sources, ImportProgressListener listener) {
+public record ImportRequest(List<Path> sources, ImportProgressListener listener, boolean readAgain) {
 
     public ImportRequest {
         sources = List.copyOf(sources);
         Objects.requireNonNull(listener, "listener");
+    }
+
+    public ImportRequest(List<Path> sources, ImportProgressListener listener) {
+        this(sources, listener, false);
     }
 
     public ImportRequest(List<Path> sources) {
