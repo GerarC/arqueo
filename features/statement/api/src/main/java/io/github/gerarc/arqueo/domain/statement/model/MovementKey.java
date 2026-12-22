@@ -28,6 +28,11 @@ public record MovementKey(
         amount = amount.signum() == 0 ? BigDecimal.ZERO : amount.stripTrailingZeros();
     }
 
+    /** The same movement in another position among its equals. */
+    public MovementKey withOccurrence(int position) {
+        return new MovementKey(date, amount, currency, descriptionKey, position);
+    }
+
     /** Canonical text: {@code date|amount|currency|descriptionKey|occurrence}. */
     public String value() {
         return date + "|" + amount.toPlainString() + "|" + currency + "|" + descriptionKey + "|" + occurrence;

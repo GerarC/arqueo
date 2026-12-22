@@ -4,12 +4,13 @@ import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
 import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.stream.Gatherer;
 
-/** Gives every transaction of a statement its {@link MovementKey}. Pure. */
+/**
+ * Gives every transaction of a statement its {@link MovementKey}. Pure.
+ */
 public final class MovementKeys {
 
     private MovementKeys() {
@@ -20,15 +21,23 @@ public final class MovementKeys {
      * same date, amount (ignoring scale), currency and normalised description.
      */
     public static List<MovementKey> of(List<Transaction> transactions) {
-        Map<String, Integer> seen = new HashMap<>();
-        List<MovementKey> keys = new ArrayList<>(transactions.size());
-        for (Transaction transaction : transactions) {
-            String descriptionKey = TextNormalizer.key(transaction.description());
-            MovementKey first = new MovementKey(transaction.date(), transaction.amount().amount(),
-                    transaction.amount().currency().getCurrencyCode(), descriptionKey, 1);
-            int occurrence = seen.merge(first.value(), 1, Integer::sum);
-            keys.add(new MovementKey(first.date(), first.amount(), first.currency(), descriptionKey, occurrence));
-        }
-        return List.copyOf(keys);
+        return transactions.stream()
+                .map(MovementKeys::first)
+                .gather(numberingRepeats())
+                .toList();
+    }
+
+    private static MovementKey first(Transaction transaction) {
+        return new MovementKey(transaction.date(), transaction.amount().amount(),
+                transaction.amount().currency().getCurrencyCode(),
+                TextNormalizer.key(transaction.description()), 1);
+    }
+
+    /** Numbers equal movements 1, 2, 3 and so on, in document order. */
+    private static Gatherer<MovementKey, ?, MovementKey> numberingRepeats() {
+        return Gatherer.ofSequential(
+                () -> new HashMap<String, Integer>(),
+                (seen, key, downstream) ->
+                        downstream.push(key.withOccurrence(seen.merge(key.value(), 1, Integer::sum))));
     }
 }
