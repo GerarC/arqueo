@@ -259,4 +259,13 @@ class AccionesYValoresUnifiedParserTest {
                 .isFalse();
         assertThat(List.of(parser.id())).containsExactly("acciones-y-valores-unified");
     }
+    @Test
+    void translatesTheFundFiguresToTheCommonFacts() {
+        FundStatement fund = (FundStatement) parser.parse(base()).get(1);
+
+        assertThat(fund.facts()).extracting(fact -> fact.kind().name())
+                .containsExactly("INVESTMENT_RETURN", "TAX");
+        assertThat(fund.facts()).allSatisfy(fact -> assertThat(fact.value().source().fileSha256())
+                .isEqualTo(fund.fileSha256()));
+    }
 }

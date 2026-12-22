@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.parser;
 
+import io.github.gerarc.arqueo.domain.shared.utils.FactMapper;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
@@ -102,7 +103,7 @@ public final class NuCardParser implements StatementParser {
         SourcedMoney totalDebt = figures.get(CardFigure.TOTAL_DEBT);
         SourcedMoney closing = new SourcedMoney(totalDebt.money().negate(), totalDebt.source());
         return new CardStatement(sha, account, period, closing, transactions(table, period), figures,
-                ReconciliationStatus.RECONCILED);
+                ReconciliationStatus.RECONCILED, FactMapper.map(figures, FACTS, WITHOUT_FACT));
     }
 
     private static Header readHeader(List<NumberedLine> lines) {

@@ -1,5 +1,9 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.parser;
 
+import java.util.Map;
+import java.util.HashMap;
+import io.github.gerarc.arqueo.domain.shared.utils.FactMapper;
+import io.github.gerarc.arqueo.domain.shared.model.Fact;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
@@ -121,7 +125,15 @@ public final class NuAccountParser implements StatementParser {
         return new AccountStatement(sha, account, period, opening, closing, movements.transactions(),
                 new AccountStatementSummary(credits, debits, Optional.of(interest), Optional.empty(),
                         Optional.of(tax), costs),
-                ReconciliationStatus.RECONCILED);
+                ReconciliationStatus.RECONCILED, facts(interest, tax, costs));
+    }
+
+    private static List<Fact> facts(SourcedMoney interest, SourcedMoney tax, Optional<SourcedMoney> costs) {
+        Map<String, SourcedMoney> printed = new HashMap<>();
+        printed.put(INTEREST_LABEL, interest);
+        printed.put(TAX_LABEL, tax);
+        costs.ifPresent(value -> printed.put(COSTS_LABEL, value));
+        return FactMapper.map(printed, FACTS, WITHOUT_FACT);
     }
 
     private static HeaderValues readHeader(List<NumberedLine> lines) {

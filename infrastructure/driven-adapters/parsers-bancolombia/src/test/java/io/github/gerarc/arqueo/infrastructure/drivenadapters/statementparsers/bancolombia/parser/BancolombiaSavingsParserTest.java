@@ -451,4 +451,13 @@ class BancolombiaSavingsParserTest {
         assertThat(statements).hasSize(1);
         return statements.get(0);
     }
+    @Test
+    void translatesItsFiguresToTheCommonFacts() {
+        AccountStatement statement = (AccountStatement) single(parser.parse(fixture));
+
+        assertThat(statement.facts()).extracting(fact -> fact.kind().name())
+                .containsExactly("INTEREST_EARNED", "TAX");
+        assertThat(statement.facts()).allSatisfy(fact -> assertThat(fact.value().source().fileSha256())
+                .isEqualTo(statement.fileSha256()));
+    }
 }

@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser;
 
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaFundParserConstants;
+import io.github.gerarc.arqueo.domain.shared.utils.FactMapper;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
@@ -224,7 +226,8 @@ public final class BancolombiaFundParser implements StatementParser {
         List<Transaction> transactions = getAllTransactions(header.period(), summary, rows);
         return new FundStatement(sha, header.account(), header.period(), summary.previousBalance(),
                 summary.newBalance(), summary.previousUnits(), summary.newUnits(), header.unitValue(), figures,
-                header.netReturn(), header.annualFee(), transactions, ReconciliationStatus.RECONCILED);
+                header.netReturn(), header.annualFee(), transactions, ReconciliationStatus.RECONCILED,
+                FactMapper.map(figures, BancolombiaFundParserConstants.FACTS, BancolombiaFundParserConstants.WITHOUT_FACT));
     }
 
     private static List<Transaction> getAllTransactions(StatementPeriod period, BancolombiaFundParserSummary summary, List<BancolombiaFundRowsRow> rows) {

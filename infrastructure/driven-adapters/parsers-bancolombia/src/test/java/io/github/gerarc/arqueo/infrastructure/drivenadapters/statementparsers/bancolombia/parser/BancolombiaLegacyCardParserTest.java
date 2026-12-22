@@ -128,4 +128,13 @@ class BancolombiaLegacyCardParserTest {
         assertThat(statements).hasSize(1);
         return statements.getFirst();
     }
+    @Test
+    void translatesItsFiguresToTheCommonFacts() {
+        CardStatement statement = (CardStatement) single(parser.parse(pesosPage("500.00-", false, null)));
+
+        assertThat(statement.facts()).extracting(fact -> fact.kind().name())
+                .containsExactly("INTEREST_CHARGED", "INTEREST_CHARGED", "FEE_CHARGED", "CREDIT_LIMIT", "CREDIT_AVAILABLE", "MINIMUM_PAYMENT", "TOTAL_PAYMENT");
+        assertThat(statement.facts()).allSatisfy(fact -> assertThat(fact.value().source().fileSha256())
+                .isEqualTo(statement.fileSha256()));
+    }
 }

@@ -1,5 +1,12 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants;
 
+import io.github.gerarc.arqueo.domain.statement.model.FundFigure;
+import java.util.Collections;
+import java.util.Set;
+import java.util.LinkedHashMap;
+import io.github.gerarc.arqueo.domain.shared.model.FactSign;
+import io.github.gerarc.arqueo.domain.shared.model.FactMapping;
+import io.github.gerarc.arqueo.domain.shared.model.FactKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.AcciYValFundPage;
@@ -136,4 +143,17 @@ public final class AcciValFundPageConstants {
             Map.entry("MAYO", 5), Map.entry("JUNIO", 6), Map.entry("JULIO", 7), Map.entry("AGOSTO", 8),
             Map.entry("SEPTIEMBRE", 9), Map.entry("OCTUBRE", 10), Map.entry("NOVIEMBRE", 11),
             Map.entry("DICIEMBRE", 12));
+
+    /** How this format's figures translate to the common vocabulary. */
+    public static final Map<FundFigure, FactMapping> FACTS = facts();
+
+    /** Figures read only for the statement's own checks. */
+    public static final Set<FundFigure> WITHOUT_FACT = Set.of(FundFigure.ADDITIONS, FundFigure.WITHDRAWALS);
+
+    private static Map<FundFigure, FactMapping> facts() {
+        Map<FundFigure, FactMapping> facts = new LinkedHashMap<>();
+        facts.put(FundFigure.NET_YIELD, new FactMapping(FactKind.INVESTMENT_RETURN, FactSign.AS_PRINTED, ""));
+        facts.put(FundFigure.WITHHOLDING, new FactMapping(FactKind.TAX, FactSign.NEGATED, "withholding"));
+        return Collections.unmodifiableMap(facts);
+    }
 }

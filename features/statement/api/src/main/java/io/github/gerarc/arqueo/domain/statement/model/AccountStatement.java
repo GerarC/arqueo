@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.domain.statement.model;
 
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
+import io.github.gerarc.arqueo.domain.shared.model.Fact;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 
 import java.util.List;
@@ -27,9 +28,24 @@ public record AccountStatement(
         SourcedMoney closingBalance,
         List<Transaction> transactions,
         AccountStatementSummary summary,
-        ReconciliationStatus reconciliation) implements Statement {
+        ReconciliationStatus reconciliation,
+        List<Fact> facts) implements Statement {
+
+    /** Without facts: statements not yet built by a parser (stored, imported by a plugin, synthetic). */
+    public AccountStatement(
+            String fileSha256,
+            Account account,
+            StatementPeriod period,
+            SourcedMoney openingBalance,
+            SourcedMoney closingBalance,
+            List<Transaction> transactions,
+            AccountStatementSummary summary,
+            ReconciliationStatus reconciliation) {
+        this(fileSha256, account, period, openingBalance, closingBalance, transactions, summary, reconciliation, List.of());
+    }
 
     public AccountStatement {
+        facts = List.copyOf(facts);
         Objects.requireNonNull(fileSha256, "fileSha256");
         Objects.requireNonNull(account, "account");
         Objects.requireNonNull(period, "period");

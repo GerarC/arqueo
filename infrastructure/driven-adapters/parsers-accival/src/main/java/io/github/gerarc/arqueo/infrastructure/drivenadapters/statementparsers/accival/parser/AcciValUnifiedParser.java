@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.parser;
 
+import io.github.gerarc.arqueo.domain.shared.utils.FactMapper;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.model.NumberedLine;
 import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
@@ -136,7 +137,8 @@ public final class AcciValUnifiedParser implements StatementParser {
         return new FundStatement(sha, fund.account(), fund.period(), money(previous), money(next),
                 new SourcedDecimal(previous.units(), previous.source()),
                 new SourcedDecimal(next.units(), next.source()), fund.unitValue(), figures, fund.netReturn(),
-                fund.annualFee(), transactions, ReconciliationStatus.RECONCILED);
+                fund.annualFee(), transactions, ReconciliationStatus.RECONCILED,
+                FactMapper.map(figures, AcciValFundPageConstants.FACTS, AcciValFundPageConstants.WITHOUT_FACT));
     }
 
     private static SourcedMoney money(Concept concept) {

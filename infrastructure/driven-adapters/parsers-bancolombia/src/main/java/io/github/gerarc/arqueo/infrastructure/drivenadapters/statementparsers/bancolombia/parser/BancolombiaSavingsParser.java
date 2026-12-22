@@ -1,5 +1,9 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser;
 
+import java.util.Map;
+import java.util.HashMap;
+import io.github.gerarc.arqueo.domain.shared.utils.FactMapper;
+import io.github.gerarc.arqueo.domain.shared.model.Fact;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.extraction.model.*;
@@ -105,7 +109,14 @@ public final class BancolombiaSavingsParser implements StatementParser {
         return new AccountStatement(sha, account, period, opening, closing, transactions,
                 new AccountStatementSummary(credits, debits, interestPaid, withholding,
                         Optional.empty(), Optional.empty()),
-                ReconciliationStatus.RECONCILED);
+                ReconciliationStatus.RECONCILED, facts(interestPaid, withholding));
+    }
+
+    private static List<Fact> facts(Optional<SourcedMoney> interestPaid, Optional<SourcedMoney> withholding) {
+        Map<String, SourcedMoney> printed = new HashMap<>();
+        interestPaid.ifPresent(value -> printed.put(INTEREST_PAID_LABEL, value));
+        withholding.ifPresent(value -> printed.put(WITHHOLDING_LABEL, value));
+        return FactMapper.map(printed, FACTS, WITHOUT_FACT);
     }
 
     // ---------------------------------------------------------------- header

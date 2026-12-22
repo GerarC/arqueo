@@ -1,5 +1,12 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants;
 
+import java.util.Collections;
+import java.util.Set;
+import java.util.Map;
+import java.util.LinkedHashMap;
+import io.github.gerarc.arqueo.domain.shared.model.FactSign;
+import io.github.gerarc.arqueo.domain.shared.model.FactMapping;
+import io.github.gerarc.arqueo.domain.shared.model.FactKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser.BancolombiaSavingsParser;
@@ -109,4 +116,17 @@ public final class BancolombiaSavingsParserConstants {
 
     /** Largest gap, in points, between a description word and the next one for the next to still continue it. */
     public static final double DESCRIPTION_CONTINUATION_GAP = 8.0;
+
+    /** How this format's figures translate to the common vocabulary. */
+    public static final Map<String, FactMapping> FACTS = facts();
+
+    /** Figures read only for the statement's own checks. */
+    public static final Set<String> WITHOUT_FACT = Set.of();
+
+    private static Map<String, FactMapping> facts() {
+        Map<String, FactMapping> facts = new LinkedHashMap<>();
+        facts.put(INTEREST_PAID_LABEL, new FactMapping(FactKind.INTEREST_EARNED, FactSign.AS_PRINTED, ""));
+        facts.put(WITHHOLDING_LABEL, new FactMapping(FactKind.TAX, FactSign.NEGATED, "withholding"));
+        return Collections.unmodifiableMap(facts);
+    }
 }

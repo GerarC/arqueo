@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.domain.statement.model;
 
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
+import io.github.gerarc.arqueo.domain.shared.model.Fact;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedDecimal;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 
@@ -39,9 +40,29 @@ public record FundStatement(
         SourcedDecimal netReturnPercent,
         SourcedDecimal annualFeePercent,
         List<Transaction> transactions,
-        ReconciliationStatus reconciliation) implements Statement {
+        ReconciliationStatus reconciliation,
+        List<Fact> facts) implements Statement {
+
+    /** Without facts: statements not yet built by a parser (stored, imported by a plugin, synthetic). */
+    public FundStatement(
+            String fileSha256,
+            Account account,
+            StatementPeriod period,
+            SourcedMoney openingBalance,
+            SourcedMoney closingBalance,
+            SourcedDecimal openingUnits,
+            SourcedDecimal closingUnits,
+            SourcedDecimal unitValue,
+            Map<FundFigure, SourcedMoney> figures,
+            SourcedDecimal netReturnPercent,
+            SourcedDecimal annualFeePercent,
+            List<Transaction> transactions,
+            ReconciliationStatus reconciliation) {
+        this(fileSha256, account, period, openingBalance, closingBalance, openingUnits, closingUnits, unitValue, figures, netReturnPercent, annualFeePercent, transactions, reconciliation, List.of());
+    }
 
     public FundStatement {
+        facts = List.copyOf(facts);
         Objects.requireNonNull(fileSha256, "fileSha256");
         Objects.requireNonNull(account, "account");
         Objects.requireNonNull(period, "period");
