@@ -64,6 +64,12 @@ public final class BancolombiaSavingsParser implements StatementParser {
         return PARSER_ID;
     }
 
+    /** 2: the average balance is kept. */
+    @Override
+    public int revision() {
+        return 2;
+    }
+
     @Override
     public boolean supports(ExtractedDocument document) {
         boolean title = false;
@@ -102,17 +108,21 @@ public final class BancolombiaSavingsParser implements StatementParser {
         Optional<SourcedMoney> interestPaid = figure(lines, sha, INTEREST_PAID_LABEL, false);
         Optional<SourcedMoney> withholding = figure(lines, sha, WITHHOLDING_LABEL, false);
 
+        Optional<SourcedMoney> average = figure(lines, sha, AVERAGE_BALANCE_LABEL, false);
+
         List<Transaction> transactions = readTransactions(document, printedPeriod);
         reconcile(opening, credits, debits, closing, transactions);
 
         StatementPeriod period = listedDays(printedPeriod, transactions);
         return new AccountStatement(sha, account, period, opening, closing, transactions,
                 new AccountStatementSummary(credits, debits),
-                ReconciliationStatus.RECONCILED, facts(interestPaid, withholding));
+                ReconciliationStatus.RECONCILED, facts(average, interestPaid, withholding));
     }
 
-    private static List<Fact> facts(Optional<SourcedMoney> interestPaid, Optional<SourcedMoney> withholding) {
+    private static List<Fact> facts(Optional<SourcedMoney> average, Optional<SourcedMoney> interestPaid,
+            Optional<SourcedMoney> withholding) {
         Map<String, SourcedMoney> printed = new HashMap<>();
+        average.ifPresent(value -> printed.put(AVERAGE_BALANCE_LABEL, value));
         interestPaid.ifPresent(value -> printed.put(INTEREST_PAID_LABEL, value));
         withholding.ifPresent(value -> printed.put(WITHHOLDING_LABEL, value));
         return FactMapper.map(printed, FACTS, WITHOUT_FACT);

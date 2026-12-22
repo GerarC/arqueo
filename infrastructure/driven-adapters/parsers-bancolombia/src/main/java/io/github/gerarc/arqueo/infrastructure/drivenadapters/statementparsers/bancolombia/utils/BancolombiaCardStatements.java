@@ -96,13 +96,14 @@ public final class BancolombiaCardStatements {
         List<Transaction> transactions = new ArrayList<>();
         for (BancolombiaCardRowsRow row : section.rows()) {
             transactions.add(new Transaction(row.date(), row.printed().negate(), row.description(), type(row),
-                    Optional.empty(), Optional.empty(), row.source()));
+                    Optional.empty(), Optional.empty(), row.source(), row.detail()));
         }
         return new CardStatement(sha, account, section.summary().period(), closing, transactions,
                 FactMapper.untranslated(figures, BancolombiaCardSectionsConstants.FACTS),
                 ReconciliationStatus.RECONCILED,
                 FactMapper.map(figures, BancolombiaCardSectionsConstants.FACTS,
-                        BancolombiaCardSectionsConstants.WITHOUT_FACT));
+                        BancolombiaCardSectionsConstants.WITHOUT_FACT))
+                .withTerms(section.dueDate().stream().toList());
     }
 
     private static TransactionType type(BancolombiaCardRowsRow row) {

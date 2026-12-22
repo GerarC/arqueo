@@ -40,7 +40,8 @@ public final class StatementQueryAdapter implements StatementQueryPort {
                             head, reader.findFigures(head.statementId()), reader.findTransactions(head.statementId()),
                             // Only a portfolio snapshot has positions; the other kinds skip the extra query.
                             StatementKinds.PORTFOLIO_SNAPSHOT.equals(head.kind())
-                                    ? reader.findPositions(head.statementId()) : List.of()))
+                                    ? reader.findPositions(head.statementId()) : List.of())
+                            .withTerms(mapper.toTerms(head.sha256(), reader.findTerms(head.statementId()))))
                     .toList();
         });
     }

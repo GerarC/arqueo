@@ -1,5 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.adapter;
 
+import io.github.gerarc.arqueo.domain.statement.model.TermKind;
+import io.github.gerarc.arqueo.domain.statement.model.Term;
+import io.github.gerarc.arqueo.domain.statement.model.LineDetail;
+import java.math.BigDecimal;
+import java.util.Optional;
+import java.util.ArrayList;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentImport;
 import java.util.UUID;
 import io.github.gerarc.arqueo.domain.shared.model.FactKind;
@@ -165,4 +171,23 @@ class DocumentCommandAdapterRoundTripTest {
         assertThat(query.findOverviews()).singleElement()
                 .satisfies(overview -> assertThat(overview.readAgain()).isTrue());
     }
+
+    @Test
+    void lineDetailsAndTermsReadBackAsTheyWereStored() {
+        SqliteDatabase database = SyntheticData.openDatabase(directory);
+        AccountStatement plain = statement(SHA, account(), MARCH, transactions());
+        List<Transaction> detailed = new ArrayList<>(plain.transactions());
+        Transaction first = detailed.get(0);
+        detailed.set(0, new Transaction(first.date(), first.amount(), first.description(), first.type(),
+                first.category(), first.balanceAfter(), first.source(), Optional.of(new LineDetail(Optional.of(1),
+                Optional.of(12), Optional.of(cop("900.00")), Optional.of(new BigDecimal("1.5")), Optional.empty()))));
+        AccountStatement stored = new AccountStatement(plain.fileSha256(), plain.account(), plain.period(),
+                plain.openingBalance(), plain.closingBalance(), detailed, plain.summary(), plain.reconciliation(),
+                plain.facts(), List.of(new Term(TermKind.DUE_DATE, "", "2024-04-15", new SourceRef(SHA, 1, 4))));
+
+        new DocumentCommandAdapter(database).saveImported(importOf(SHA, stored));
+
+        assertThat(new StatementQueryAdapter(database).findBySha256(SHA)).containsExactly(stored);
+    }
+
 }

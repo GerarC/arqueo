@@ -25,9 +25,17 @@ public record Transaction(
         TransactionType type,
         Optional<String> category,
         Optional<Money> balanceAfter,
-        SourceRef source) {
+        SourceRef source,
+        Optional<LineDetail> detail) {
+
+    /** A line without anything but the movement. */
+    public Transaction(LocalDate date, Money amount, String description, TransactionType type,
+            Optional<String> category, Optional<Money> balanceAfter, SourceRef source) {
+        this(date, amount, description, type, category, balanceAfter, source, Optional.empty());
+    }
 
     public Transaction {
+        Objects.requireNonNull(detail, "detail");
         Objects.requireNonNull(date, "date");
         Objects.requireNonNull(amount, "amount");
         Objects.requireNonNull(description, "description");

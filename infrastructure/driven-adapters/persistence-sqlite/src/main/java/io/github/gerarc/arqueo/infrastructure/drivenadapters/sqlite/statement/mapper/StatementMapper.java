@@ -1,5 +1,10 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.mapper;
 
+import io.github.gerarc.arqueo.domain.statement.model.TermKind;
+import io.github.gerarc.arqueo.domain.statement.model.Term;
+import io.github.gerarc.arqueo.domain.statement.model.LineDetail;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.TermRow;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.DetailRow;
 import io.github.gerarc.arqueo.domain.shared.model.Fact;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
@@ -125,7 +130,7 @@ public final class StatementMapper {
         }
         StatementRows base = rows(imported, entry, StatementKinds.PORTFOLIO_SNAPSHOT, figures);
         return new StatementRows(base.account(), base.statement(), base.figures(), base.movements(),
-                base.sources(), positions);
+                base.sources(), positions, List.of(), List.of());
     }
 
     private PositionRow position(UUID statementId, int ordinal, PortfolioPosition position) {
@@ -201,9 +206,38 @@ public final class StatementMapper {
                     balance.map(money -> money.amount().toPlainString()).orElse(null),
                     balance.map(money -> money.currency().getCurrencyCode()).orElse(null)));
         }
+        List<DetailRow> details = new ArrayList<>();
+        for (int i = 0; i < statement.transactions().size(); i++) {
+            String sourceId = FactIds.movementSource(statementId, i).toString();
+            statement.transactions().get(i).detail().ifPresent(detail -> details.add(detailRow(sourceId, detail)));
+        }
+        List<TermRow> terms = statement.terms().stream().map(term -> new TermRow(statementId.toString(),
+                term.kind().name(), term.detail(), term.value(), term.source().page(), term.source().line()))
+                .toList();
         List<FigureRow> all = new ArrayList<>(figures);
         statement.facts().forEach(fact -> all.add(figure(statementId, FigureNames.of(fact), fact.value())));
-        return new StatementRows(accountRow, statementRow, all, movements, sources);
+        return new StatementRows(accountRow, statementRow, all, movements, sources, List.of(), details, terms);
+    }
+
+    private static DetailRow detailRow(String sourceId, LineDetail detail) {
+        return new DetailRow(sourceId, detail.installment().orElse(null), detail.installments().orElse(null),
+                detail.pending().map(money -> money.amount().toPlainString()).orElse(null),
+                detail.pending().map(money -> money.currency().getCurrencyCode()).orElse(null),
+                detail.monthlyRate().map(BigDecimal::toPlainString).orElse(null),
+                detail.annualRate().map(BigDecimal::toPlainString).orElse(null));
+    }
+
+    private static LineDetail toDetail(DetailRow row) {
+        return new LineDetail(Optional.ofNullable(row.installment()), Optional.ofNullable(row.installments()),
+                Optional.ofNullable(row.pendingAmount()).map(amount -> money(amount, row.pendingCurrency())),
+                Optional.ofNullable(row.monthlyRate()).map(BigDecimal::new),
+                Optional.ofNullable(row.annualRate()).map(BigDecimal::new));
+    }
+
+    /** The dates and rates read back for a statement. */
+    public List<Term> toTerms(String sha, List<TermRow> rows) {
+        return rows.stream().map(row -> new Term(TermKind.valueOf(row.kind()), row.detail(), row.value(),
+                new SourceRef(sha, row.page(), row.line()))).toList();
     }
 
     private FigureRow figure(UUID statementId, String name, SourcedMoney value) {
@@ -421,7 +455,8 @@ public final class StatementMapper {
                     TransactionType.valueOf(row.type()),
                     Optional.empty(),
                     balance,
-                    new SourceRef(sha, row.page(), row.line())));
+                    new SourceRef(sha, row.page(), row.line()),
+                    Optional.ofNullable(row.detail()).map(StatementMapper::toDetail)));
         }
         return transactions;
     }

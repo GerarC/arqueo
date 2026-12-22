@@ -457,7 +457,7 @@ class BancolombiaSavingsParserTest {
         AccountStatement statement = (AccountStatement) single(parser.parse(fixture));
 
         assertThat(statement.facts()).extracting(fact -> fact.kind().name())
-                .containsExactly("INTEREST_EARNED", "TAX");
+                .containsExactly("INTEREST_EARNED", "AVERAGE_BALANCE", "TAX");
         assertThat(statement.facts()).allSatisfy(fact -> assertThat(fact.value().source().fileSha256())
                 .isEqualTo(statement.fileSha256()));
     }

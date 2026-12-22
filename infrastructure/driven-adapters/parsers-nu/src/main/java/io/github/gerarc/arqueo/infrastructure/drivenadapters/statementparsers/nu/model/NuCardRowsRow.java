@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.model;
 
+import java.math.BigDecimal;
+import java.util.Optional;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 
@@ -19,5 +21,6 @@ import java.time.LocalDate;
  * @param source     the anchor line of the row
  */
 public record NuCardRowsRow(Kind kind, LocalDate date, String description, Money valor, Money valorMes, Money interest,
-        Money total, Money remaining, Money capital, Money interestPaid, Money feesPaid, SourceRef source) {
+        Money total, Money remaining, Money capital, Money interestPaid, Money feesPaid, SourceRef source,
+        Optional<BigDecimal> rate) {
 }

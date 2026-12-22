@@ -61,6 +61,8 @@ public final class BancolombiaSavingsParserConstants {
 
     public static final String WITHHOLDING_LABEL = "RETEFUENTE";
 
+    public static final String AVERAGE_BALANCE_LABEL = "SALDO PROMEDIO";
+
     public static final String END_OF_STATEMENT_LABEL = "FIN ESTADO DE CUENTA";
 
     public static final String FOOTER_LABEL = "DCF:";
@@ -125,6 +127,7 @@ public final class BancolombiaSavingsParserConstants {
 
     private static Map<String, FactMapping> facts() {
         Map<String, FactMapping> facts = new LinkedHashMap<>();
+        facts.put(AVERAGE_BALANCE_LABEL, new FactMapping(FactKind.AVERAGE_BALANCE, FactSign.AS_PRINTED, ""));
         facts.put(INTEREST_PAID_LABEL, new FactMapping(FactKind.INTEREST_EARNED, FactSign.AS_PRINTED, ""));
         facts.put(WITHHOLDING_LABEL, new FactMapping(FactKind.TAX, FactSign.NEGATED, "withholding"));
         return Collections.unmodifiableMap(facts);

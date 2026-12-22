@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils;
 
+import java.math.BigDecimal;
+import java.util.Optional;
 import io.github.gerarc.arqueo.domain.extraction.model.NumberedLine;
 import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
 import io.github.gerarc.arqueo.domain.extraction.utils.DocumentLines;
@@ -280,7 +282,8 @@ public final class NuCardRows {
                 throw new StatementParseException("incompletePayment", line.page(), line.number());
             }
             rows.add(new NuCardRowsRow(Kind.PAYMENT, date, description, value, zero, zero, new Money(total.signed(), COP),
-                    remaining, pending.capital, pending.interestPaid, pending.feesPaid, pending.source));
+                    remaining, pending.capital, pending.interestPaid, pending.feesPaid, pending.source,
+                    Optional.empty()));
             return;
         }
         checkInstallments(pending.installments, line);
@@ -288,7 +291,7 @@ public final class NuCardRows {
         Money interest = interestCell(pending.interest, line);
         Money total = moneyCell(pending.total, line, Sign.NONE);
         rows.add(new NuCardRowsRow(kind, date, description, value, monthValue, interest, total, remaining, zero, zero,
-                zero, pending.source));
+                zero, pending.source, rate(pending.interest)));
     }
 
     // ---------------------------------------------------------------- cells
@@ -302,6 +305,12 @@ public final class NuCardRows {
             throw new StatementParseException("unsupportedInstallment", line.page(), line.number());
         }
         throw new StatementParseException("unrecognizedLine", line.page(), line.number());
+    }
+
+    /** The monthly rate printed beside the interest of the month, when there is one. */
+    private static Optional<BigDecimal> rate(List<TextWord> cell) {
+        return cell.stream().map(TextWord::text).filter(text -> RATE.matcher(text).matches())
+                .findFirst().map(text -> new BigDecimal(text.replace("%", "")));
     }
 
     /** The interest cell is a rate with a dot decimal and an amount, or dashes when there is none. */

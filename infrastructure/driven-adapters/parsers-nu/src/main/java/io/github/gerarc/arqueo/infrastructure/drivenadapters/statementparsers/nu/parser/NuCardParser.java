@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.parser;
 
+import io.github.gerarc.arqueo.domain.statement.model.LineDetail;
+import io.github.gerarc.arqueo.domain.statement.model.TermKind;
+import io.github.gerarc.arqueo.domain.statement.model.Term;
 import io.github.gerarc.arqueo.domain.shared.utils.FactMapper;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
@@ -57,6 +60,12 @@ public final class NuCardParser implements StatementParser {
         return ID;
     }
 
+    /** 2: dates, rates and per-line details are kept. */
+    @Override
+    public int revision() {
+        return 2;
+    }
+
     @Override
     public boolean supports(ExtractedDocument document) {
         boolean period = false;
@@ -89,7 +98,7 @@ public final class NuCardParser implements StatementParser {
         String sha = document.sha256();
         List<NumberedLine> lines = DocumentLines.of(document);
 
-        Header header = readHeader(lines);
+        Header header = readHeader(lines, sha);
         StatementPeriod period = header.period();
         Account account = Account.identifyByLast4(INSTITUTION, AccountKind.CREDIT_CARD, readPhysicalCard(lines, header.page()));
 
@@ -104,13 +113,14 @@ public final class NuCardParser implements StatementParser {
         SourcedMoney closing = new SourcedMoney(totalDebt.money().negate(), totalDebt.source());
         return new CardStatement(sha, account, period, closing, transactions(table, period),
                 FactMapper.untranslated(figures, FACTS),
-                ReconciliationStatus.RECONCILED, FactMapper.map(figures, FACTS, WITHOUT_FACT));
+                ReconciliationStatus.RECONCILED, FactMapper.map(figures, FACTS, WITHOUT_FACT))
+                .withTerms(List.of(header.dueDate()));
     }
 
-    private static Header readHeader(List<NumberedLine> lines) {
+    private static Header readHeader(List<NumberedLine> lines, String sha) {
         for (int i = 0; i < lines.size(); i++) {
             if (isHeaderLabels(DocumentLines.key(lines.get(i).text()))) {
-                return headerBelow(lines, i);
+                return headerBelow(lines, i, sha);
             }
         }
         throw new StatementParseException("periodNotFound", 0, 0);
@@ -121,7 +131,7 @@ public final class NuCardParser implements StatementParser {
     }
 
     /** The dates under the labels of line {@code at}: due date, cut date and billed period, told apart by x. */
-    private static Header headerBelow(List<NumberedLine> lines, int at) {
+    private static Header headerBelow(List<NumberedLine> lines, int at, String sha) {
         NumberedLine labels = lines.get(at);
         if (at + 1 >= lines.size() || lines.get(at + 1).page() != labels.page()) {
             throw new StatementParseException("headerValuesMissing", labels.page(), labels.number());
@@ -142,7 +152,8 @@ public final class NuCardParser implements StatementParser {
         if (!period.to().isBefore(cut) || cut.isAfter(due)) {
             throw new StatementParseException("invalidPeriod", values.page(), values.number());
         }
-        return new Header(period, labels.page());
+        return new Header(period, labels.page(), new Term(TermKind.DUE_DATE, "", due.toString(),
+                new SourceRef(sha, values.page(), values.number())));
     }
 
     private static List<TextWord> labelWords(List<TextWord> words, String key) {
@@ -365,7 +376,13 @@ public final class NuCardParser implements StatementParser {
     }
 
     private static Transaction transaction(NuCardRowsRow row, Money amount, TransactionType type, LocalDate date) {
-        return new Transaction(date, amount, row.description(), type, Optional.empty(), Optional.empty(), row.source());
+        // Only the purchase line carries what is still owed and its rate; instalment plans are refused by the reader.
+        Optional<LineDetail> detail = type == TransactionType.UNCLASSIFIED
+                ? Optional.of(new LineDetail(Optional.empty(), Optional.empty(), Optional.of(row.remaining()),
+                        row.rate(), Optional.empty()))
+                : Optional.empty();
+        return new Transaction(date, amount, row.description(), type, Optional.empty(), Optional.empty(), row.source(),
+                detail);
     }
 
     // ---------------------------------------------------------------- reconciliation

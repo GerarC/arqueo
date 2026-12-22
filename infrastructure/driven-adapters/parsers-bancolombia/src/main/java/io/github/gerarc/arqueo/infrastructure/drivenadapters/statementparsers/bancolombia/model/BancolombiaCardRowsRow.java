@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.model;
 
+import io.github.gerarc.arqueo.domain.statement.model.LineDetail;
+import java.util.Optional;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 
@@ -11,7 +13,14 @@ import java.time.LocalDate;
  * @param printed the value of the movement column
  * @param source  the line of the row
  */
-public record BancolombiaCardRowsRow(BancolombiaCardRowsKind kind, LocalDate date, String description, Money printed, SourceRef source) {
+public record BancolombiaCardRowsRow(BancolombiaCardRowsKind kind, LocalDate date, String description, Money printed,
+        SourceRef source, Optional<LineDetail> detail) {
+
+    /** A row that prints nothing but the movement. */
+    public BancolombiaCardRowsRow(BancolombiaCardRowsKind kind, LocalDate date, String description, Money printed,
+            SourceRef source) {
+        this(kind, date, description, printed, source, Optional.empty());
+    }
 
     /**
      * True for the rows that move a credit balance between the ledgers of the card or give it back.

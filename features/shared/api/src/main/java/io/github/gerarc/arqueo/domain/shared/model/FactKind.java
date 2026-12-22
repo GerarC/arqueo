@@ -8,6 +8,8 @@ package io.github.gerarc.arqueo.domain.shared.model;
 public enum FactKind {
     /** Interest a bank pays at a rate it announces. */
     INTEREST_EARNED,
+    /** The average balance of the period, as the bank prints it. */
+    AVERAGE_BALANCE,
     /** What an investment gained or lost; it can be negative. */
     INVESTMENT_RETURN,
     INTEREST_CHARGED,

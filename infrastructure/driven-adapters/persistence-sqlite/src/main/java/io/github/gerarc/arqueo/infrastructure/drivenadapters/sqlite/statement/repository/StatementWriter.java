@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.repository;
 
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.TermRow;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.DetailRow;
 import org.jdbi.v3.core.Handle;
 import io.github.gerarc.arqueo.domain.importing.model.ImportCounts;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.*;
@@ -41,6 +43,7 @@ public final class StatementWriter {
         for (PositionRow position : rows.positions()) {
             insertPosition(position, now);
         }
+        insertExtras(rows, now);
         return new ImportCounts(created, matched);
     }
 
@@ -65,6 +68,25 @@ public final class StatementWriter {
         handle.execute("DELETE FROM portfolio_position WHERE statement_id = ?", statementId);
         for (PositionRow position : rows.positions()) {
             insertPosition(position, now);
+        }
+        handle.execute("DELETE FROM movement_detail WHERE movement_source_id IN"
+                + " (SELECT id FROM movement_source WHERE statement_id = ?)", statementId);
+        handle.execute("DELETE FROM statement_term WHERE statement_id = ?", statementId);
+        insertExtras(rows, now);
+    }
+
+    private void insertExtras(StatementRows rows, String now) {
+        for (DetailRow row : rows.details()) {
+            handle.execute("INSERT INTO movement_detail (movement_source_id, installment, installments,"
+                            + " pending_amount, pending_currency, monthly_rate, annual_rate, created_at, updated_at,"
+                            + " version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1) ON CONFLICT DO NOTHING",
+                    row.sourceId(), row.installment(), row.installments(), row.pendingAmount(), row.pendingCurrency(),
+                    row.monthlyRate(), row.annualRate(), now, now);
+        }
+        for (TermRow row : rows.terms()) {
+            handle.execute("INSERT INTO statement_term (statement_id, kind, detail, value, page, line, created_at,"
+                            + " updated_at, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1) ON CONFLICT DO NOTHING",
+                    row.statementId(), row.kind(), row.detail(), row.value(), row.page(), row.line(), now, now);
         }
     }
 

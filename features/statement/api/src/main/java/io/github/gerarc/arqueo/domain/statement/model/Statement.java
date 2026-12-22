@@ -29,6 +29,16 @@ public sealed interface Statement extends SourceDocument permits AccountStatemen
         return List.of();
     }
 
+    /** Dates and rates of the statement; a portfolio snapshot has none. */
+    default List<Term> terms() {
+        return List.of();
+    }
+
+    /** The same statement with its dates and rates; kinds without them stay as they are. */
+    default Statement withTerms(List<Term> found) {
+        return this;
+    }
+
     /** The balance at the end of the period, with the place it was read from. */
     SourcedMoney closingBalance();
 

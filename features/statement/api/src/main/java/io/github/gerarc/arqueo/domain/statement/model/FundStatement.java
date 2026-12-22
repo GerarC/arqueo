@@ -41,7 +41,32 @@ public record FundStatement(
         SourcedDecimal annualFeePercent,
         List<Transaction> transactions,
         ReconciliationStatus reconciliation,
-        List<Fact> facts) implements Statement {
+        List<Fact> facts,
+        List<Term> terms) implements Statement {
+
+    public FundStatement(
+            String fileSha256,
+            Account account,
+            StatementPeriod period,
+            SourcedMoney openingBalance,
+            SourcedMoney closingBalance,
+            SourcedDecimal openingUnits,
+            SourcedDecimal closingUnits,
+            SourcedDecimal unitValue,
+            Map<FundFigure, SourcedMoney> figures,
+            SourcedDecimal netReturnPercent,
+            SourcedDecimal annualFeePercent,
+            List<Transaction> transactions,
+            ReconciliationStatus reconciliation,
+            List<Fact> facts) {
+        this(fileSha256, account, period, openingBalance, closingBalance, openingUnits, closingUnits, unitValue, figures, netReturnPercent, annualFeePercent, transactions, reconciliation, facts, List.of());
+    }
+
+    /** The same statement with its dates and rates. */
+    @Override
+    public FundStatement withTerms(List<Term> found) {
+        return new FundStatement(fileSha256, account, period, openingBalance, closingBalance, openingUnits, closingUnits, unitValue, figures, netReturnPercent, annualFeePercent, transactions, reconciliation, facts, found);
+    }
 
     /** Without facts: statements not yet built by a parser (stored, imported by a plugin, synthetic). */
     public FundStatement(
@@ -63,6 +88,7 @@ public record FundStatement(
 
     public FundStatement {
         facts = Fact.ordered(facts);
+        terms = Term.ordered(terms);
         Objects.requireNonNull(fileSha256, "fileSha256");
         Objects.requireNonNull(account, "account");
         Objects.requireNonNull(period, "period");

@@ -10,5 +10,11 @@ public record TransactionRow(
         int line,
         String description,
         String balanceAfter,
-        String balanceCurrency) {
+        String balanceCurrency,
+        DetailRow detail) {
+
+    public TransactionRow(String bookingDate, String amount, String currency, String type, int page, int line,
+            String description, String balanceAfter, String balanceCurrency) {
+        this(bookingDate, amount, currency, type, page, line, description, balanceAfter, balanceCurrency, null);
+    }
 }

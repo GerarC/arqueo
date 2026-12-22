@@ -20,6 +20,14 @@ public final class NuAccountParserConstants {
     private NuAccountParserConstants() {
     }
 
+    /** "Rendimientos | 9,25% Efectivo Anual", under the balance of the account. */
+    public static final Pattern ACCOUNT_RATE_LINE =
+            Pattern.compile("Rendimientos \\| (\\d+(?:[.,]\\d+)?)% Efectivo Anual");
+    /** "... haz crecer tu dinero al 9,25% Efectivo Anual", the rate of the pockets ("cajitas"). */
+    public static final Pattern POCKET_RATE_LINE =
+            Pattern.compile("dinero al (\\d+(?:[.,]\\d+)?)% Efectivo Anual");
+    public static final String POCKET_DETAIL = "pockets";
+
     public static final String ID = "nu-account";
 
     public static final Institution INSTITUTION = new Institution("nu");

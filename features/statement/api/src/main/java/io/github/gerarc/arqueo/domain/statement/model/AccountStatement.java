@@ -29,7 +29,27 @@ public record AccountStatement(
         List<Transaction> transactions,
         AccountStatementSummary summary,
         ReconciliationStatus reconciliation,
-        List<Fact> facts) implements Statement {
+        List<Fact> facts,
+        List<Term> terms) implements Statement {
+
+    public AccountStatement(
+            String fileSha256,
+            Account account,
+            StatementPeriod period,
+            SourcedMoney openingBalance,
+            SourcedMoney closingBalance,
+            List<Transaction> transactions,
+            AccountStatementSummary summary,
+            ReconciliationStatus reconciliation,
+            List<Fact> facts) {
+        this(fileSha256, account, period, openingBalance, closingBalance, transactions, summary, reconciliation, facts, List.of());
+    }
+
+    /** The same statement with its dates and rates. */
+    @Override
+    public AccountStatement withTerms(List<Term> found) {
+        return new AccountStatement(fileSha256, account, period, openingBalance, closingBalance, transactions, summary, reconciliation, facts, found);
+    }
 
     /** Without facts: statements not yet built by a parser (stored, imported by a plugin, synthetic). */
     public AccountStatement(
@@ -46,6 +66,7 @@ public record AccountStatement(
 
     public AccountStatement {
         facts = Fact.ordered(facts);
+        terms = Term.ordered(terms);
         Objects.requireNonNull(fileSha256, "fileSha256");
         Objects.requireNonNull(account, "account");
         Objects.requireNonNull(period, "period");

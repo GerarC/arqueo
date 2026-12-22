@@ -97,7 +97,7 @@ public final class BancolombiaCardRows {
         BancolombiaCardRowsKind kind = kind(TextNormalizer.key(description));
         checkSign(kind, printed, line);
         return Optional.of(new BancolombiaCardRowsRow(kind, date, description, printed,
-                new SourceRef(sha, line.page(), line.number())));
+                new SourceRef(sha, line.page(), line.number()), BancolombiaCardExtras.newer(cells, line, currency)));
     }
 
     public static LocalDate date(String text, NumberedLine line) {

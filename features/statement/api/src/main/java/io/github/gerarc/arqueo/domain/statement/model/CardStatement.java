@@ -28,7 +28,26 @@ public record CardStatement(
         List<Transaction> transactions,
         Map<CardFigure, SourcedMoney> figures,
         ReconciliationStatus reconciliation,
-        List<Fact> facts) implements Statement {
+        List<Fact> facts,
+        List<Term> terms) implements Statement {
+
+    public CardStatement(
+            String fileSha256,
+            Account account,
+            StatementPeriod period,
+            SourcedMoney closingBalance,
+            List<Transaction> transactions,
+            Map<CardFigure, SourcedMoney> figures,
+            ReconciliationStatus reconciliation,
+            List<Fact> facts) {
+        this(fileSha256, account, period, closingBalance, transactions, figures, reconciliation, facts, List.of());
+    }
+
+    /** The same statement with its dates and rates. */
+    @Override
+    public CardStatement withTerms(List<Term> found) {
+        return new CardStatement(fileSha256, account, period, closingBalance, transactions, figures, reconciliation, facts, found);
+    }
 
     /** Without facts: statements not yet built by a parser (stored, imported by a plugin, synthetic). */
     public CardStatement(
@@ -44,6 +63,7 @@ public record CardStatement(
 
     public CardStatement {
         facts = Fact.ordered(facts);
+        terms = Term.ordered(terms);
         Objects.requireNonNull(fileSha256, "fileSha256");
         Objects.requireNonNull(account, "account");
         Objects.requireNonNull(period, "period");

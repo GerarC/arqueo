@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.domain.shared.utils;
 
 import java.util.LinkedHashMap;
+
 import io.github.gerarc.arqueo.domain.shared.model.Fact;
 import io.github.gerarc.arqueo.domain.shared.model.FactMapping;
 import io.github.gerarc.arqueo.domain.shared.model.FactSign;
@@ -27,11 +28,11 @@ public final class FactMapper {
      * @throws IllegalStateException when a key is in neither: nothing is guessed
      */
     public static <K> List<Fact> map(Map<K, SourcedMoney> printed, Map<K, FactMapping> dictionary, Set<K> unmapped) {
-        for (K key : printed.keySet()) {
+        printed.keySet().forEach(key -> {
             if (!dictionary.containsKey(key) && !unmapped.contains(key)) {
                 throw new IllegalStateException("No translation declared for the figure " + key);
             }
-        }
+        });
         List<Fact> facts = new ArrayList<>();
         dictionary.forEach((key, mapping) -> {
             SourcedMoney value = printed.get(key);
@@ -44,7 +45,9 @@ public final class FactMapper {
         return Fact.ordered(facts);
     }
 
-    /** The figures that have no common name: they keep their own, for reconciliation and audit. */
+    /**
+     * The figures that have no common name: they keep their own, for reconciliation and audit.
+     */
     public static <K> Map<K, SourcedMoney> untranslated(
             Map<K, SourcedMoney> printed, Map<K, FactMapping> dictionary) {
         Map<K, SourcedMoney> rest = new LinkedHashMap<>(printed);
