@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.plugin;
 
+import io.github.gerarc.arqueo.domain.analytics.api.GetBankCostReportServicePort;
 import io.github.gerarc.arqueo.domain.profile.api.GetFinancialProfileServicePort;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.controller.SummaryUiModule;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.constants.UiExtensionPoints;
@@ -20,6 +21,7 @@ public final class UiSummaryPlugin implements Plugin {
     public void start(PluginContext context) {
         GetSummaryReportServicePort report = context.service(GetSummaryReportServicePort.class);
         GetFinancialProfileServicePort profile = context.service(GetFinancialProfileServicePort.class);
-        context.contribute(UiExtensionPoints.MODULE, ui -> new SummaryUiModule(report, profile, ui));
+        GetBankCostReportServicePort costs = context.service(GetBankCostReportServicePort.class);
+        context.contribute(UiExtensionPoints.MODULE, ui -> new SummaryUiModule(report, profile, costs, ui));
     }
 }

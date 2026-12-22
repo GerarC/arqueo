@@ -1,5 +1,10 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.controller;
 
+import java.util.List;
+import javafx.scene.layout.VBox;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.controller.component.BankCostTable;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmodel.BankCostVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.BankCostsView;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
@@ -39,7 +44,7 @@ import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.
  * {@link GetSummaryReportPresenter} to the pieces that draw each part (see the {@code component} package); the
  * clicks on charts and tables are passed on to the window through the handlers.
  */
-public final class SummaryController implements View {
+public final class SummaryController implements View, BankCostsView {
 
     private final Messages messages;
     private final CodeMessages codes;
@@ -49,6 +54,9 @@ public final class SummaryController implements View {
     private final KpiRow kpis;
     private final FlowCharts charts;
     private final RankingTables tables;
+    private final BankCostTable costTable;
+    /** Stays at the end of the page; filled and emptied on its own, since it is read apart from the summary. */
+    private final VBox costs = new VBox();
     private Consumer<RankedVm> onMovementChosen = ignored -> { };
     private BiConsumer<YearMonth, FlowKind> onMonthChosen = (month, kind) -> { };
     private Consumer<FlowKind> onKindChosen = ignored -> { };
@@ -65,7 +73,13 @@ public final class SummaryController implements View {
         this.charts = new FlowCharts(messages, formats, money, (month, kind) -> onMonthChosen.accept(month, kind));
         this.tables = new RankingTables(messages, money, row -> onMovementChosen.accept(row),
                 kind -> onKindChosen.accept(kind));
+        this.costTable = new BankCostTable(messages);
         page.showPlaceholder(new EmptyState(messages.get("summary.noCurrency")));
+    }
+
+    @Override
+    public void showCosts(List<BankCostVm> rows) {
+        costs.getChildren().setAll(rows.isEmpty() ? List.of() : List.of(costTable.build(rows)));
     }
 
     public ScrollPane root() {
@@ -120,7 +134,7 @@ public final class SummaryController implements View {
     public void showSummary(SummaryVm summary) {
         page.ready();
         if (summary.empty()) {
-            page.content().getChildren().setAll(new EmptyState(messages.get("summary.empty")));
+            page.content().getChildren().setAll(new EmptyState(messages.get("summary.empty")), costs);
             return;
         }
         Currency currency = summary.currency();
@@ -135,6 +149,6 @@ public final class SummaryController implements View {
                 new Card(messages.get("summary.card.inflows"), tables.ranked(summary.inflows(), currency)));
         Label note = new MutedLabel(messages.get("summary.note"));
         note.setWrapText(true);
-        page.content().getChildren().setAll(kpis.build(summary), panels, note);
+        page.content().getChildren().setAll(kpis.build(summary), panels, note, costs);
     }
 }

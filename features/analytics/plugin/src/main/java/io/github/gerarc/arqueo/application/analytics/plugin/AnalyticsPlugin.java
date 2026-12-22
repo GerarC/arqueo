@@ -1,5 +1,9 @@
 package io.github.gerarc.arqueo.application.analytics.plugin;
 
+import io.github.gerarc.arqueo.application.analytics.usecase.GetBankCostReportUseCase;
+import io.github.gerarc.arqueo.application.analytics.usecase.GetCardReportUseCase;
+import io.github.gerarc.arqueo.domain.analytics.api.GetBankCostReportServicePort;
+import io.github.gerarc.arqueo.domain.analytics.api.GetCardReportServicePort;
 import io.github.gerarc.arqueo.application.analytics.usecase.GetBehaviourReportUseCase;
 import io.github.gerarc.arqueo.application.analytics.usecase.GetRecurringReportUseCase;
 import io.github.gerarc.arqueo.application.analytics.usecase.GetSummaryReportUseCase;
@@ -42,6 +46,9 @@ public final class AnalyticsPlugin implements Plugin {
         StatementQueryPort statementQueryPort = context.service(StatementQueryPort.class);
         GetRecurringReportServicePort getRecurringReportServicePort = new GetRecurringReportUseCase(analyticsQueryPort, statementQueryPort);
         context.provide(GetRecurringReportServicePort.class, getRecurringReportServicePort);
+        context.provide(GetCardReportServicePort.class, new GetCardReportUseCase(statementQueryPort));
+        context.provide(GetBankCostReportServicePort.class,
+                new GetBankCostReportUseCase(analyticsQueryPort, statementQueryPort));
         context.contribute(ENTITY_SOURCE, new SummaryEntitySource(getSummaryReportServicePort, currencies));
     }
 }

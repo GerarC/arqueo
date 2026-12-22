@@ -600,6 +600,12 @@
    the colour of the sheet, so it does not show; it is there so the shadow is cast by the tile and not by its text. */
 .uk-card-plain { -fx-background-color: -uk-color-surface; -fx-padding: 12 16 12 16; -fx-effect: dropshadow(gaussian, -uk-shadow, 8, 0, 0, 3); }
 .uk-card-plain .uk-card-body { -fx-padding: 0; }
+/* A titled card that stands for a physical thing (a credit card): filled and lifted off the page. */
+.uk-card.uk-raised {
+    -fx-background-color: -uk-color-surface;
+    -fx-padding: 16 20 20 20;
+    -fx-effect: dropshadow(gaussian, -uk-shadow, 16, 0, 0, 5);
+}
 
 /* Table cells: right-aligned figure columns (the generic cell rule is more specific, so it is repeated here),
    figure columns in the monospaced face, headers aligned with their column, no ruled filler rows below the data. */

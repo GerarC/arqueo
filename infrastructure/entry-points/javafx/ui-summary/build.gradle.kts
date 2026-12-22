@@ -7,6 +7,7 @@ group = "io.github.gerarc.arqueo.entrypoints"
 base.archivesName = "ui-summary"
 
 dependencies {
+    implementation(project(":features:account:api"))
     implementation(project(":features:shared:api"))
     implementation(project(":features:analytics:api"))
     implementation(project(":features:profile:api"))
