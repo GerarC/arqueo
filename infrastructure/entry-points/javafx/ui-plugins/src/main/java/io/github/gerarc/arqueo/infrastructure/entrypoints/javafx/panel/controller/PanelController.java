@@ -24,9 +24,11 @@ import javafx.stage.Window;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Currency;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Supplier;
 
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.utils.constants.PanelConstants.DEFAULT_SHOWN;
@@ -45,6 +47,8 @@ public final class PanelController {
     private final Supplier<Window> owner;
     private final VBox cards = new VBox(GAP);
     private final ScrollPane root = new ScrollPane(cards);
+    /** The currency of the global filter; null until there is one, before that the presenter gives the default. */
+    private Currency selected;
 
     public PanelController(Messages messages, PanelPresenter presenter, PanelPreference preference,
             Supplier<Window> owner) {
@@ -68,10 +72,23 @@ public final class PanelController {
         return root;
     }
 
+    /** The widgets of Arqueo follow the currency of the global filter; null when there is none to choose. */
+    public void showCurrency(Currency currency) {
+        if (Objects.equals(selected, currency)) {
+            return;
+        }
+        selected = currency;
+        // Off screen there is nothing to redraw: the content is taken again when the view comes back.
+        if (root.getScene() != null) {
+            refresh();
+        }
+    }
+
     /** Every widget that can be shown now, by id, in a stable order: Arqueo's own first. */
     private Map<String, BoundWidget> available() {
         Map<String, BoundWidget> all = new LinkedHashMap<>();
-        PanelWidgets.builtIn(messages, presenter.currency().get(), LocalDate.now(), presenter.data())
+        Currency currency = selected != null ? selected : presenter.currency().get();
+        PanelWidgets.builtIn(messages, currency, LocalDate.now(), presenter.data())
                 .forEach(widget -> all.put(widget.id(), widget));
         presenter.pluginWidgets().get().forEach(widget -> all.putIfAbsent(widget.id(), widget));
         return all;

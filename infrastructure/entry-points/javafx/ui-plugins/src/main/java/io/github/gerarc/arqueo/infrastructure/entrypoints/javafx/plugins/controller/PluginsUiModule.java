@@ -10,6 +10,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.controlle
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.panel.utils.constants.PanelConstants;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.plugins.presenter.PluginPresenters;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiContext;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiScope;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiSettingsPage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiSettingsSection;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiTopBarItem;
@@ -70,6 +71,17 @@ public final class PluginsUiModule implements UiModule {
                 })));
         plugins.onChange().accept(() -> Platform.runLater(ui.host()::pluginViewsChanged));
         status.show(plugins.statusItems().get());
+    }
+
+    /** "My panel" is listed with the plugin views, which are not loaded on their own: it listens to every scope. */
+    @Override
+    public boolean eager() {
+        return true;
+    }
+
+    @Override
+    public void load(UiScope scope) {
+        panelView.showCurrency(scope.currency());
     }
 
     @Override
