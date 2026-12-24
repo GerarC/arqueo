@@ -19,6 +19,8 @@ public enum Icon {
     BEHAVIOUR("M4 6 H20 V20 H4 Z M4 10 H20 M8 3 V7 M16 3 V7"),
     /** Two arrows that chase each other. */
     RECURRING("M4 12 A8 8 0 0 1 18 6 M18 6 V2 M18 6 H14 M20 12 A8 8 0 0 1 6 18 M6 18 V22 M6 18 H10"),
+    /** A card with its stripe. */
+    CARDS("M3 6 H21 V18 H3 Z M3 10 H21 M6 15 H10"),
     /** A rising line over a base line (net worth). */
     PROFILE("M3 20 H21 M4 16 L9 11 L13 14 L20 5 M15 5 H20 V10"),
     /** A pie with one slice pulled out (what is held). */

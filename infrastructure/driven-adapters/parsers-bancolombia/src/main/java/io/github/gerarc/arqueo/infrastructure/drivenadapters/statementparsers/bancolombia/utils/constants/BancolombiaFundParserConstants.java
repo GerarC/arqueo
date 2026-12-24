@@ -1,5 +1,13 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants;
 
+import io.github.gerarc.arqueo.domain.statement.model.FundFigure;
+import java.util.Collections;
+import java.util.Set;
+import java.util.Map;
+import java.util.LinkedHashMap;
+import io.github.gerarc.arqueo.domain.shared.model.FactSign;
+import io.github.gerarc.arqueo.domain.shared.model.FactMapping;
+import io.github.gerarc.arqueo.domain.shared.model.FactKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser.BancolombiaFundParser;
@@ -44,4 +52,17 @@ public final class BancolombiaFundParserConstants {
     public static final Pattern DIGITS = Pattern.compile("\\d+");
 
     public static final String FIELD_KEY = "field";
+
+    /** How this format's figures translate to the common vocabulary. */
+    public static final Map<FundFigure, FactMapping> FACTS = facts();
+
+    /** Figures read only for the statement's own checks. */
+    public static final Set<FundFigure> WITHOUT_FACT = Set.of(FundFigure.ADDITIONS, FundFigure.WITHDRAWALS);
+
+    private static Map<FundFigure, FactMapping> facts() {
+        Map<FundFigure, FactMapping> facts = new LinkedHashMap<>();
+        facts.put(FundFigure.NET_YIELD, new FactMapping(FactKind.INVESTMENT_RETURN, FactSign.AS_PRINTED, ""));
+        facts.put(FundFigure.WITHHOLDING, new FactMapping(FactKind.TAX, FactSign.NEGATED, "withholding"));
+        return Collections.unmodifiableMap(facts);
+    }
 }

@@ -1,7 +1,6 @@
 package io.github.gerarc.arqueo.application.data.usecase;
 
-import io.github.gerarc.arqueo.application.data.utils.EntityChangeApplier;
-import io.github.gerarc.arqueo.domain.data.spi.EntityWriter;
+import io.github.gerarc.arqueo.application.data.service.EntityChangeApplier;
 import io.github.gerarc.arqueo.domain.data.api.UndoActorChangesServicePort;
 import io.github.gerarc.arqueo.domain.data.model.ChangeRecord;
 import io.github.gerarc.arqueo.domain.data.model.UndoResult;
@@ -25,9 +24,9 @@ public final class UndoActorChangesUseCase implements UndoActorChangesServicePor
     private final ChangeLogCommandPort commands;
     private final ClockPort clock;
 
-    public UndoActorChangesUseCase(List<EntityWriter> writers, ChangeLogQueryPort queries,
+    public UndoActorChangesUseCase(EntityChangeApplier applier, ChangeLogQueryPort queries,
             ChangeLogCommandPort commands, ClockPort clock) {
-        this.applier = new EntityChangeApplier(writers, clock);
+        this.applier = applier;
         this.queries = queries;
         this.commands = commands;
         this.clock = clock;

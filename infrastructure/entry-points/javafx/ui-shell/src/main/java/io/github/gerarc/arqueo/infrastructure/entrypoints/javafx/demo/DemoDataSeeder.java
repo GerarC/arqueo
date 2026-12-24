@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo;
 
+import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
+import io.github.gerarc.arqueo.domain.shared.model.FactKind;
+import io.github.gerarc.arqueo.domain.shared.model.Fact;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.importing.api.StoreDemoDocumentsServicePort;
@@ -19,7 +22,6 @@ import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
-import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.model.Plan;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.model.Row;
 
@@ -136,17 +138,21 @@ public final class DemoDataSeeder {
                     new SourceRef(sha, 1 + i / ROWS_PER_PAGE, FIRST_ROW_LINE + i % ROWS_PER_PAGE)));
         }
         AccountStatementSummary summary = new AccountStatementSummary(
-                figure(sha, credits, 3), figure(sha, debits, 4),
-                interest > 0 ? Optional.of(figure(sha, interest, 5)) : Optional.empty(),
-                Optional.empty(),
-                tax > 0 ? Optional.of(figure(sha, tax, 6)) : Optional.empty(),
-                Optional.empty());
+                figure(sha, credits, 3), figure(sha, debits, 4));
+        List<Fact> facts = new ArrayList<>();
+        if (interest > 0) {
+            facts.add(new Fact(FactKind.INTEREST_EARNED, "", figure(sha, interest, 5)));
+        }
+        if (tax > 0) {
+            facts.add(new Fact(FactKind.TAX, "financial-transaction", figure(sha, -tax, 6)));
+        }
         AccountStatement statement = new AccountStatement(
                 sha, plan.account(), new StatementPeriod(plan.from(), plan.to()),
-                figure(sha, opening, 1), figure(sha, running, 2), transactions, summary, plan.reconciliation());
+                figure(sha, opening, 1), figure(sha, running, 2), transactions, summary, plan.reconciliation(),
+                facts);
         imported.add(new DocumentImport(
                 FactIds.document(sha), sha, plan.parserId(),
-                List.of(new ImportedStatement(0, statement, MovementKeys.of(transactions))), List.of(),
+                List.of(new ImportedStatement(0, statement, MovementKey.listOf(transactions))), List.of(),
                 clock.get()));
         return running;
     }

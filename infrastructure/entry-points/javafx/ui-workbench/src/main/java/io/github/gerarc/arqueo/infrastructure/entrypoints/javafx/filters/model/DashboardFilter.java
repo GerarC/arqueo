@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model;
 
+import io.github.gerarc.arqueo.domain.movement.model.CategorySelection;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import javafx.beans.property.*;
@@ -29,6 +30,7 @@ public final class DashboardFilter {
     private final ObjectProperty<BigDecimal> maxAmount = new SimpleObjectProperty<>(this, "maxAmount");
     private final BooleanProperty excludeInternal = new SimpleBooleanProperty(this, "excludeInternal", false);
     private final BooleanProperty anomaliesOnly = new SimpleBooleanProperty(this, "anomaliesOnly", false);
+    private final ObjectProperty<CategorySelection> category = new SimpleObjectProperty<>(this, "category");
     private final List<Runnable> listeners = new ArrayList<>();
     private List<Currency> available = List.of();
     private boolean batching;
@@ -48,6 +50,7 @@ public final class DashboardFilter {
         maxAmount.addListener((observable, previous, current) -> changed());
         excludeInternal.addListener((observable, previous, current) -> changed());
         anomaliesOnly.addListener((observable, previous, current) -> changed());
+        category.addListener((observable, previous, current) -> changed());
     }
 
     /** The types the movements tables keep; an empty set keeps every type. */
@@ -72,9 +75,15 @@ public final class DashboardFilter {
     }
 
     /** The filters of the movements tables as one value. */
+    /** The category to keep; {@code null} keeps them all. */
+    public ObjectProperty<CategorySelection> categoryProperty() {
+        return category;
+    }
+
     public MovementExtras movementExtras() {
         return new MovementExtras(types.get(), Optional.ofNullable(minAmount.get()),
-                Optional.ofNullable(maxAmount.get()), excludeInternal.get(), anomaliesOnly.get());
+                Optional.ofNullable(maxAmount.get()), excludeInternal.get(), anomaliesOnly.get(),
+                Optional.ofNullable(category.get()));
     }
 
     /** Sets the filters of the movements tables in one change (the views are told once). */
@@ -85,6 +94,7 @@ public final class DashboardFilter {
             maxAmount.set(extras.maxAmount().orElse(null));
             excludeInternal.set(extras.excludeInternal());
             anomaliesOnly.set(extras.anomaliesOnly());
+            category.set(extras.category().orElse(null));
         });
     }
 

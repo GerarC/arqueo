@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.application.planning.utils;
 
+import io.github.gerarc.arqueo.domain.analytics.utils.SummaryCalculator;
 import io.github.gerarc.arqueo.domain.profile.utils.ProfileCalculator;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
@@ -35,7 +36,7 @@ class PeriodComparisonCalculatorTest {
 
     private static FinancialProfile profile(String from, String to, FlowRow... rows) {
         SummaryQuery query = new SummaryQuery(COP, new DateRange(LocalDate.parse(from), LocalDate.parse(to)));
-        return ProfileCalculator.calculate(query, List.of(rows), List.of());
+        return ProfileCalculator.calculate(query, SummaryCalculator.calculate(query, List.of(rows)), List.of(rows), List.of());
     }
 
     @Test

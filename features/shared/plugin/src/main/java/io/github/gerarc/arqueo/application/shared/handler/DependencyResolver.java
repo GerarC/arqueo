@@ -1,101 +1,107 @@
 package io.github.gerarc.arqueo.application.shared.handler;
 
 import io.github.gerarc.arqueo.application.shared.utils.models.Resolution;
-import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
 import io.github.gerarc.arqueo.domain.shared.model.PluginStatus;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 import static io.github.gerarc.arqueo.domain.shared.utils.constants.KernelErrorCodes.DEPENDENCY_CYCLE;
 import static io.github.gerarc.arqueo.domain.shared.utils.constants.KernelErrorCodes.DEPENDENCY_FAILED;
 import static io.github.gerarc.arqueo.domain.shared.utils.constants.KernelErrorCodes.MISSING_DEPENDENCY;
 
 /**
- * Orders plugins so each starts after what it requires and after the optional plugins that are present. Plugins that
- * require something missing, something that cannot start or take part in a cycle are reported instead of ordered.
+ * Orders plugins so each starts after what it requires. Plugins that require something missing, something that cannot
+ * start or take part in a cycle are reported instead of ordered.
  */
 public final class DependencyResolver {
 
-    /** @param descriptors by id, in registration order (it decides ties) */
-    public Resolution resolve(Map<String, PluginDescriptor> descriptors) {
+    /** @param requirements what each plugin requires, by id, in registration order (it decides ties) */
+    public Resolution resolve(Map<String, List<String>> requirements) {
         Map<String, PluginStatus> failures = new LinkedHashMap<>();
+        while (true) {
+            propagateRequirementFailures(requirements, failures);
+
+            List<String> order = new ArrayList<>();
+            Set<String> stuck = sort(requirements, failures.keySet(), order);
+            if (stuck.isEmpty()) {
+                return new Resolution(List.copyOf(order), Collections.unmodifiableMap(failures));
+            }
+
+            List<String> cyclic = stuck.stream()
+                    .filter(id -> inCycle(id, requirements, stuck))
+                    .toList();
+            String cycleNames = String.join(", ", cyclic);
+            for (String id : cyclic) {
+                failures.put(id, PluginStatus.failed(id, DEPENDENCY_CYCLE, cycleNames));
+            }
+        }
+    }
+
+    private void propagateRequirementFailures(Map<String, List<String>> all, Map<String, PluginStatus> failures) {
         boolean changed = true;
         while (changed) {
             changed = false;
-            for (PluginDescriptor d : descriptors.values()) {
-                if (failures.containsKey(d.id())) {
+            for (String id : all.keySet()) {
+                if (failures.containsKey(id)) {
                     continue;
                 }
-                PluginStatus failure = requirementFailure(d, descriptors, failures);
+                PluginStatus failure = requirementFailure(id, all, failures);
                 if (failure != null) {
-                    failures.put(d.id(), failure);
+                    failures.put(id, failure);
                     changed = true;
-                }
-            }
-            if (!changed) {
-                List<String> order = new ArrayList<>();
-                List<String> cyclic = sort(descriptors, failures.keySet(), order);
-                for (String id : cyclic) {
-                    failures.put(id, PluginStatus.failed(id, DEPENDENCY_CYCLE, String.join(", ", cyclic)));
-                    changed = true;
-                }
-                if (!changed) {
-                    return new Resolution(List.copyOf(order), failures);
                 }
             }
         }
-        throw new IllegalStateException("unreachable");
     }
 
-    private PluginStatus requirementFailure(PluginDescriptor d, Map<String, PluginDescriptor> all,
+    private PluginStatus requirementFailure(String id, Map<String, List<String>> all,
                                             Map<String, PluginStatus> failures) {
-        for (String required : d.requires()) {
+        for (String required : all.get(id)) {
             if (!all.containsKey(required)) {
-                return PluginStatus.failed(d.id(), MISSING_DEPENDENCY, required);
+                return PluginStatus.failed(id, MISSING_DEPENDENCY, required);
             }
             if (failures.containsKey(required)) {
-                return PluginStatus.failed(d.id(), DEPENDENCY_FAILED, required);
+                return PluginStatus.failed(id, DEPENDENCY_FAILED, required);
             }
         }
         return null;
     }
 
-    /** Kahn's algorithm over the plugins that have not failed; returns the ids left over (in a cycle). */
-    private List<String> sort(Map<String, PluginDescriptor> all, Set<String> failed, List<String> order) {
+    /** Kahn's algorithm over the plugins that have not failed; returns the ids that could not start. */
+    private Set<String> sort(Map<String, List<String>> all, Set<String> failed, List<String> order) {
         Set<String> remaining = new LinkedHashSet<>(all.keySet());
         remaining.removeAll(failed);
-        Set<String> done = new LinkedHashSet<>();
-        boolean progress = true;
-        while (progress && !remaining.isEmpty()) {
-            progress = false;
-            for (String id : new ArrayList<>(remaining)) {
-                if (readyToStart(all.get(id), all, remaining)) {
-                    order.add(id);
-                    done.add(id);
-                    remaining.remove(id);
-                    progress = true;
-                }
+        while (!remaining.isEmpty()) {
+            String next = remaining.stream()
+                    .filter(id -> all.get(id).stream().noneMatch(remaining::contains))
+                    .findFirst()
+                    .orElse(null);
+            if (next == null) {
+                break;
             }
+            order.add(next);
+            remaining.remove(next);
         }
-        return new ArrayList<>(remaining);
+        return remaining;
     }
 
-    private boolean readyToStart(PluginDescriptor d, Map<String, PluginDescriptor> all, Set<String> remaining) {
-        for (String dep : d.requires()) {
-            if (remaining.contains(dep)) {
-                return false;
+    private boolean inCycle(String start, Map<String, List<String>> all, Set<String> active) {
+        Set<String> visited = new HashSet<>();
+        Deque<String> stack = new ArrayDeque<>();
+        pushActiveDependencies(all.get(start), active, stack);
+        while (!stack.isEmpty()) {
+            String current = stack.pop();
+            if (current.equals(start)) {
+                return true;
+            }
+            if (visited.add(current)) {
+                pushActiveDependencies(all.get(current), active, stack);
             }
         }
-        for (String dep : d.optional()) {
-            if (all.containsKey(dep) && remaining.contains(dep)) {
-                return false;
-            }
-        }
-        return true;
+        return false;
+    }
+
+    private void pushActiveDependencies(List<String> requires, Set<String> active, Deque<String> stack) {
+        requires.stream().filter(active::contains).forEach(stack::push);
     }
 }

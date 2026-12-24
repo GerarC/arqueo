@@ -28,4 +28,13 @@ public interface DocumentCommandPort {
 
     /** Records a failed or unsupported document in one transaction; a repeated attempt updates it. */
     void saveRejected(DocumentRejection rejection);
+
+    /** The movements each statement of the document holds, by statement ordinal and in row order. */
+    List<List<UUID>> findMovementIds(UUID documentId);
+
+    /**
+     * Replaces the figures and positions of an imported document with a new reading of the same file and marks it as
+     * read again. Movements, their classification and notes are not touched.
+     */
+    void replaceReading(DocumentImport reading);
 }

@@ -1,17 +1,19 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition;
 
+import io.github.gerarc.arqueo.application.statement.service.StatementParserRegistry;
+import io.github.gerarc.arqueo.application.statement.service.impl.DefaultStatementParserRegistry;
 import io.github.gerarc.arqueo.application.data.utils.PendingWrites;
 import io.github.gerarc.arqueo.application.export.usecase.ExportTableUseCase;
-import io.github.gerarc.arqueo.application.importing.utils.StatementParserRegistry;
 import io.github.gerarc.arqueo.application.keybinding.utils.KeybindingRegistry;
-import io.github.gerarc.arqueo.application.planning.utils.BudgetExceededWatch;
+import io.github.gerarc.arqueo.application.planning.service.BudgetWatch;
+import io.github.gerarc.arqueo.application.planning.service.impl.BudgetExceededWatch;
+import io.github.gerarc.arqueo.domain.statement.utils.constants.StatementExtensionPoints;
 import io.github.gerarc.arqueo.application.shared.usecase.PluginKernel;
 import io.github.gerarc.arqueo.domain.account.api.LinkPreviousAccountServicePort;
 import io.github.gerarc.arqueo.domain.account.api.UpdateAccountAliasServicePort;
 import io.github.gerarc.arqueo.domain.coverage.api.GetCoverageReportServicePort;
 import io.github.gerarc.arqueo.domain.coverage.api.GetYearOverviewServicePort;
 import io.github.gerarc.arqueo.domain.coverage.api.ListYearsServicePort;
-import io.github.gerarc.arqueo.domain.coverage.model.AccountCoverage;
 import io.github.gerarc.arqueo.domain.data.api.ConfirmPendingWriteServicePort;
 import io.github.gerarc.arqueo.domain.data.api.ListChangesServicePort;
 import io.github.gerarc.arqueo.domain.data.api.ListPendingWritesServicePort;
@@ -23,7 +25,7 @@ import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.importing.api.ImportFileServicePort;
 import io.github.gerarc.arqueo.domain.importing.model.ImporterInfo;
 import io.github.gerarc.arqueo.domain.importing.spi.StatementImporterSource;
-import io.github.gerarc.arqueo.domain.importing.spi.StatementParserSource;
+import io.github.gerarc.arqueo.domain.statement.spi.StatementParserSource;
 import io.github.gerarc.arqueo.domain.keybinding.api.ListKeybindingsServicePort;
 import io.github.gerarc.arqueo.domain.keybinding.api.ResetKeybindingsServicePort;
 import io.github.gerarc.arqueo.domain.keybinding.api.SetKeybindingServicePort;
@@ -41,9 +43,7 @@ import io.github.gerarc.arqueo.domain.shared.model.AppLifecycleEvent;
 import io.github.gerarc.arqueo.domain.shared.model.DomainEvent;
 import io.github.gerarc.arqueo.domain.shared.model.StorageLocation;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
-import io.github.gerarc.arqueo.domain.shared.spi.EventPublisherPort;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
-import io.github.gerarc.arqueo.domain.statement.spi.StatementParserCatalog;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.event.adapter.EventBusAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.DevPluginFolder;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.config.BulkWritePreference;
@@ -73,7 +73,6 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 
 /**
  * Builds the object graph of the application once: starts the kernel of the bundled plugins with the services only the
@@ -89,7 +88,6 @@ public final class ArqueoComposition implements ShellServices {
     /** The kernel the bundled (system) plugins run on. */
     private final PluginKernel kernel;
     private final UserPluginRuntime plugins;
-    private final EventPublisherPort events;
     private final ExportTableServicePort exportTable;
 
     /**
@@ -131,20 +129,20 @@ public final class ArqueoComposition implements ShellServices {
         kernelHolder.set(kernel);
         BuiltInActions.all().forEach(keybindingRegistry::register);
 
-        // Every event goes through the budget watch, which passes it to the plugins and adds BudgetExceeded after the
-        // ones that can change what was spent.
         EventBusAdapter eventBus = new EventBusAdapter();
         // The currencies of the accounts that have documents: what the budget and summary datasets are split by.
         Supplier<Set<Currency>> currencies = () -> service(GetCoverageReportServicePort.class).getCoverageReport()
-                .accounts().stream().map(AccountCoverage::currency).collect(Collectors.toSet());
-        this.events = new BudgetExceededWatch(eventBus, service(ListBudgetProgressServicePort.class), currencies,
+                .currencies();
+        BudgetWatch budgetWatch = new BudgetExceededWatch(eventBus, service(ListBudgetProgressServicePort.class), currencies,
                 ClockPort.system(), Executors.newSingleThreadExecutor(runnable -> {
                     Thread thread = new Thread(runnable, "arqueo-budget-watch");
                     thread.setDaemon(true);
                     return thread;
                 }));
-        // What bundled plugins publish on the kernel bus still reaches the user plugins through the older publisher.
-        kernel.subscribe(DomainEvent.class, events::publish);
+        // What is published on the kernel bus reaches the user plugins, then the budget watch, which adds
+        // BudgetExceeded for them after the events that can change what was spent.
+        kernel.subscribe(DomainEvent.class, eventBus::publish);
+        kernel.subscribe(DomainEvent.class, budgetWatch::on);
         plugins.start(kernel, eventBus, currencies);
 
         TableExportPort tableExport = service(TableExportPort.class);
@@ -163,12 +161,12 @@ public final class ArqueoComposition implements ShellServices {
     /** The parsers that come with the application. */
     public static StatementParserRegistry parserRegistry() {
         PluginKernel kernel = SystemKernel.startOnly("parsers-nu", "parsers-bancolombia", "parsers-accival");
-        return new StatementParserRegistry(() -> bundledParsers(kernel));
+        return new DefaultStatementParserRegistry(() -> bundledParsers(kernel));
     }
 
     /** The parsers the running system plugins contributed. */
     static List<StatementParser> bundledParsers(PluginKernel kernel) {
-        return new ArrayList<>(kernel.service(StatementParserCatalog.class).parsers());
+        return new ArrayList<>(kernel.contributions(StatementExtensionPoints.PARSER));
     }
 
     /** A use case or port a bundled plugin provides (the developer tools call the use cases through this). */
@@ -177,12 +175,12 @@ public final class ArqueoComposition implements ShellServices {
     }
 
     public void announceStarted() {
-        events.publish(new AppLifecycleEvent(false));
+        kernel.publish(new AppLifecycleEvent(false));
     }
 
     @Override
     public void announceClosing() {
-        events.publish(new AppLifecycleEvent(true));
+        kernel.publish(new AppLifecycleEvent(true));
         kernel.close();
     }
 

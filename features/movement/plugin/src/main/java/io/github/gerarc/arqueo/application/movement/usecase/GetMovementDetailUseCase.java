@@ -1,9 +1,8 @@
 package io.github.gerarc.arqueo.application.movement.usecase;
 
-import io.github.gerarc.arqueo.domain.analytics.utils.FlowClassifier;
+import io.github.gerarc.arqueo.domain.analytics.api.ListFlowRowsServicePort;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
-import io.github.gerarc.arqueo.domain.analytics.spi.AnalyticsQueryPort;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.api.GetMovementDetailServicePort;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDetail;
@@ -24,9 +23,9 @@ import java.util.Optional;
 public final class GetMovementDetailUseCase implements GetMovementDetailServicePort {
 
     private final MovementQueryPort movements;
-    private final AnalyticsQueryPort analytics;
+    private final ListFlowRowsServicePort analytics;
 
-    public GetMovementDetailUseCase(MovementQueryPort movements, AnalyticsQueryPort analytics) {
+    public GetMovementDetailUseCase(MovementQueryPort movements, ListFlowRowsServicePort analytics) {
         this.movements = Objects.requireNonNull(movements, "movements");
         this.analytics = Objects.requireNonNull(analytics, "analytics");
     }
@@ -41,11 +40,11 @@ public final class GetMovementDetailUseCase implements GetMovementDetailServiceP
             return Optional.empty();
         }
         StatementLine primary = lines.getFirst();
-        Optional<FlowRow> flow = analytics.findFlowRows(primary.amount().currency(), day).stream()
+        Optional<FlowRow> flow = analytics.listFlowRows(primary.amount().currency(), day).stream()
                 .filter(row -> row.movementId().equals(query.movementId())).findFirst();
         TransactionType type = flow.map(FlowRow::type).orElse(TransactionType.UNCLASSIFIED);
         boolean internal = flow.map(FlowRow::inInternalTransfer).orElse(false);
-        FlowKind kind = flow.map(FlowClassifier::classify)
+        FlowKind kind = flow.map(FlowRow::kind)
                 .orElse(primary.amount().signum() > 0 ? FlowKind.INCOME : FlowKind.EXPENSE);
         List<MovementSourceDetail> sources = lines.stream()
                 .map(line -> new MovementSourceDetail(line.source(), line.periodFrom(), line.description(),

@@ -1,6 +1,5 @@
 package io.github.gerarc.arqueo.application.planning.utils;
 
-import io.github.gerarc.arqueo.domain.analytics.utils.FlowClassifier;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.planning.model.Budget;
@@ -32,7 +31,7 @@ public final class BudgetCalculator {
     public static List<BudgetProgress> progress(List<Budget> budgets, List<FlowRow> monthRows) {
         Map<UUID, BigDecimal> spentByCategory = new HashMap<>();
         for (FlowRow row : monthRows) {
-            if (FlowClassifier.classify(row) == FlowKind.EXPENSE && row.categoryId().isPresent()) {
+            if (row.kind() == FlowKind.EXPENSE && row.categoryId().isPresent()) {
                 spentByCategory.merge(row.categoryId().get(), row.amount().amount().negate(), BigDecimal::add);
             }
         }

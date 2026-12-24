@@ -62,7 +62,7 @@ class ImportFileUseCaseTest {
                 return reader.apply(sha256);
             }
         };
-        return new ImportFileUseCase(() -> List.of(importer), store, new FakeClock(Instant.parse("2026-06-01T10:00:00Z")),
+        return ImportUseCases.file(() -> List.of(importer), store, new FakeClock(Instant.parse("2026-06-01T10:00:00Z")),
                 () -> new TransferDetectionResult(0, 0), () -> new ApplyResult(0, 0, 0), events::add);
     }
 
@@ -74,8 +74,7 @@ class ImportFileUseCaseTest {
                 TransactionType.PURCHASE, Optional.empty(), Optional.empty(), ref);
         return new AccountStatement(sha, ACCOUNT, new StatementPeriod(LocalDate.of(2026, 1, 1),
                 LocalDate.of(2026, 1, 31)), opening, closing, List.of(credit),
-                new AccountStatementSummary(closing, opening, Optional.empty(), Optional.empty(), Optional.empty(),
-                        Optional.empty()), status);
+                new AccountStatementSummary(closing, opening), status);
     }
 
     @Test

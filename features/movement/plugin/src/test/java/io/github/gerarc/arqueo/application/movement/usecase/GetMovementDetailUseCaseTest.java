@@ -1,8 +1,8 @@
 package io.github.gerarc.arqueo.application.movement.usecase;
 
+import io.github.gerarc.arqueo.domain.analytics.api.ListFlowRowsServicePort;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
-import io.github.gerarc.arqueo.domain.analytics.spi.AnalyticsQueryPort;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDetail;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDetailQuery;
 import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
@@ -40,7 +40,7 @@ class GetMovementDetailUseCaseTest {
 
     private static GetMovementDetailUseCase useCase(List<StatementLine> lines, List<FlowRow> flows) {
         MovementQueryPort movements = (account, range) -> lines;
-        AnalyticsQueryPort analytics = (currency, range) -> flows;
+        ListFlowRowsServicePort analytics = (currency, range) -> flows;
         return new GetMovementDetailUseCase(movements, analytics);
     }
 

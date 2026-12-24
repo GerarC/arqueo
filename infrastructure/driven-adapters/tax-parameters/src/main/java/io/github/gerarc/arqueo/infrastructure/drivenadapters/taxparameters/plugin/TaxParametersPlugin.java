@@ -1,11 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.taxparameters.plugin;
 
+import io.github.gerarc.arqueo.domain.shared.api.Registry;
+import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
 import io.github.gerarc.arqueo.domain.shared.model.StorageLocation;
+import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 import io.github.gerarc.arqueo.domain.tax.spi.TaxParametersPort;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.taxparameters.parameters.adapter.FileTaxParametersAdapter;
-import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
-import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
-import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 
 /** System plugin "tax-parameters": keeps the yearly tax parameters in files next to the database. */
 public final class TaxParametersPlugin implements Plugin {
@@ -16,8 +16,8 @@ public final class TaxParametersPlugin implements Plugin {
     }
 
     @Override
-    public void start(PluginContext context) {
-        StorageLocation storage = context.service(StorageLocation.class);
-        context.provide(TaxParametersPort.class, new FileTaxParametersAdapter(storage.folder().resolve("tax")));
+    public void configure(Registry registry) {
+        registry.provide(TaxParametersPort.class)
+                .from(StorageLocation.class, storage -> new FileTaxParametersAdapter(storage.folder().resolve("tax")));
     }
 }

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.domain.profile.utils;
 
+import io.github.gerarc.arqueo.domain.analytics.utils.SummaryCalculator;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
@@ -51,7 +52,12 @@ class ProfileCalculatorTest {
 
     @Test
     void groupsSpendingByCategoryAndSeparatesFinancialCosts() {
-        FinancialProfile profile = ProfileCalculator.calculate(QUERY, List.of(
+        FinancialProfile profile = ProfileCalculator.calculate(QUERY, SummaryCalculator.calculate(QUERY, List.of(
+                row("2025-01-05", "1000", TransactionType.PAYROLL_INCOME, null),
+                row("2025-01-06", "-300", TransactionType.PURCHASE, GROCERIES),
+                row("2025-01-07", "-100", TransactionType.PURCHASE, null),
+                row("2025-02-01", "-50", TransactionType.MANAGEMENT_FEE, null),
+                row("2025-02-02", "-50", TransactionType.CARD_PAYMENT, null))), List.of(
                 row("2025-01-05", "1000", TransactionType.PAYROLL_INCOME, null),
                 row("2025-01-06", "-300", TransactionType.PURCHASE, GROCERIES),
                 row("2025-01-07", "-100", TransactionType.PURCHASE, null),
@@ -72,8 +78,7 @@ class ProfileCalculatorTest {
 
     @Test
     void noIncomeLeavesTheRatiosEmpty() {
-        FinancialProfile profile = ProfileCalculator.calculate(QUERY,
-                List.of(row("2025-01-06", "-300", TransactionType.PURCHASE, null)), List.of());
+        FinancialProfile profile = ProfileCalculator.calculate(QUERY, SummaryCalculator.calculate(QUERY, List.of(row("2025-01-06", "-300", TransactionType.PURCHASE, null))), List.of(row("2025-01-06", "-300", TransactionType.PURCHASE, null)), List.of());
 
         assertThat(profile.savingsRate()).isEmpty();
         assertThat(profile.costsShareOfIncome()).isEmpty();

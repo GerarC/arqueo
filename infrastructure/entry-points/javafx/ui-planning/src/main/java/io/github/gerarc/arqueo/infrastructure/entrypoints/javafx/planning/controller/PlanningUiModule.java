@@ -38,12 +38,14 @@ public final class PlanningUiModule implements UiModule {
         MoneyFormat money = new MoneyFormat(ui.formats());
         this.view = new PlanningController(List.of(
                 new ComparisonTab(ui.messages(), ui.formats(), new ComparisonMapper(ui.messages(), ui.formats()),
-                        new GetPeriodComparisonPresenter(comparison, categories, ui.background(), ui.ui())),
+                        new GetPeriodComparisonPresenter(comparison, categories, ui.background(), ui.ui()),
+                        (category, range) -> ui.host().drillDownCategory(category, range)),
                 new BudgetsTab(ui.messages(), ui.formats(),
                         new BudgetsMapper(ui.messages(), ui.formats().formatLocale()),
                         new ListBudgetProgressPresenter(progress, categories, ui.background(), ui.ui()),
                         new SaveBudgetPresenter(save, ui.writer(), ui.ui()),
-                        new DeleteBudgetPresenter(delete, ui.writer(), ui.ui()), ui.host()::owner),
+                        new DeleteBudgetPresenter(delete, ui.writer(), ui.ui()), ui.host()::owner,
+                        (category, range) -> ui.host().drillDownCategory(category, range)),
                 new FlowTab(ui.messages(), money, new FlowMapper(ui.messages(), money),
                         new GetFlowDiagramPresenter(flow, categories, ui.background(), ui.ui()))));
     }

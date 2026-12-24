@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.domain.statement.model;
 
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
+
 import java.time.LocalDate;
 import java.util.Objects;
 
@@ -20,5 +22,9 @@ public record StatementPeriod(LocalDate from, LocalDate to) {
 
     public boolean contains(LocalDate date) {
         return !date.isBefore(from) && !date.isAfter(to);
+    }
+
+    public boolean overlaps(DateRange range) {
+        return !this.from.isAfter(range.to()) && !this.to.isBefore(range.from());
     }
 }

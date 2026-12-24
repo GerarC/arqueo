@@ -68,15 +68,16 @@ class MigrationV0003ToV0005Test {
         SqliteDatabase database = atVersionTwo(statement);
         String v1Before = Sql.text(database, "SELECT checksum_sha256 FROM schema_version WHERE version = 1");
         String v2Before = Sql.text(database, "SELECT checksum_sha256 FROM schema_version WHERE version = 2");
-        List<Statement> statementsBefore = new StatementQueryAdapter(database).findBySha256(SHA);
+        List<Statement> statementsBefore = List.of(statement);
 
         SqliteDatabase upgraded = SqliteDatabase.open(file);
 
         assertThat(Sql.column(upgraded, "SELECT version FROM schema_version ORDER BY version"))
-                .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18");
+                .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21");
         assertThat(Sql.column(upgraded, "SELECT description FROM schema_version WHERE version >= 3 ORDER BY version"))
                 .containsExactly("account link", "transfer match", "portfolio position", "classification", "tax entry", "default rule types",
-                        "cash withdrawal type", "income certificate", "rule amount and day", "budget", "savings period start", "keybinding", "change log", "plugin record", "classification origin plugin", "position cost price");
+                        "cash withdrawal type", "income certificate", "rule amount and day", "budget", "savings period start", "keybinding", "change log", "plugin record", "classification origin plugin", "position cost price", "common figure names", "read again",
+                        "line details and terms");
         assertThat(Sql.text(upgraded, "SELECT checksum_sha256 FROM schema_version WHERE version = 1"))
                 .isEqualTo(v1Before)
                 .isEqualTo(sha256Of(readResource(V1_RESOURCE)));
@@ -120,7 +121,7 @@ class MigrationV0003ToV0005Test {
 
         SqliteDatabase.open(file);
 
-        assertThat(Sql.column(upgraded, versions)).isEqualTo(versionsBefore).hasSize(18);
+        assertThat(Sql.column(upgraded, versions)).isEqualTo(versionsBefore).hasSize(21);
         assertThat(Sql.column(upgraded, tables)).isEqualTo(tablesBefore);
     }
 
@@ -132,6 +133,14 @@ class MigrationV0003ToV0005Test {
         SqliteDatabase database = SqliteDatabase.open(file);
         new DocumentCommandAdapter(database).saveImported(importOf(SHA, statement));
         new AccountCommandAdapter(database).saveAlias(account().id(), "Ahorros ejemplo", AT);
+        Sql.execute(database, "DELETE FROM schema_version WHERE version = ?", 21);
+        Sql.execute(database, "DROP TABLE movement_detail");
+        Sql.execute(database, "DROP TABLE statement_term");
+        Sql.execute(database, "DELETE FROM schema_version WHERE version = ?", 20);
+        Sql.execute(database, "ALTER TABLE document DROP COLUMN parser_revision");
+        Sql.execute(database, "ALTER TABLE document DROP COLUMN read_again_at");
+        Sql.execute(database, "ALTER TABLE document DROP COLUMN read_again_count");
+        Sql.execute(database, "DELETE FROM schema_version WHERE version = ?", 19);
         Sql.execute(database, "DELETE FROM schema_version WHERE version = ?", 18);
         Sql.execute(database, "DELETE FROM schema_version WHERE version = ?", 17);
         Sql.execute(database, "DELETE FROM schema_version WHERE version = ?", 16);

@@ -107,7 +107,7 @@ class GetAuditReportUseCaseTest {
             }
         };
         MovementQueryPort movements = (accountId, range) -> List.of(line(statementA, "a"), line(statementB, "b"));
-        return new GetAuditReportUseCase(audit, statements, movements);
+        return new GetAuditReportUseCase(audit, statements::findOverviews, movements::findLines);
     }
 
     @Test

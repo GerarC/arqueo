@@ -1,5 +1,10 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.parser;
 
+import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
+import java.util.LinkedHashMap;
+import io.github.gerarc.arqueo.domain.statement.model.TermKind;
+import io.github.gerarc.arqueo.domain.statement.model.Term;
+import io.github.gerarc.arqueo.domain.shared.utils.FactMapper;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.model.NumberedLine;
 import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
@@ -55,6 +60,12 @@ public final class AcciValUnifiedParser implements StatementParser {
         return PARSER_ID;
     }
 
+    /** 2: dates, rates and per-line details are kept. */
+    @Override
+    public int revision() {
+        return 2;
+    }
+
     @Override
     public boolean supports(ExtractedDocument document) {
         List<String> missing = new ArrayList<>(DETECTION_KEYS);
@@ -79,7 +90,8 @@ public final class AcciValUnifiedParser implements StatementParser {
         for (PageContent page : document.pages()) {
             List<NumberedLine> lines = DocumentLines.ofPage(page);
             if (isFundPage(lines)) {
-                statements.add(statement(sha, AcciYValFundPage.read(lines, sha)));
+                statements.add(statement(sha, AcciYValFundPage.read(lines, sha))
+                        .withTerms(returns(lines, sha)));
             }
         }
         // A statement with no fund page (cash and shares only) is valid: the portfolio pages reconcile it alone.
@@ -104,7 +116,31 @@ public final class AcciValUnifiedParser implements StatementParser {
 
     // ---------------------------------------------------------------- statement
 
-    private static Statement statement(String sha, Fund fund) {
+    /** The historical returns table of a fund page: each window prints its percentage before a "%" sign. */
+    private static List<Term> returns(List<NumberedLine> lines, String sha) {
+        Map<String, Term> found = new LinkedHashMap<>();
+        for (NumberedLine line : lines) {
+            List<TextWord> words = line.text().words();
+            for (int i = 0; i < words.size(); i++) {
+                String window = RETURN_WINDOWS.get(words.get(i).text());
+                if (window == null || words.get(i).x() < RETURNS_MIN_X) {
+                    continue;
+                }
+                for (int j = i + 2; j < words.size(); j++) {
+                    String value = words.get(j - 1).text();
+                    if (words.get(j).text().equals("%") && RETURN_VALUE.matcher(value).matches()) {
+                        found.putIfAbsent(window, new Term(TermKind.FUND_RETURN, window,
+                                new BigDecimal(value.replace(',', '.')).stripTrailingZeros().toPlainString(),
+                                new SourceRef(sha, line.page(), line.number())));
+                        break;
+                    }
+                }
+            }
+        }
+        return List.copyOf(found.values());
+    }
+
+    private static FundStatement statement(String sha, Fund fund) {
         Map<String, Concept> c = fund.concepts();
         rejectUnsupported(c);
         reconcile(fund);
@@ -135,8 +171,9 @@ public final class AcciValUnifiedParser implements StatementParser {
         Concept next = c.get(AcciValFundPageConstants.NEW_BALANCE);
         return new FundStatement(sha, fund.account(), fund.period(), money(previous), money(next),
                 new SourcedDecimal(previous.units(), previous.source()),
-                new SourcedDecimal(next.units(), next.source()), fund.unitValue(), figures, fund.netReturn(),
-                fund.annualFee(), transactions, ReconciliationStatus.RECONCILED);
+                new SourcedDecimal(next.units(), next.source()), fund.unitValue(), FactMapper.untranslated(figures, AcciValFundPageConstants.FACTS), fund.netReturn(),
+                fund.annualFee(), transactions, ReconciliationStatus.RECONCILED,
+                FactMapper.map(figures, AcciValFundPageConstants.FACTS, AcciValFundPageConstants.WITHOUT_FACT));
     }
 
     private static SourcedMoney money(Concept concept) {

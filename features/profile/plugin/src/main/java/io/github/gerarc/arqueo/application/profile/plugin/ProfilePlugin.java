@@ -1,10 +1,10 @@
 package io.github.gerarc.arqueo.application.profile.plugin;
 
+import io.github.gerarc.arqueo.application.profile.usecase.BuildSpendingProfileUseCase;
+import io.github.gerarc.arqueo.domain.profile.api.BuildSpendingProfileServicePort;
 import io.github.gerarc.arqueo.application.profile.usecase.GetFinancialProfileUseCase;
-import io.github.gerarc.arqueo.domain.analytics.spi.AnalyticsQueryPort;
 import io.github.gerarc.arqueo.domain.profile.api.GetFinancialProfileServicePort;
-import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
-import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
+import io.github.gerarc.arqueo.domain.shared.api.Registry;
 import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
 import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 
@@ -13,14 +13,14 @@ public final class ProfilePlugin implements Plugin {
 
     @Override
     public PluginDescriptor descriptor() {
-        return PluginDescriptor.system("profile", "1", "Profile").requiring("persistence");
+        return PluginDescriptor.system("profile", "1", "Profile");
     }
 
     @Override
-    public void start(PluginContext context) {
-        AnalyticsQueryPort analyticsQueryPort = context.service(AnalyticsQueryPort.class);
-        StatementQueryPort statementQueryPort = context.service(StatementQueryPort.class);
-        GetFinancialProfileServicePort getFinancialProfileServicePort = new GetFinancialProfileUseCase(analyticsQueryPort, statementQueryPort);
-        context.provide(GetFinancialProfileServicePort.class, getFinancialProfileServicePort);
+    public void configure(Registry registry) {
+        registry.provide(BuildSpendingProfileServicePort.class)
+                .with(BuildSpendingProfileUseCase.class);
+        registry.provide(GetFinancialProfileServicePort.class)
+                .with(GetFinancialProfileUseCase.class);
     }
 }

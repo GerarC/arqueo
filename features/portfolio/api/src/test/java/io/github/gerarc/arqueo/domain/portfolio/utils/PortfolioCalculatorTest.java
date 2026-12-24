@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.domain.portfolio.utils;
 
+import io.github.gerarc.arqueo.domain.shared.model.FactKind;
+import io.github.gerarc.arqueo.domain.shared.model.Fact;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
@@ -46,13 +48,12 @@ class PortfolioCalculatorTest {
         Map<FundFigure, SourcedMoney> figures = new EnumMap<>(FundFigure.class);
         figures.put(FundFigure.ADDITIONS, new SourcedMoney(money(additions, "COP"), ref));
         figures.put(FundFigure.WITHDRAWALS, new SourcedMoney(money(withdrawals, "COP"), ref));
-        figures.put(FundFigure.NET_YIELD, new SourcedMoney(money(yield, "COP"), ref));
-        figures.put(FundFigure.WITHHOLDING, new SourcedMoney(money("0.00", "COP"), ref));
         return new FundStatement(SHA, FUND_ACCOUNT, new StatementPeriod(from, to),
                 new SourcedMoney(money(opening, "COP"), ref), new SourcedMoney(money(closing, "COP"), ref),
                 new SourcedDecimal(BigDecimal.ZERO, ref), new SourcedDecimal(new BigDecimal(units), ref),
                 new SourcedDecimal(new BigDecimal("100.5"), ref), figures, new SourcedDecimal(BigDecimal.ZERO, ref),
-                new SourcedDecimal(BigDecimal.ZERO, ref), List.of(), ReconciliationStatus.RECONCILED);
+                new SourcedDecimal(BigDecimal.ZERO, ref), List.of(), ReconciliationStatus.RECONCILED,
+                List.of(new Fact(FactKind.INVESTMENT_RETURN, "", new SourcedMoney(money(yield, "COP"), ref))));
     }
 
     private static Money money(String amount, String currency) {

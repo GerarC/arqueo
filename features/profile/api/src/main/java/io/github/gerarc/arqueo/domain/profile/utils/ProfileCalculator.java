@@ -1,7 +1,5 @@
 package io.github.gerarc.arqueo.domain.profile.utils;
 
-import io.github.gerarc.arqueo.domain.analytics.utils.FlowClassifier;
-import io.github.gerarc.arqueo.domain.analytics.utils.SummaryCalculator;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
@@ -28,22 +26,21 @@ public final class ProfileCalculator {
     private ProfileCalculator() {
     }
 
-    public static FinancialProfile calculate(SummaryQuery query, List<FlowRow> rows,
+    public static FinancialProfile calculate(SummaryQuery query, SummaryReport summary, List<FlowRow> rows,
             List<StatementOverview> overviews) {
-        return calculate(query, rows, overviews, query.range().to());
+        return calculate(query, summary, rows, overviews, query.range().to());
     }
 
     /**
      * Like the version without the date, but the net worth is carried forward only up to {@code netWorthEnd}: a range
      * that has no end ("everything") reaches the year 2100, and a position is not drawn for months that have not come.
      */
-    public static FinancialProfile calculate(SummaryQuery query, List<FlowRow> rows,
+    public static FinancialProfile calculate(SummaryQuery query, SummaryReport summary, List<FlowRow> rows,
             List<StatementOverview> overviews, LocalDate netWorthEnd) {
         Money zero = Money.zero(query.currency());
-        SummaryReport summary = SummaryCalculator.calculate(query, rows);
         Money spent = summary.totals().expense().negate();
 
-        List<FlowRow> expenses = rows.stream().filter(row -> FlowClassifier.classify(row) == FlowKind.EXPENSE)
+        List<FlowRow> expenses = rows.stream().filter(row -> row.kind() == FlowKind.EXPENSE)
                 .toList();
         Money average = summary.monthly().isEmpty() ? zero : new Money(spent.amount()
                 .divide(BigDecimal.valueOf(summary.monthly().size()), query.currency().getDefaultFractionDigits(),

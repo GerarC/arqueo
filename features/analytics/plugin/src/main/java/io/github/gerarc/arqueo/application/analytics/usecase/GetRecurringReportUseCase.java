@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.application.analytics.usecase;
 
+import io.github.gerarc.arqueo.domain.statement.api.FindStatementOverviewsServicePort;
+import java.util.Objects;
 import io.github.gerarc.arqueo.application.analytics.utils.RecurringCalculator;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.analytics.api.GetRecurringReportServicePort;
@@ -8,7 +10,6 @@ import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
 import io.github.gerarc.arqueo.domain.analytics.spi.AnalyticsQueryPort;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
-import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
 
 import java.util.*;
 import java.util.function.BinaryOperator;
@@ -21,9 +22,9 @@ import java.util.stream.Collectors;
 public final class GetRecurringReportUseCase implements GetRecurringReportServicePort {
 
     private final AnalyticsQueryPort queries;
-    private final StatementQueryPort statements;
+    private final FindStatementOverviewsServicePort statements;
 
-    public GetRecurringReportUseCase(AnalyticsQueryPort queries, StatementQueryPort statements) {
+    public GetRecurringReportUseCase(AnalyticsQueryPort queries, FindStatementOverviewsServicePort statements) {
         this.queries = Objects.requireNonNull(queries, "queries");
         this.statements = Objects.requireNonNull(statements, "statements");
     }
@@ -36,7 +37,7 @@ public final class GetRecurringReportUseCase implements GetRecurringReportServic
     }
 
     private Money startingBalance(SummaryQuery query) {
-        Map<UUID, StatementOverview> latest = statements.findOverviews().stream()
+        Map<UUID, StatementOverview> latest = statements.findStatementOverviews().stream()
                 .filter(overview -> overview.account().kind() == AccountKind.SAVINGS)
                 .filter(overview -> overview.currency().equals(query.currency()))
                 .filter(overview -> query.includes(overview.accountId()))

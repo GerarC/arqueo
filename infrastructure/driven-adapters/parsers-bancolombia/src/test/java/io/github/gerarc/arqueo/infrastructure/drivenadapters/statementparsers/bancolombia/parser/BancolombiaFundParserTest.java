@@ -116,4 +116,13 @@ class BancolombiaFundParserTest {
         assertThatThrownBy(() -> parser.parse(broken)).isInstanceOf(StatementParseException.class)
                 .satisfies(e -> assertThat(((StatementParseException) e).code()).endsWith("unrecognizedLine"));
     }
+    @Test
+    void translatesItsFiguresToTheCommonFacts() {
+        FundStatement statement = (FundStatement) parser.parse(base()).get(0);
+
+        assertThat(statement.facts()).extracting(fact -> fact.kind().name())
+                .containsExactly("INVESTMENT_RETURN", "TAX");
+        assertThat(statement.facts()).allSatisfy(fact -> assertThat(fact.value().source().fileSha256())
+                .isEqualTo(statement.fileSha256()));
+    }
 }

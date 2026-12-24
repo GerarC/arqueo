@@ -11,7 +11,6 @@ import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
-import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -37,7 +36,7 @@ class OverlapCheckTest {
     }
 
     private static List<MovementKey> keys(Transaction... rows) {
-        return MovementKeys.of(List.of(rows));
+        return MovementKey.listOf(List.of(rows));
     }
 
     private static OverlappingStatement other(String seed, StatementPeriod period, List<MovementKey> keys) {

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.mapper;
 
+import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
@@ -17,7 +18,6 @@ import io.github.gerarc.arqueo.domain.statement.model.SourceDocument;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
-import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.row.*;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.utils.constants.FigureNames;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.utils.constants.StatementKinds;
@@ -69,7 +69,7 @@ class StatementMapperCardTest {
 
     private static DocumentImport importOf(CardStatement statement) {
         return new DocumentImport(FactIds.document(SHA), SHA, PARSER_ID,
-                List.of(new ImportedStatement(0, statement, MovementKeys.of(statement.transactions()))), List.of(), AT);
+                List.of(new ImportedStatement(0, statement, MovementKey.listOf(statement.transactions()))), List.of(), AT);
     }
 
     private static FigureRow row(String statementId, String name, String amount, int page, int line) {

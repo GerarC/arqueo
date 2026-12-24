@@ -13,9 +13,9 @@ public final class KernelErrorCodes {
     public static final String DEPENDENCY_FAILED = "kernel.dependencyFailed";
     public static final String START_FAILED = "kernel.startFailed";
     public static final String SERVICE_MISSING = "kernel.serviceMissing";
-    public static final String SERVICE_NOT_DECLARED = "kernel.serviceNotDeclared";
     public static final String SERVICE_DUPLICATE = "kernel.serviceDuplicate";
     public static final String SERVICE_NOT_INTERFACE = "kernel.serviceNotInterface";
     public static final String SERVICE_DENIED = "kernel.serviceDenied";
+    public static final String CONSTRUCTOR = "kernel.constructor";
     public static final String CONTRIBUTION_TYPE = "kernel.contributionType";
 }

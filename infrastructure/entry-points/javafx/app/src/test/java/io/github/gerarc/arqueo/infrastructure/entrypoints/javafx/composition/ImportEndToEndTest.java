@@ -1,5 +1,19 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition;
 
+import io.github.gerarc.arqueo.application.extraction.usecase.OpenProtectedDocumentUseCase;
+import io.github.gerarc.arqueo.application.statement.usecase.FindStatementParserUseCase;
+import io.github.gerarc.arqueo.application.statement.usecase.ParseStatementUseCase;
+import io.github.gerarc.arqueo.application.statement.usecase.GetParserRevisionUseCase;
+import io.github.gerarc.arqueo.application.statement.service.StatementParserRegistry;
+import io.github.gerarc.arqueo.application.importing.service.FailureRecorder;
+import io.github.gerarc.arqueo.application.importing.service.impl.DefaultDocumentReader;
+import io.github.gerarc.arqueo.application.importing.service.impl.DefaultFailureRecorder;
+import io.github.gerarc.arqueo.application.importing.service.impl.DefaultImportNotifier;
+import io.github.gerarc.arqueo.application.importing.service.impl.DefaultStatementStorage;
+import io.github.gerarc.arqueo.application.importing.service.impl.SystemImportLog;
+import io.github.gerarc.arqueo.domain.classification.model.ApplyResult;
+import io.github.gerarc.arqueo.domain.importing.spi.DocumentCommandPort;
+import io.github.gerarc.arqueo.domain.shared.spi.EventPublisherPort;
 import io.github.gerarc.arqueo.application.coverage.usecase.GetCoverageReportUseCase;
 import io.github.gerarc.arqueo.application.importing.usecase.ImportStatementsUseCase;
 import io.github.gerarc.arqueo.domain.coverage.model.AccountCoverage;
@@ -141,8 +155,8 @@ class ImportEndToEndTest {
         importer().importStatements(new ImportRequest(List.of(statements)));
 
         CoverageReport coverage = new GetCoverageReportUseCase(
-                new StatementQueryAdapter(SqliteDatabase.open(database)),
-                new DocumentQueryAdapter(SqliteDatabase.open(database))).getCoverageReport();
+                new StatementQueryAdapter(SqliteDatabase.open(database))::findOverviews,
+                new DocumentQueryAdapter(SqliteDatabase.open(database))::findRejected).getCoverageReport();
 
         assertThat(coverage.accounts()).hasSize(2);
         for (AccountCoverage account : coverage.accounts()) {
@@ -193,14 +207,20 @@ class ImportEndToEndTest {
 
     private ImportStatementsUseCase importer() {
         SqliteDatabase opened = SqliteDatabase.open(database);
+        DocumentCommandPort documents = new DocumentCommandAdapter(opened);
+        StatementParserRegistry registry = ArqueoComposition.parserRegistry();
+        FailureRecorder failures = new DefaultFailureRecorder(documents, ClockPort.system());
         return new ImportStatementsUseCase(
                 new PdfFileSourceAdapter(),
-                new FakeExtraction(),
-                PdfPasswordProvider.none(),
-                ArqueoComposition.parserRegistry(),
-                new DocumentCommandAdapter(opened),
-                ClockPort.system(),
-                () -> new TransferDetectionResult(0, 0));
+                documents,
+                new GetParserRevisionUseCase(registry),
+                new DefaultDocumentReader(new OpenProtectedDocumentUseCase(new FakeExtraction(), PdfPasswordProvider.none()),
+                        new FindStatementParserUseCase(registry), new ParseStatementUseCase(registry), failures),
+                new DefaultStatementStorage(documents, ClockPort.system()),
+                failures,
+                new DefaultImportNotifier(() -> new TransferDetectionResult(0, 0), () -> new ApplyResult(0, 0, 0),
+                        EventPublisherPort.none()),
+                new SystemImportLog());
     }
 
     /** Returns the committed synthetic extraction for the file's hash; an unknown file is a test error. */

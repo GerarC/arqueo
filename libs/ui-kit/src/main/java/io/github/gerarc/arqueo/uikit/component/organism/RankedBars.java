@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
+import javafx.scene.input.KeyCode;
+import javafx.scene.Cursor;
+import java.util.function.IntConsumer;
 import io.github.gerarc.arqueo.uikit.component.organism.model.Bar;
 import io.github.gerarc.arqueo.uikit.component.organism.model.BarChartViewTooltipFormatter;
 import io.github.gerarc.arqueo.uikit.util.text.KitText;
@@ -36,6 +39,7 @@ public final class RankedBars extends VBox {
     private final Label empty = new Label(KitTexts.get(KitText.NO_DATA));
     private final GridPane grid = new GridPane();
     private String series = "";
+    private IntConsumer chosen;
 
     /**
      * @param valueText what to print at the end of a row for a value
@@ -58,6 +62,11 @@ public final class RankedBars extends VBox {
     }
 
     /** Replaces the rows; {@code seriesName} is what the tooltips call the measure ("Spent"). */
+    /** Makes the rows clickable (and usable with Enter); told the position of the row. Set before the bars. */
+    public void setOnChosen(IntConsumer action) {
+        chosen = action;
+    }
+
     public void setBars(String seriesName, List<Bar> bars) {
         series = seriesName;
         grid.getChildren().clear();
@@ -103,6 +112,19 @@ public final class RankedBars extends VBox {
         }
         track.setFocusTraversable(true);
         track.setAccessibleText(text);
+        if (chosen != null) {
+            IntConsumer action = chosen;
+            for (javafx.scene.Node node : List.of(name, track, value)) {
+                node.setCursor(Cursor.HAND);
+                node.setOnMouseClicked(event -> action.accept(index));
+            }
+            track.setOnKeyPressed(event -> {
+                if (event.getCode() == KeyCode.ENTER || event.getCode() == KeyCode.SPACE) {
+                    action.accept(index);
+                    event.consume();
+                }
+            });
+        }
     }
 
     private static ColumnConstraints fixed(double width) {

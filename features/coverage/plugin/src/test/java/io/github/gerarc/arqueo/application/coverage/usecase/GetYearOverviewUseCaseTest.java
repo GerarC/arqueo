@@ -59,8 +59,8 @@ class GetYearOverviewUseCaseTest {
 
     private static YearOverview overview(int year, List<StatementOverview> statements,
             List<DocumentOverview> rejected, Map<UUID, String> aliases) {
-        return new GetYearOverviewUseCase(new FakeStatements(statements), new FakeDocuments(rejected),
-                new FakeAccounts(aliases)).getYearOverview(year);
+        return new GetYearOverviewUseCase(new FakeStatements(statements)::findOverviews, new FakeDocuments(rejected)::findRejected,
+                new FakeAccounts(aliases)::findAliases, new FakeAccounts(aliases)::findLinks).getYearOverview(year);
     }
 
     private static AccountYear accountYear(YearOverview overview, Account account) {

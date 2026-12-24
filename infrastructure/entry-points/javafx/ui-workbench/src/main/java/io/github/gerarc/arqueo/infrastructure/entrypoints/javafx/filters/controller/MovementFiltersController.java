@@ -1,5 +1,10 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller;
 
+import java.util.Optional;
+import java.util.List;
+import java.util.ArrayList;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.CategoryNames;
+import io.github.gerarc.arqueo.domain.movement.model.CategorySelection;
 import io.github.gerarc.arqueo.uikit.component.atom.TextButton;
 import io.github.gerarc.arqueo.uikit.util.convert.OptionConverter;
 import io.github.gerarc.arqueo.uikit.component.atom.CardTitle;
@@ -31,11 +36,13 @@ public final class MovementFiltersController {
     private final TextField max = new TextField();
     private final CheckBox anomalies;
     private final CheckBox excludeInternal;
+    private final ComboBox<CategorySelection> category = new ComboBox<>();
     private final VBox root = new VBox(12);
     /** True while the controls are being set from the filter, so that they do not write back. */
     private boolean syncing;
 
-    public MovementFiltersController(Messages messages, EnumLabels labels, DashboardFilter filter) {
+    public MovementFiltersController(Messages messages, EnumLabels labels, CategoryNames categories,
+            DashboardFilter filter) {
         this.filter = filter;
 
         type.getItems().add(null);
@@ -45,6 +52,17 @@ public final class MovementFiltersController {
         type.valueProperty().addListener((observable, previous, chosen) -> {
             if (!syncing) {
                 filter.typesProperty().set(chosen == null ? Set.of() : Set.of(chosen));
+            }
+        });
+
+        category.setConverter(new OptionConverter<>(value -> value == null
+                ? messages.get("movements.filter.allCategories") : categories.text(value.categoryId())));
+        category.setMaxWidth(Double.MAX_VALUE);
+        // Read when opened: categories can be added at any time.
+        category.setOnShowing(event -> fill(categories));
+        category.valueProperty().addListener((observable, previous, chosen) -> {
+            if (!syncing) {
+                filter.categoryProperty().set(chosen);
             }
         });
 
@@ -75,6 +93,7 @@ public final class MovementFiltersController {
         HBox.setHgrow(max, Priority.ALWAYS);
         root.getChildren().addAll(title,
                 section(messages.get("movements.filter.type"), type),
+                section(messages.get("movements.filter.category"), category),
                 section(messages.get("movements.filter.amount"), amounts),
                 excludeInternal, anomalies, clear);
         root.getStyleClass().add("arqueo-movement-filters");
@@ -85,6 +104,20 @@ public final class MovementFiltersController {
 
     public Region root() {
         return root;
+    }
+
+    private void fill(CategoryNames categories) {
+        List<CategorySelection> options = new ArrayList<>();
+        options.add(null);
+        options.add(new CategorySelection(Optional.empty()));
+        categories.all().forEach(found -> options.add(new CategorySelection(Optional.of(found.id()))));
+        syncing = true;
+        try {
+            category.getItems().setAll(options);
+            category.setValue(filter.categoryProperty().get());
+        } finally {
+            syncing = false;
+        }
     }
 
     private static VBox section(String caption, javafx.scene.Node content) {
@@ -126,6 +159,7 @@ public final class MovementFiltersController {
         try {
             Set<TransactionType> types = filter.typesProperty().get();
             type.setValue(types.size() == 1 ? types.iterator().next() : null);
+            category.setValue(filter.categoryProperty().get());
             min.setText(filter.minAmountProperty().get() == null ? ""
                     : filter.minAmountProperty().get().stripTrailingZeros().toPlainString());
             max.setText(filter.maxAmountProperty().get() == null ? ""

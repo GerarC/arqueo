@@ -7,7 +7,6 @@ import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
 import io.github.gerarc.arqueo.domain.analytics.model.WeekdaySpend;
-import io.github.gerarc.arqueo.domain.analytics.utils.FlowClassifier;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 
 import java.math.BigDecimal;
@@ -31,7 +30,7 @@ public final class BehaviourCalculator {
         BigDecimal first = BigDecimal.ZERO;
         BigDecimal second = BigDecimal.ZERO;
         for (FlowRow row : rows) {
-            if (FlowClassifier.classify(row) != FlowKind.EXPENSE || row.amount().signum() == 0) {
+            if (row.kind() != FlowKind.EXPENSE || row.amount().signum() == 0) {
                 continue;
             }
             // Signed, like the summary and the profile: a refund (positive expense row) lowers what was spent.

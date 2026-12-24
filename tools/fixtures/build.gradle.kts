@@ -8,6 +8,8 @@ dependencies {
     api(project(":features:extraction:api"))
     // The password loop for protected PDFs, the same one the import uses.
     implementation(project(":features:importing:plugin"))
+    implementation(project(":features:extraction:plugin"))
+    implementation(project(":features:statement:plugin"))
     api(libs.jackson.databind)
     implementation(project(":infrastructure:driven-adapters:pdf-pdfbox"))
     implementation(project(":infrastructure:driven-adapters:secrets"))

@@ -36,9 +36,8 @@ public final class LinkPreviousAccountUseCase implements LinkPreviousAccountServ
                 .orElseThrow(() -> new AccountNotFoundException(accountId));
         log.log(System.Logger.Level.DEBUG, "Updating previous-account link of account {0}", accountId);
         Instant at = clock.now();
-        if (command.previousAccountId().isEmpty()) {
-            commands.removeLink(accountId, at);
-        } else command.previousAccountId().ifPresent(previousId -> {
+        if (command.previousAccountId().isEmpty()) commands.removeLink(accountId, at);
+        else command.previousAccountId().ifPresent(previousId -> {
             AccountSummary previous = queries.findAccount(previousId)
                     .orElseThrow(() -> new AccountNotFoundException(previousId));
             validate(account, previous);

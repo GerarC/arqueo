@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.mapper;
 
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.classification.model.Category;
 import io.github.gerarc.arqueo.domain.classification.model.CategoryKind;
 import io.github.gerarc.arqueo.domain.planning.model.BudgetProgress;
@@ -40,7 +41,8 @@ public final class BudgetsMapper {
                 .map(category -> new CategoryOptionVm(category.id(), names.display(category))).toList();
         String month = report.month().getMonth().getDisplayName(TextStyle.FULL_STANDALONE, locale) + " "
                 + report.month().getYear();
-        return new BudgetsVm(report.currency(), month, budgets, options);
+        return new BudgetsVm(report.currency(), month,
+                new DateRange(report.month().atDay(1), report.month().atEndOfMonth()), budgets, options);
     }
 
     private BudgetVm budget(BudgetProgress item, Map<UUID, String> labels) {

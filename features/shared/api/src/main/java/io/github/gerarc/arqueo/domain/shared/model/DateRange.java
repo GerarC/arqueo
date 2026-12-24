@@ -17,4 +17,22 @@ public record DateRange(LocalDate from, LocalDate to) {
     public boolean contains(LocalDate date) {
         return !date.isBefore(from) && !date.isAfter(to);
     }
+
+    public boolean canMergeWith(DateRange next) {
+        return !next.from.isAfter(this.to.plusDays(1));
+    }
+
+    public DateRange merge(DateRange other) {
+        return new DateRange(
+                this.from.isBefore(other.from) ? this.from : other.from,
+                this.to.isAfter(other.to) ? this.to : other.to);
+    }
+
+    public static DateRange ofYear(int year) {
+        return new DateRange(LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31));
+    }
+
+    public boolean overlaps(DateRange other) {
+        return !this.from.isAfter(other.to) && !this.to.isBefore(other.from);
+    }
 }

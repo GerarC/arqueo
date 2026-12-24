@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.application.audit.utils.constants;
 
-import io.github.gerarc.arqueo.application.audit.utils.AuditCalculator;
+import io.github.gerarc.arqueo.application.audit.utils.helpers.AuditCalculator;
 
 import java.math.BigDecimal;
 

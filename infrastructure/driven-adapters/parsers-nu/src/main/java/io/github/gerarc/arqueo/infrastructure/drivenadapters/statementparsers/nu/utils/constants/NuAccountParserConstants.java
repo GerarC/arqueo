@@ -1,5 +1,12 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants;
 
+import java.util.Collections;
+import java.util.Set;
+import java.util.Map;
+import java.util.LinkedHashMap;
+import io.github.gerarc.arqueo.domain.shared.model.FactSign;
+import io.github.gerarc.arqueo.domain.shared.model.FactMapping;
+import io.github.gerarc.arqueo.domain.shared.model.FactKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.parser.NuAccountParser;
@@ -12,6 +19,14 @@ public final class NuAccountParserConstants {
 
     private NuAccountParserConstants() {
     }
+
+    /** "Rendimientos | 9,25% Efectivo Anual", under the balance of the account. */
+    public static final Pattern ACCOUNT_RATE_LINE =
+            Pattern.compile("Rendimientos \\| (\\d+(?:[.,]\\d+)?)% Efectivo Anual");
+    /** "... haz crecer tu dinero al 9,25% Efectivo Anual", the rate of the pockets ("cajitas"). */
+    public static final Pattern POCKET_RATE_LINE =
+            Pattern.compile("dinero al (\\d+(?:[.,]\\d+)?)% Efectivo Anual");
+    public static final String POCKET_DETAIL = "pockets";
 
     public static final String ID = "nu-account";
 
@@ -110,4 +125,18 @@ public final class NuAccountParserConstants {
 
     /** How far to the left of a label a value in its column may start. */
     public static final double COLUMN_MARGIN = 8.0;
+
+    /** How this format's figures translate to the common vocabulary. */
+    public static final Map<String, FactMapping> FACTS = facts();
+
+    /** Figures read only for the statement's own checks. */
+    public static final Set<String> WITHOUT_FACT = Set.of();
+
+    private static Map<String, FactMapping> facts() {
+        Map<String, FactMapping> facts = new LinkedHashMap<>();
+        facts.put(INTEREST_LABEL, new FactMapping(FactKind.INTEREST_EARNED, FactSign.AS_PRINTED, ""));
+        facts.put(TAX_LABEL, new FactMapping(FactKind.TAX, FactSign.NEGATED, "financial-transaction"));
+        facts.put(COSTS_LABEL, new FactMapping(FactKind.FEE_CHARGED, FactSign.NEGATED, "withdrawal"));
+        return Collections.unmodifiableMap(facts);
+    }
 }

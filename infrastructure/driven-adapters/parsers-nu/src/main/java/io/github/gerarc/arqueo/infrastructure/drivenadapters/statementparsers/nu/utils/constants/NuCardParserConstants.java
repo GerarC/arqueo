@@ -1,5 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants;
 
+import java.util.Collections;
+import java.util.Set;
+import java.util.LinkedHashMap;
+import io.github.gerarc.arqueo.domain.shared.model.FactSign;
+import io.github.gerarc.arqueo.domain.shared.model.FactMapping;
+import io.github.gerarc.arqueo.domain.shared.model.FactKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
 import io.github.gerarc.arqueo.domain.statement.model.CardFigure;
@@ -113,4 +119,24 @@ public final class NuCardParserConstants {
             CardFigure.CASH_ADVANCE_FEES, CardFigure.SERVICE_FEES, CardFigure.CURRENCY_CONVERSION_CHARGES,
             CardFigure.MANAGEMENT_FEE, CardFigure.PAYMENTS, CardFigure.REFUNDS_AND_ADJUSTMENTS,
             CardFigure.MINIMUM_PAYMENT, CardFigure.REMAINING_DEBT, CardFigure.TOTAL_DEBT);
+
+    /** How this format's figures translate to the common vocabulary. */
+    public static final Map<CardFigure, FactMapping> FACTS = facts();
+
+    /** Figures read only for the statement's own checks. */
+    public static final Set<CardFigure> WITHOUT_FACT = Set.of(CardFigure.NEW_CHARGES, CardFigure.PAYMENTS,
+            CardFigure.REFUNDS_AND_ADJUSTMENTS, CardFigure.REMAINING_DEBT, CardFigure.TOTAL_DEBT, CardFigure.USED_CREDIT);
+
+    private static Map<CardFigure, FactMapping> facts() {
+        Map<CardFigure, FactMapping> facts = new LinkedHashMap<>();
+        facts.put(CardFigure.INTEREST, new FactMapping(FactKind.INTEREST_CHARGED, FactSign.NEGATED, ""));
+        facts.put(CardFigure.CASH_ADVANCE_FEES, new FactMapping(FactKind.FEE_CHARGED, FactSign.NEGATED, "cash-advance"));
+        facts.put(CardFigure.SERVICE_FEES, new FactMapping(FactKind.FEE_CHARGED, FactSign.NEGATED, "service"));
+        facts.put(CardFigure.CURRENCY_CONVERSION_CHARGES, new FactMapping(FactKind.FEE_CHARGED, FactSign.NEGATED, "currency-conversion"));
+        facts.put(CardFigure.MANAGEMENT_FEE, new FactMapping(FactKind.FEE_CHARGED, FactSign.NEGATED, "management"));
+        facts.put(CardFigure.CREDIT_LIMIT, new FactMapping(FactKind.CREDIT_LIMIT, FactSign.AS_PRINTED, ""));
+        facts.put(CardFigure.AVAILABLE_CREDIT, new FactMapping(FactKind.CREDIT_AVAILABLE, FactSign.AS_PRINTED, ""));
+        facts.put(CardFigure.MINIMUM_PAYMENT, new FactMapping(FactKind.MINIMUM_PAYMENT, FactSign.AS_PRINTED, ""));
+        return Collections.unmodifiableMap(facts);
+    }
 }

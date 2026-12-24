@@ -1,5 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants;
 
+import java.util.Collections;
+import java.util.Set;
+import java.util.LinkedHashMap;
+import io.github.gerarc.arqueo.domain.shared.model.FactSign;
+import io.github.gerarc.arqueo.domain.shared.model.FactMapping;
+import io.github.gerarc.arqueo.domain.shared.model.FactKind;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
 import io.github.gerarc.arqueo.domain.statement.model.CardFigure;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.BancolombiaCardSections;
@@ -138,4 +144,23 @@ public final class BancolombiaCardSectionsConstants {
      * How many lines below its label the value of a summary label may be found.
      */
     public static final int VALUES_LINE_REACH = 3;
+
+    /** How this format's figures translate to the common vocabulary. */
+    public static final Map<CardFigure, FactMapping> FACTS = facts();
+
+    /** Figures read only for the statement's own checks. */
+    public static final Set<CardFigure> WITHOUT_FACT = Set.of(CardFigure.PREVIOUS_BALANCE, CardFigure.NEW_CHARGES,
+            CardFigure.ADVANCES, CardFigure.PAYMENTS, CardFigure.CREDIT_BALANCE, CardFigure.PRINTED_DEBT);
+
+    private static Map<CardFigure, FactMapping> facts() {
+        Map<CardFigure, FactMapping> facts = new LinkedHashMap<>();
+        facts.put(CardFigure.CURRENT_INTEREST, new FactMapping(FactKind.INTEREST_CHARGED, FactSign.NEGATED, "current"));
+        facts.put(CardFigure.LATE_INTEREST, new FactMapping(FactKind.INTEREST_CHARGED, FactSign.NEGATED, "late"));
+        facts.put(CardFigure.OTHER_CHARGES, new FactMapping(FactKind.FEE_CHARGED, FactSign.NEGATED, "other"));
+        facts.put(CardFigure.CREDIT_LIMIT, new FactMapping(FactKind.CREDIT_LIMIT, FactSign.AS_PRINTED, ""));
+        facts.put(CardFigure.AVAILABLE_CREDIT, new FactMapping(FactKind.CREDIT_AVAILABLE, FactSign.AS_PRINTED, ""));
+        facts.put(CardFigure.MINIMUM_PAYMENT, new FactMapping(FactKind.MINIMUM_PAYMENT, FactSign.AS_PRINTED, ""));
+        facts.put(CardFigure.TOTAL_PAYMENT, new FactMapping(FactKind.TOTAL_PAYMENT, FactSign.AS_PRINTED, ""));
+        return Collections.unmodifiableMap(facts);
+    }
 }

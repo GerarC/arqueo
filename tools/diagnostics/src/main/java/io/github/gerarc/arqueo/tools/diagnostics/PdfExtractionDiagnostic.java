@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.tools.diagnostics;
 
-import io.github.gerarc.arqueo.application.importing.utils.ProtectedPdfOpener;
+import io.github.gerarc.arqueo.application.extraction.usecase.OpenProtectedDocumentUseCase;
 import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionException;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
@@ -51,7 +51,7 @@ public final class PdfExtractionDiagnostic {
         PdfTextExtractor extractor = new PdfBoxTextExtractor();
         ExtractedDocument document;
         try {
-            document = ProtectedPdfOpener.extract(extractor, passwords, options.file());
+            document = new OpenProtectedDocumentUseCase(extractor, passwords).openProtectedDocument(options.file());
         } catch (PdfExtractionException e) {
             err.println("Extraction failed: " + e.getMessage());
             System.exit(2);

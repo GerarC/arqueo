@@ -1,12 +1,12 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.plugin;
 
+import io.github.gerarc.arqueo.domain.shared.api.Registry;
+import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
+import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser.BancolombiaCardParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser.BancolombiaFundParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser.BancolombiaLegacyCardParser;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser.BancolombiaSavingsParser;
-import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
-import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
-import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 
 import static io.github.gerarc.arqueo.domain.statement.utils.constants.StatementExtensionPoints.PARSER;
 
@@ -15,14 +15,14 @@ public final class BancolombiaParsersPlugin implements Plugin {
 
     @Override
     public PluginDescriptor descriptor() {
-        return PluginDescriptor.system("parsers-bancolombia", "1", "Bancolombia parsers").requiring("statements");
+        return PluginDescriptor.system("parsers-bancolombia", "1", "Bancolombia parsers");
     }
 
     @Override
-    public void start(PluginContext context) {
-        context.contribute(PARSER, new BancolombiaSavingsParser());
-        context.contribute(PARSER, new BancolombiaCardParser());
-        context.contribute(PARSER, new BancolombiaLegacyCardParser());
-        context.contribute(PARSER, new BancolombiaFundParser());
+    public void configure(Registry registry) {
+        registry.contribute(PARSER, new BancolombiaSavingsParser());
+        registry.contribute(PARSER, new BancolombiaCardParser());
+        registry.contribute(PARSER, new BancolombiaLegacyCardParser());
+        registry.contribute(PARSER, new BancolombiaFundParser());
     }
 }

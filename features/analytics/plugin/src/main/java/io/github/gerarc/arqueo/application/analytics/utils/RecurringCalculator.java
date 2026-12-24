@@ -1,6 +1,5 @@
 package io.github.gerarc.arqueo.application.analytics.utils;
 
-import io.github.gerarc.arqueo.domain.analytics.model.*;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.analytics.model.ProjectionPoint;
@@ -8,7 +7,6 @@ import io.github.gerarc.arqueo.domain.analytics.model.RecurringPayment;
 import io.github.gerarc.arqueo.domain.analytics.model.RecurringReport;
 import io.github.gerarc.arqueo.domain.analytics.model.RecurringVisit;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
-import io.github.gerarc.arqueo.domain.analytics.utils.FlowClassifier;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.utils.DescriptionKey;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
@@ -35,7 +33,7 @@ public final class RecurringCalculator {
             if (asOf == null || row.date().isAfter(asOf)) {
                 asOf = row.date();
             }
-            FlowKind kind = FlowClassifier.classify(row);
+            FlowKind kind = row.kind();
             // A refund is the opposite side of a purchase, not a payment that comes back on its own.
             if ((kind == FlowKind.INCOME || kind == FlowKind.EXPENSE) && row.amount().signum() != 0
                     && row.type() != TransactionType.CARD_REFUND && !row.description().isBlank()) {

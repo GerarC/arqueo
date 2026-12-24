@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.application.audit.utils;
 
+import io.github.gerarc.arqueo.application.audit.utils.helpers.AuditCalculator;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;

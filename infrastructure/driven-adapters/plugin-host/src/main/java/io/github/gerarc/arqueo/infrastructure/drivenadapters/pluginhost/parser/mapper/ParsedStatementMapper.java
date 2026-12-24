@@ -69,8 +69,7 @@ public final class ParsedStatementMapper {
                     computed);
         }
         AccountStatementSummary summary = new AccountStatementSummary(new SourcedMoney(credits, closing.source()),
-                new SourcedMoney(debits.negate(), closing.source()), Optional.empty(), Optional.empty(),
-                Optional.empty(), Optional.empty());
+                new SourcedMoney(debits.negate(), closing.source()));
         return new AccountStatement(fileSha256, account, period, opening, closing, transactions, summary,
                 ReconciliationStatus.RECONCILED);
     }

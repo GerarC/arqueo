@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.application.classification.utils;
 
+import io.github.gerarc.arqueo.application.classification.service.impl.DefaultRuleDraftValidator;
 import io.github.gerarc.arqueo.application.classification.utils.validations.ClassificationValidations;
 import io.github.gerarc.arqueo.domain.classification.exception.InvalidRuleException;
 import io.github.gerarc.arqueo.domain.classification.model.Category;
@@ -46,7 +47,7 @@ class ClassificationValidationsTest {
     }
 
     private static void assertRejected(ClassificationRuleDraft draft, String field, String reason) {
-        assertThatThrownBy(() -> ClassificationValidations.rule(draft, NO_CATEGORIES))
+        assertThatThrownBy(() -> new DefaultRuleDraftValidator(NO_CATEGORIES).validate(draft))
                 .isInstanceOf(InvalidRuleException.class)
                 .hasMessageContaining(field).hasMessageContaining(reason);
     }
@@ -70,7 +71,7 @@ class ClassificationValidationsTest {
 
     @Test
     void aValidDraftKeepsItsConditions() {
-        ClassificationRuleDraft valid = ClassificationValidations.rule(draft("100", "100", 31), NO_CATEGORIES);
+        ClassificationRuleDraft valid = new DefaultRuleDraftValidator(NO_CATEGORIES).validate(draft("100", "100", 31));
 
         assertThat(valid.minAmount()).contains(new BigDecimal("100"));
         assertThat(valid.maxAmount()).contains(new BigDecimal("100"));
@@ -99,7 +100,7 @@ class ClassificationValidationsTest {
         ClassificationRuleDraft draft = new ClassificationRuleDraft(MatchMode.CONTAINS, "RENT", Optional.empty(),
                 Optional.empty(), RuleSign.ANY, Optional.empty(), Optional.of(UUID.randomUUID()), true);
 
-        assertThatThrownBy(() -> ClassificationValidations.rule(draft, NO_CATEGORIES))
+        assertThatThrownBy(() -> new DefaultRuleDraftValidator(NO_CATEGORIES).validate(draft))
                 .isInstanceOf(io.github.gerarc.arqueo.domain.classification.exception.CategoryNotFoundException.class);
     }
 
@@ -109,7 +110,7 @@ class ClassificationValidationsTest {
                 Optional.of(" Example-Bank "), RuleSign.ANY, Optional.of(TransactionType.PURCHASE), Optional.empty(),
                 true);
 
-        ClassificationRuleDraft valid = ClassificationValidations.rule(draft, NO_CATEGORIES);
+        ClassificationRuleDraft valid = new DefaultRuleDraftValidator(NO_CATEGORIES).validate(draft);
 
         assertThat(valid.pattern()).isEqualTo("RENT");
         assertThat(valid.institution()).contains("example-bank");

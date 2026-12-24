@@ -1,5 +1,14 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.parser;
 
+import java.math.BigDecimal;
+import java.util.regex.Matcher;
+import java.util.LinkedHashMap;
+import io.github.gerarc.arqueo.domain.statement.model.TermKind;
+import io.github.gerarc.arqueo.domain.statement.model.Term;
+import java.util.Map;
+import java.util.HashMap;
+import io.github.gerarc.arqueo.domain.shared.utils.FactMapper;
+import io.github.gerarc.arqueo.domain.shared.model.Fact;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
@@ -70,6 +79,12 @@ public final class NuAccountParser implements StatementParser {
         return layout.id();
     }
 
+    /** 2: dates, rates and per-line details are kept. */
+    @Override
+    public int revision() {
+        return 2;
+    }
+
     @Override
     public boolean supports(ExtractedDocument document) {
         boolean company = false;
@@ -119,9 +134,36 @@ public final class NuAccountParser implements StatementParser {
         reconcile(new NuAccountSummary(opening, credits, debits, tax, interest, closing, costs), movements);
 
         return new AccountStatement(sha, account, period, opening, closing, movements.transactions(),
-                new AccountStatementSummary(credits, debits, Optional.of(interest), Optional.empty(),
-                        Optional.of(tax), costs),
-                ReconciliationStatus.RECONCILED);
+                new AccountStatementSummary(credits, debits),
+                ReconciliationStatus.RECONCILED, facts(interest, tax, costs))
+                .withTerms(rates(lines, sha));
+    }
+
+    /** The yearly rates the statement announces: the one of the account and the one offered for the pockets. */
+    private static List<Term> rates(List<NumberedLine> lines, String sha) {
+        Map<String, Term> found = new LinkedHashMap<>();
+        for (NumberedLine line : lines) {
+            String text = String.join(" ", line.text().words().stream().map(TextWord::text).toList());
+            rate(ACCOUNT_RATE_LINE.matcher(text), "", line, sha, found);
+            rate(POCKET_RATE_LINE.matcher(text), POCKET_DETAIL, line, sha, found);
+        }
+        return List.copyOf(found.values());
+    }
+
+    private static void rate(Matcher matcher, String detail, NumberedLine line, String sha, Map<String, Term> found) {
+        if (matcher.find()) {
+            String value = new BigDecimal(matcher.group(1).replace(',', '.')).stripTrailingZeros().toPlainString();
+            found.putIfAbsent(detail, new Term(TermKind.ACCOUNT_RATE, detail, value,
+                    new SourceRef(sha, line.page(), line.number())));
+        }
+    }
+
+    private static List<Fact> facts(SourcedMoney interest, SourcedMoney tax, Optional<SourcedMoney> costs) {
+        Map<String, SourcedMoney> printed = new HashMap<>();
+        printed.put(INTEREST_LABEL, interest);
+        printed.put(TAX_LABEL, tax);
+        costs.ifPresent(value -> printed.put(COSTS_LABEL, value));
+        return FactMapper.map(printed, FACTS, WITHOUT_FACT);
     }
 
     private static HeaderValues readHeader(List<NumberedLine> lines) {

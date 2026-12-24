@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.controller;
 
+import javafx.scene.control.CheckBox;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.controller.component.ImportActions;
@@ -66,7 +67,11 @@ public final class ImportBarController implements ImportStatementsPresenter.View
         table = ImportResultsTable.create(messages, paths -> presenter.importPaths(List.of(paths)), busy);
         progress = new ImportProgress(messages);
 
-        HBox header = new HBox(S, progress);
+        CheckBox readAgain = new CheckBox(messages.get("import.readAgain"));
+        readAgain.disableProperty().bind(busy);
+        readAgain.selectedProperty().addListener((observed, before, now) -> presenter.setReadAgain(now));
+
+        HBox header = new HBox(S, readAgain, progress);
         header.getChildren().addAll(0, actions.buttons(busy));
         header.setAlignment(Pos.CENTER_LEFT);
 

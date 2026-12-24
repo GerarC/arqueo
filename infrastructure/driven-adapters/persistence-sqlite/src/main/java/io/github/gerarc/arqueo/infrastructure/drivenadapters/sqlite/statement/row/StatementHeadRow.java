@@ -10,5 +10,11 @@ public record StatementHeadRow(
         String periodFrom,
         String periodTo,
         String reconciliation,
-        AccountRow account) {
+        AccountRow account,
+        boolean readAgain) {
+
+    public StatementHeadRow(String statementId, String documentId, String sha256, String parserId, String kind,
+            String periodFrom, String periodTo, String reconciliation, AccountRow account) {
+        this(statementId, documentId, sha256, parserId, kind, periodFrom, periodTo, reconciliation, account, false);
+    }
 }

@@ -20,7 +20,14 @@ public record CoveredDocument(
         String sha256,
         String parserId,
         StatementPeriod period,
-        ReconciliationStatus reconciliation) {
+        ReconciliationStatus reconciliation,
+        boolean readAgain) {
+
+    /** A document that was read once. */
+    public CoveredDocument(UUID documentId, String sha256, String parserId, StatementPeriod period,
+            ReconciliationStatus reconciliation) {
+        this(documentId, sha256, parserId, period, reconciliation, false);
+    }
 
     public CoveredDocument {
         Objects.requireNonNull(documentId, "documentId");

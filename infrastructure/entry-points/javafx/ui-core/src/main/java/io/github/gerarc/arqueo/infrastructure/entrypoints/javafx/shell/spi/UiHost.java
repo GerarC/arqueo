@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi;
 
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiScope;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiSettingsSection;
@@ -46,6 +47,9 @@ public interface UiHost {
     void drillDown(FlowKind kind);
 
     /** A service the window offers its UI plugins (the user-plugin runtime, the shortcut use cases). */
+    /** Opens the movements of one category in a period; an empty category stands for the uncategorised ones. */
+    void drillDownCategory(Optional<UUID> category, DateRange range);
+
     <T> T service(Class<T> type);
 
     /** The UI module of that class, when it is running in this window. */

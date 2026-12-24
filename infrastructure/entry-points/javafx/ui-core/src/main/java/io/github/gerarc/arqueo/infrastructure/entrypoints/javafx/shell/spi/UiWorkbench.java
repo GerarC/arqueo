@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi;
 
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 
 import java.time.LocalDate;
@@ -24,6 +25,9 @@ public interface UiWorkbench {
 
     /** Goes to the movements of the current range of the given kind. */
     void drillDown(FlowKind kind);
+
+    /** Shows the movements of one category in a period; an empty category stands for the uncategorised ones. */
+    void drillDownCategory(Optional<UUID> category, DateRange range);
 
     /** The data changed under the filters: hand them to the views again. */
     void dataChanged();

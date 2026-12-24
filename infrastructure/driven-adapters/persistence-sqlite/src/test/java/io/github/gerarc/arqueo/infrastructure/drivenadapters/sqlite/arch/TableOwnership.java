@@ -26,6 +26,8 @@ final class TableOwnership {
             Map.entry("portfolio_position", "statement"),
             Map.entry("movement", "movement"),
             Map.entry("movement_source", "movement"),
+            Map.entry("movement_detail", "movement"),
+            Map.entry("statement_term", "statement"),
             Map.entry("transfer_match", "transfer"),
             Map.entry("category", "classification"),
             Map.entry("classification_rule", "classification"),

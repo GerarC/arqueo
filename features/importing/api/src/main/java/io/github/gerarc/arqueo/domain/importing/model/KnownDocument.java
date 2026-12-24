@@ -14,7 +14,14 @@ import java.util.UUID;
  * @param attempts   how many times an import was attempted
  */
 public record KnownDocument(
-        UUID documentId, String sha256, DocumentStatus status, Optional<String> parserId, int attempts) {
+        UUID documentId, String sha256, DocumentStatus status, Optional<String> parserId, int attempts,
+        int parserRevision) {
+
+    /** A document read with the first revision of its parser. */
+    public KnownDocument(UUID documentId, String sha256, DocumentStatus status, Optional<String> parserId,
+            int attempts) {
+        this(documentId, sha256, status, parserId, attempts, 1);
+    }
 
     public KnownDocument {
         Objects.requireNonNull(documentId, "documentId");

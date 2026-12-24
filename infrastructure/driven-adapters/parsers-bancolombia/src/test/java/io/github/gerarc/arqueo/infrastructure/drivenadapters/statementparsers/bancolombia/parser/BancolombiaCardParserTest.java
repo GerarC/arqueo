@@ -191,4 +191,13 @@ class BancolombiaCardParserTest {
 
         assertThat(card.closingBalance().money().amount()).isEqualTo(new BigDecimal("-146700.00"));
     }
+    @Test
+    void translatesItsFiguresToTheCommonFacts() {
+        CardStatement statement = (CardStatement) parser.parse(base()).get(0);
+
+        assertThat(statement.facts()).extracting(fact -> fact.kind().name())
+                .containsExactly("INTEREST_CHARGED", "INTEREST_CHARGED", "FEE_CHARGED", "CREDIT_LIMIT", "CREDIT_AVAILABLE", "MINIMUM_PAYMENT", "TOTAL_PAYMENT");
+        assertThat(statement.facts()).allSatisfy(fact -> assertThat(fact.value().source().fileSha256())
+                .isEqualTo(statement.fileSha256()));
+    }
 }

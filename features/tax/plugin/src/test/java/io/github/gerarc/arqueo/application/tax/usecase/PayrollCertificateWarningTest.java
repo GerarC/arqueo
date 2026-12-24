@@ -24,7 +24,7 @@ class PayrollCertificateWarningTest {
     private static List<TaxWarning> warningsFor(String certified, String deposits) {
         PayrollCrossCheck check = new PayrollCrossCheck("b".repeat(64), LocalDate.of(2031, 1, 1),
                 LocalDate.of(2031, 12, 31), new BigDecimal(certified), new BigDecimal(deposits));
-        GetTaxReportUseCase useCase = new GetTaxReportUseCase(TaxParameters::blank,
+        GetTaxReportUseCase useCase = TaxUseCases.report(TaxParameters::blank,
                 query -> {
                     throw new io.github.gerarc.arqueo.domain.tax.exception.MissingTaxParametersException(query.year(),
                             "x");

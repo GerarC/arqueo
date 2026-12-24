@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser;
 
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.BancolombiaCardExtras;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
@@ -49,6 +50,12 @@ public final class BancolombiaCardParser implements StatementParser {
         return PARSER_ID;
     }
 
+    /** 2: dates, rates and per-line details are kept. */
+    @Override
+    public int revision() {
+        return 2;
+    }
+
     @Override
     public boolean supports(ExtractedDocument document) {
         boolean summary = false;
@@ -91,6 +98,7 @@ public final class BancolombiaCardParser implements StatementParser {
         BancolombiaCardStatements.rejectUnsupported(summary.figures(),
                 List.of(CardFigure.LATE_INTEREST, CardFigure.ADVANCES));
         List<BancolombiaCardRowsRow> rows = BancolombiaCardRows.read(section.details(), summary.period(), section.currency(), sha);
-        return new Parsed(section.currency(), summary, rows, BancolombiaCardStatements.exactDebt(summary.figures(), section.currency()));
+        return new Parsed(section.currency(), summary, rows, BancolombiaCardStatements.exactDebt(summary.figures(), section.currency()),
+                BancolombiaCardExtras.newerDueDate(section.summary().lines(), sha));
     }
 }

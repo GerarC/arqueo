@@ -12,9 +12,7 @@ public record TimeLimited(String text, long deadline) implements CharSequence {
 
     @Override
     public char charAt(int index) {
-        if (System.nanoTime() > deadline) {
-            throw new MatchTimeout();
-        }
+        if (System.nanoTime() > deadline) throw new MatchTimeout();
         return text.charAt(index);
     }
 

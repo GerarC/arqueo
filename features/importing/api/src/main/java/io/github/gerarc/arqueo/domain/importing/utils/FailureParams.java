@@ -2,7 +2,9 @@ package io.github.gerarc.arqueo.domain.importing.utils;
 
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 import static io.github.gerarc.arqueo.domain.importing.utils.constants.FailureParamsConstants.DRIVE_PATH;
 import static io.github.gerarc.arqueo.domain.importing.utils.constants.FailureParamsConstants.FILE_KEYS;
@@ -18,15 +20,17 @@ public final class FailureParams {
 
     /** An immutable copy of the parameters without file names or paths. */
     public static Map<String, String> sanitize(Map<String, String> params) {
-        Map<String, String> clean = new TreeMap<>();
-        params.forEach((key, value) -> {
-            if (key == null || value == null || FILE_KEYS.contains(key.toLowerCase(Locale.ROOT))
-                    || looksLikePath(value)) {
-                return;
-            }
-            clean.put(key, value);
-        });
-        return Map.copyOf(clean);
+        Objects.requireNonNull(params, "params");
+        return params.entrySet().stream()
+                .filter(entry -> isAllowed(entry.getKey(), entry.getValue()))
+                .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
+    private static boolean isAllowed(String key, String value) {
+        return key != null
+                && value != null
+                && !FILE_KEYS.contains(key.toLowerCase(Locale.ROOT))
+                && !looksLikePath(value);
     }
 
     private static boolean looksLikePath(String value) {
