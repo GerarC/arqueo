@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.application.planning.usecase;
 
+import io.github.gerarc.arqueo.application.planning.utils.SpendingDriverCalculator;
+import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.application.planning.utils.PeriodComparisonCalculator;
 import io.github.gerarc.arqueo.application.planning.utils.PreviousRange;
 import io.github.gerarc.arqueo.domain.profile.utils.ProfileCalculator;
@@ -9,7 +11,6 @@ import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.planning.api.GetPeriodComparisonServicePort;
 import io.github.gerarc.arqueo.domain.planning.model.PeriodComparison;
 import io.github.gerarc.arqueo.domain.planning.model.PeriodComparisonQuery;
-import io.github.gerarc.arqueo.domain.profile.model.FinancialProfile;
 
 import java.util.List;
 import java.util.Objects;
@@ -28,15 +29,21 @@ public final class GetPeriodComparisonUseCase implements GetPeriodComparisonServ
         Objects.requireNonNull(request, "request");
         SummaryQuery current = request.query();
         DateRange earlier = PreviousRange.of(current.range(), request.mode());
-        return PeriodComparisonCalculator.compare(profile(current), profile(
-                new SummaryQuery(current.currency(), earlier, current.accounts())));
+        SummaryQuery before = new SummaryQuery(current.currency(), earlier, current.accounts());
+        List<FlowRow> rows = rows(current);
+        List<FlowRow> earlierRows = rows(before);
+        PeriodComparison comparison = PeriodComparisonCalculator.compare(
+                ProfileCalculator.calculate(current, rows, List.of()),
+                ProfileCalculator.calculate(before, earlierRows, List.of()));
+        return new PeriodComparison(comparison.currency(), comparison.current(), comparison.previous(),
+                comparison.income(), comparison.spending(), comparison.net(), comparison.costs(),
+                comparison.currentSavingsRate(), comparison.previousSavingsRate(),
+                SpendingDriverCalculator.explain(comparison.spendingByCategory(), rows, earlierRows));
     }
 
     /** The net worth is not needed here, so no statement overviews are given. */
-    private FinancialProfile profile(SummaryQuery query) {
-        return ProfileCalculator.calculate(query,
-                analytics.findFlowRows(query.currency(), query.range()).stream()
-                        .filter(row -> query.includes(row.accountId())).toList(),
-                List.of());
+    private List<FlowRow> rows(SummaryQuery query) {
+        return analytics.findFlowRows(query.currency(), query.range()).stream()
+                .filter(row -> query.includes(row.accountId())).toList();
     }
 }

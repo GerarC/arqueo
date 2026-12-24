@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.mapper;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.viewmodel.SpendingDriverVm;
 import io.github.gerarc.arqueo.domain.classification.model.Category;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.planning.model.CategoryChange;
@@ -61,7 +62,10 @@ public final class ComparisonMapper {
         MoneyChange spending = change.spending();
         return new CategoryChangeVm(change.categoryId(), label, spending.current().amount().doubleValue(),
                 spending.previous().amount().doubleValue(), spending.difference().amount().doubleValue(),
-                number(spending.ratio()));
+                number(spending.ratio()), change.drivers().stream().map(driver -> new SpendingDriverVm(
+                        driver.description(), driver.current().amount().doubleValue(), driver.currentCount(),
+                        driver.previous().amount().doubleValue(), driver.previousCount(),
+                        driver.difference().amount().doubleValue())).toList());
     }
 
     private String range(DateRange range) {

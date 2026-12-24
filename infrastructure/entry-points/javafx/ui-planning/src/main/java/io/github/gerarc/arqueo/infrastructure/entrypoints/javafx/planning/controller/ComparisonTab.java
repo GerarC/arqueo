@@ -1,6 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller;
 
-import javafx.scene.input.KeyCode;
+import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
+import io.github.gerarc.arqueo.uikit.component.atom.TextButton;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.viewmodel.SpendingDriverVm;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
@@ -57,6 +59,7 @@ public final class ComparisonTab implements PlanningTab, ComparisonView {
     private final ComparisonMapper mapper;
     private final GetPeriodComparisonPresenter presenter;
     private final BiConsumer<Optional<UUID>, DateRange> openCategory;
+    private final VBox drivers = new VBox();
     private final ReportPage page = new ReportPage();
     private final VBox root;
 
@@ -134,6 +137,8 @@ public final class ComparisonTab implements PlanningTab, ComparisonView {
         nodes.add(figures(comparison));
         if (!comparison.categories().isEmpty()) {
             nodes.add(new Card(messages.get("planning.card.categories"), categories(comparison)));
+            drivers.getChildren().clear();
+            nodes.add(drivers);
         }
         page.content().getChildren().setAll(nodes);
     }
@@ -173,31 +178,45 @@ public final class ComparisonTab implements PlanningTab, ComparisonView {
         DataTable<CategoryChangeVm> table = new DataTable<>();
         table.column(messages.get("planning.column.category"), CategoryChangeVm::label)
                 .column(messages.get("planning.column.current"), row -> money.format(row.current(), currency),
-                        io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption.RIGHT)
+                        ColumnOption.RIGHT)
                 .column(messages.get("planning.column.previous"), row -> money.format(row.previous(), currency),
-                        io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption.RIGHT)
+                        ColumnOption.RIGHT)
                 .nodeColumn(messages.get("planning.column.change"),
                         row -> chip(row.ratio(), row.difference(), false), null,
-                        io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption.RIGHT);
+                        ColumnOption.RIGHT);
         table.setItems(comparison.categories());
-        // A click or Enter opens the movements; moving with the arrows only selects.
-        table.tableView().setOnMouseClicked(event -> openSelected(table, comparison));
-        table.tableView().setOnKeyPressed(event -> {
-            if (event.getCode() == KeyCode.ENTER) {
-                openSelected(table, comparison);
-            }
-        });
+        table.selectedProperty().addListener((observable, previous, row) -> explain(comparison, row));
         table.setPrefHeight(Math.min(420, 56 + 36.0 * comparison.categories().size()));
         return table;
     }
 
     /** A change as a percentage chip; without an earlier figure there is no percentage to show. */
-    private void openSelected(DataTable<CategoryChangeVm> table, ComparisonVm comparison) {
-        CategoryChangeVm row = table.selectedProperty().get();
-        if (row != null) {
-            table.tableView().getSelectionModel().clearSelection();
-            openCategory.accept(row.categoryId(), comparison.current());
+    /** Fills the panel under the categories with what was bought in each period under the chosen one. */
+    private void explain(ComparisonVm comparison, CategoryChangeVm row) {
+        if (row == null) {
+            drivers.getChildren().clear();
+            return;
         }
+        Currency currency = comparison.currency();
+        DataTable<SpendingDriverVm> table = new DataTable<>();
+        table.column(messages.get("planning.column.description"), SpendingDriverVm::description)
+                .column(messages.get("planning.column.current"),
+                        line -> times(line.current(), line.currentCount(), currency), ColumnOption.RIGHT)
+                .column(messages.get("planning.column.previous"),
+                        line -> times(line.previous(), line.previousCount(), currency), ColumnOption.RIGHT)
+                .column(messages.get("planning.column.change"),
+                        line -> (line.difference() > 0 ? "+" : "") + money.format(line.difference(), currency),
+                        ColumnOption.RIGHT);
+        table.setItems(row.drivers());
+        table.setPrefHeight(Math.min(420, 56 + 36.0 * row.drivers().size()));
+        Card card = new Card(messages.get("planning.card.drivers", row.label()), table);
+        card.action(new TextButton(messages.get("planning.drivers.open"),
+                () -> openCategory.accept(row.categoryId(), comparison.current())));
+        drivers.getChildren().setAll(card);
+    }
+
+    private String times(double amount, int count, Currency currency) {
+        return count == 0 ? "-" : money.format(amount, currency) + " (" + count + ")";
     }
 
     private DeltaChip chip(Double ratio, double difference, boolean upIsGood) {
