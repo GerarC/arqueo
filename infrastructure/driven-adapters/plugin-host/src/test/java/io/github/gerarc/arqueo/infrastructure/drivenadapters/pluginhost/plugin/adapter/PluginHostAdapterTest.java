@@ -147,6 +147,16 @@ class PluginHostAdapterTest {
     }
 
     @Test
+    void aPluginBuiltForContractThreeStillLoads() throws IOException {
+        approve(jar("three.jar", "three-format", "", manifest("3", "")));
+
+        PluginLoadResult result = load(new PluginHostAdapter(Optional.of(folder)));
+
+        assertThat(result.plugins()).singleElement().extracting(PluginInfo::status)
+                .isEqualTo(PluginStatus.LOADED);
+    }
+
+    @Test
     void anIdAlreadyUsedByTheApplicationRejectsTheWholePlugin() throws IOException {
         approve(jar("clash.jar", "built-in-format", "", manifest(API_VERSION, "")));
 

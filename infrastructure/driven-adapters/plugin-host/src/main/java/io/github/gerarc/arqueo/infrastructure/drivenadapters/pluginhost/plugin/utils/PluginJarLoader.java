@@ -45,7 +45,7 @@ import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReason
 import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.NO_CONTRIBUTIONS;
 import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.UNKNOWN_CONTRIBUTION;
 import static io.github.gerarc.arqueo.domain.plugin.utils.constants.PluginReasonConstants.UNKNOWN_PERMISSION;
-import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.API_VERSION;
+import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.SUPPORTED_API_VERSIONS;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_API;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_ID;
 import static io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants.PluginApiConstants.ATTRIBUTE_CLASS;
@@ -118,7 +118,7 @@ public final class PluginJarLoader {
         String name = Optional.ofNullable(manifest.getValue(ATTRIBUTE_NAME)).filter(text -> !text.isBlank())
                 .orElse(fileName);
         String version = Optional.ofNullable(manifest.getValue(ATTRIBUTE_VERSION)).orElse("");
-        if (!API_VERSION.equals(manifest.getValue(ATTRIBUTE_API))) {
+        if (!supported(manifest.getValue(ATTRIBUTE_API))) {
             return rejected(fileName, sha256, name, version, List.of(), List.of(), approved, PluginStatus.INCOMPATIBLE_API,
                     INCOMPATIBLE_API);
         }
@@ -232,6 +232,11 @@ public final class PluginJarLoader {
         }
         RequiresPermission required = contribution.getClass().getAnnotation(RequiresPermission.class);
         return required == null || declared.contains(required.value());
+    }
+
+    /** A missing version is not supported (an immutable set rejects a null lookup). */
+    private static boolean supported(String version) {
+        return version != null && SUPPORTED_API_VERSIONS.contains(version);
     }
 
     /** A type of the contract is loaded by the contract's class loader, never by the plugin's own. */

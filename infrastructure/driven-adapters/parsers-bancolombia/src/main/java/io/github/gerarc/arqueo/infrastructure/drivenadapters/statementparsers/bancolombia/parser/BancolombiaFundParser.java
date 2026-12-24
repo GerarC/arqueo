@@ -233,7 +233,7 @@ public final class BancolombiaFundParser implements StatementParser {
         List<Transaction> transactions = getAllTransactions(header.period(), summary, rows);
         return new FundStatement(sha, header.account(), header.period(), summary.previousBalance(),
                 summary.newBalance(), summary.previousUnits(), summary.newUnits(), header.unitValue(), FactMapper.untranslated(figures, BancolombiaFundParserConstants.FACTS),
-                header.netReturn(), header.annualFee(), transactions, ReconciliationStatus.RECONCILED,
+                Optional.of(header.netReturn()), Optional.of(header.annualFee()), transactions, ReconciliationStatus.RECONCILED,
                 FactMapper.map(figures, BancolombiaFundParserConstants.FACTS, BancolombiaFundParserConstants.WITHOUT_FACT));
     }
 

@@ -45,4 +45,13 @@ public final class ExampleConstants {
             Map.entry("text", "#e6e2f7"), Map.entry("accent", "#7aa2f7"), Map.entry("success", "#73daca"),
             Map.entry("warning", "#e0af68"), Map.entry("danger", "#f7768e"), Map.entry("chart1", "#7aa2f7"),
             Map.entry("chart2", "#73daca"), Map.entry("chart3", "#e0af68"), Map.entry("chart4", "#f7768e"));
+
+    /** The invented bank's brand name. */
+    public static final String INSTITUTION_NAME = "Example Bank";
+
+    /** The id of the card parser. */
+    public static final String CARD_PARSER_ID = "example-bank-card";
+
+    /** The line that identifies the made-up card statement. */
+    public static final String CARD_HEADER = "EXAMPLE BANK CARD STATEMENT";
 }

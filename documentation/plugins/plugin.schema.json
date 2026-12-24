@@ -14,7 +14,7 @@
     },
     "api": {
       "description": "Version of the plugin contract the plugin was built against.",
-      "const": "3"
+      "enum": ["3", "4"]
     },
     "class": {
       "description": "Fully qualified name of the entry class.",

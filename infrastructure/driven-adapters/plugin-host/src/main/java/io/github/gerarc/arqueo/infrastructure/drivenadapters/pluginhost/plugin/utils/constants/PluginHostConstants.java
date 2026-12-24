@@ -1,5 +1,11 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.plugin.utils.constants;
 
+import java.util.Set;
+import java.util.Map;
+import io.github.gerarc.arqueo.pluginapi.domain.parser.model.TermType;
+import io.github.gerarc.arqueo.pluginapi.domain.parser.model.ProductKind;
+import io.github.gerarc.arqueo.pluginapi.domain.parser.model.FigureKind;
+
 /** Constants of the plugins folder adapter. */
 public final class PluginHostConstants {
 
@@ -72,4 +78,25 @@ public final class PluginHostConstants {
     public static final String PARSE_PLUGIN_FAILURE = "pluginFailure";
     public static final String PARSE_PLUGIN_NO_STATEMENTS = "pluginNoStatements";
     public static final String PARSE_INVALID_STATEMENT = "pluginInvalidStatement";
+
+    /** The figures a plugin statement of each product may carry (ADR 0036). */
+    public static final Map<ProductKind, Set<FigureKind>> FIGURES = Map.of(
+            ProductKind.SAVINGS, Set.of(FigureKind.INTEREST_EARNED, FigureKind.AVERAGE_BALANCE,
+                    FigureKind.FEE_CHARGED, FigureKind.TAX),
+            ProductKind.CREDIT_CARD, Set.of(FigureKind.INTEREST_CHARGED, FigureKind.FEE_CHARGED,
+                    FigureKind.CREDIT_LIMIT, FigureKind.CREDIT_AVAILABLE, FigureKind.MINIMUM_PAYMENT,
+                    FigureKind.TOTAL_PAYMENT),
+            ProductKind.INVESTMENT_FUND, Set.of(FigureKind.INVESTMENT_RETURN, FigureKind.TAX));
+
+    /** The one date or rate of each product. */
+    public static final Map<ProductKind, TermType> TERMS = Map.of(ProductKind.SAVINGS, TermType.ACCOUNT_RATE,
+            ProductKind.CREDIT_CARD, TermType.DUE_DATE, ProductKind.INVESTMENT_FUND, TermType.FUND_RETURN);
+
+    /** Figures that take money from the user: never positive. */
+    public static final Set<FigureKind> CHARGES = Set.of(FigureKind.INTEREST_CHARGED, FigureKind.FEE_CHARGED,
+            FigureKind.TAX);
+
+    /** Plain amounts: never negative. */
+    public static final Set<FigureKind> MAGNITUDES = Set.of(FigureKind.INTEREST_EARNED, FigureKind.CREDIT_LIMIT,
+            FigureKind.MINIMUM_PAYMENT, FigureKind.TOTAL_PAYMENT);
 }

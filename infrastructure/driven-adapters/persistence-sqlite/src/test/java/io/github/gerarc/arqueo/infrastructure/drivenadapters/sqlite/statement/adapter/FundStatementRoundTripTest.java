@@ -80,7 +80,7 @@ class FundStatementRoundTripTest {
                 new SourcedMoney(cop("100000.00"), new SourceRef(FUND_SHA, 1, 4)),
                 new SourcedMoney(cop("131250.00"), new SourceRef(FUND_SHA, 1, 20)),
                 decimal("1000.5000", 6), decimal("1050.5000", 7), decimal("124.9762", 8), figures,
-                decimal("1.2500", 21), decimal("0.1000", 22), movements, ReconciliationStatus.RECONCILED);
+                Optional.of(decimal("1.2500", 21)), Optional.of(decimal("0.1000", 22)), movements, ReconciliationStatus.RECONCILED);
     }
 
     private SqliteDatabase saveFund(FundStatement fund) {

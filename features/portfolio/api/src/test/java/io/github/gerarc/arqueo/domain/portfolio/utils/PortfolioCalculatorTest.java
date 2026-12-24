@@ -51,8 +51,8 @@ class PortfolioCalculatorTest {
         return new FundStatement(SHA, FUND_ACCOUNT, new StatementPeriod(from, to),
                 new SourcedMoney(money(opening, "COP"), ref), new SourcedMoney(money(closing, "COP"), ref),
                 new SourcedDecimal(BigDecimal.ZERO, ref), new SourcedDecimal(new BigDecimal(units), ref),
-                new SourcedDecimal(new BigDecimal("100.5"), ref), figures, new SourcedDecimal(BigDecimal.ZERO, ref),
-                new SourcedDecimal(BigDecimal.ZERO, ref), List.of(), ReconciliationStatus.RECONCILED,
+                new SourcedDecimal(new BigDecimal("100.5"), ref), figures, Optional.of(new SourcedDecimal(BigDecimal.ZERO, ref)),
+                Optional.of(new SourcedDecimal(BigDecimal.ZERO, ref)), List.of(), ReconciliationStatus.RECONCILED,
                 List.of(new Fact(FactKind.INVESTMENT_RETURN, "", new SourcedMoney(money(yield, "COP"), ref))));
     }
 

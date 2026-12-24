@@ -15,7 +15,7 @@ tasks.jar {
     archiveFileName = "arqueo-example-plugin.jar"
     manifest {
         attributes(
-            "Arqueo-Plugin-Api" to "3",
+            "Arqueo-Plugin-Api" to "4",
             "Arqueo-Plugin-Class" to "io.github.gerarc.arqueo.example.ExamplePlugin",
             "Arqueo-Plugin-Name" to "Arqueo example plugin",
             "Arqueo-Plugin-Version" to project.version.toString().ifBlank { "0.1" },
@@ -33,7 +33,7 @@ tasks.register<Sync>("pluginFolder") {
     val version = project.version.toString().ifBlank { "0.1" }
     doLast {
         destinationDir.resolve("plugin.json").writeText(
-            "{\"id\":\"arqueo-example\",\"name\":\"Arqueo example plugin\",\"version\":\"$version\",\"api\":\"3\"," +
+            "{\"id\":\"arqueo-example\",\"name\":\"Arqueo example plugin\",\"version\":\"$version\",\"api\":\"4\"," +
                 "\"class\":\"io.github.gerarc.arqueo.example.ExamplePlugin\",\"permissions\":[\"READ_ACCOUNTS\"],\"scopes\":[]}")
     }
 }
