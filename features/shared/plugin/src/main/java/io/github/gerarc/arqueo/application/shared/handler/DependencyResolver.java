@@ -4,12 +4,7 @@ import io.github.gerarc.arqueo.application.shared.utils.models.Resolution;
 import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
 import io.github.gerarc.arqueo.domain.shared.model.PluginStatus;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 import static io.github.gerarc.arqueo.domain.shared.utils.constants.KernelErrorCodes.DEPENDENCY_CYCLE;
 import static io.github.gerarc.arqueo.domain.shared.utils.constants.KernelErrorCodes.DEPENDENCY_FAILED;
@@ -24,32 +19,40 @@ public final class DependencyResolver {
     /** @param descriptors by id, in registration order (it decides ties) */
     public Resolution resolve(Map<String, PluginDescriptor> descriptors) {
         Map<String, PluginStatus> failures = new LinkedHashMap<>();
+        while (true) {
+            propagateRequirementFailures(descriptors, failures);
+
+            List<String> order = new ArrayList<>();
+            Set<String> stuck = sort(descriptors, failures.keySet(), order);
+            if (stuck.isEmpty()) {
+                return new Resolution(List.copyOf(order), Collections.unmodifiableMap(failures));
+            }
+
+            List<String> cyclic = stuck.stream()
+                    .filter(id -> inCycle(id, descriptors, stuck))
+                    .toList();
+            String cycleNames = String.join(", ", cyclic);
+            for (String id : cyclic) {
+                failures.put(id, PluginStatus.failed(id, DEPENDENCY_CYCLE, cycleNames));
+            }
+        }
+    }
+
+    private void propagateRequirementFailures(Map<String, PluginDescriptor> all, Map<String, PluginStatus> failures) {
         boolean changed = true;
         while (changed) {
             changed = false;
-            for (PluginDescriptor d : descriptors.values()) {
+            for (PluginDescriptor d : all.values()) {
                 if (failures.containsKey(d.id())) {
                     continue;
                 }
-                PluginStatus failure = requirementFailure(d, descriptors, failures);
+                PluginStatus failure = requirementFailure(d, all, failures);
                 if (failure != null) {
                     failures.put(d.id(), failure);
                     changed = true;
                 }
             }
-            if (!changed) {
-                List<String> order = new ArrayList<>();
-                List<String> cyclic = sort(descriptors, failures.keySet(), order);
-                for (String id : cyclic) {
-                    failures.put(id, PluginStatus.failed(id, DEPENDENCY_CYCLE, String.join(", ", cyclic)));
-                    changed = true;
-                }
-                if (!changed) {
-                    return new Resolution(List.copyOf(order), failures);
-                }
-            }
         }
-        throw new IllegalStateException("unreachable");
     }
 
     private PluginStatus requirementFailure(PluginDescriptor d, Map<String, PluginDescriptor> all,
@@ -65,37 +68,55 @@ public final class DependencyResolver {
         return null;
     }
 
-    /** Kahn's algorithm over the plugins that have not failed; returns the ids left over (in a cycle). */
-    private List<String> sort(Map<String, PluginDescriptor> all, Set<String> failed, List<String> order) {
+    /** Kahn's algorithm over the plugins that have not failed; returns the ids that could not start. */
+    private Set<String> sort(Map<String, PluginDescriptor> all, Set<String> failed, List<String> order) {
         Set<String> remaining = new LinkedHashSet<>(all.keySet());
         remaining.removeAll(failed);
-        Set<String> done = new LinkedHashSet<>();
-        boolean progress = true;
-        while (progress && !remaining.isEmpty()) {
-            progress = false;
-            for (String id : new ArrayList<>(remaining)) {
-                if (readyToStart(all.get(id), all, remaining)) {
-                    order.add(id);
-                    done.add(id);
-                    remaining.remove(id);
-                    progress = true;
-                }
+        while (!remaining.isEmpty()) {
+            String next = remaining.stream()
+                    .filter(id -> readyToStart(all.get(id), remaining))
+                    .findFirst()
+                    .orElse(null);
+            if (next == null) {
+                break;
             }
+            order.add(next);
+            remaining.remove(next);
         }
-        return new ArrayList<>(remaining);
+        return remaining;
     }
 
-    private boolean readyToStart(PluginDescriptor d, Map<String, PluginDescriptor> all, Set<String> remaining) {
+    private boolean readyToStart(PluginDescriptor d, Set<String> remaining) {
+        return d.requires().stream().noneMatch(remaining::contains)
+                && d.optional().stream().noneMatch(remaining::contains);
+    }
+
+    private boolean inCycle(String start, Map<String, PluginDescriptor> all, Set<String> active) {
+        Set<String> visited = new HashSet<>();
+        Deque<String> stack = new ArrayDeque<>();
+        pushActiveDependencies(all.get(start), active, stack);
+        while (!stack.isEmpty()) {
+            String current = stack.pop();
+            if (current.equals(start)) {
+                return true;
+            }
+            if (visited.add(current)) {
+                pushActiveDependencies(all.get(current), active, stack);
+            }
+        }
+        return false;
+    }
+
+    private void pushActiveDependencies(PluginDescriptor d, Set<String> active, Deque<String> stack) {
         for (String dep : d.requires()) {
-            if (remaining.contains(dep)) {
-                return false;
+            if (active.contains(dep)) {
+                stack.push(dep);
             }
         }
         for (String dep : d.optional()) {
-            if (all.containsKey(dep) && remaining.contains(dep)) {
-                return false;
+            if (active.contains(dep)) {
+                stack.push(dep);
             }
         }
-        return true;
     }
 }
