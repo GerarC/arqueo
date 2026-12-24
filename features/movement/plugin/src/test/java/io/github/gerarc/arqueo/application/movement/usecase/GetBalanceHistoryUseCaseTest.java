@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.application.movement.usecase;
 
+import io.github.gerarc.arqueo.domain.statement.api.FindStatementOverviewsServicePort;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
@@ -12,10 +13,8 @@ import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
-import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
-import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -118,15 +117,11 @@ class GetBalanceHistoryUseCaseTest {
     }
 
     /** In-memory statement store with the overviews only. */
-    private record FakeStatements(List<StatementOverview> overviews) implements StatementQueryPort {
-        @Override
-        public List<StatementOverview> findOverviews() {
-            return overviews;
-        }
+    private record FakeStatements(List<StatementOverview> overviews) implements FindStatementOverviewsServicePort {
 
         @Override
-        public List<Statement> findBySha256(String sha256) {
-            return List.of();
+        public List<StatementOverview> findStatementOverviews() {
+            return overviews;
         }
     }
 }

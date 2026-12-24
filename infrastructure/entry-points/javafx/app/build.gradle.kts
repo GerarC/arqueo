@@ -36,6 +36,7 @@ dependencies {
     implementation(project(":features:keybinding:plugin"))
     implementation(project(":features:planning:plugin"))
     implementation(project(":features:plugin:plugin"))
+    implementation(project(":features:statement:plugin"))
     // The window frame and the UI modules the application itself builds with; every other screen is a plugin picked up above.
     implementation(project(":infrastructure:entry-points:javafx:ui-shell"))
     implementation(project(":infrastructure:entry-points:javafx:ui-core"))
@@ -57,6 +58,7 @@ dependencies {
     testImplementation(project(":features:coverage:plugin"))
     testImplementation(project(":features:statement:api"))
     testImplementation(project(":features:extraction:api"))
+    testImplementation(project(":features:extraction:plugin"))
 }
 
 application {

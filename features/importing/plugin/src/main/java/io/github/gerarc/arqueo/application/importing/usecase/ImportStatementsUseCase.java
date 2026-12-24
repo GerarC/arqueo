@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.application.importing.usecase;
 
-import io.github.gerarc.arqueo.application.importing.service.StatementParserRegistry;
+import io.github.gerarc.arqueo.domain.statement.model.ParserInfo;
+import io.github.gerarc.arqueo.domain.statement.api.GetParserRevisionServicePort;
 import io.github.gerarc.arqueo.application.importing.model.DocumentReading;
 import io.github.gerarc.arqueo.application.importing.model.ReadDocument;
 import io.github.gerarc.arqueo.application.importing.model.UnreadDocument;
@@ -28,8 +29,8 @@ import io.github.gerarc.arqueo.domain.importing.spi.DocumentCommandPort;
 import io.github.gerarc.arqueo.domain.importing.spi.DocumentFileSource;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.Statement;
-import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
 
+import java.util.Objects;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -51,7 +52,7 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
 
     private final DocumentFileSource files;
     private final DocumentCommandPort documents;
-    private final StatementParserRegistry registry;
+    private final GetParserRevisionServicePort revisions;
     private final DocumentReader reader;
     private final StatementStorage storage;
     private final FailureRecorder failures;
@@ -59,11 +60,11 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
     private final ImportLog importLog;
 
     public ImportStatementsUseCase(DocumentFileSource files, DocumentCommandPort documents,
-            StatementParserRegistry registry, DocumentReader reader, StatementStorage storage,
+            GetParserRevisionServicePort revisions, DocumentReader reader, StatementStorage storage,
             FailureRecorder failures, ImportNotifier notifier, ImportLog importLog) {
         this.files = files;
         this.documents = documents;
-        this.registry = registry;
+        this.revisions = Objects.requireNonNull(revisions, "revisions");
         this.reader = reader;
         this.storage = storage;
         this.failures = failures;
@@ -127,13 +128,13 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
     }
 
     private boolean hasNewData(KnownDocument known) {
-        return known.parserId().map(id -> registry.revision(id) > known.parserRevision()).orElse(false);
+        return known.parserId().map(id -> revisions.getParserRevision(id) > known.parserRevision()).orElse(false);
     }
 
     /** Nothing changes unless the new reading reconciles, comes from the same parser and has the same movements. */
     private FileImportResult replace(KnownDocument known, ReadDocument read) {
         String sha256 = known.sha256();
-        StatementParser parser = read.parser();
+        ParserInfo parser = read.parser();
         if (!known.parserId().equals(Optional.of(parser.id())) || !broken(read.statements()).isEmpty()) {
             return failures.failed(STAGE_RECONCILE, parser.id(), Optional.of(sha256), NOT_RECONCILED, Map.of());
         }
@@ -148,7 +149,7 @@ public final class ImportStatementsUseCase implements ImportStatementsServicePor
      * fails and nothing is stored.
      */
     private FileImportResult store(ReadDocument read) {
-        StatementParser parser = read.parser();
+        ParserInfo parser = read.parser();
         List<Statement> broken = broken(read.statements());
         if (!broken.isEmpty()) {
             log.log(System.Logger.Level.WARNING, "File {0}: {1} of {2} statements do not reconcile ({3})",

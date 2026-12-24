@@ -64,6 +64,8 @@ ArchUnit checks them:
   `spi` port and no driven adapter. A driven adapter uses no `spi` port except the ones its own module implements:
   the PDF extractor, for example, opens a file with the one password it is given, and the order in which known
   passwords are tried and the user is asked lives in `application`.
+- **A feature is used only through its public contracts.** `api` and `extension`, the models that travel through them
+  and its constants; its `spi`, helpers and use cases are its own.
 - **A port and a contribution are different things.** `spi` is a port that an adapter (or the running program) implements.
   `extension` is a contract another feature implements and contributes to the feature that declares it: the datasets and
   writers of the data feature, for example. Adapters and entry points never touch `extension`.

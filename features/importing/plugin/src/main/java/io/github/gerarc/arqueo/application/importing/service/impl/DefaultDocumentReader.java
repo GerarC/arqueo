@@ -1,7 +1,9 @@
 package io.github.gerarc.arqueo.application.importing.service.impl;
 
-import io.github.gerarc.arqueo.application.importing.service.StatementParserRegistry;
-import io.github.gerarc.arqueo.application.importing.service.ProtectedPdfOpener;
+import io.github.gerarc.arqueo.domain.extraction.api.OpenProtectedDocumentServicePort;
+import io.github.gerarc.arqueo.domain.statement.api.FindStatementParserServicePort;
+import io.github.gerarc.arqueo.domain.statement.api.ParseStatementServicePort;
+import io.github.gerarc.arqueo.domain.statement.model.ParserInfo;
 import io.github.gerarc.arqueo.application.importing.model.DocumentReading;
 import io.github.gerarc.arqueo.application.importing.model.ReadDocument;
 import io.github.gerarc.arqueo.application.importing.model.UnreadDocument;
@@ -18,7 +20,6 @@ import io.github.gerarc.arqueo.domain.importing.utils.FailureParams;
 import io.github.gerarc.arqueo.domain.shared.exception.DomainException;
 import io.github.gerarc.arqueo.domain.statement.exception.UnsupportedStatementException;
 import io.github.gerarc.arqueo.domain.statement.model.Statement;
-import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
 
 import java.util.List;
 import java.util.Map;
@@ -28,13 +29,16 @@ import static io.github.gerarc.arqueo.application.importing.utils.constants.Impo
 
 public final class DefaultDocumentReader implements DocumentReader {
 
-    private final ProtectedPdfOpener opener;
-    private final StatementParserRegistry registry;
+    private final OpenProtectedDocumentServicePort opener;
+    private final FindStatementParserServicePort parsers;
+    private final ParseStatementServicePort reader;
     private final FailureRecorder failures;
 
-    public DefaultDocumentReader(ProtectedPdfOpener opener, StatementParserRegistry registry, FailureRecorder failures) {
+    public DefaultDocumentReader(OpenProtectedDocumentServicePort opener, FindStatementParserServicePort parsers,
+            ParseStatementServicePort reader, FailureRecorder failures) {
         this.opener = opener;
-        this.registry = registry;
+        this.parsers = parsers;
+        this.reader = reader;
         this.failures = failures;
     }
 
@@ -43,7 +47,7 @@ public final class DefaultDocumentReader implements DocumentReader {
         Optional<String> sha = file.sha256();
         ExtractedDocument extracted;
         try {
-            extracted = opener.extract(file.path());
+            extracted = opener.openProtectedDocument(file.path());
         } catch (PdfExtractionException e) {
             return unread(STAGE_EXTRACT, NO_PARSER, sha, e.code(), FailureParams.sanitize(e.params()));
         } catch (RuntimeException e) {
@@ -55,9 +59,9 @@ public final class DefaultDocumentReader implements DocumentReader {
         String hash = extracted.sha256();
         Optional<String> knownSha = Optional.of(hash);
 
-        StatementParser parser;
+        ParserInfo parser;
         try {
-            parser = registry.select(extracted);
+            parser = parsers.findStatementParser(extracted);
         } catch (UnsupportedStatementException _) {
             failures.reject(hash, DocumentStatus.UNSUPPORTED, NO_PARSER_CODE, Map.of());
             return new UnreadDocument(new Unsupported(knownSha, UnsupportedReason.NO_PARSER));
@@ -69,7 +73,7 @@ public final class DefaultDocumentReader implements DocumentReader {
 
         List<Statement> parsed;
         try {
-            parsed = parser.parse(extracted);
+            parsed = reader.parseStatement(parser.id(), extracted);
         } catch (DomainException e) {
             return unread(STAGE_PARSE, parser.id(), knownSha, e.code(), FailureParams.sanitize(e.params()));
         } catch (RuntimeException e) {

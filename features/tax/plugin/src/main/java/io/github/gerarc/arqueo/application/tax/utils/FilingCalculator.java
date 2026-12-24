@@ -1,6 +1,5 @@
 package io.github.gerarc.arqueo.application.tax.utils;
 
-import io.github.gerarc.arqueo.domain.analytics.utils.FlowClassifier;
 import io.github.gerarc.arqueo.application.tax.utils.constants.PesosConstants;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
@@ -48,13 +47,13 @@ public final class FilingCalculator {
         flows.values().forEach(all::addAll);
 
         BigDecimal income = sum(all, parameters, missingTrm, converted,
-                r -> FlowClassifier.classify(r) == FlowKind.INCOME && r.amount().amount().signum() > 0);
+                r -> r.kind() == FlowKind.INCOME && r.amount().amount().signum() > 0);
         BigDecimal card = sum(all, parameters, missingTrm, converted,
                 r -> kinds.get(r.accountId()) == AccountKind.CREDIT_CARD && r.amount().amount().signum() < 0
                         && !r.inInternalTransfer() && !NOT_A_CARD_PURCHASE.contains(r.type())
                         && !NOT_A_PURCHASE.contains(r.type()));
         BigDecimal purchases = sum(all, parameters, missingTrm, converted,
-                r -> FlowClassifier.classify(r) == FlowKind.EXPENSE && r.amount().amount().signum() < 0
+                r -> r.kind() == FlowKind.EXPENSE && r.amount().amount().signum() < 0
                         && !NOT_A_PURCHASE.contains(r.type()));
         BigDecimal deposits = sum(all, parameters, missingTrm, converted,
                 r -> kinds.get(r.accountId()) != AccountKind.CREDIT_CARD && r.amount().amount().signum() > 0);

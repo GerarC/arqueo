@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition;
 
-import io.github.gerarc.arqueo.application.importing.service.StatementParserRegistry;
-import io.github.gerarc.arqueo.application.importing.service.impl.DefaultStatementParserRegistry;
+import io.github.gerarc.arqueo.application.statement.service.StatementParserRegistry;
+import io.github.gerarc.arqueo.application.statement.service.impl.DefaultStatementParserRegistry;
 import io.github.gerarc.arqueo.application.data.utils.PendingWrites;
 import io.github.gerarc.arqueo.application.export.usecase.ExportTableUseCase;
 import io.github.gerarc.arqueo.application.keybinding.utils.KeybindingRegistry;
@@ -25,7 +25,7 @@ import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
 import io.github.gerarc.arqueo.domain.importing.api.ImportFileServicePort;
 import io.github.gerarc.arqueo.domain.importing.model.ImporterInfo;
 import io.github.gerarc.arqueo.domain.importing.spi.StatementImporterSource;
-import io.github.gerarc.arqueo.domain.importing.spi.StatementParserSource;
+import io.github.gerarc.arqueo.domain.statement.spi.StatementParserSource;
 import io.github.gerarc.arqueo.domain.keybinding.api.ListKeybindingsServicePort;
 import io.github.gerarc.arqueo.domain.keybinding.api.ResetKeybindingsServicePort;
 import io.github.gerarc.arqueo.domain.keybinding.api.SetKeybindingServicePort;

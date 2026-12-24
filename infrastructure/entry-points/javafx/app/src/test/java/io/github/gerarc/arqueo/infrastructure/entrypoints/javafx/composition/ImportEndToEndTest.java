@@ -1,7 +1,10 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition;
 
-import io.github.gerarc.arqueo.application.importing.service.impl.DefaultProtectedPdfOpener;
-import io.github.gerarc.arqueo.application.importing.service.StatementParserRegistry;
+import io.github.gerarc.arqueo.application.extraction.usecase.OpenProtectedDocumentUseCase;
+import io.github.gerarc.arqueo.application.statement.usecase.FindStatementParserUseCase;
+import io.github.gerarc.arqueo.application.statement.usecase.ParseStatementUseCase;
+import io.github.gerarc.arqueo.application.statement.usecase.GetParserRevisionUseCase;
+import io.github.gerarc.arqueo.application.statement.service.StatementParserRegistry;
 import io.github.gerarc.arqueo.application.importing.service.FailureRecorder;
 import io.github.gerarc.arqueo.application.importing.service.impl.DefaultDocumentReader;
 import io.github.gerarc.arqueo.application.importing.service.impl.DefaultFailureRecorder;
@@ -152,8 +155,8 @@ class ImportEndToEndTest {
         importer().importStatements(new ImportRequest(List.of(statements)));
 
         CoverageReport coverage = new GetCoverageReportUseCase(
-                new StatementQueryAdapter(SqliteDatabase.open(database)),
-                new DocumentQueryAdapter(SqliteDatabase.open(database))).getCoverageReport();
+                new StatementQueryAdapter(SqliteDatabase.open(database))::findOverviews,
+                new DocumentQueryAdapter(SqliteDatabase.open(database))::findRejected).getCoverageReport();
 
         assertThat(coverage.accounts()).hasSize(2);
         for (AccountCoverage account : coverage.accounts()) {
@@ -210,8 +213,9 @@ class ImportEndToEndTest {
         return new ImportStatementsUseCase(
                 new PdfFileSourceAdapter(),
                 documents,
-                registry,
-                new DefaultDocumentReader(new DefaultProtectedPdfOpener(new FakeExtraction(), PdfPasswordProvider.none()), registry, failures),
+                new GetParserRevisionUseCase(registry),
+                new DefaultDocumentReader(new OpenProtectedDocumentUseCase(new FakeExtraction(), PdfPasswordProvider.none()),
+                        new FindStatementParserUseCase(registry), new ParseStatementUseCase(registry), failures),
                 new DefaultStatementStorage(documents, ClockPort.system()),
                 failures,
                 new DefaultImportNotifier(() -> new TransferDetectionResult(0, 0), () -> new ApplyResult(0, 0, 0),

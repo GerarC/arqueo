@@ -14,4 +14,6 @@ dependencies {
     implementation(project(":features:transfer:api"))
     implementation(project(":features:shared:api"))
     testImplementation(project(":features:account:api"))
+    testImplementation(project(":features:extraction:plugin"))
+    testImplementation(project(":features:statement:plugin"))
 }

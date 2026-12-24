@@ -29,7 +29,7 @@ class MovementKeysTest {
 
     @Test
     void identicalRepeatedRowsGetOccurrencesOneAndTwo() {
-        List<MovementKey> keys = MovementKeys.of(List.of(
+        List<MovementKey> keys = MovementKey.listOf(List.of(
                 row(DAY, "-1500.00", "Cafe Ejemplo", 1),
                 row(DAY, "-1500.00", "Cafe Ejemplo", 2)));
 
@@ -39,9 +39,9 @@ class MovementKeysTest {
 
     @Test
     void descriptionsThatDifferOnlyInSpacesAccentsOrCaseGiveTheSameKey() {
-        MovementKey plain = MovementKeys.of(List.of(row(DAY, "-200", "Pago Tarjeta Ejemplo", 1))).get(0);
-        MovementKey spaced = MovementKeys.of(List.of(row(DAY, "-200", "  pago   TARJETA ejémplo ", 1))).get(0);
-        MovementKey accented = MovementKeys.of(List.of(row(DAY, "-200", "PAGO TARJETA EJEMPLO", 1))).get(0);
+        MovementKey plain = MovementKey.listOf(List.of(row(DAY, "-200", "Pago Tarjeta Ejemplo", 1))).get(0);
+        MovementKey spaced = MovementKey.listOf(List.of(row(DAY, "-200", "  pago   TARJETA ejémplo ", 1))).get(0);
+        MovementKey accented = MovementKey.listOf(List.of(row(DAY, "-200", "PAGO TARJETA EJEMPLO", 1))).get(0);
 
         assertThat(spaced).isEqualTo(plain);
         assertThat(accented).isEqualTo(plain);
@@ -49,10 +49,10 @@ class MovementKeysTest {
 
     @Test
     void amountsWithDifferentScaleGiveTheSameKey() {
-        MovementKey withoutDecimals = MovementKeys.of(List.of(
+        MovementKey withoutDecimals = MovementKey.listOf(List.of(
                 new Transaction(DAY, Money.of("5", "COP"), "Interes", TransactionType.INTEREST, Optional.empty(),
                         Optional.empty(), new SourceRef(HASH, 1, 1)))).get(0);
-        MovementKey withDecimals = MovementKeys.of(List.of(
+        MovementKey withDecimals = MovementKey.listOf(List.of(
                 new Transaction(DAY, Money.of("5.00", "COP"), "Interes", TransactionType.INTEREST, Optional.empty(),
                         Optional.empty(), new SourceRef(HASH, 1, 1)))).get(0);
 
@@ -67,7 +67,7 @@ class MovementKeysTest {
                 row(DAY.plusDays(1), "-20", "Second", 2),
                 row(DAY.plusDays(2), "30", "Third", 3));
 
-        List<MovementKey> keys = MovementKeys.of(transactions);
+        List<MovementKey> keys = MovementKey.listOf(transactions);
 
         assertThat(keys).hasSize(3);
         assertThat(keys).extracting(MovementKey::date)
@@ -78,14 +78,14 @@ class MovementKeysTest {
 
     @Test
     void anEmptyStatementGivesNoKeys() {
-        assertThat(MovementKeys.of(List.of())).isEmpty();
+        assertThat(MovementKey.listOf(List.of())).isEmpty();
     }
 
     @Test
     void differentDateOrAmountGivesADifferentKey() {
-        String base = MovementKeys.of(List.of(row(DAY, "-100", "Compra", 1))).get(0).value();
-        String otherDate = MovementKeys.of(List.of(row(DAY.plusDays(1), "-100", "Compra", 1))).get(0).value();
-        String otherAmount = MovementKeys.of(List.of(row(DAY, "-101", "Compra", 1))).get(0).value();
+        String base = MovementKey.listOf(List.of(row(DAY, "-100", "Compra", 1))).get(0).value();
+        String otherDate = MovementKey.listOf(List.of(row(DAY.plusDays(1), "-100", "Compra", 1))).get(0).value();
+        String otherAmount = MovementKey.listOf(List.of(row(DAY, "-101", "Compra", 1))).get(0).value();
 
         assertThat(otherDate).isNotEqualTo(base);
         assertThat(otherAmount).isNotEqualTo(base);
@@ -93,7 +93,7 @@ class MovementKeysTest {
 
     @Test
     void rowsWithTheSameDescriptionAfterNormalisationAreCountedAsOccurrences() {
-        List<MovementKey> keys = MovementKeys.of(List.of(
+        List<MovementKey> keys = MovementKey.listOf(List.of(
                 row(DAY, "-50", "Compra", 1),
                 row(DAY, "-50", "COMPRA", 2),
                 row(DAY, "-50", "Compra", 3)));

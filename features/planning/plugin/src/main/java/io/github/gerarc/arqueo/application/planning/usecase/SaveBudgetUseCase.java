@@ -1,9 +1,9 @@
 package io.github.gerarc.arqueo.application.planning.usecase;
 
+import io.github.gerarc.arqueo.domain.classification.api.ListCategoriesServicePort;
 import io.github.gerarc.arqueo.domain.classification.exception.CategoryNotFoundException;
 import io.github.gerarc.arqueo.domain.classification.model.Category;
 import io.github.gerarc.arqueo.domain.classification.model.CategoryKind;
-import io.github.gerarc.arqueo.domain.classification.spi.CategoryQueryPort;
 import io.github.gerarc.arqueo.domain.planning.api.SaveBudgetServicePort;
 import io.github.gerarc.arqueo.domain.planning.exception.InvalidBudgetException;
 import io.github.gerarc.arqueo.domain.planning.model.Budget;
@@ -19,10 +19,10 @@ import java.util.UUID;
 public final class SaveBudgetUseCase implements SaveBudgetServicePort {
 
     private final BudgetCommandPort commands;
-    private final CategoryQueryPort categories;
+    private final ListCategoriesServicePort categories;
     private final ClockPort clock;
 
-    public SaveBudgetUseCase(BudgetCommandPort commands, CategoryQueryPort categories, ClockPort clock) {
+    public SaveBudgetUseCase(BudgetCommandPort commands, ListCategoriesServicePort categories, ClockPort clock) {
         this.commands = Objects.requireNonNull(commands, "commands");
         this.categories = Objects.requireNonNull(categories, "categories");
         this.clock = Objects.requireNonNull(clock, "clock");
@@ -34,7 +34,7 @@ public final class SaveBudgetUseCase implements SaveBudgetServicePort {
         if (command.monthlyCap().amount().signum() <= 0) {
             throw new InvalidBudgetException("capNotPositive");
         }
-        Category category = categories.findAll().stream()
+        Category category = categories.listCategories().stream()
                 .filter(candidate -> candidate.id().equals(command.categoryId())).findFirst()
                 .orElseThrow(() -> new CategoryNotFoundException(command.categoryId()));
         if (category.kind() != CategoryKind.EXPENSE) {

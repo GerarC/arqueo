@@ -67,7 +67,7 @@ class GetCoverageReportUseCaseTest {
     @Test
     void reportsTheCoverageOfTheStoredStatements() {
         GetCoverageReportUseCase useCase = new GetCoverageReportUseCase(
-                new FakeStatements(List.of(january(SHA))), new FakeDocuments(List.of()));
+                new FakeStatements(List.of(january(SHA)))::findOverviews, new FakeDocuments(List.of())::findRejected);
 
         CoverageReport report = useCase.getCoverageReport();
 
@@ -83,7 +83,7 @@ class GetCoverageReportUseCaseTest {
         DocumentOverview rejected = new DocumentOverview(FactIds.document(REJECTED_SHA), REJECTED_SHA,
                 DocumentStatus.UNSUPPORTED, "statement.unsupported", Map.of());
         GetCoverageReportUseCase useCase = new GetCoverageReportUseCase(
-                new FakeStatements(List.of()), new FakeDocuments(List.of(rejected)));
+                new FakeStatements(List.of())::findOverviews, new FakeDocuments(List.of(rejected))::findRejected);
 
         CoverageReport report = useCase.getCoverageReport();
 

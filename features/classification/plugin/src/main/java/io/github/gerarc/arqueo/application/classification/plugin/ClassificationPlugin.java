@@ -1,5 +1,11 @@
 package io.github.gerarc.arqueo.application.classification.plugin;
 
+import io.github.gerarc.arqueo.application.classification.usecase.FindPluginClassificationUseCase;
+import io.github.gerarc.arqueo.application.classification.usecase.FindManualClassificationUseCase;
+import io.github.gerarc.arqueo.application.classification.usecase.CheckMovementExistsUseCase;
+import io.github.gerarc.arqueo.domain.classification.api.FindPluginClassificationServicePort;
+import io.github.gerarc.arqueo.domain.classification.api.FindManualClassificationServicePort;
+import io.github.gerarc.arqueo.domain.classification.api.CheckMovementExistsServicePort;
 import io.github.gerarc.arqueo.application.classification.service.impl.DefaultRuleDraftValidator;
 import io.github.gerarc.arqueo.application.classification.service.RuleDraftValidator;
 import io.github.gerarc.arqueo.application.classification.usecase.ApplyClassificationRulesUseCase;
@@ -47,6 +53,12 @@ public final class ClassificationPlugin implements Plugin {
 
     @Override
     public void configure(Registry registry) {
+        registry.provide(CheckMovementExistsServicePort.class)
+                .with(CheckMovementExistsUseCase.class);
+        registry.provide(FindManualClassificationServicePort.class)
+                .with(FindManualClassificationUseCase.class);
+        registry.provide(FindPluginClassificationServicePort.class)
+                .with(FindPluginClassificationUseCase.class);
         registry.bind(RuleDraftValidator.class)
                 .with(DefaultRuleDraftValidator.class);
         registry.provide(ApplyClassificationRulesServicePort.class)

@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.application.movement.plugin;
 
+import io.github.gerarc.arqueo.application.movement.usecase.ListStatementLinesUseCase;
+import io.github.gerarc.arqueo.domain.movement.api.ListStatementLinesServicePort;
 import io.github.gerarc.arqueo.application.movement.usecase.GetBalanceHistoryUseCase;
 import io.github.gerarc.arqueo.application.movement.usecase.GetMovementDetailUseCase;
 import io.github.gerarc.arqueo.application.movement.usecase.ListAllMovementsUseCase;
@@ -27,6 +29,8 @@ public final class MovementPlugin implements Plugin {
 
     @Override
     public void configure(Registry registry) {
+        registry.provide(ListStatementLinesServicePort.class)
+                .with(ListStatementLinesUseCase.class);
         registry.provide(QueryMovementsServicePort.class)
                 .with(QueryMovementsUseCase.class);
         registry.provide(GetBalanceHistoryServicePort.class)

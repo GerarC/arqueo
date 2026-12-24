@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.application.importing.usecase;
 
-import io.github.gerarc.arqueo.application.importing.service.impl.DefaultStatementParserRegistry;
+import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
+import io.github.gerarc.arqueo.application.statement.service.impl.DefaultStatementParserRegistry;
 import java.util.Optional;
 import java.util.UUID;
 import io.github.gerarc.arqueo.application.importing.utils.constants.OverlapCheckConstants;
@@ -52,7 +53,6 @@ import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
-import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
 import io.github.gerarc.arqueo.domain.transfer.api.DetectInternalTransfersServicePort;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferDetectionResult;
 import org.junit.jupiter.api.BeforeEach;
@@ -158,7 +158,7 @@ class ImportStatementsUseCaseTest {
             assertThat(saved.statements()).singleElement().satisfies(statement -> {
                 assertThat(statement.ordinal()).isZero();
                 assertThat(statement.keys()).hasSize(2);
-                assertThat(statement.keys()).isEqualTo(MovementKeys.of(twoMovements()));
+                assertThat(statement.keys()).isEqualTo(MovementKey.listOf(twoMovements()));
             });
         });
     }
@@ -426,7 +426,7 @@ class ImportStatementsUseCaseTest {
         UUID otherDocument = FactIds.document("e".repeat(64));
         store.withOverlapping(new OverlappingStatement(FactIds.statement(otherDocument, 1), otherDocument,
                 new StatementPeriod(day(15), LocalDate.of(2026, 2, 15)),
-                MovementKeys.of(twoMovements())));
+                MovementKey.listOf(twoMovements())));
 
         ImportReport report = useCase(parserReturning("example-parser", twoMovements())).importStatements(REQUEST);
 
@@ -466,7 +466,7 @@ class ImportStatementsUseCaseTest {
         assertThat(store.savedImports()).singleElement().satisfies(saved -> {
             assertThat(saved.statements()).singleElement().satisfies(statement -> {
                 assertThat(statement.statement()).isInstanceOf(CardStatement.class);
-                assertThat(statement.keys()).isEqualTo(MovementKeys.of(movements));
+                assertThat(statement.keys()).isEqualTo(MovementKey.listOf(movements));
             });
         });
     }
@@ -705,7 +705,7 @@ class ImportStatementsUseCaseTest {
             assertThat(saved.statements())
                     .extracting(statement -> statement.statement().currency().getCurrencyCode())
                     .containsExactly("COP", "USD");
-            assertThat(saved.statements().get(1).keys()).isEqualTo(MovementKeys.of(usdMovements()));
+            assertThat(saved.statements().get(1).keys()).isEqualTo(MovementKey.listOf(usdMovements()));
         });
     }
 
@@ -894,7 +894,7 @@ class ImportStatementsUseCaseTest {
 
     private static List<List<UUID>> idsOfTwoMovements() {
         UUID account = statement(twoMovements(), ReconciliationStatus.RECONCILED).account().id();
-        return List.of(MovementKeys.of(twoMovements()).stream()
+        return List.of(MovementKey.listOf(twoMovements()).stream()
                 .map(key -> FactIds.movement(account, key.value())).toList());
     }
 

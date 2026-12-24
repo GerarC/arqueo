@@ -1,45 +1,48 @@
 package io.github.gerarc.arqueo.application.certificate.service.impl;
 
+import io.github.gerarc.arqueo.domain.taxentry.api.RemoveTaxEntryServicePort;
+import io.github.gerarc.arqueo.domain.taxentry.api.AddTaxEntryServicePort;
+import io.github.gerarc.arqueo.domain.taxentry.model.AddTaxEntryCommand;
+import io.github.gerarc.arqueo.domain.taxentry.api.ListTaxEntriesServicePort;
 import io.github.gerarc.arqueo.application.certificate.service.CertificateTaxEntries;
 import io.github.gerarc.arqueo.domain.certificate.model.IncomeCertificate;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.taxentry.model.TaxEntry;
 import io.github.gerarc.arqueo.domain.taxentry.model.TaxEntryBlock;
-import io.github.gerarc.arqueo.domain.taxentry.spi.TaxEntryCommandPort;
-import io.github.gerarc.arqueo.domain.taxentry.spi.TaxEntryQueryPort;
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.UUID;
 
 import static io.github.gerarc.arqueo.application.certificate.utils.constants.DefaultCertificateTaxEntriesConstants.COP;
 import static io.github.gerarc.arqueo.application.certificate.utils.constants.DefaultCertificateTaxEntriesConstants.TAG_LENGTH;
 
 public final class DefaultCertificateTaxEntries implements CertificateTaxEntries {
 
-    private final TaxEntryQueryPort queries;
-    private final TaxEntryCommandPort commands;
+    private final ListTaxEntriesServicePort queries;
+    private final RemoveTaxEntryServicePort remover;
+    private final AddTaxEntryServicePort adder;
 
-    public DefaultCertificateTaxEntries(TaxEntryQueryPort queries, TaxEntryCommandPort commands) {
+    public DefaultCertificateTaxEntries(ListTaxEntriesServicePort queries, RemoveTaxEntryServicePort remover,
+            AddTaxEntryServicePort adder) {
         this.queries = Objects.requireNonNull(queries, "queries");
-        this.commands = Objects.requireNonNull(commands, "commands");
+        this.remover = Objects.requireNonNull(remover, "remover");
+        this.adder = Objects.requireNonNull(adder, "adder");
     }
 
     @Override
-    public int replace(IncomeCertificate certificate, Instant at) {
+    public int replace(IncomeCertificate certificate) {
         String reference = "Form 220 " + certificate.fileSha256().substring(0, TAG_LENGTH);
-        for (TaxEntry old : queries.findByYear(certificate.year())) {
+        for (TaxEntry old : queries.listTaxEntries(certificate.year())) {
             if (old.reference().equals(reference)) {
-                commands.remove(old.id(), at);
+                remover.removeTaxEntry(old.id());
             }
         }
         int created = 0;
         for (Map.Entry<TaxEntryBlock, BigDecimal> figure : figures(certificate).entrySet()) {
-            commands.save(new TaxEntry(UUID.randomUUID(), certificate.year(), figure.getKey(), "Form 220",
-                    new Money(figure.getValue(), COP), reference), at);
+            adder.addTaxEntry(new AddTaxEntryCommand(certificate.year(), figure.getKey(), "Form 220",
+                    new Money(figure.getValue(), COP), reference));
             created++;
         }
         return created;

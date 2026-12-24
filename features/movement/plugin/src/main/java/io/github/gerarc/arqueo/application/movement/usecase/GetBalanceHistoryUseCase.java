@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.application.movement.usecase;
 
+import io.github.gerarc.arqueo.domain.statement.api.FindStatementOverviewsServicePort;
+import java.util.Objects;
 import io.github.gerarc.arqueo.application.movement.utils.BalanceHistoryCalculator;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.api.GetBalanceHistoryServicePort;
@@ -8,7 +10,6 @@ import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
 import io.github.gerarc.arqueo.domain.movement.spi.MovementQueryPort;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
-import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
 
 import java.util.Currency;
 import java.util.List;
@@ -22,16 +23,16 @@ import java.util.UUID;
 public final class GetBalanceHistoryUseCase implements GetBalanceHistoryServicePort {
 
     private final MovementQueryPort movements;
-    private final StatementQueryPort statements;
+    private final FindStatementOverviewsServicePort statements;
 
-    public GetBalanceHistoryUseCase(MovementQueryPort movements, StatementQueryPort statements) {
+    public GetBalanceHistoryUseCase(MovementQueryPort movements, FindStatementOverviewsServicePort statements) {
         this.movements = movements;
-        this.statements = statements;
+        this.statements = Objects.requireNonNull(statements, "statements");
     }
 
     @Override
     public List<BalanceHistory> getBalanceHistory(UUID accountId, DateRange range) {
-        List<StatementOverview> overviews = statements.findOverviews();
+        List<StatementOverview> overviews = statements.findStatementOverviews();
         List<Currency> currencies = overviews.stream()
                 .filter(s -> s.accountId().equals(accountId))
                 .filter(s -> overlaps(s.period(), range))

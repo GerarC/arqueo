@@ -41,7 +41,7 @@ public final class ImportIncomeCertificateUseCase implements ImportIncomeCertifi
         IncomeCertificate certificate = reader.read(file);
         Instant at = clock.now();
         certificates.save(certificate, at);
-        int created = entries.replace(certificate, at);
+        int created = entries.replace(certificate);
         log.log(System.Logger.Level.INFO, "Income certificate imported: year {0}, {1} entries", certificate.year(),
                 created);
         return new CertificateImport(certificate.year(), created);

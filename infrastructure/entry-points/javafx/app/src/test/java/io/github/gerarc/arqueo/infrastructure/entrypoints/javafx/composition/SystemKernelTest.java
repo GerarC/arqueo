@@ -26,7 +26,7 @@ class SystemKernelTest {
                             new io.github.gerarc.arqueo.application.data.utils.PendingWrites());
                     host.provideHostService(io.github.gerarc.arqueo.domain.data.spi.BulkWriteThresholdPort.class, () -> 50);
                     host.provideHostService(io.github.gerarc.arqueo.domain.export.api.ExportTableServicePort.class, (target, table) -> { });
-                    host.provideHostService(io.github.gerarc.arqueo.domain.importing.spi.StatementParserSource.class, List::of);
+                    host.provideHostService(io.github.gerarc.arqueo.domain.statement.spi.StatementParserSource.class, List::of);
                     host.provideHostService(io.github.gerarc.arqueo.domain.importing.spi.StatementImporterSource.class, List::of);
                 });
     }

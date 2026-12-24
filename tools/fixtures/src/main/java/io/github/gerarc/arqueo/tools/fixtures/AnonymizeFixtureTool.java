@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.tools.fixtures;
 
-import io.github.gerarc.arqueo.application.importing.service.impl.DefaultProtectedPdfOpener;
+import io.github.gerarc.arqueo.application.extraction.usecase.OpenProtectedDocumentUseCase;
 import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionException;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
@@ -64,7 +64,7 @@ public final class AnonymizeFixtureTool {
         PdfPasswordProvider passwords = ChainedPdfPasswordProvider.fromEnvironment(new ConsolePasswordPrompter());
         ExtractedDocument extracted;
         try {
-            extracted = new DefaultProtectedPdfOpener(extractor, passwords).extract(options.pdf());
+            extracted = new OpenProtectedDocumentUseCase(extractor, passwords).openProtectedDocument(options.pdf());
         } catch (PdfExtractionException e) {
             err.println("Extraction failed: " + e.getMessage());
             System.exit(2);

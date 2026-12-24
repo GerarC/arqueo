@@ -1,9 +1,9 @@
 package io.github.gerarc.arqueo.application.importing.service;
 
+import io.github.gerarc.arqueo.domain.statement.model.ParserInfo;
 import io.github.gerarc.arqueo.domain.importing.model.Imported;
 import io.github.gerarc.arqueo.domain.importing.model.KnownDocument;
 import io.github.gerarc.arqueo.domain.statement.model.Statement;
-import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
 
 import java.util.List;
 
@@ -14,5 +14,5 @@ public interface StatementStorage {
     Imported save(String sha256, String parserId, int parserRevision, List<Statement> statements);
 
     /** Replaces the stored reading only if it holds exactly the stored movements; returns whether it did. */
-    boolean replaceIfSameMovements(KnownDocument known, StatementParser parser, List<Statement> statements);
+    boolean replaceIfSameMovements(KnownDocument known, ParserInfo parser, List<Statement> statements);
 }

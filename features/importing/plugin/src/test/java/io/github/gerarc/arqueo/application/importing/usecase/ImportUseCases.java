@@ -1,8 +1,11 @@
 package io.github.gerarc.arqueo.application.importing.usecase;
 
+import io.github.gerarc.arqueo.application.extraction.usecase.OpenProtectedDocumentUseCase;
+import io.github.gerarc.arqueo.application.statement.usecase.FindStatementParserUseCase;
+import io.github.gerarc.arqueo.application.statement.usecase.ParseStatementUseCase;
+import io.github.gerarc.arqueo.application.statement.usecase.GetParserRevisionUseCase;
 import io.github.gerarc.arqueo.domain.importing.spi.StatementImporterSource;
-import io.github.gerarc.arqueo.application.importing.service.impl.DefaultProtectedPdfOpener;
-import io.github.gerarc.arqueo.application.importing.service.StatementParserRegistry;
+import io.github.gerarc.arqueo.application.statement.service.StatementParserRegistry;
 import io.github.gerarc.arqueo.application.importing.service.FailureRecorder;
 import io.github.gerarc.arqueo.application.importing.service.StatementStorage;
 import io.github.gerarc.arqueo.application.importing.service.impl.DefaultDocumentReader;
@@ -41,8 +44,9 @@ final class ImportUseCases {
             ApplyClassificationRulesServicePort classification, EventPublisherPort events) {
         StatementStorage storage = new DefaultStatementStorage(documents, clock);
         FailureRecorder failures = new DefaultFailureRecorder(documents, clock);
-        return new ImportStatementsUseCase(files, documents, registry,
-                new DefaultDocumentReader(new DefaultProtectedPdfOpener(extractor, passwords), registry, failures), storage, failures,
+        return new ImportStatementsUseCase(files, documents, new GetParserRevisionUseCase(registry),
+                new DefaultDocumentReader(new OpenProtectedDocumentUseCase(extractor, passwords),
+                        new FindStatementParserUseCase(registry), new ParseStatementUseCase(registry), failures), storage, failures,
                 new DefaultImportNotifier(transfers, classification, events), new SystemImportLog());
     }
 

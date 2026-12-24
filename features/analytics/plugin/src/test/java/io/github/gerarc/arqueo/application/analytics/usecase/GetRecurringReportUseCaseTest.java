@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.application.analytics.usecase;
 
+import io.github.gerarc.arqueo.domain.statement.api.FindStatementOverviewsServicePort;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
@@ -10,10 +11,8 @@ import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
-import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
-import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -45,18 +44,8 @@ class GetRecurringReportUseCaseTest {
                 ReconciliationStatus.RECONCILED);
     }
 
-    private static StatementQueryPort statementsOf(List<StatementOverview> overviews) {
-        return new StatementQueryPort() {
-            @Override
-            public List<StatementOverview> findOverviews() {
-                return overviews;
-            }
-
-            @Override
-            public List<Statement> findBySha256(String sha256) {
-                return List.of();
-            }
-        };
+    private static FindStatementOverviewsServicePort statementsOf(List<StatementOverview> overviews) {
+        return () -> overviews;
     }
 
     @Test

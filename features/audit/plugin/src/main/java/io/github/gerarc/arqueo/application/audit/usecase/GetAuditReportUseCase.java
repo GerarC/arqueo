@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.application.audit.usecase;
 
+import io.github.gerarc.arqueo.domain.movement.api.ListStatementLinesServicePort;
+import io.github.gerarc.arqueo.domain.statement.api.FindStatementOverviewsServicePort;
+import java.util.Objects;
 import io.github.gerarc.arqueo.application.audit.utils.helpers.AuditCalculator;
 import io.github.gerarc.arqueo.domain.audit.api.GetAuditReportServicePort;
 import io.github.gerarc.arqueo.domain.audit.model.AuditDocument;
@@ -9,9 +12,7 @@ import io.github.gerarc.arqueo.domain.audit.model.FlaggedMovement;
 import io.github.gerarc.arqueo.domain.audit.spi.AuditQueryPort;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
-import io.github.gerarc.arqueo.domain.movement.spi.MovementQueryPort;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
-import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
 
 import java.util.*;
 import java.util.function.Predicate;
@@ -23,10 +24,10 @@ import java.util.stream.Collectors;
 public final class GetAuditReportUseCase implements GetAuditReportServicePort {
 
     private final AuditQueryPort audit;
-    private final StatementQueryPort statements;
-    private final MovementQueryPort movements;
+    private final FindStatementOverviewsServicePort statements;
+    private final ListStatementLinesServicePort movements;
 
-    public GetAuditReportUseCase(AuditQueryPort audit, StatementQueryPort statements, MovementQueryPort movements) {
+    public GetAuditReportUseCase(AuditQueryPort audit, FindStatementOverviewsServicePort statements, ListStatementLinesServicePort movements) {
         this.audit = Objects.requireNonNull(audit, "audit");
         this.statements = Objects.requireNonNull(statements, "statements");
         this.movements = Objects.requireNonNull(movements, "movements");
@@ -39,9 +40,9 @@ public final class GetAuditReportUseCase implements GetAuditReportServicePort {
         boolean everything = scope.isEmpty();
         Predicate<UUID> inScope = id -> everything || scope.contains(id);
 
-        List<StatementOverview> overviews = statements.findOverviews().stream()
+        List<StatementOverview> overviews = statements.findStatementOverviews().stream()
                 .filter(o -> inScope.test(o.accountId())).toList();
-        List<StatementLine> lines = movements.findLines(Optional.empty(), range).stream()
+        List<StatementLine> lines = movements.listStatementLines(Optional.empty(), range).stream()
                 .filter(l -> inScope.test(l.accountId())).toList();
 
         // The balance of a fund or a portfolio moves with prices between rows, so it is not checked row by row.

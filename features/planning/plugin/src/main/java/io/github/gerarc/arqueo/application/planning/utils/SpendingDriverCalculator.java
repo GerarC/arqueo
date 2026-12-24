@@ -2,7 +2,6 @@ package io.github.gerarc.arqueo.application.planning.utils;
 
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
-import io.github.gerarc.arqueo.domain.analytics.utils.FlowClassifier;
 import io.github.gerarc.arqueo.domain.planning.model.CategoryChange;
 import io.github.gerarc.arqueo.domain.planning.model.SpendingDriver;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
@@ -39,7 +38,7 @@ public final class SpendingDriverCalculator {
     }
 
     private static Map<Optional<UUID>, List<FlowRow>> expensesByCategory(List<FlowRow> rows) {
-        return rows.stream().filter(row -> FlowClassifier.classify(row) == FlowKind.EXPENSE)
+        return rows.stream().filter(row -> row.kind() == FlowKind.EXPENSE)
                 .collect(Collectors.groupingBy(FlowRow::categoryId));
     }
 

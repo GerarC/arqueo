@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.application.profile.plugin;
 
+import io.github.gerarc.arqueo.application.profile.usecase.BuildSpendingProfileUseCase;
+import io.github.gerarc.arqueo.domain.profile.api.BuildSpendingProfileServicePort;
 import io.github.gerarc.arqueo.application.profile.usecase.GetFinancialProfileUseCase;
 import io.github.gerarc.arqueo.domain.profile.api.GetFinancialProfileServicePort;
 import io.github.gerarc.arqueo.domain.shared.api.Registry;
@@ -16,6 +18,8 @@ public final class ProfilePlugin implements Plugin {
 
     @Override
     public void configure(Registry registry) {
+        registry.provide(BuildSpendingProfileServicePort.class)
+                .with(BuildSpendingProfileUseCase.class);
         registry.provide(GetFinancialProfileServicePort.class)
                 .with(GetFinancialProfileUseCase.class);
     }

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support;
 
+import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
@@ -18,7 +19,6 @@ import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
-import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 
 import java.io.IOException;
@@ -176,7 +176,7 @@ public final class SyntheticData {
         List<ImportedStatement> imported = new ArrayList<>();
         for (int ordinal = 0; ordinal < statements.size(); ordinal++) {
             Statement statement = statements.get(ordinal);
-            imported.add(new ImportedStatement(ordinal, statement, MovementKeys.of(statement.transactions())));
+            imported.add(new ImportedStatement(ordinal, statement, MovementKey.listOf(statement.transactions())));
         }
         return new DocumentImport(FactIds.document(sha), sha, PARSER_ID, imported, issues, AT);
     }

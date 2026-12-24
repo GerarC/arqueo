@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.adapter;
 
+import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
@@ -19,7 +20,6 @@ import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
-import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.adapter.DocumentCommandAdapter;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.SyntheticData;
@@ -93,7 +93,7 @@ class CardStatementRoundTripTest {
 
     private static DocumentImport cardImport(CardStatement statement) {
         return new DocumentImport(FactIds.document(CARD_SHA), CARD_SHA, PARSER_ID,
-                List.of(new ImportedStatement(0, statement, MovementKeys.of(statement.transactions()))), List.of(), AT);
+                List.of(new ImportedStatement(0, statement, MovementKey.listOf(statement.transactions()))), List.of(), AT);
     }
 
     @Test

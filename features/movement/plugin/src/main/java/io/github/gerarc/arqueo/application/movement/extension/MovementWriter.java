@@ -1,11 +1,13 @@
 package io.github.gerarc.arqueo.application.movement.extension;
 
+import io.github.gerarc.arqueo.domain.classification.api.FindPluginClassificationServicePort;
+import io.github.gerarc.arqueo.domain.classification.api.FindManualClassificationServicePort;
+import io.github.gerarc.arqueo.domain.classification.api.CheckMovementExistsServicePort;
 import io.github.gerarc.arqueo.domain.data.extension.EntityWriter;
 import io.github.gerarc.arqueo.domain.classification.api.ClassifyMovementServicePort;
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationOrigin;
 import io.github.gerarc.arqueo.domain.classification.model.ClassifyMovementCommand;
 import io.github.gerarc.arqueo.domain.classification.model.MovementClassification;
-import io.github.gerarc.arqueo.domain.classification.spi.MovementClassificationQueryPort;
 import io.github.gerarc.arqueo.domain.data.exception.DataQueryException;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 
@@ -31,11 +33,16 @@ public final class MovementWriter implements EntityWriter {
     private static final String CATEGORY = "categoryId";
 
     private final ClassifyMovementServicePort classify;
-    private final MovementClassificationQueryPort queries;
+    private final CheckMovementExistsServicePort movements;
+    private final FindManualClassificationServicePort manualChoices;
+    private final FindPluginClassificationServicePort pluginChoices;
 
-    public MovementWriter(ClassifyMovementServicePort classify, MovementClassificationQueryPort queries) {
+    public MovementWriter(ClassifyMovementServicePort classify, CheckMovementExistsServicePort movements,
+            FindManualClassificationServicePort manualChoices, FindPluginClassificationServicePort pluginChoices) {
         this.classify = Objects.requireNonNull(classify, "classify");
-        this.queries = Objects.requireNonNull(queries, "queries");
+        this.movements = Objects.requireNonNull(movements, "movements");
+        this.manualChoices = Objects.requireNonNull(manualChoices, "manualChoices");
+        this.pluginChoices = Objects.requireNonNull(pluginChoices, "pluginChoices");
     }
 
     @Override
@@ -50,13 +57,13 @@ public final class MovementWriter implements EntityWriter {
 
     @Override
     public boolean exists(String id) {
-        return queries.movementExists(uuid(id, "id"));
+        return movements.movementExists(uuid(id, "id"));
     }
 
     @Override
     public Map<String, String> current(String id) {
         Map<String, String> state = new HashMap<>();
-        queries.findPlugin(uuid(id, "id")).ifPresent((MovementClassification manual) -> {
+        pluginChoices.findPluginClassification(uuid(id, "id")).ifPresent((MovementClassification manual) -> {
             manual.type().ifPresent(type -> state.put(TYPE, type.name()));
             manual.categoryId().ifPresent(category -> state.put(CATEGORY, category.toString()));
         });
@@ -68,7 +75,7 @@ public final class MovementWriter implements EntityWriter {
         Optional<TransactionType> type = Optional.ofNullable(values.get(TYPE)).map(MovementWriter::type);
         Optional<UUID> category = Optional.ofNullable(values.get(CATEGORY)).map(text -> uuid(text, CATEGORY));
         UUID movement = uuid(id, "id");
-        if (queries.findManual(movement).isPresent()) {
+        if (manualChoices.findManualClassification(movement).isPresent()) {
             throw new DataQueryException(CONFLICT, ENTITY_MOVEMENT, id);
         }
         classify.classifyMovement(new ClassifyMovementCommand(movement, type, category, ClassificationOrigin.PLUGIN));

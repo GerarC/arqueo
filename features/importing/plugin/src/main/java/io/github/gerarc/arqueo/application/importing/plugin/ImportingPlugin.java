@@ -1,9 +1,7 @@
 package io.github.gerarc.arqueo.application.importing.plugin;
 
-import io.github.gerarc.arqueo.application.importing.service.StatementParserRegistry;
-import io.github.gerarc.arqueo.application.importing.service.impl.DefaultStatementParserRegistry;
-import io.github.gerarc.arqueo.application.importing.service.impl.DefaultProtectedPdfOpener;
-import io.github.gerarc.arqueo.application.importing.service.ProtectedPdfOpener;
+import io.github.gerarc.arqueo.application.importing.usecase.ListRejectedDocumentsUseCase;
+import io.github.gerarc.arqueo.domain.importing.api.ListRejectedDocumentsServicePort;
 import io.github.gerarc.arqueo.application.importing.service.DocumentReader;
 import io.github.gerarc.arqueo.application.importing.service.FailureRecorder;
 import io.github.gerarc.arqueo.application.importing.service.ImportLog;
@@ -18,7 +16,6 @@ import io.github.gerarc.arqueo.application.importing.usecase.ImportFileUseCase;
 import io.github.gerarc.arqueo.application.importing.usecase.ImportStatementsUseCase;
 import io.github.gerarc.arqueo.domain.importing.api.ImportFileServicePort;
 import io.github.gerarc.arqueo.domain.importing.api.ImportStatementsServicePort;
-import io.github.gerarc.arqueo.domain.importing.spi.StatementParserSource;
 import io.github.gerarc.arqueo.domain.shared.api.Registry;
 import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
 import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
@@ -33,14 +30,12 @@ public final class ImportingPlugin implements Plugin {
 
     @Override
     public void configure(Registry registry) {
-        registry.bind(StatementParserRegistry.class)
-                .from(StatementParserSource.class, source -> new DefaultStatementParserRegistry(source::parsers));
+        registry.provide(ListRejectedDocumentsServicePort.class)
+                .with(ListRejectedDocumentsUseCase.class);
         registry.bind(StatementStorage.class)
                 .with(DefaultStatementStorage.class);
         registry.bind(FailureRecorder.class)
                 .with(DefaultFailureRecorder.class);
-        registry.bind(ProtectedPdfOpener.class)
-                .with(DefaultProtectedPdfOpener.class);
         registry.bind(DocumentReader.class)
                 .with(DefaultDocumentReader.class);
         registry.bind(ImportNotifier.class)

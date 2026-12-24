@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo;
 
+import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
 import io.github.gerarc.arqueo.domain.shared.model.FactKind;
 import io.github.gerarc.arqueo.domain.shared.model.Fact;
 import io.github.gerarc.arqueo.domain.account.model.Account;
@@ -21,7 +22,6 @@ import io.github.gerarc.arqueo.domain.statement.model.ReconciliationStatus;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
-import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.model.Plan;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.model.Row;
 
@@ -152,7 +152,7 @@ public final class DemoDataSeeder {
                 facts);
         imported.add(new DocumentImport(
                 FactIds.document(sha), sha, plan.parserId(),
-                List.of(new ImportedStatement(0, statement, MovementKeys.of(transactions))), List.of(),
+                List.of(new ImportedStatement(0, statement, MovementKey.listOf(transactions))), List.of(),
                 clock.get()));
         return running;
     }

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.domain.analytics.utils;
 
+import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.analytics.model.*;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 
@@ -64,7 +65,7 @@ public final class SummaryCalculator {
         Money income = zero;
         Money expense = zero;
         for (FlowRow row : flows) {
-            if (FlowClassifier.classify(row) == FlowKind.INCOME) {
+            if (row.kind() == FlowKind.INCOME) {
                 income = income.plus(row.amount());
             } else {
                 expense = expense.plus(row.amount());
@@ -88,7 +89,7 @@ public final class SummaryCalculator {
         for (FlowKind kind : FlowKind.values()) {
             byKind.put(kind, new ArrayList<>());
         }
-        rows.forEach(row -> byKind.get(FlowClassifier.classify(row)).add(row));
+        rows.forEach(row -> byKind.get(row.kind()).add(row));
         return byKind;
     }
 

@@ -53,8 +53,8 @@ class ListYearsUseCaseTest {
         ListYearsUseCase useCase = new ListYearsUseCase(
                 new FakeStatements(List.of(
                         statement(BANK_SAVINGS, d(2024, 12, 15), d(2025, 1, 14), "1".repeat(64)),
-                        statement(CARD, d(2025, 3, 1), d(2025, 3, 31), "2".repeat(64)))),
-                new FakeAccounts(Map.of()));
+                        statement(CARD, d(2025, 3, 1), d(2025, 3, 31), "2".repeat(64))))::findOverviews,
+                new FakeAccounts(Map.of())::findAliases, new FakeAccounts(Map.of())::findLinks);
 
         List<YearEntry> years = useCase.listYears();
 
@@ -67,8 +67,8 @@ class ListYearsUseCaseTest {
     @Test
     void anAccountIsListedOnlyInTheYearsThatOneOfItsStatementsTouches() {
         ListYearsUseCase useCase = new ListYearsUseCase(
-                new FakeStatements(List.of(statement(CARD, d(2025, 3, 1), d(2025, 3, 31), "3".repeat(64)))),
-                new FakeAccounts(Map.of()));
+                new FakeStatements(List.of(statement(CARD, d(2025, 3, 1), d(2025, 3, 31), "3".repeat(64))))::findOverviews,
+                new FakeAccounts(Map.of())::findAliases, new FakeAccounts(Map.of())::findLinks);
 
         List<YearEntry> years = useCase.listYears();
 
@@ -80,8 +80,8 @@ class ListYearsUseCaseTest {
     void aStatementCrossingTheNewYearMakesItsAccountAppearInBothYears() {
         ListYearsUseCase useCase = new ListYearsUseCase(
                 new FakeStatements(List.of(
-                        statement(BANK_SAVINGS, d(2024, 12, 15), d(2025, 1, 14), "4".repeat(64)))),
-                new FakeAccounts(Map.of()));
+                        statement(BANK_SAVINGS, d(2024, 12, 15), d(2025, 1, 14), "4".repeat(64))))::findOverviews,
+                new FakeAccounts(Map.of())::findAliases, new FakeAccounts(Map.of())::findLinks);
 
         List<YearEntry> years = useCase.listYears();
 
@@ -95,8 +95,8 @@ class ListYearsUseCaseTest {
         ListYearsUseCase useCase = new ListYearsUseCase(
                 new FakeStatements(List.of(
                         statement(CARD, d(2025, 3, 1), d(2025, 3, 31), "5".repeat(64)),
-                        statement(BANK_SAVINGS, d(2025, 3, 1), d(2025, 3, 31), "6".repeat(64)))),
-                new FakeAccounts(Map.of()));
+                        statement(BANK_SAVINGS, d(2025, 3, 1), d(2025, 3, 31), "6".repeat(64))))::findOverviews,
+                new FakeAccounts(Map.of())::findAliases, new FakeAccounts(Map.of())::findLinks);
 
         List<YearEntry> years = useCase.listYears();
 
@@ -109,8 +109,8 @@ class ListYearsUseCaseTest {
         ListYearsUseCase useCase = new ListYearsUseCase(
                 new FakeStatements(List.of(
                         statement(BANK_SAVINGS, d(2025, 3, 1), d(2025, 3, 31), "7".repeat(64)),
-                        statement(CARD, d(2025, 3, 1), d(2025, 3, 31), "8".repeat(64)))),
-                new FakeAccounts(Map.of(BANK_SAVINGS.id(), "Main savings")));
+                        statement(CARD, d(2025, 3, 1), d(2025, 3, 31), "8".repeat(64))))::findOverviews,
+                new FakeAccounts(Map.of(BANK_SAVINGS.id(), "Main savings"))::findAliases, new FakeAccounts(Map.of(BANK_SAVINGS.id(), "Main savings"))::findLinks);
 
         List<AccountSummary> accounts = useCase.listYears().get(0).accounts();
 
@@ -120,7 +120,7 @@ class ListYearsUseCaseTest {
 
     @Test
     void noStoredStatementsGivesNoYears() {
-        ListYearsUseCase useCase = new ListYearsUseCase(new FakeStatements(List.of()), new FakeAccounts(Map.of()));
+        ListYearsUseCase useCase = new ListYearsUseCase(new FakeStatements(List.of())::findOverviews, new FakeAccounts(Map.of())::findAliases, new FakeAccounts(Map.of())::findLinks);
 
         assertThat(useCase.listYears()).isEmpty();
     }

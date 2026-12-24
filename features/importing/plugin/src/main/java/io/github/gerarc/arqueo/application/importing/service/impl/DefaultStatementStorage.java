@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.application.importing.service.impl;
 
+import io.github.gerarc.arqueo.domain.statement.model.ParserInfo;
 import io.github.gerarc.arqueo.application.importing.service.StatementStorage;
 import io.github.gerarc.arqueo.application.importing.utils.OverlapCheck;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentImport;
@@ -14,8 +15,6 @@ import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
 import io.github.gerarc.arqueo.domain.statement.model.Statement;
-import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
-import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,7 +37,7 @@ public final class DefaultStatementStorage implements StatementStorage {
         List<DocumentIssue> issues = new ArrayList<>();
         for (int ordinal = 0; ordinal < statements.size(); ordinal++) {
             Statement statement = statements.get(ordinal);
-            List<MovementKey> keys = MovementKeys.of(statement.transactions());
+            List<MovementKey> keys = MovementKey.listOf(statement.transactions());
             List<OverlappingStatement> overlapping = documents.findOverlapping(
                     statement.account().id(), statement.currency(), statement.period());
             issues.addAll(OverlapCheck.check(statement.period(), keys, overlapping));
@@ -53,12 +52,12 @@ public final class DefaultStatementStorage implements StatementStorage {
 
     /** What the user classified must stay where it is, so the movements must be the same ones. */
     @Override
-    public boolean replaceIfSameMovements(KnownDocument known, StatementParser parser, List<Statement> statements) {
+    public boolean replaceIfSameMovements(KnownDocument known, ParserInfo parser, List<Statement> statements) {
         List<ImportedStatement> reading = new ArrayList<>();
         List<List<UUID>> movements = new ArrayList<>();
         for (int ordinal = 0; ordinal < statements.size(); ordinal++) {
             Statement statement = statements.get(ordinal);
-            List<MovementKey> keys = MovementKeys.of(statement.transactions());
+            List<MovementKey> keys = MovementKey.listOf(statement.transactions());
             UUID accountId = statement.account().id();
             movements.add(keys.stream().map(key -> FactIds.movement(accountId, key.value())).toList());
             reading.add(new ImportedStatement(ordinal, statement, keys));
