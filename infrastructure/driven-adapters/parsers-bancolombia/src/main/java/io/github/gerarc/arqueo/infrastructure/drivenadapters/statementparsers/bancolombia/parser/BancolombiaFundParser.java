@@ -17,7 +17,6 @@ import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementParseException;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementReconciliationException;
-import io.github.gerarc.arqueo.domain.statement.model.*;
 import io.github.gerarc.arqueo.domain.statement.model.Check;
 import io.github.gerarc.arqueo.domain.statement.model.FundFigure;
 import io.github.gerarc.arqueo.domain.statement.model.FundStatement;
@@ -319,15 +318,9 @@ public final class BancolombiaFundParser implements StatementParser {
 
     /** Index of the first word that starts the sequence of keys, or -1. */
     private static int indexOf(List<TextWord> words, List<String> keys) {
-        for (int i = 0; i + keys.size() <= words.size(); i++) {
-            boolean all = true;
-            for (int j = 0; j < keys.size() && all; j++) {
-                all = BancolombiaFundRows.key(words.get(i + j)).equals(keys.get(j));
-            }
-            if (all) {
-                return i;
-            }
-        }
-        return -1;
+        List<String> wordKeys = words.stream()
+                .map(BancolombiaFundRows::key)
+                .toList();
+        return Collections.indexOfSubList(wordKeys, keys);
     }
 }
