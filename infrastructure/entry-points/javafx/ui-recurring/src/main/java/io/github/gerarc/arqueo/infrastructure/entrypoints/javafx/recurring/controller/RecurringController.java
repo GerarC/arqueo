@@ -1,5 +1,13 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.controller;
 
+import java.util.ArrayList;
+import java.util.List;
+import javafx.scene.layout.VBox;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.Node;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.viewmodel.ChangeVm;
+import io.github.gerarc.arqueo.uikit.component.atom.Badge;
+import io.github.gerarc.arqueo.uikit.component.molecule.KeyValueRows;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
@@ -68,6 +76,17 @@ public final class RecurringController implements View {
         presenter.load(currency, range, accounts);
     }
 
+    private Node changes(List<ChangeVm> changes) {
+        KeyValueRows rows = new KeyValueRows();
+        for (ChangeVm change : changes) {
+            MutedLabel facts = new MutedLabel(change.facts());
+            facts.setWrapText(true);
+            rows.getChildren().add(new BorderPane(new VBox(new Label(change.description()), facts), null,
+                    new Badge(change.kind(), change.tone()), null, null));
+        }
+        return rows;
+    }
+
     @Override
     public void showLoading() {
         page.showLoading(messages.get("app.loading"));
@@ -102,13 +121,18 @@ public final class RecurringController implements View {
                 .filter(each -> each.horizonDays() == horizon).findFirst().orElse(recurring.projections().getFirst());
         Label note = new MutedLabel(messages.get("recurring.note"));
         note.setWrapText(true);
-        page.content().getChildren().setAll(kpis.build(recurring, projection),
+        List<Node> nodes = new ArrayList<>(List.of(kpis.build(recurring, projection),
                 new Card(messages.get("recurring.card.projection"), projectionPanel.build(projection, currency,
                         days -> {
                             horizon = days;
                             render();
                         })),
                 new Card(messages.get("recurring.card.payments"), payments.build(recurring.payments(), currency)),
-                note);
+                note));
+        if (!recurring.changes().isEmpty()) {
+            // Above the table of payments.
+            nodes.add(nodes.size() - 2, new Card(messages.get("recurring.card.changes"), changes(recurring.changes())));
+        }
+        page.content().getChildren().setAll(nodes);
     }
 }

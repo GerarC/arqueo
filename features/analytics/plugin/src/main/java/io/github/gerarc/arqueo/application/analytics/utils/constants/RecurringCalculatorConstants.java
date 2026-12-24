@@ -37,4 +37,13 @@ public final class RecurringCalculatorConstants {
 
     /** Whatever the rhythm, a movement is not taken as stopped before this many days without it. */
     public static final int MIN_STOPPED_SILENCE_DAYS = 120;
+
+    /** A charge that first appeared within these days, after older history, is new. */
+    public static final int NEW_WINDOW_DAYS = 120;
+
+    /** A price change below this percent is rounding or exchange noise. */
+    public static final int PRICE_CHANGE_PERCENT = 5;
+
+    /** Earlier charges that must agree before a later one counts as a price increase. */
+    public static final int PRICE_BASE_VISITS = 2;
 }

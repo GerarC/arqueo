@@ -32,7 +32,7 @@ class RecurringMapperTest {
         for (int day = 1; day <= days; day++) {
             projection.add(new ProjectionPoint(START.plusDays(day), Money.of(balanceOfDay.apply(day), "COP")));
         }
-        return new RecurringReport(COP, List.of(), START, Money.of("1000", "COP"), projection);
+        return new RecurringReport(COP, List.of(), START, Money.of("1000", "COP"), projection, List.of());
     }
 
     @Test

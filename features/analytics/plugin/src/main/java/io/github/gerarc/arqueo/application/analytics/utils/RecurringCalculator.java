@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.application.analytics.utils;
 
+import java.util.Optional;
+import io.github.gerarc.arqueo.domain.analytics.model.RecurringChangeKind;
+import io.github.gerarc.arqueo.domain.analytics.model.RecurringChange;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.analytics.model.ProjectionPoint;
@@ -17,6 +20,9 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
+import static io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants.PRICE_CHANGE_PERCENT;
+import static io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants.PRICE_BASE_VISITS;
+import static io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants.NEW_WINDOW_DAYS;
 import static io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants.*;
 
 /** Finds the recurring movements and projects the balance from them. Pure. */
@@ -41,20 +47,65 @@ public final class RecurringCalculator {
             }
         }
         List<RecurringPayment> payments = new ArrayList<>();
+        List<RecurringChange> changes = new ArrayList<>();
+        LocalDate oldest = rows.stream().map(FlowRow::date).min(Comparator.naturalOrder()).orElse(null);
         LocalDate asOfDate = asOf;
         for (List<FlowRow> group : groups.values()) {
             List<RecurringVisit> visits = visits(group.stream().sorted(Comparator.comparing(FlowRow::date)).toList());
             OptionalInt cadence = cadence(visits);
-            if (cadence.isPresent() && !stopped(visits.getLast(), cadence.getAsInt(), asOfDate)) {
+            if (cadence.isEmpty()) {
+                continue;
+            }
+            boolean gone = stopped(visits.getLast(), cadence.getAsInt(), asOfDate);
+            if (!gone) {
                 payments.add(payment(group, visits, currency, cadence.getAsInt()));
+            }
+            // Only money going out is a charge worth warning about.
+            if (group.getFirst().amount().signum() < 0) {
+                changes.addAll(changes(group, visits, currency, gone, asOfDate, oldest));
             }
         }
         payments.sort(Comparator.comparingInt(RecurringPayment::occurrences).reversed()
                 .thenComparing((RecurringPayment p) -> p.average().amount().abs(), Comparator.reverseOrder())
                 .thenComparing(RecurringPayment::description));
+        changes.sort(Comparator.comparing(RecurringChange::date).reversed()
+                .thenComparing(RecurringChange::description));
         LocalDate start = asOf == null ? query.range().to() : asOf;
         return new RecurringReport(currency, payments, start, startingBalance,
-                projection(payments, start, startingBalance));
+                projection(payments, start, startingBalance), changes);
+    }
+
+    private static List<RecurringChange> changes(List<FlowRow> group, List<RecurringVisit> visits, Currency currency,
+            boolean gone, LocalDate asOf, LocalDate oldest) {
+        String description = group.stream().max(Comparator.comparing(FlowRow::date)).orElseThrow().description();
+        RecurringVisit last = visits.getLast();
+        Money amount = new Money(last.total().abs(), currency);
+        if (gone) {
+            return List.of(new RecurringChange(RecurringChangeKind.STOPPED, description, Optional.empty(), amount,
+                    last.date()));
+        }
+        List<RecurringChange> found = new ArrayList<>();
+        LocalDate first = visits.getFirst().date();
+        // Without older history, everything would look new.
+        if (ChronoUnit.DAYS.between(first, asOf) <= NEW_WINDOW_DAYS
+                && ChronoUnit.DAYS.between(oldest, first) > NEW_WINDOW_DAYS) {
+            found.add(new RecurringChange(RecurringChangeKind.NEW, description, Optional.empty(), amount, first));
+        }
+        List<BigDecimal> before = visits.subList(visits.size() - 1 - PRICE_BASE_VISITS, visits.size() - 1).stream()
+                .map(visit -> visit.total().abs()).toList();
+        BigDecimal usual = before.getLast();
+        if (before.stream().allMatch(value -> !above(value, usual) && !above(usual, value))
+                && above(last.total().abs(), usual)) {
+            found.add(new RecurringChange(RecurringChangeKind.PRICE_UP, description,
+                    Optional.of(new Money(usual, currency)), amount, last.date()));
+        }
+        return found;
+    }
+
+    /** Whether the value is more than the noise margin over the base. */
+    private static boolean above(BigDecimal value, BigDecimal base) {
+        return value.multiply(BigDecimal.valueOf(100))
+                .compareTo(base.multiply(BigDecimal.valueOf(100 + PRICE_CHANGE_PERCENT))) > 0;
     }
 
     /** The description without digits and extra spaces, upper case, plus the direction of the money. */
