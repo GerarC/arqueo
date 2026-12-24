@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.application.certificate.plugin;
 
+import io.github.gerarc.arqueo.application.certificate.service.impl.DefaultCertificateReader;
+import io.github.gerarc.arqueo.application.certificate.service.impl.DefaultCertificateTaxEntries;
 import io.github.gerarc.arqueo.application.certificate.usecase.GetPayrollCrossChecksUseCase;
 import io.github.gerarc.arqueo.application.certificate.usecase.ImportIncomeCertificateUseCase;
 import io.github.gerarc.arqueo.domain.analytics.spi.AnalyticsQueryPort;
@@ -32,7 +34,10 @@ public final class CertificatePlugin implements Plugin {
         TaxEntryCommandPort taxEntryCommandPort = context.service(TaxEntryCommandPort.class);
         IncomeCertificateCommandPort incomeCertificateCommandPort = context.service(IncomeCertificateCommandPort.class);
         ClockPort clockPort = context.service(ClockPort.class);
-        ImportIncomeCertificateServicePort importIncomeCertificateServicePort = new ImportIncomeCertificateUseCase(pdfTextExtractor, incomeCertificateParser, taxEntryQueryPort, taxEntryCommandPort, incomeCertificateCommandPort, clockPort);
+        ImportIncomeCertificateServicePort importIncomeCertificateServicePort = new ImportIncomeCertificateUseCase(
+                new DefaultCertificateReader(pdfTextExtractor, incomeCertificateParser),
+                new DefaultCertificateTaxEntries(taxEntryQueryPort, taxEntryCommandPort), incomeCertificateCommandPort,
+                clockPort);
         context.provide(ImportIncomeCertificateServicePort.class, importIncomeCertificateServicePort);
         IncomeCertificateQueryPort incomeCertificateQueryPort = context.service(IncomeCertificateQueryPort.class);
         AnalyticsQueryPort analyticsQueryPort = context.service(AnalyticsQueryPort.class);

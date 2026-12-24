@@ -1,5 +1,9 @@
 package io.github.gerarc.arqueo.application.data.plugin;
 
+import io.github.gerarc.arqueo.application.data.service.impl.DefaultBatchApplier;
+import io.github.gerarc.arqueo.application.data.service.impl.DefaultBatchGate;
+import io.github.gerarc.arqueo.application.data.service.impl.DefaultBatchRecorder;
+import io.github.gerarc.arqueo.application.data.utils.WriteGuard;
 import io.github.gerarc.arqueo.application.data.usecase.ConfirmPendingWriteUseCase;
 import io.github.gerarc.arqueo.application.data.usecase.DeleteEntityUseCase;
 import io.github.gerarc.arqueo.application.data.usecase.DescribeEntitiesUseCase;
@@ -56,7 +60,11 @@ public final class DataWritesPlugin implements Plugin {
         context.provide(DeleteEntityServicePort.class, deleteEntityServicePort);
         BulkWriteThresholdPort bulkWriteThresholdPort = context.service(BulkWriteThresholdPort.class);
         PendingWrites pendingWrites = context.service(PendingWrites.class);
-        SaveEntitiesUseCase saveEntitiesServicePort = new SaveEntitiesUseCase(new LiveContributions<>(context, ENTITY_WRITER), changeLogCommandPort, clockPort, eventPublisherPort, changeLogQueryPort, databaseBackupPort, bulkWriteThresholdPort::threshold, pendingWrites);
+        SaveEntitiesUseCase saveEntitiesServicePort = new SaveEntitiesUseCase(
+                new DefaultBatchGate(bulkWriteThresholdPort::threshold, pendingWrites, clockPort),
+                new WriteGuard(changeLogQueryPort, databaseBackupPort, clockPort),
+                new DefaultBatchApplier(new LiveContributions<>(context, ENTITY_WRITER), clockPort),
+                new DefaultBatchRecorder(changeLogCommandPort, clockPort, eventPublisherPort));
         context.provide(SaveEntitiesServicePort.class, saveEntitiesServicePort);
         ListPendingWritesServicePort listPendingWritesServicePort = new ListPendingWritesUseCase(pendingWrites);
         context.provide(ListPendingWritesServicePort.class, listPendingWritesServicePort);

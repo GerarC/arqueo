@@ -1,5 +1,12 @@
 package io.github.gerarc.arqueo.application.importing.plugin;
 
+import io.github.gerarc.arqueo.application.importing.service.FailureRecorder;
+import io.github.gerarc.arqueo.application.importing.service.StatementStorage;
+import io.github.gerarc.arqueo.application.importing.service.impl.DefaultDocumentReader;
+import io.github.gerarc.arqueo.application.importing.service.impl.DefaultFailureRecorder;
+import io.github.gerarc.arqueo.application.importing.service.impl.DefaultImportNotifier;
+import io.github.gerarc.arqueo.application.importing.service.impl.DefaultStatementStorage;
+import io.github.gerarc.arqueo.application.importing.service.impl.SystemImportLog;
 import io.github.gerarc.arqueo.application.importing.usecase.ImportFileUseCase;
 import io.github.gerarc.arqueo.application.importing.usecase.ImportStatementsUseCase;
 import io.github.gerarc.arqueo.application.importing.utils.StatementParserRegistry;
@@ -38,10 +45,18 @@ public final class ImportingPlugin implements Plugin {
         DetectInternalTransfersServicePort detectInternalTransfersServicePort = context.service(DetectInternalTransfersServicePort.class);
         ApplyClassificationRulesServicePort applyClassificationRulesServicePort = context.service(ApplyClassificationRulesServicePort.class);
         EventPublisherPort eventPublisherPort = context.service(EventPublisherPort.class);
-        ImportStatementsServicePort importStatementsServicePort = new ImportStatementsUseCase(documentFileSource, pdfTextExtractor, pdfPasswordProvider, new StatementParserRegistry(statementParserSource::parsers), documentCommandPort, clockPort, detectInternalTransfersServicePort, applyClassificationRulesServicePort, eventPublisherPort);
+        StatementParserRegistry registry = new StatementParserRegistry(statementParserSource::parsers);
+        StatementStorage storage = new DefaultStatementStorage(documentCommandPort, clockPort);
+        FailureRecorder failures = new DefaultFailureRecorder(documentCommandPort, clockPort);
+        ImportStatementsServicePort importStatementsServicePort = new ImportStatementsUseCase(documentFileSource,
+                documentCommandPort, registry,
+                new DefaultDocumentReader(pdfTextExtractor, pdfPasswordProvider, registry, failures), storage, failures,
+                new DefaultImportNotifier(detectInternalTransfersServicePort, applyClassificationRulesServicePort,
+                        eventPublisherPort),
+                new SystemImportLog());
         context.provide(ImportStatementsServicePort.class, importStatementsServicePort);
         StatementImporterSource statementImporterSource = context.service(StatementImporterSource.class);
-        ImportFileServicePort importFileServicePort = new ImportFileUseCase(statementImporterSource::importers, documentCommandPort, clockPort, detectInternalTransfersServicePort, applyClassificationRulesServicePort, eventPublisherPort);
+        ImportFileServicePort importFileServicePort = new ImportFileUseCase(statementImporterSource::importers, documentCommandPort, storage, failures, detectInternalTransfersServicePort, applyClassificationRulesServicePort, eventPublisherPort);
         context.provide(ImportFileServicePort.class, importFileServicePort);
     }
 }

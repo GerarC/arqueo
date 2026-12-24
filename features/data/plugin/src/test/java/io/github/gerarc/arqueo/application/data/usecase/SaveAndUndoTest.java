@@ -128,7 +128,7 @@ class SaveAndUndoTest {
     }
 
     private final List<EntityWriter> all = List.of(writer, noteWriter);
-    private final SaveEntitiesUseCase saveAll = new SaveEntitiesUseCase(all, commands, clock, published::add, queries,
+    private final SaveEntitiesUseCase saveAll = DataUseCases.saveEntities(all, commands, clock, published::add, queries,
             () -> backups.incrementAndGet());
     private final DeleteEntityUseCase delete = new DeleteEntityUseCase(all, commands, clock, published::add, queries,
             () -> backups.incrementAndGet());
@@ -187,7 +187,7 @@ class SaveAndUndoTest {
     @Test
     void aBatchOverTheUsersThresholdWaitsUntilTheUserAnswers() {
         var pending = new io.github.gerarc.arqueo.application.data.utils.PendingWrites();
-        SaveEntitiesUseCase guarded = new SaveEntitiesUseCase(all, commands, clock, published::add, queries,
+        SaveEntitiesUseCase guarded = DataUseCases.saveEntities(all, commands, clock, published::add, queries,
                 () -> { }, () -> 1, pending);
         var command = new io.github.gerarc.arqueo.domain.data.model.SaveEntitiesCommand("plugin-a", List.of(
                 new SaveEntityCommand("note", Optional.empty(), Map.of("text", "one"), "plugin-a"),

@@ -7,6 +7,9 @@ public final class ImportFileConstants {
     public static final String NOT_RECONCILED = "import.notReconciled";
     public static final String UNEXPECTED_ERROR = "import.unexpectedError";
 
+    /** Importers of plugins have no revisions. */
+    public static final int IMPORTER_REVISION = 1;
+
     private ImportFileConstants() {
     }
 }

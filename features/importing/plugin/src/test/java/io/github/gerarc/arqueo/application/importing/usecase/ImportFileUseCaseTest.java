@@ -62,7 +62,7 @@ class ImportFileUseCaseTest {
                 return reader.apply(sha256);
             }
         };
-        return new ImportFileUseCase(() -> List.of(importer), store, new FakeClock(Instant.parse("2026-06-01T10:00:00Z")),
+        return ImportUseCases.file(() -> List.of(importer), store, new FakeClock(Instant.parse("2026-06-01T10:00:00Z")),
                 () -> new TransferDetectionResult(0, 0), () -> new ApplyResult(0, 0, 0), events::add);
     }
 

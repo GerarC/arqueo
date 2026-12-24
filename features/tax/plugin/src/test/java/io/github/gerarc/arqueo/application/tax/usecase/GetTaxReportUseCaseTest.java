@@ -21,7 +21,7 @@ class GetTaxReportUseCaseTest {
 
     @Test
     void aSectionThatNeedsAnEmptyParameterIsLeftOutWithOneWarningAndTheRestIsStillBuilt() {
-        GetTaxReportUseCase useCase = new GetTaxReportUseCase(
+        GetTaxReportUseCase useCase = TaxUseCases.report(
                 TaxParameters::blank,
                 query -> {
                     throw new MissingTaxParametersException(query.year(), "patrimonio.threshold.uvt");

@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.application.tax.plugin;
 
+import io.github.gerarc.arqueo.application.tax.service.impl.DefaultPayrollWarningService;
+import io.github.gerarc.arqueo.application.tax.service.impl.DefaultTaxSectionsService;
 import io.github.gerarc.arqueo.application.tax.usecase.EvaluateFilingObligationUseCase;
 import io.github.gerarc.arqueo.application.tax.usecase.GetEquityReportUseCase;
 import io.github.gerarc.arqueo.application.tax.usecase.GetTaxIncomeReportUseCase;
@@ -64,7 +66,10 @@ public final class TaxPlugin implements Plugin {
         context.provide(GetTaxSimulationServicePort.class, getTaxSimulationServicePort);
         ListTaxEntriesServicePort listTaxEntriesServicePort = context.service(ListTaxEntriesServicePort.class);
         GetPayrollCrossChecksServicePort getPayrollCrossChecksServicePort = context.service(GetPayrollCrossChecksServicePort.class);
-        GetTaxReportServicePort getTaxReportServicePort = new GetTaxReportUseCase(getTaxParametersServicePort, evaluateFilingObligationServicePort, getEquityReportServicePort, getTaxIncomeReportServicePort, getTaxSimulationServicePort, listTaxEntriesServicePort, getPayrollCrossChecksServicePort);
+        GetTaxReportServicePort getTaxReportServicePort = new GetTaxReportUseCase(getTaxParametersServicePort,
+                new DefaultTaxSectionsService(evaluateFilingObligationServicePort, getEquityReportServicePort,
+                        getTaxIncomeReportServicePort, getTaxSimulationServicePort),
+                new DefaultPayrollWarningService(getPayrollCrossChecksServicePort), listTaxEntriesServicePort);
         context.provide(GetTaxReportServicePort.class, getTaxReportServicePort);
     }
 }

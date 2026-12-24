@@ -93,7 +93,7 @@ class ImportStatementsUseCaseTest {
     }
 
     private ImportStatementsUseCase useCase(StatementParser... parsers) {
-        return new ImportStatementsUseCase(files, extractor, PdfPasswordProvider.none(),
+        return ImportUseCases.statements(files, extractor, PdfPasswordProvider.none(),
                 new StatementParserRegistry(List.of(parsers)), store, new FakeClock(NOW),
                 () -> new TransferDetectionResult(0, 0));
     }
@@ -168,7 +168,7 @@ class ImportStatementsUseCaseTest {
         files.add(pdf(FILE, SHA));
         extractor.prepare(FILE, DOCUMENT);
         List<ImportReport> told = new java.util.ArrayList<>();
-        ImportStatementsUseCase useCase = new ImportStatementsUseCase(files, extractor, PdfPasswordProvider.none(),
+        ImportStatementsUseCase useCase = ImportUseCases.statements(files, extractor, PdfPasswordProvider.none(),
                 new StatementParserRegistry(List.of(parserReturning("example-parser", twoMovements()))), store,
                 new FakeClock(NOW), () -> new TransferDetectionResult(0, 0), () -> new ApplyResult(0, 0, 0),
                 event -> {
@@ -524,7 +524,7 @@ class ImportStatementsUseCaseTest {
 
     private ImportStatementsUseCase useCaseWith(PdfTextExtractor extractor, DocumentCommandPort port,
             StatementParser... parsers) {
-        return new ImportStatementsUseCase(files, extractor, PdfPasswordProvider.none(),
+        return ImportUseCases.statements(files, extractor, PdfPasswordProvider.none(),
                 new StatementParserRegistry(List.of(parsers)), port, new FakeClock(NOW),
                 () -> new TransferDetectionResult(0, 0));
     }
@@ -788,7 +788,7 @@ class ImportStatementsUseCaseTest {
 
     private ImportStatementsUseCase useCaseWithDetection(DetectInternalTransfersServicePort detection,
             StatementParser... parsers) {
-        return new ImportStatementsUseCase(files, extractor, PdfPasswordProvider.none(),
+        return ImportUseCases.statements(files, extractor, PdfPasswordProvider.none(),
                 new StatementParserRegistry(List.of(parsers)), store, new FakeClock(NOW), detection);
     }
 
