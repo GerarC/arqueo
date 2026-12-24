@@ -4,5 +4,6 @@ import java.util.List;
 import java.util.Optional;
 
 public record CardVm(String name, String cut, Optional<String> dueDate, String total, List<FigureVm> figures,
-        Optional<UsageVm> usage, List<PurchaseVm> purchases, boolean detailsRead) {
+        Optional<UsageVm> usage, List<PurchaseVm> purchases, boolean detailsRead,
+        List<CycleVm> cycles) {
 }

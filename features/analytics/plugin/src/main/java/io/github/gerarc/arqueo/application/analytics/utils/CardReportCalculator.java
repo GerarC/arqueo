@@ -22,6 +22,11 @@ public final class CardReportCalculator {
     }
 
     public static CardSnapshot snapshot(CardStatement statement) {
+        return snapshot(statement, List.of(statement));
+    }
+
+    /** @param ledger every statement of the same card and currency up to this one */
+    public static CardSnapshot snapshot(CardStatement statement, List<CardStatement> ledger) {
         List<DeferredPurchase> purchases = new ArrayList<>();
         Money deferred = Money.zero(statement.closingBalance().money().currency());
         boolean detailsRead = !statement.terms().isEmpty();
@@ -41,7 +46,8 @@ public final class CardReportCalculator {
                         .map(term -> LocalDate.parse(term.value())).findFirst(),
                 figure(statement, FactKind.MINIMUM_PAYMENT), figure(statement, FactKind.TOTAL_PAYMENT),
                 figure(statement, FactKind.CREDIT_LIMIT), figure(statement, FactKind.CREDIT_AVAILABLE),
-                detailsRead, detailsRead ? Optional.of(deferred) : Optional.empty(), purchases);
+                detailsRead, detailsRead ? Optional.of(deferred) : Optional.empty(), purchases,
+                CardCycleCalculator.cycles(ledger));
     }
 
     private static Optional<Money> figure(CardStatement statement, FactKind kind) {

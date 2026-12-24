@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.controller.component;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.viewmodel.CycleVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.viewmodel.CardVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.viewmodel.PurchaseVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.viewmodel.UsageVm;
@@ -40,6 +41,9 @@ public final class CardPanel {
         if (!card.purchases().isEmpty()) {
             body.getChildren().add(purchases(card));
         }
+        if (!card.cycles().isEmpty()) {
+            body.getChildren().add(history(card));
+        }
         if (!card.detailsRead()) {
             body.getChildren().add(wrapped(messages.get("cards.unread")));
         }
@@ -63,6 +67,16 @@ public final class CardPanel {
             rows.getChildren().add(new BorderPane(null, null, new Label(purchase.pending()), null, name));
         }
         return new VBox(PANEL_SPACING / 3, new MutedLabel(messages.get("cards.purchases")), rows);
+    }
+
+    private Node history(CardVm card) {
+        KeyValueRows rows = new KeyValueRows();
+        for (CycleVm cycle : card.cycles()) {
+            MutedLabel facts = wrapped(cycle.facts());
+            VBox name = new VBox(new Label(cycle.title()), facts);
+            rows.getChildren().add(new BorderPane(name, null, new Badge(cycle.verdict(), cycle.tone()), null, null));
+        }
+        return new VBox(PANEL_SPACING / 3, new MutedLabel(messages.get("cards.history")), rows);
     }
 
     private static MutedLabel wrapped(String text) {

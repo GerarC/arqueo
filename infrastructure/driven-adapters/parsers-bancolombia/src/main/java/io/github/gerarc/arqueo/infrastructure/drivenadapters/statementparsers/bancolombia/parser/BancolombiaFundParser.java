@@ -161,19 +161,21 @@ public final class BancolombiaFundParser implements StatementParser {
 
     /** The first number of the line that says "over the value of the portfolio" (the fee is printed on two lines). */
     private static SourcedDecimal readAnnualFee(List<NumberedLine> lines, String sha) {
-        for (NumberedLine line : lines) {
-            if (DocumentLines.key(line.text()).contains(FEE_LINE)) {
-                for (TextWord word : line.text().words()) {
-                    if (BancolombiaFundRows.isNumber(word.text())) {
-                        return new SourcedDecimal(BancolombiaFundRows.number(word.text(), line),
-                                new SourceRef(sha, line.page(), line.number()));
-                    }
-                }
-                throw new StatementParseException("summaryAmountMissing", line.page(), line.number(),
-                        Map.of(FIELD_KEY, "annualFeePercent"));
-            }
-        }
-        throw new StatementParseException("summaryFieldMissing", 0, 0, Map.of(FIELD_KEY, "annualFeePercent"));
+        NumberedLine line = lines.stream()
+                .filter(candidate -> DocumentLines.key(candidate.text()).contains(FEE_LINE))
+                .findFirst()
+                .orElseThrow(() -> new StatementParseException(
+                        "summaryFieldMissing", 0, 0, Map.of(FIELD_KEY, "annualFeePercent")));
+
+        TextWord number = line.text().words().stream()
+                .filter(word -> BancolombiaFundRows.isNumber(word.text()))
+                .findFirst()
+                .orElseThrow(() -> new StatementParseException(
+                        "summaryAmountMissing", line.page(), line.number(), Map.of(FIELD_KEY, "annualFeePercent")));
+
+        return new SourcedDecimal(
+                BancolombiaFundRows.number(number.text(), line),
+                new SourceRef(sha, line.page(), line.number()));
     }
 
     private static BancolombiaFundParserSummary readSummary(List<NumberedLine> lines, String sha) {

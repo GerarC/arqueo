@@ -13,6 +13,7 @@ import java.util.Optional;
  * before the app kept that figure), never zero.
  *
  * @param detailsRead false when nothing beyond the movements was read from the statement
+ * @param cycles      how each cut was paid, newest first
  * @param deferred    what is still owed by instalments: total debt minus the minimum payment
  */
 public record CardSnapshot(
@@ -26,9 +27,11 @@ public record CardSnapshot(
         Optional<Money> creditAvailable,
         boolean detailsRead,
         Optional<Money> deferred,
-        List<DeferredPurchase> purchases) {
+        List<DeferredPurchase> purchases,
+        List<CardCycle> cycles) {
 
     public CardSnapshot {
         purchases = List.copyOf(purchases);
+        cycles = List.copyOf(cycles);
     }
 }

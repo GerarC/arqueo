@@ -1,5 +1,9 @@
 package io.github.gerarc.arqueo.application.analytics.usecase;
 
+import java.util.stream.Stream;
+import java.util.function.Function;
+import java.util.HashMap;
+import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.api.FindStatementOverviewsServicePort;
 import io.github.gerarc.arqueo.domain.statement.api.GetStatementsServicePort;
 import io.github.gerarc.arqueo.domain.analytics.api.GetCardReportServicePort;
@@ -31,20 +35,32 @@ public final class GetCardReportUseCase implements GetCardReportServicePort {
     @Override
     public List<CardSnapshot> getCardReport(SummaryQuery query) {
         Objects.requireNonNull(query, "query");
-        Map<UUID, StatementOverview> latest = overviews.findStatementOverviews().stream()
+        List<StatementOverview> cards = overviews.findStatementOverviews().stream()
                 .filter(overview -> overview.account().kind() == AccountKind.CREDIT_CARD)
                 .filter(overview -> overview.currency().equals(query.currency()))
                 .filter(overview -> query.includes(overview.accountId()))
+                .toList();
+        Map<UUID, StatementOverview> latest = cards.stream()
                 .filter(overview -> query.range().contains(overview.period().to()))
-                .collect(Collectors.toMap(overview -> overview.accountId(),
-                        overview -> overview,
+                .collect(Collectors.toMap(StatementOverview::accountId, overview -> overview,
                         BinaryOperator.maxBy(Comparator.comparing((StatementOverview o) -> o.period().to()))));
-        return latest.values().stream().flatMap(overview -> statementsByHash.getStatements(overview.sha256()).stream()
-                        .filter(CardStatement.class::isInstance).map(CardStatement.class::cast)
-                        .filter(statement -> statement.account().id().equals(overview.accountId()))
-                        .filter(statement -> statement.closingBalance().money().currency()
-                                .equals(overview.currency()))
-                        .map(CardReportCalculator::snapshot))
+        // A document may hold both currencies of several cuts: each is read once.
+        Map<String, List<Statement>> read = new HashMap<>();
+        Function<StatementOverview, Stream<CardStatement>> statementsOf = overview -> read
+                .computeIfAbsent(overview.sha256(), statementsByHash::getStatements).stream()
+                .filter(CardStatement.class::isInstance).map(CardStatement.class::cast)
+                .filter(statement -> statement.account().id().equals(overview.accountId()))
+                .filter(statement -> statement.currency().equals(overview.currency()))
+                .filter(statement -> statement.period().equals(overview.period()));
+        return latest.values().stream()
+                .flatMap(newest -> {
+                    List<CardStatement> ledger = cards.stream()
+                            .filter(overview -> overview.accountId().equals(newest.accountId()))
+                            .filter(overview -> !overview.period().to().isAfter(newest.period().to()))
+                            .flatMap(statementsOf).toList();
+                    return statementsOf.apply(newest)
+                            .map(statement -> CardReportCalculator.snapshot(statement, ledger));
+                })
                 .sorted(Comparator.comparing(CardSnapshot::cut).reversed()
                         .thenComparing(snapshot -> snapshot.account().last4()))
                 .toList();
