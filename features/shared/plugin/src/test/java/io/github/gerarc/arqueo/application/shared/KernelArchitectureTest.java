@@ -19,7 +19,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 class KernelArchitectureTest {
 
     private static final Set<String> CONTRACTS = Set.of(
-            "Plugin", "PluginContext", "PluginDescriptor", "PluginState", "PluginStatus", "TrustLevel",
+            "Plugin", "Registry", "Binding", "Extensions", "Events", "PluginDescriptor", "PluginState", "PluginStatus", "TrustLevel",
             "ExtensionPoint", "LiveContributions", "ContributionListener", "ServicePolicy",
             "KernelException", "KernelErrorCodes");
 

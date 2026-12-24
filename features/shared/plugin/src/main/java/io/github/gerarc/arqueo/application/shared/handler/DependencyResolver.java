@@ -1,7 +1,6 @@
 package io.github.gerarc.arqueo.application.shared.handler;
 
 import io.github.gerarc.arqueo.application.shared.utils.models.Resolution;
-import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
 import io.github.gerarc.arqueo.domain.shared.model.PluginStatus;
 
 import java.util.*;
@@ -11,25 +10,25 @@ import static io.github.gerarc.arqueo.domain.shared.utils.constants.KernelErrorC
 import static io.github.gerarc.arqueo.domain.shared.utils.constants.KernelErrorCodes.MISSING_DEPENDENCY;
 
 /**
- * Orders plugins so each starts after what it requires and after the optional plugins that are present. Plugins that
- * require something missing, something that cannot start or take part in a cycle are reported instead of ordered.
+ * Orders plugins so each starts after what it requires. Plugins that require something missing, something that cannot
+ * start or take part in a cycle are reported instead of ordered.
  */
 public final class DependencyResolver {
 
-    /** @param descriptors by id, in registration order (it decides ties) */
-    public Resolution resolve(Map<String, PluginDescriptor> descriptors) {
+    /** @param requirements what each plugin requires, by id, in registration order (it decides ties) */
+    public Resolution resolve(Map<String, List<String>> requirements) {
         Map<String, PluginStatus> failures = new LinkedHashMap<>();
         while (true) {
-            propagateRequirementFailures(descriptors, failures);
+            propagateRequirementFailures(requirements, failures);
 
             List<String> order = new ArrayList<>();
-            Set<String> stuck = sort(descriptors, failures.keySet(), order);
+            Set<String> stuck = sort(requirements, failures.keySet(), order);
             if (stuck.isEmpty()) {
                 return new Resolution(List.copyOf(order), Collections.unmodifiableMap(failures));
             }
 
             List<String> cyclic = stuck.stream()
-                    .filter(id -> inCycle(id, descriptors, stuck))
+                    .filter(id -> inCycle(id, requirements, stuck))
                     .toList();
             String cycleNames = String.join(", ", cyclic);
             for (String id : cyclic) {
@@ -38,43 +37,43 @@ public final class DependencyResolver {
         }
     }
 
-    private void propagateRequirementFailures(Map<String, PluginDescriptor> all, Map<String, PluginStatus> failures) {
+    private void propagateRequirementFailures(Map<String, List<String>> all, Map<String, PluginStatus> failures) {
         boolean changed = true;
         while (changed) {
             changed = false;
-            for (PluginDescriptor d : all.values()) {
-                if (failures.containsKey(d.id())) {
+            for (String id : all.keySet()) {
+                if (failures.containsKey(id)) {
                     continue;
                 }
-                PluginStatus failure = requirementFailure(d, all, failures);
+                PluginStatus failure = requirementFailure(id, all, failures);
                 if (failure != null) {
-                    failures.put(d.id(), failure);
+                    failures.put(id, failure);
                     changed = true;
                 }
             }
         }
     }
 
-    private PluginStatus requirementFailure(PluginDescriptor d, Map<String, PluginDescriptor> all,
+    private PluginStatus requirementFailure(String id, Map<String, List<String>> all,
                                             Map<String, PluginStatus> failures) {
-        for (String required : d.requires()) {
+        for (String required : all.get(id)) {
             if (!all.containsKey(required)) {
-                return PluginStatus.failed(d.id(), MISSING_DEPENDENCY, required);
+                return PluginStatus.failed(id, MISSING_DEPENDENCY, required);
             }
             if (failures.containsKey(required)) {
-                return PluginStatus.failed(d.id(), DEPENDENCY_FAILED, required);
+                return PluginStatus.failed(id, DEPENDENCY_FAILED, required);
             }
         }
         return null;
     }
 
     /** Kahn's algorithm over the plugins that have not failed; returns the ids that could not start. */
-    private Set<String> sort(Map<String, PluginDescriptor> all, Set<String> failed, List<String> order) {
+    private Set<String> sort(Map<String, List<String>> all, Set<String> failed, List<String> order) {
         Set<String> remaining = new LinkedHashSet<>(all.keySet());
         remaining.removeAll(failed);
         while (!remaining.isEmpty()) {
             String next = remaining.stream()
-                    .filter(id -> readyToStart(all.get(id), remaining))
+                    .filter(id -> all.get(id).stream().noneMatch(remaining::contains))
                     .findFirst()
                     .orElse(null);
             if (next == null) {
@@ -86,12 +85,7 @@ public final class DependencyResolver {
         return remaining;
     }
 
-    private boolean readyToStart(PluginDescriptor d, Set<String> remaining) {
-        return d.requires().stream().noneMatch(remaining::contains)
-                && d.optional().stream().noneMatch(remaining::contains);
-    }
-
-    private boolean inCycle(String start, Map<String, PluginDescriptor> all, Set<String> active) {
+    private boolean inCycle(String start, Map<String, List<String>> all, Set<String> active) {
         Set<String> visited = new HashSet<>();
         Deque<String> stack = new ArrayDeque<>();
         pushActiveDependencies(all.get(start), active, stack);
@@ -107,16 +101,7 @@ public final class DependencyResolver {
         return false;
     }
 
-    private void pushActiveDependencies(PluginDescriptor d, Set<String> active, Deque<String> stack) {
-        for (String dep : d.requires()) {
-            if (active.contains(dep)) {
-                stack.push(dep);
-            }
-        }
-        for (String dep : d.optional()) {
-            if (active.contains(dep)) {
-                stack.push(dep);
-            }
-        }
+    private void pushActiveDependencies(List<String> requires, Set<String> active, Deque<String> stack) {
+        requires.stream().filter(active::contains).forEach(stack::push);
     }
 }

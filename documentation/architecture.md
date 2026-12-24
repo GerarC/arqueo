@@ -49,7 +49,7 @@ flowchart LR
 
 | Layer                              | Contains                                                                                                                          | May depend on           |
 |------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|-------------------------|
-| `domain` (`features/<f>/api`)      | The canonical model, the input ports (`api`), the output ports (`spi`), domain exceptions, pure helpers. No framework.            | nothing                 |
+| `domain` (`features/<f>/api`)      | The canonical model, the input ports (`api`), the output ports (`spi`), the contracts other features contribute to (`extension`), domain exceptions, pure helpers. No framework.            | nothing                 |
 | `application` (`features/<f>/plugin`) | One use case per operation, implementing an `api` port using only `spi` ports. The tax and profile calculations live here. The feature's `<Feature>Plugin` builds them from kernel services. | `domain`                |
 | `infrastructure/driven-adapters/*` | Implementations of `spi` ports: PDF extraction, parsers, SQLite, secrets, export, tax-parameter templates, the plugin host.       | `domain`                |
 | `infrastructure/entry-points/*`    | Things that drive the use cases through `api` ports: the JavaFX desktop UI, and the plugin gateway that serves what plugins read. | `domain`, `application` |
@@ -57,13 +57,16 @@ flowchart LR
 Since the microkernel (see below) `domain` and `application` are no longer Gradle modules of their own: each feature has a
 `features/<f>/api` module (packages `domain.<f>.*`) and a `features/<f>/plugin` module (packages `application.<f>.*`), and
 the rule above is enforced between them. Adapters never depend on each other. The only place where everything meets is the composition root in
-`javafx/app`, which wires the objects by hand with constructor injection. Two more rules keep the roles apart, and
-ArchUnit checks both:
+`javafx/app`, which starts the kernel; the kernel builds the objects by constructor injection. More rules keep the roles apart, and
+ArchUnit checks them:
 
 - **Only use cases call `spi` ports.** An entry point drives `api` ports; outside the composition root it knows no
   `spi` port and no driven adapter. A driven adapter uses no `spi` port except the ones its own module implements:
   the PDF extractor, for example, opens a file with the one password it is given, and the order in which known
   passwords are tried and the user is asked lives in `application`.
+- **A port and a contribution are different things.** `spi` is a port that an adapter (or the running program) implements.
+  `extension` is a contract another feature implements and contributes to the feature that declares it: the datasets and
+  writers of the data feature, for example. Adapters and entry points never touch `extension`.
 - **Developer tools live in `tools/`**, outside the application. Each tool is its own small composition root, so it
   may wire adapters directly; nothing in the application depends on a tool.
 
@@ -76,8 +79,8 @@ The kernel knows plugins, not Arqueo: it imports no type about money, statements
 ```mermaid
 flowchart LR
     subgraph kernel["Kernel (features/shared)"]
-        SVC["Typed services\nprovide / service"]
-        EXT["Extension points\ncontribute / contributions"]
+        SVC["Typed services\nprovide"]
+        EXT["Extension points\ncontribute / listen"]
         EVT["Events\npublish / subscribe"]
     end
     FEAT["Feature plugins\n(use cases)"] -- "provide use cases" --> SVC
@@ -87,13 +90,13 @@ flowchart LR
     FEAT -- "publish" --> EVT
 ```
 
-A plugin only reaches the plugins its descriptor names, and only through these three doors.
+A plugin reaches other plugins only through these three doors.
 
-- **Plugin.** An entry class (`<Feature>Plugin`) found with `ServiceLoader`, with a descriptor: id, version, the plugins it
-  requires and the ones it only uses when present. The kernel starts them in dependency order and stops them in reverse.
-- **Three ways to talk, and no other.** Typed services (`provide` / `service`: a plugin only gets services of the plugins its
-  descriptor names), extension points (`contribute` / `contributions`: owned by the plugin that enforces their rules, for example
-  statement reconciliation is enforced by the statements plugin for every parser), and synchronous events (`publish` /
+- **Plugin.** An entry class (`<Feature>Plugin`) found with `ServiceLoader`, with a descriptor: id, version, name and trust level.
+  In `configure` it only declares what it offers, naming the class that does it. The constructor of that class says what it
+  needs; the kernel reads it (reflection, once, at startup), starts the plugins in dependency order and stops them in reverse.
+- **Three ways to talk, and no other.** Typed services (`provide`: the type asked for in a constructor
+  is the dependency), extension points (`contribute` / `listen` / `collect`: parsers and screens are contributed to one), and synchronous events (`publish` /
   `subscribe`). A plugin never depends on another plugin's implementation: Gradle and ArchUnit enforce it.
 - **A feature is two modules:** `features/<f>/api` (model, ports, events) and `features/<f>/plugin` (use cases and the plugin
   class). Adapters (SQLite, PDF, secrets, export, one parser module per institution) are plugins too.
@@ -115,8 +118,8 @@ A plugin only reaches the plugins its descriptor names, and only through these t
 Feature first, role second:
 
 ```
-domain.<feature>.{model, api, spi, exception, utils}
-application.<feature>.{usecase, utils}
+domain.<feature>.{model, api, spi, extension, exception, utils}
+application.<feature>.{usecase, service, extension, utils}
 infrastructure.drivenadapters.<adapter>.<feature>.{adapter, mapper, repository, ...}
 infrastructure.entrypoints.<adapter>.<feature>.{controller, presenter, viewmodel, mapper, ...}
 ```

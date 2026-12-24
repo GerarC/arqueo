@@ -1,9 +1,19 @@
 package io.github.gerarc.arqueo.application.shared.usecase;
 
+import java.util.Set;
+import java.util.Objects;
+import java.util.LinkedHashSet;
+import java.util.HashMap;
+import io.github.gerarc.arqueo.application.shared.utils.models.Recipe;
+import io.github.gerarc.arqueo.application.shared.service.impl.DeclaringRegistry;
+import io.github.gerarc.arqueo.application.shared.service.impl.KernelExtensions;
+import io.github.gerarc.arqueo.application.shared.service.impl.PluginAssembly;
+import io.github.gerarc.arqueo.application.shared.service.impl.PluginEvents;
+import io.github.gerarc.arqueo.domain.shared.api.Events;
+import io.github.gerarc.arqueo.domain.shared.api.Extensions;
 import io.github.gerarc.arqueo.application.shared.handler.DependencyResolver;
 import io.github.gerarc.arqueo.application.shared.handler.EventBus;
 import io.github.gerarc.arqueo.application.shared.handler.ExtensionRegistry;
-import io.github.gerarc.arqueo.application.shared.utils.contexts.KernelPluginContext;
 import io.github.gerarc.arqueo.application.shared.entry.PluginEntry;
 import io.github.gerarc.arqueo.application.shared.utils.models.Provided;
 import io.github.gerarc.arqueo.application.shared.utils.models.Resolution;
@@ -51,6 +61,11 @@ public final class PluginKernel implements AutoCloseable {
     private final List<String> startOrder = new ArrayList<>();
     private final DependencyResolver resolver = new DependencyResolver();
 
+    public PluginKernel() {
+        services.registerHost(HOST_ID, Extensions.class, new KernelExtensions(extensions));
+        services.registerHost(HOST_ID, Events.class, new PluginEvents(HOST_ID, events, events::publish));
+    }
+
     /** Sets what the kernel puts around the services handed to plugins of one trust level. */
     public synchronized void setServicePolicy(TrustLevel trust, ServicePolicy policy) {
         policies.put(trust, policy);
@@ -97,9 +112,14 @@ public final class PluginKernel implements AutoCloseable {
 
     /** Resolves and starts every registered plugin that is not running, dependencies first. */
     public synchronized List<PluginStatus> startAll() {
-        Map<String, PluginDescriptor> descriptors = new LinkedHashMap<>();
-        entries.forEach((id, e) -> descriptors.put(id, e.plugin().descriptor()));
-        Resolution resolution = resolver.resolve(descriptors);
+        declareAll();
+        Map<String, List<String>> requirements = new LinkedHashMap<>();
+        entries.forEach((id, e) -> {
+            if (e.declared() != null) {
+                requirements.put(id, e.requires());
+            }
+        });
+        Resolution resolution = resolver.resolve(requirements);
         resolution.failures().forEach((id, status) -> {
             if (entries.get(id).status().state() != PluginState.RUNNING) {
                 entries.get(id).status(status);
@@ -111,13 +131,62 @@ public final class PluginKernel implements AutoCloseable {
         return statuses();
     }
 
-    /** Starts one plugin and, first, the plugins it needs. */
     public synchronized PluginStatus start(String id) {
         PluginEntry entry = entry(id);
+        declareAll();
         return startWithDependencies(entry, new ArrayList<>());
     }
 
-    /** Stops a plugin after every running plugin that depends on it. Returns the plugins stopped, dependents first. */
+    /** Asks every plugin that is not running for its declarations and derives from them what each one requires. */
+    private void declareAll() {
+        entries.forEach(this::declare);
+        Map<Class<?>, String> providers = new HashMap<>();
+        Map<String, String> pointOwners = new HashMap<>();
+        entries.forEach((id, e) -> {
+            if (e.declared() != null) {
+                e.declared().recipes().values().stream().filter(Recipe::exported)
+                        .forEach(recipe -> providers.putIfAbsent(recipe.type(), id));
+                e.declared().listenedPoints().forEach(point -> pointOwners.putIfAbsent(point, id));
+            }
+        });
+        entries.forEach((id, e) -> {
+            if (e.declared() == null) {
+                return;
+            }
+            Set<String> requires = new LinkedHashSet<>();
+            for (Class<?> type : e.declared().externalNeeds()) {
+                if (!isHostService(type)) {
+                    // A type nobody provides stays as its own name, which the resolver reports as missing.
+                    requires.add(providers.getOrDefault(type, type.getName()));
+                }
+            }
+            e.declared().contributedPoints().stream().map(pointOwners::get).filter(Objects::nonNull)
+                    .forEach(requires::add);
+            requires.remove(id);
+            e.requires(List.copyOf(requires));
+        });
+    }
+
+    private void declare(String id, PluginEntry entry) {
+        if (entry.status().state() == PluginState.RUNNING) {
+            return;
+        }
+        DeclaringRegistry registry = new DeclaringRegistry(id, extensions);
+        try {
+            entry.plugin().configure(registry);
+            entry.declared(registry);
+        } catch (RuntimeException | LinkageError e) {
+            log.log(System.Logger.Level.ERROR, "Plugin " + id + " failed to declare itself", e);
+            entry.declared(null);
+            entry.failure(e);
+            entry.status(PluginStatus.failed(id, START_FAILED, String.valueOf(e.getMessage())));
+        }
+    }
+
+    private boolean isHostService(Class<?> type) {
+        return services.find(type).map(provided -> provided.pluginId().equals(HOST_ID)).orElse(false);
+    }
+
     public synchronized List<PluginStatus> stop(String id) {
         PluginEntry entry = entry(id);
         List<PluginStatus> stopped = new ArrayList<>();
@@ -177,26 +246,17 @@ public final class PluginKernel implements AutoCloseable {
     }
 
     private PluginStatus startWithDependencies(PluginEntry entry, List<String> visiting) {
-        PluginDescriptor d = entry.plugin().descriptor();
-        if (entry.status().state() == PluginState.RUNNING) {
+        String id = entry.plugin().descriptor().id();
+        if (entry.status().state() == PluginState.RUNNING || entry.declared() == null || visiting.contains(id)) {
             return entry.status();
         }
-        if (visiting.contains(d.id())) {
-            return entry.status();
-        }
-        visiting.add(d.id());
-        for (String required : d.requires()) {
+        visiting.add(id);
+        for (String required : entry.requires()) {
             PluginEntry dep = entries.get(required);
             if (dep == null || startWithDependencies(dep, visiting).state() != PluginState.RUNNING) {
-                PluginStatus failed = PluginStatus.failed(d.id(), DEPENDENCY_FAILED, required);
+                PluginStatus failed = PluginStatus.failed(id, DEPENDENCY_FAILED, required);
                 entry.status(failed);
                 return failed;
-            }
-        }
-        for (String optional : d.optional()) {
-            PluginEntry dep = entries.get(optional);
-            if (dep != null) {
-                startWithDependencies(dep, visiting);
             }
         }
         return startOne(entry);
@@ -207,16 +267,15 @@ public final class PluginKernel implements AutoCloseable {
         if (entry.status().state() == PluginState.RUNNING) {
             return entry.status();
         }
-        for (String required : d.requires()) {
+        for (String required : entry.requires()) {
             PluginEntry dep = entries.get(required);
             if (dep == null || dep.status().state() != PluginState.RUNNING) {
                 entry.status(PluginStatus.failed(d.id(), DEPENDENCY_FAILED, required));
                 return entry.status();
             }
         }
-        KernelPluginContext context = new KernelPluginContext(d, services, extensions, events, policies);
         try {
-            entry.plugin().start(context);
+            new PluginAssembly(d, entry.declared(), services, policies, events).start();
             entry.status(PluginStatus.running(d.id()));
             startOrder.remove(d.id());
             startOrder.add(d.id());
@@ -235,9 +294,7 @@ public final class PluginKernel implements AutoCloseable {
             return;
         }
         for (PluginEntry other : List.copyOf(entries.values())) {
-            PluginDescriptor od = other.plugin().descriptor();
-            if (other.status().state() == PluginState.RUNNING
-                    && (od.requires().contains(id) || od.optional().contains(id))) {
+            if (other.status().state() == PluginState.RUNNING && other.requires().contains(id)) {
                 stopWithDependents(other, stopped);
             }
         }

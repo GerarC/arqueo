@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.plugin;
 
-import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
+import io.github.gerarc.arqueo.domain.shared.api.Registry;
 import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
 import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.controller.PrivacyUiModule;
@@ -15,7 +15,7 @@ public final class UiPrivacyPlugin implements Plugin {
     }
 
     @Override
-    public void start(PluginContext context) {
-        context.contribute(UiExtensionPoints.MODULE, PrivacyUiModule::new);
+    public void configure(Registry registry) {
+        registry.contribute(UiExtensionPoints.MODULE).creating(PrivacyUiModule.class);
     }
 }

@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.plugin;
 
-import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
+import io.github.gerarc.arqueo.domain.shared.api.Registry;
 import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
 import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.settings.controller.SettingsUiModule;
@@ -15,7 +15,7 @@ public final class UiSettingsPlugin implements Plugin {
     }
 
     @Override
-    public void start(PluginContext context) {
-        context.contribute(UiExtensionPoints.MODULE, SettingsUiModule::new);
+    public void configure(Registry registry) {
+        registry.contribute(UiExtensionPoints.MODULE).creating(SettingsUiModule.class);
     }
 }

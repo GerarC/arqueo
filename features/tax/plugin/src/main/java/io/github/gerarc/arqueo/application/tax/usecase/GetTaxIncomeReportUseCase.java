@@ -1,8 +1,7 @@
 package io.github.gerarc.arqueo.application.tax.usecase;
 
+import io.github.gerarc.arqueo.application.tax.service.YearFlows;
 import io.github.gerarc.arqueo.application.tax.utils.IncomeCalculator;
-import io.github.gerarc.arqueo.application.tax.utils.YearFlows;
-import io.github.gerarc.arqueo.domain.analytics.spi.AnalyticsQueryPort;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
 import io.github.gerarc.arqueo.domain.tax.api.GetTaxIncomeReportServicePort;
 import io.github.gerarc.arqueo.domain.taxentry.model.TaxEntry;
@@ -18,14 +17,14 @@ import java.util.Objects;
 public final class GetTaxIncomeReportUseCase implements GetTaxIncomeReportServicePort {
 
     private final StatementQueryPort statements;
-    private final AnalyticsQueryPort analytics;
+    private final YearFlows yearFlows;
     private final TaxEntryQueryPort entries;
     private final TaxParametersPort parameters;
 
-    public GetTaxIncomeReportUseCase(StatementQueryPort statements, AnalyticsQueryPort analytics, TaxEntryQueryPort entries,
+    public GetTaxIncomeReportUseCase(StatementQueryPort statements, YearFlows yearFlows, TaxEntryQueryPort entries,
             TaxParametersPort parameters) {
         this.statements = Objects.requireNonNull(statements, "statements");
-        this.analytics = Objects.requireNonNull(analytics, "analytics");
+        this.yearFlows = Objects.requireNonNull(yearFlows, "yearFlows");
         this.entries = Objects.requireNonNull(entries, "entries");
         this.parameters = Objects.requireNonNull(parameters, "parameters");
     }
@@ -35,6 +34,6 @@ public final class GetTaxIncomeReportUseCase implements GetTaxIncomeReportServic
         TaxParameters params = parameters.find(year).orElseGet(() -> TaxParameters.blank(year));
         List<TaxEntry> manual = entries.findByYear(year);
         return IncomeCalculator.calculate(year, manual,
-                YearFlows.load(year, statements.findOverviews(), analytics), params);
+                yearFlows.load(year, statements.findOverviews()), params);
     }
 }

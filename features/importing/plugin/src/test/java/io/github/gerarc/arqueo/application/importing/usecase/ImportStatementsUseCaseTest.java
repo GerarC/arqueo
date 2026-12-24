@@ -1,9 +1,9 @@
 package io.github.gerarc.arqueo.application.importing.usecase;
 
+import io.github.gerarc.arqueo.application.importing.service.impl.DefaultStatementParserRegistry;
 import java.util.Optional;
 import java.util.UUID;
 import io.github.gerarc.arqueo.application.importing.utils.constants.OverlapCheckConstants;
-import io.github.gerarc.arqueo.application.importing.utils.StatementParserRegistry;
 import io.github.gerarc.arqueo.domain.classification.model.ApplyResult;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
@@ -94,7 +94,7 @@ class ImportStatementsUseCaseTest {
 
     private ImportStatementsUseCase useCase(StatementParser... parsers) {
         return ImportUseCases.statements(files, extractor, PdfPasswordProvider.none(),
-                new StatementParserRegistry(List.of(parsers)), store, new FakeClock(NOW),
+                new DefaultStatementParserRegistry(List.of(parsers)), store, new FakeClock(NOW),
                 () -> new TransferDetectionResult(0, 0));
     }
 
@@ -169,7 +169,7 @@ class ImportStatementsUseCaseTest {
         extractor.prepare(FILE, DOCUMENT);
         List<ImportReport> told = new java.util.ArrayList<>();
         ImportStatementsUseCase useCase = ImportUseCases.statements(files, extractor, PdfPasswordProvider.none(),
-                new StatementParserRegistry(List.of(parserReturning("example-parser", twoMovements()))), store,
+                new DefaultStatementParserRegistry(List.of(parserReturning("example-parser", twoMovements()))), store,
                 new FakeClock(NOW), () -> new TransferDetectionResult(0, 0), () -> new ApplyResult(0, 0, 0),
                 event -> {
                     told.add(((ImportEnded) event).report());
@@ -525,7 +525,7 @@ class ImportStatementsUseCaseTest {
     private ImportStatementsUseCase useCaseWith(PdfTextExtractor extractor, DocumentCommandPort port,
             StatementParser... parsers) {
         return ImportUseCases.statements(files, extractor, PdfPasswordProvider.none(),
-                new StatementParserRegistry(List.of(parsers)), port, new FakeClock(NOW),
+                new DefaultStatementParserRegistry(List.of(parsers)), port, new FakeClock(NOW),
                 () -> new TransferDetectionResult(0, 0));
     }
 
@@ -789,7 +789,7 @@ class ImportStatementsUseCaseTest {
     private ImportStatementsUseCase useCaseWithDetection(DetectInternalTransfersServicePort detection,
             StatementParser... parsers) {
         return ImportUseCases.statements(files, extractor, PdfPasswordProvider.none(),
-                new StatementParserRegistry(List.of(parsers)), store, new FakeClock(NOW), detection);
+                new DefaultStatementParserRegistry(List.of(parsers)), store, new FakeClock(NOW), detection);
     }
 
     @Test

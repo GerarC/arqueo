@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.application.importing.usecase;
 
+import io.github.gerarc.arqueo.application.importing.service.StatementParserRegistry;
 import io.github.gerarc.arqueo.application.importing.model.DocumentReading;
 import io.github.gerarc.arqueo.application.importing.model.ReadDocument;
 import io.github.gerarc.arqueo.application.importing.model.UnreadDocument;
@@ -9,7 +10,6 @@ import io.github.gerarc.arqueo.application.importing.service.ImportLog;
 import io.github.gerarc.arqueo.application.importing.service.ImportNotifier;
 import io.github.gerarc.arqueo.application.importing.service.StatementStorage;
 import io.github.gerarc.arqueo.application.importing.utils.ShortHash;
-import io.github.gerarc.arqueo.application.importing.utils.StatementParserRegistry;
 import io.github.gerarc.arqueo.domain.importing.api.ImportStatementsServicePort;
 import io.github.gerarc.arqueo.domain.importing.model.AlreadyImported;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;

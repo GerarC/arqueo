@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.application.classification.plugin;
 
+import io.github.gerarc.arqueo.application.classification.service.impl.DefaultRuleDraftValidator;
+import io.github.gerarc.arqueo.application.classification.service.RuleDraftValidator;
 import io.github.gerarc.arqueo.application.classification.usecase.ApplyClassificationRulesUseCase;
 import io.github.gerarc.arqueo.application.classification.usecase.ClassifyMovementUseCase;
 import io.github.gerarc.arqueo.application.classification.usecase.CreateCategoryUseCase;
@@ -12,10 +14,10 @@ import io.github.gerarc.arqueo.application.classification.usecase.ListUnclassifi
 import io.github.gerarc.arqueo.application.classification.usecase.ReorderClassificationRulesUseCase;
 import io.github.gerarc.arqueo.application.classification.usecase.SeedDefaultClassificationUseCase;
 import io.github.gerarc.arqueo.application.classification.usecase.UpdateClassificationRuleUseCase;
-import io.github.gerarc.arqueo.application.classification.utils.CategoryEntitySource;
-import io.github.gerarc.arqueo.application.classification.utils.CategoryWriter;
-import io.github.gerarc.arqueo.application.classification.utils.RuleEntitySource;
-import io.github.gerarc.arqueo.application.classification.utils.RuleWriter;
+import io.github.gerarc.arqueo.application.classification.extension.CategoryEntitySource;
+import io.github.gerarc.arqueo.application.classification.extension.CategoryWriter;
+import io.github.gerarc.arqueo.application.classification.extension.RuleEntitySource;
+import io.github.gerarc.arqueo.application.classification.extension.RuleWriter;
 import io.github.gerarc.arqueo.domain.classification.api.ApplyClassificationRulesServicePort;
 import io.github.gerarc.arqueo.domain.classification.api.ClassifyMovementServicePort;
 import io.github.gerarc.arqueo.domain.classification.api.CreateCategoryServicePort;
@@ -28,16 +30,7 @@ import io.github.gerarc.arqueo.domain.classification.api.ListUnclassifiedMovemen
 import io.github.gerarc.arqueo.domain.classification.api.ReorderClassificationRulesServicePort;
 import io.github.gerarc.arqueo.domain.classification.api.SeedDefaultClassificationServicePort;
 import io.github.gerarc.arqueo.domain.classification.api.UpdateClassificationRuleServicePort;
-import io.github.gerarc.arqueo.domain.classification.spi.CategoryCommandPort;
-import io.github.gerarc.arqueo.domain.classification.spi.CategoryQueryPort;
-import io.github.gerarc.arqueo.domain.classification.spi.ClassificationRuleCommandPort;
-import io.github.gerarc.arqueo.domain.classification.spi.ClassificationRuleQueryPort;
-import io.github.gerarc.arqueo.domain.classification.spi.DefaultClassificationCommandPort;
-import io.github.gerarc.arqueo.domain.classification.spi.MovementClassificationCommandPort;
-import io.github.gerarc.arqueo.domain.classification.spi.MovementClassificationQueryPort;
-import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
-import io.github.gerarc.arqueo.domain.shared.spi.EventPublisherPort;
-import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
+import io.github.gerarc.arqueo.domain.shared.api.Registry;
 import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
 import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 
@@ -49,49 +42,47 @@ public final class ClassificationPlugin implements Plugin {
 
     @Override
     public PluginDescriptor descriptor() {
-        return PluginDescriptor.system("classification", "1", "Classification").requiring("events", "persistence");
+        return PluginDescriptor.system("classification", "1", "Classification");
     }
 
     @Override
-    public void start(PluginContext context) {
-        ClassificationRuleQueryPort classificationRuleQueryPort = context.service(ClassificationRuleQueryPort.class);
-        MovementClassificationQueryPort movementClassificationQueryPort = context.service(MovementClassificationQueryPort.class);
-        MovementClassificationCommandPort movementClassificationCommandPort = context.service(MovementClassificationCommandPort.class);
-        ClockPort clockPort = context.service(ClockPort.class);
-        EventPublisherPort eventPublisherPort = context.service(EventPublisherPort.class);
-        ApplyClassificationRulesServicePort applyClassificationRulesServicePort = new ApplyClassificationRulesUseCase(classificationRuleQueryPort, movementClassificationQueryPort, movementClassificationCommandPort, clockPort, eventPublisherPort);
-        context.provide(ApplyClassificationRulesServicePort.class, applyClassificationRulesServicePort);
-        CategoryQueryPort categoryQueryPort = context.service(CategoryQueryPort.class);
-        ClassifyMovementServicePort classifyMovementServicePort = new ClassifyMovementUseCase(movementClassificationCommandPort, movementClassificationQueryPort, categoryQueryPort, applyClassificationRulesServicePort, clockPort);
-        context.provide(ClassifyMovementServicePort.class, classifyMovementServicePort);
-        CategoryCommandPort categoryCommandPort = context.service(CategoryCommandPort.class);
-        CreateCategoryServicePort createCategoryServicePort = new CreateCategoryUseCase(categoryCommandPort, clockPort);
-        context.provide(CreateCategoryServicePort.class, createCategoryServicePort);
-        ClassificationRuleCommandPort classificationRuleCommandPort = context.service(ClassificationRuleCommandPort.class);
-        CreateClassificationRuleServicePort createClassificationRuleServicePort = new CreateClassificationRuleUseCase(classificationRuleCommandPort, classificationRuleQueryPort, categoryQueryPort, applyClassificationRulesServicePort, clockPort);
-        context.provide(CreateClassificationRuleServicePort.class, createClassificationRuleServicePort);
-        UpdateClassificationRuleServicePort updateClassificationRuleServicePort = new UpdateClassificationRuleUseCase(classificationRuleCommandPort, classificationRuleQueryPort, categoryQueryPort, applyClassificationRulesServicePort, clockPort);
-        context.provide(UpdateClassificationRuleServicePort.class, updateClassificationRuleServicePort);
-        DeleteClassificationRuleServicePort deleteClassificationRuleServicePort = new DeleteClassificationRuleUseCase(classificationRuleCommandPort, classificationRuleQueryPort, applyClassificationRulesServicePort, clockPort);
-        context.provide(DeleteClassificationRuleServicePort.class, deleteClassificationRuleServicePort);
-        ReorderClassificationRulesServicePort reorderClassificationRulesServicePort = new ReorderClassificationRulesUseCase(classificationRuleCommandPort, classificationRuleQueryPort, applyClassificationRulesServicePort, clockPort);
-        context.provide(ReorderClassificationRulesServicePort.class, reorderClassificationRulesServicePort);
-        ListClassificationRulesServicePort listClassificationRulesServicePort = new ListClassificationRulesUseCase(classificationRuleQueryPort);
-        context.provide(ListClassificationRulesServicePort.class, listClassificationRulesServicePort);
-        ListCategoriesServicePort listCategoriesServicePort = new ListCategoriesUseCase(categoryQueryPort);
-        context.provide(ListCategoriesServicePort.class, listCategoriesServicePort);
-        ListUnclassifiedMovementsServicePort listUnclassifiedMovementsServicePort = new ListUnclassifiedMovementsUseCase(movementClassificationQueryPort);
-        context.provide(ListUnclassifiedMovementsServicePort.class, listUnclassifiedMovementsServicePort);
-        GetClassificationSummaryServicePort getClassificationSummaryServicePort = new GetClassificationSummaryUseCase(movementClassificationQueryPort);
-        context.provide(GetClassificationSummaryServicePort.class, getClassificationSummaryServicePort);
-        DefaultClassificationCommandPort defaultClassificationCommandPort = context.service(DefaultClassificationCommandPort.class);
-        SeedDefaultClassificationServicePort seedDefaultClassificationServicePort = new SeedDefaultClassificationUseCase(categoryQueryPort, defaultClassificationCommandPort, applyClassificationRulesServicePort, clockPort);
-        context.provide(SeedDefaultClassificationServicePort.class, seedDefaultClassificationServicePort);
-        context.contribute(ENTITY_SOURCE, new CategoryEntitySource(listCategoriesServicePort));
-        context.contribute(ENTITY_SOURCE, new RuleEntitySource(listClassificationRulesServicePort));
-        context.contribute(ENTITY_WRITER, new CategoryWriter(createCategoryServicePort, listCategoriesServicePort));
-        context.contribute(ENTITY_WRITER, new RuleWriter(createClassificationRuleServicePort, updateClassificationRuleServicePort, deleteClassificationRuleServicePort, listClassificationRulesServicePort));
+    public void configure(Registry registry) {
+        registry.bind(RuleDraftValidator.class)
+                .with(DefaultRuleDraftValidator.class);
+        registry.provide(ApplyClassificationRulesServicePort.class)
+                .with(ApplyClassificationRulesUseCase.class);
+        registry.provide(ClassifyMovementServicePort.class)
+                .with(ClassifyMovementUseCase.class);
+        registry.provide(CreateCategoryServicePort.class)
+                .with(CreateCategoryUseCase.class);
+        registry.provide(CreateClassificationRuleServicePort.class)
+                .with(CreateClassificationRuleUseCase.class);
+        registry.provide(UpdateClassificationRuleServicePort.class)
+                .with(UpdateClassificationRuleUseCase.class);
+        registry.provide(DeleteClassificationRuleServicePort.class)
+                .with(DeleteClassificationRuleUseCase.class);
+        registry.provide(ReorderClassificationRulesServicePort.class)
+                .with(ReorderClassificationRulesUseCase.class);
+        registry.provide(ListClassificationRulesServicePort.class)
+                .with(ListClassificationRulesUseCase.class);
+        registry.provide(ListCategoriesServicePort.class)
+                .with(ListCategoriesUseCase.class);
+        registry.provide(ListUnclassifiedMovementsServicePort.class)
+                .with(ListUnclassifiedMovementsUseCase.class);
+        registry.provide(GetClassificationSummaryServicePort.class)
+                .with(GetClassificationSummaryUseCase.class);
+        registry.provide(SeedDefaultClassificationServicePort.class)
+                .with(SeedDefaultClassificationUseCase.class);
+        registry.contribute(ENTITY_SOURCE)
+                .with(CategoryEntitySource.class);
+        registry.contribute(ENTITY_SOURCE)
+                .with(RuleEntitySource.class);
+        registry.contribute(ENTITY_WRITER)
+                .with(CategoryWriter.class);
+        registry.contribute(ENTITY_WRITER)
+                .with(RuleWriter.class);
         // The predefined categories and rules are inserted once, the first time this database is opened.
-        seedDefaultClassificationServicePort.seedDefaultClassification();
+        registry.onStart(SeedDefaultClassificationServicePort.class,
+                SeedDefaultClassificationServicePort::seedDefaultClassification);
     }
 }

@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.application.shared.usecase;
 
-import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
+import io.github.gerarc.arqueo.domain.shared.api.Events;
+import io.github.gerarc.arqueo.domain.shared.api.Registry;
 import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
 import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 
@@ -11,7 +12,7 @@ import java.util.List;
 final class TestPlugin implements Plugin {
 
     interface StartHook {
-        void run(PluginContext context) throws Exception;
+        void run(Registry registry);
     }
 
     private final PluginDescriptor descriptor;
@@ -25,7 +26,7 @@ final class TestPlugin implements Plugin {
     }
 
     static TestPlugin of(PluginDescriptor descriptor, List<String> journal) {
-        return new TestPlugin(descriptor, journal, context -> {
+        return new TestPlugin(descriptor, journal, registry -> {
         });
     }
 
@@ -39,9 +40,9 @@ final class TestPlugin implements Plugin {
     }
 
     @Override
-    public void start(PluginContext context) throws Exception {
-        journal.add("start " + descriptor.id());
-        hook.run(context);
+    public void configure(Registry registry) {
+        hook.run(registry);
+        registry.onStart(Events.class, events -> journal.add("start " + descriptor.id()));
     }
 
     @Override

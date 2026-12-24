@@ -40,7 +40,6 @@ dependencies {
     testImplementation(project(":features:plugin:plugin"))
     testImplementation(project(":features:portfolio:plugin"))
     testImplementation(project(":features:profile:plugin"))
-    testImplementation(project(":features:statement:plugin"))
     testImplementation(project(":features:tax:plugin"))
     testImplementation(project(":features:taxentry:plugin"))
     testImplementation(project(":features:transfer:plugin"))

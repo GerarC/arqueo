@@ -119,7 +119,8 @@ class ApplyClassificationRulesUseCaseTest {
     };
 
     private final ApplyClassificationRulesUseCase apply =
-            new ApplyClassificationRulesUseCase(ruleQueries, queries, commands, () -> NOW);
+            new ApplyClassificationRulesUseCase(ruleQueries, queries, commands, () -> NOW,
+                    io.github.gerarc.arqueo.domain.shared.spi.EventPublisherPort.none());
 
     private static ClassificationRule rule(String pattern, TransactionType type) {
         return new ClassificationRule(UUID.randomUUID(), 1, true, false, MatchMode.CONTAINS, pattern,

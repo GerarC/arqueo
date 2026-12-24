@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.application.data.usecase;
 
-import io.github.gerarc.arqueo.domain.data.spi.EntitySource;
+import io.github.gerarc.arqueo.domain.data.extension.EntitySource;
 import io.github.gerarc.arqueo.application.data.utils.QueryDeadline;
 import io.github.gerarc.arqueo.application.data.utils.QueryEngine;
 import io.github.gerarc.arqueo.domain.data.api.QueryEntitiesServicePort;

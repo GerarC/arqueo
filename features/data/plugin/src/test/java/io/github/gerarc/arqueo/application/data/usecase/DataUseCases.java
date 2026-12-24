@@ -1,14 +1,15 @@
 package io.github.gerarc.arqueo.application.data.usecase;
 
+import io.github.gerarc.arqueo.application.data.service.impl.DefaultEntityChangeApplier;
+import io.github.gerarc.arqueo.application.data.service.impl.DefaultWriteGuard;
 import io.github.gerarc.arqueo.application.data.service.impl.DefaultBatchApplier;
 import io.github.gerarc.arqueo.application.data.service.impl.DefaultBatchGate;
 import io.github.gerarc.arqueo.application.data.service.impl.DefaultBatchRecorder;
 import io.github.gerarc.arqueo.application.data.utils.PendingWrites;
-import io.github.gerarc.arqueo.application.data.utils.WriteGuard;
 import io.github.gerarc.arqueo.domain.data.spi.ChangeLogCommandPort;
 import io.github.gerarc.arqueo.domain.data.spi.ChangeLogQueryPort;
 import io.github.gerarc.arqueo.domain.data.spi.DatabaseBackupPort;
-import io.github.gerarc.arqueo.domain.data.spi.EntityWriter;
+import io.github.gerarc.arqueo.domain.data.extension.EntityWriter;
 import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
 import io.github.gerarc.arqueo.domain.shared.spi.EventPublisherPort;
 
@@ -32,7 +33,24 @@ final class DataUseCases {
             EventPublisherPort events, ChangeLogQueryPort history, DatabaseBackupPort backups,
             IntSupplier bulkThreshold, PendingWrites pending) {
         return new SaveEntitiesUseCase(new DefaultBatchGate(bulkThreshold, pending, clock),
-                new WriteGuard(history, backups, clock), new DefaultBatchApplier(writers, clock),
+                new DefaultWriteGuard(history, backups, clock), new DefaultBatchApplier(new DefaultEntityChangeApplier(writers, clock)),
                 new DefaultBatchRecorder(log, clock, events));
+    }
+
+    static SaveEntityUseCase save(List<EntityWriter> writers, ChangeLogCommandPort log, ClockPort clock,
+            EventPublisherPort events, ChangeLogQueryPort history, DatabaseBackupPort backups) {
+        return new SaveEntityUseCase(new DefaultEntityChangeApplier(writers, clock),
+                new DefaultWriteGuard(history, backups, clock), log, events);
+    }
+
+    static DeleteEntityUseCase delete(List<EntityWriter> writers, ChangeLogCommandPort log, ClockPort clock,
+            EventPublisherPort events, ChangeLogQueryPort history, DatabaseBackupPort backups) {
+        return new DeleteEntityUseCase(new DefaultEntityChangeApplier(writers, clock),
+                new DefaultWriteGuard(history, backups, clock), log, events);
+    }
+
+    static UndoActorChangesUseCase undo(List<EntityWriter> writers, ChangeLogQueryPort history,
+            ChangeLogCommandPort log, ClockPort clock) {
+        return new UndoActorChangesUseCase(new DefaultEntityChangeApplier(writers, clock), history, log, clock);
     }
 }

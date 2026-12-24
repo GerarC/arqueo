@@ -32,6 +32,7 @@ class InfrastructureArchitectureTest {
     private static final String UI_PLUGIN = "io.github.gerarc.arqueo.infrastructure.entrypoints.javafx..plugin..";
     private static final String LAUNCHER = "io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app..";
     private static final String DOMAIN_SPI = "io.github.gerarc.arqueo.domain..spi..";
+    private static final String DOMAIN_EXTENSION = "io.github.gerarc.arqueo.domain..extension..";
     private static final String DRIVEN_PREFIX = "io.github.gerarc.arqueo.infrastructure.drivenadapters.";
 
     private static JavaClasses classes;
@@ -91,9 +92,10 @@ class InfrastructureArchitectureTest {
     void drivenAdaptersDoNotCallTheApplicationPorts() {
         noClasses().that().resideInAPackage(DRIVEN)
                 .should().dependOnClassesThat(JavaClass.Predicates.resideInAPackage("io.github.gerarc.arqueo.domain..api..")
-                        .and(DescribedPredicate.describe("not PluginContext", type -> !type.getSimpleName().equals("PluginContext"))))
+                        .and(DescribedPredicate.describe("not a kernel contract",
+                                type -> !type.getPackageName().equals("io.github.gerarc.arqueo.domain.shared.api"))))
                 .because("a driven adapter only implements spi ports; only entry points call api ports "
-                        + "(PluginContext is what the kernel hands to its plugin, so every adapter plugin takes it)")
+                        + "(the kernel contracts are what every adapter plugin declares itself with)")
                 .check(classes);
     }
 
@@ -102,7 +104,15 @@ class InfrastructureArchitectureTest {
         // Only the composition root, the launcher and the UI plugin entry classes wire adapters to ports; everything else drives use cases.
         noClasses().that().resideInAPackage(ENTRY_POINTS)
                 .and().resideOutsideOfPackages(COMPOSITION, LAUNCHER, UI_PLUGIN)
-                .should().dependOnClassesThat().resideInAnyPackage(DOMAIN_SPI, DRIVEN)
+                .should().dependOnClassesThat().resideInAnyPackage(DOMAIN_SPI, DOMAIN_EXTENSION, DRIVEN)
+                .check(classes);
+    }
+
+    @Test
+    void drivenAdaptersDoNotTakePartInContributionsBetweenFeatures() {
+        noClasses().that().resideInAPackage(DRIVEN)
+                .should().dependOnClassesThat().resideInAPackage(DOMAIN_EXTENSION)
+                .because("an adapter implements spi ports; extension contracts are between features")
                 .check(classes);
     }
 

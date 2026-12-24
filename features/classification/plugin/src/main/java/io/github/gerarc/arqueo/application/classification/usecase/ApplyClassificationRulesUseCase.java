@@ -32,11 +32,6 @@ public final class ApplyClassificationRulesUseCase implements ApplyClassificatio
 
     private final EventPublisherPort events;
 
-    public ApplyClassificationRulesUseCase(ClassificationRuleQueryPort rules, MovementClassificationQueryPort queries,
-            MovementClassificationCommandPort commands, ClockPort clock) {
-        this(rules, queries, commands, clock, EventPublisherPort.none());
-    }
-
     /** @param events told when the rules changed something; a failure there never fails the call */
     public ApplyClassificationRulesUseCase(ClassificationRuleQueryPort rules, MovementClassificationQueryPort queries,
             MovementClassificationCommandPort commands, ClockPort clock, EventPublisherPort events) {

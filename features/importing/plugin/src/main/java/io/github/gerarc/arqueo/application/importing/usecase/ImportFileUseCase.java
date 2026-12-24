@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.application.importing.usecase;
 
+import io.github.gerarc.arqueo.domain.importing.spi.StatementImporterSource;
 import io.github.gerarc.arqueo.application.importing.service.FailureRecorder;
 import io.github.gerarc.arqueo.application.importing.service.StatementStorage;
 import io.github.gerarc.arqueo.domain.classification.api.ApplyClassificationRulesServicePort;
@@ -27,7 +28,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.function.Supplier;
 
 import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportFileConstants.IMPORTER_REVISION;
 import static io.github.gerarc.arqueo.application.importing.utils.constants.ImportFileConstants.NOT_RECONCILED;
@@ -41,7 +41,7 @@ import static io.github.gerarc.arqueo.application.importing.utils.constants.Impo
  */
 public final class ImportFileUseCase implements ImportFileServicePort {
 
-    private final Supplier<List<StatementImporter>> importers;
+    private final StatementImporterSource importers;
     private final DocumentCommandPort documents;
     private final StatementStorage storage;
     private final FailureRecorder failures;
@@ -49,7 +49,7 @@ public final class ImportFileUseCase implements ImportFileServicePort {
     private final ApplyClassificationRulesServicePort classification;
     private final EventPublisherPort events;
 
-    public ImportFileUseCase(Supplier<List<StatementImporter>> importers, DocumentCommandPort documents,
+    public ImportFileUseCase(StatementImporterSource importers, DocumentCommandPort documents,
             StatementStorage storage, FailureRecorder failures, DetectInternalTransfersServicePort transferDetection,
             ApplyClassificationRulesServicePort classification, EventPublisherPort events) {
         this.events = Objects.requireNonNull(events, "events");
@@ -97,7 +97,7 @@ public final class ImportFileUseCase implements ImportFileServicePort {
     }
 
     private Optional<StatementImporter> findImporter(String importerId) {
-        return importers.get().stream()
+        return importers.importers().stream()
                 .filter(candidate -> candidate.id().equals(importerId))
                 .findFirst();
     }

@@ -2,7 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition;
 
 import io.github.gerarc.arqueo.domain.shared.model.StorageLocation;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
-import io.github.gerarc.arqueo.domain.statement.spi.StatementParserCatalog;
+import io.github.gerarc.arqueo.domain.statement.utils.constants.StatementExtensionPoints;
 import io.github.gerarc.arqueo.application.shared.usecase.PluginKernel;
 import io.github.gerarc.arqueo.domain.shared.model.PluginState;
 import org.junit.jupiter.api.Test;
@@ -32,20 +32,13 @@ class SystemKernelTest {
     }
 
     @Test
-    void theSystemPluginsStartAndTheNuParsersReachTheStatementsCatalog() {
+    void theSystemPluginsStartAndTheNuParsersReachTheExtensionPoint() {
         try (PluginKernel kernel = startKernel()) {
             assertThat(kernel.statuses()).isNotEmpty().allSatisfy(s -> assertThat(s.state()).isEqualTo(PluginState.RUNNING));
-            assertThat(kernel.service(StatementParserCatalog.class).parsers())
+            assertThat(kernel.contributions(StatementExtensionPoints.PARSER))
                     .extracting(StatementParser::id)
                     .anyMatch(id -> id.startsWith("nu"))
                     .hasSizeGreaterThanOrEqualTo(3);
-        }
-    }
-
-    @Test
-    void stoppingTheStatementsPluginTakesTheParserPluginsWithIt() {
-        try (PluginKernel kernel = startKernel()) {
-            assertThat(kernel.stop("statements")).extracting(s -> s.id()).containsExactlyInAnyOrder("parsers-nu", "parsers-bancolombia", "parsers-accival", "statements");
         }
     }
 }

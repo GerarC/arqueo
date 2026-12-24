@@ -1,19 +1,14 @@
 package io.github.gerarc.arqueo.application.data.usecase;
 
-import io.github.gerarc.arqueo.application.data.utils.EntityChangeApplier;
-import io.github.gerarc.arqueo.domain.data.spi.EntityWriter;
-import io.github.gerarc.arqueo.application.data.utils.WriteGuard;
+import io.github.gerarc.arqueo.application.data.service.WriteGuard;
+import io.github.gerarc.arqueo.application.data.service.EntityChangeApplier;
 import io.github.gerarc.arqueo.domain.data.api.SaveEntityServicePort;
 import io.github.gerarc.arqueo.domain.data.model.ChangeRecord;
 import io.github.gerarc.arqueo.domain.data.model.EntityChangedEvent;
 import io.github.gerarc.arqueo.domain.data.model.SaveEntityCommand;
 import io.github.gerarc.arqueo.domain.data.spi.ChangeLogCommandPort;
-import io.github.gerarc.arqueo.domain.data.spi.ChangeLogQueryPort;
-import io.github.gerarc.arqueo.domain.data.spi.DatabaseBackupPort;
-import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
 import io.github.gerarc.arqueo.domain.shared.spi.EventPublisherPort;
 
-import java.util.List;
 
 /**
  * Creates or changes one row of an editable entity through its writer (so the rules of the use case apply) and logs
@@ -26,10 +21,10 @@ public final class SaveEntityUseCase implements SaveEntityServicePort {
     private final ChangeLogCommandPort log;
     private final EventPublisherPort events;
 
-    public SaveEntityUseCase(List<EntityWriter> writers, ChangeLogCommandPort log, ClockPort clock,
-            EventPublisherPort events, ChangeLogQueryPort history, DatabaseBackupPort backups) {
-        this.applier = new EntityChangeApplier(writers, clock);
-        this.guard = new WriteGuard(history, backups, clock);
+    public SaveEntityUseCase(EntityChangeApplier applier, WriteGuard guard, ChangeLogCommandPort log,
+            EventPublisherPort events) {
+        this.applier = applier;
+        this.guard = guard;
         this.log = log;
         this.events = events;
     }

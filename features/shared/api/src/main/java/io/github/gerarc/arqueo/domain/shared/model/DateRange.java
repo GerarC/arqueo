@@ -27,4 +27,12 @@ public record DateRange(LocalDate from, LocalDate to) {
                 this.from.isBefore(other.from) ? this.from : other.from,
                 this.to.isAfter(other.to) ? this.to : other.to);
     }
+
+    public static DateRange ofYear(int year) {
+        return new DateRange(LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31));
+    }
+
+    public boolean overlaps(DateRange other) {
+        return !this.from.isAfter(other.to) && !this.to.isBefore(other.from);
+    }
 }

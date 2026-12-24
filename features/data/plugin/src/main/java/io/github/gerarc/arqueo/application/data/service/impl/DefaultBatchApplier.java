@@ -1,14 +1,12 @@
 package io.github.gerarc.arqueo.application.data.service.impl;
 
+import io.github.gerarc.arqueo.application.data.service.EntityChangeApplier;
 import io.github.gerarc.arqueo.application.data.service.BatchApplier;
-import io.github.gerarc.arqueo.application.data.utils.EntityChangeApplier;
 import io.github.gerarc.arqueo.domain.data.exception.DataQueryException;
 import io.github.gerarc.arqueo.domain.data.model.ChangeRecord;
 import io.github.gerarc.arqueo.domain.data.model.DeleteEntityCommand;
 import io.github.gerarc.arqueo.domain.data.model.SaveEntitiesCommand;
 import io.github.gerarc.arqueo.domain.data.model.SaveEntityCommand;
-import io.github.gerarc.arqueo.domain.data.spi.EntityWriter;
-import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -20,8 +18,8 @@ public final class DefaultBatchApplier implements BatchApplier {
 
     private final EntityChangeApplier applier;
 
-    public DefaultBatchApplier(List<EntityWriter> writers, ClockPort clock) {
-        this.applier = new EntityChangeApplier(writers, clock);
+    public DefaultBatchApplier(EntityChangeApplier applier) {
+        this.applier = applier;
     }
 
     /** If one change fails, the ones already applied are put back and nothing stays. */

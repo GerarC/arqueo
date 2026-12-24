@@ -1,16 +1,14 @@
 package io.github.gerarc.arqueo.application.importing.service.impl;
 
+import io.github.gerarc.arqueo.application.importing.service.StatementParserRegistry;
+import io.github.gerarc.arqueo.application.importing.service.ProtectedPdfOpener;
 import io.github.gerarc.arqueo.application.importing.model.DocumentReading;
 import io.github.gerarc.arqueo.application.importing.model.ReadDocument;
 import io.github.gerarc.arqueo.application.importing.model.UnreadDocument;
 import io.github.gerarc.arqueo.application.importing.service.DocumentReader;
 import io.github.gerarc.arqueo.application.importing.service.FailureRecorder;
-import io.github.gerarc.arqueo.application.importing.utils.ProtectedPdfOpener;
-import io.github.gerarc.arqueo.application.importing.utils.StatementParserRegistry;
 import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionException;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
-import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
-import io.github.gerarc.arqueo.domain.extraction.spi.PdfTextExtractor;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
 import io.github.gerarc.arqueo.domain.importing.model.FileImportResult;
 import io.github.gerarc.arqueo.domain.importing.model.SourceFile;
@@ -30,15 +28,12 @@ import static io.github.gerarc.arqueo.application.importing.utils.constants.Impo
 
 public final class DefaultDocumentReader implements DocumentReader {
 
-    private final PdfTextExtractor extractor;
-    private final PdfPasswordProvider passwords;
+    private final ProtectedPdfOpener opener;
     private final StatementParserRegistry registry;
     private final FailureRecorder failures;
 
-    public DefaultDocumentReader(PdfTextExtractor extractor, PdfPasswordProvider passwords,
-            StatementParserRegistry registry, FailureRecorder failures) {
-        this.extractor = extractor;
-        this.passwords = passwords;
+    public DefaultDocumentReader(ProtectedPdfOpener opener, StatementParserRegistry registry, FailureRecorder failures) {
+        this.opener = opener;
         this.registry = registry;
         this.failures = failures;
     }
@@ -48,7 +43,7 @@ public final class DefaultDocumentReader implements DocumentReader {
         Optional<String> sha = file.sha256();
         ExtractedDocument extracted;
         try {
-            extracted = ProtectedPdfOpener.extract(extractor, passwords, file.path());
+            extracted = opener.extract(file.path());
         } catch (PdfExtractionException e) {
             return unread(STAGE_EXTRACT, NO_PARSER, sha, e.code(), FailureParams.sanitize(e.params()));
         } catch (RuntimeException e) {

@@ -1,9 +1,9 @@
 package io.github.gerarc.arqueo.application.data.usecase;
 
+import io.github.gerarc.arqueo.application.data.service.WriteGuard;
 import io.github.gerarc.arqueo.application.data.service.BatchApplier;
 import io.github.gerarc.arqueo.application.data.service.BatchGate;
 import io.github.gerarc.arqueo.application.data.service.BatchRecorder;
-import io.github.gerarc.arqueo.application.data.utils.WriteGuard;
 import io.github.gerarc.arqueo.domain.data.api.SaveEntitiesServicePort;
 import io.github.gerarc.arqueo.domain.data.model.ChangeOperation;
 import io.github.gerarc.arqueo.domain.data.model.ChangeRecord;

@@ -7,8 +7,9 @@ import io.github.gerarc.arqueo.domain.profile.api.GetFinancialProfileServicePort
 import io.github.gerarc.arqueo.domain.profile.model.FinancialProfile;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
 
-import java.time.Clock;
+import io.github.gerarc.arqueo.domain.shared.spi.ClockPort;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Objects;
 
 /** Builds the financial profile of one currency and range from the live movements and the statement balances. */
@@ -16,13 +17,9 @@ public final class GetFinancialProfileUseCase implements GetFinancialProfileServ
 
     private final AnalyticsQueryPort analytics;
     private final StatementQueryPort statements;
-    private final Clock clock;
+    private final ClockPort clock;
 
-    public GetFinancialProfileUseCase(AnalyticsQueryPort analytics, StatementQueryPort statements) {
-        this(analytics, statements, Clock.systemDefaultZone());
-    }
-
-    public GetFinancialProfileUseCase(AnalyticsQueryPort analytics, StatementQueryPort statements, Clock clock) {
+    public GetFinancialProfileUseCase(AnalyticsQueryPort analytics, StatementQueryPort statements, ClockPort clock) {
         this.analytics = Objects.requireNonNull(analytics, "analytics");
         this.statements = Objects.requireNonNull(statements, "statements");
         this.clock = Objects.requireNonNull(clock, "clock");
@@ -34,6 +31,6 @@ public final class GetFinancialProfileUseCase implements GetFinancialProfileServ
         return ProfileCalculator.calculate(query,
                 analytics.findFlowRows(query.currency(), query.range()).stream()
                         .filter(row -> query.includes(row.accountId())).toList(),
-                statements.findOverviews(), LocalDate.now(clock));
+                statements.findOverviews(), LocalDate.ofInstant(clock.now(), ZoneId.systemDefault()));
     }
 }
