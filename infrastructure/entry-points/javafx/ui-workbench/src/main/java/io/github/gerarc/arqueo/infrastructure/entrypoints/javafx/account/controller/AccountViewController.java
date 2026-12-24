@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.component.AccountFiguresLine;
 import io.github.gerarc.arqueo.uikit.component.molecule.TabbedPane;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.component.AccountHeader;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.controller.BalanceChartController;
@@ -37,6 +38,7 @@ public final class AccountViewController {
     private final DocumentsController documents;
     private final BalanceChartController balance;
     private final AccountHeader header;
+    private final AccountFiguresLine figures;
     private final TabbedPane tabs = new TabbedPane();
     private final VBox root = new VBox(S);
     private AccountNode current;
@@ -47,7 +49,8 @@ public final class AccountViewController {
 
     public AccountViewController(Messages messages, MovementsController movements, DocumentsController documents,
             BalanceChartController balance, SelectionState selection, Consumer<AccountNode> onRename,
-            Consumer<AccountNode> onLink, Function<UUID, Optional<String>> previousLabel) {
+            Consumer<AccountNode> onLink, Function<UUID, Optional<String>> previousLabel, AccountFiguresLine figures) {
+        this.figures = figures;
         this.messages = messages;
         this.movements = movements;
         this.documents = documents;
@@ -64,7 +67,7 @@ public final class AccountViewController {
         });
         VBox.setVgrow(tabs, Priority.ALWAYS);
         root.setPadding(new Insets(0, L, S, L));
-        root.getChildren().addAll(header.node(), tabs);
+        root.getChildren().addAll(header.node(), figures.node(), tabs);
     }
 
     public Region root() {
@@ -79,6 +82,7 @@ public final class AccountViewController {
     /** Shows an account of a year: queries its movements with no filters and loads the tab on screen. */
     public void show(AccountNode account) {
         label(account);
+        figures.show(account.accountId(), account.year());
         movements.open(account.year(), Optional.of(account.accountId()));
         loadTab(tabs.getSelectionModel().getSelectedIndex());
     }

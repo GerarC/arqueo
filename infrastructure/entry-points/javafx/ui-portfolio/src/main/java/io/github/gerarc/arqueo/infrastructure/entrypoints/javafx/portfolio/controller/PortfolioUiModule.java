@@ -21,7 +21,7 @@ public final class PortfolioUiModule implements UiModule {
 
     public PortfolioUiModule(GetPortfolioServicePort portfolio, UiContext ui) {
         this.ui = ui;
-        this.view = new PortfolioController(ui.messages(), ui.formats(), new PortfolioMapper(ui.messages()),
+        this.view = new PortfolioController(ui.messages(), ui.formats(), new PortfolioMapper(ui.messages(), ui.formats()),
                 new GetPortfolioPresenter(portfolio, ui.background(), ui.ui()));
     }
 

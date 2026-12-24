@@ -21,5 +21,6 @@ public record PortfolioVm(
         BigDecimal total,
         BigDecimal equityGain,
         BigDecimal equityGainPercent,
-        List<HistoryVm> history) {
+        List<HistoryVm> history,
+        List<FundRatesVm> fundRates) {
 }

@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.workbench.controller;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.component.AccountFiguresLine;
+import io.github.gerarc.arqueo.domain.analytics.api.GetAccountFiguresServicePort;
 import java.time.LocalDate;
 import io.github.gerarc.arqueo.domain.movement.model.CategorySelection;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
@@ -85,6 +87,7 @@ import java.nio.file.Path;
  */
 public final class WorkbenchUiModule implements UiModule, UiWorkbench {
 
+    private final GetAccountFiguresServicePort accountFigures;
     private final UiContext ui;
     private final Messages messages;
     private final EnumLabels labels;
@@ -111,7 +114,8 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
     private CompletableFuture<Void> navigationRefresh;
     private NavNode restoreTarget;
 
-    public WorkbenchUiModule(UiContext ui) {
+    public WorkbenchUiModule(GetAccountFiguresServicePort accountFigures, UiContext ui) {
+        this.accountFigures = accountFigures;
         this.ui = ui;
         this.messages = ui.messages();
         this.labels = ui.labels();
@@ -145,7 +149,7 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
         documentsTab = new DocumentsController(messages, new DocumentsMapper(messages, formats, labels),
                 presenters.documents());
         accountView = new AccountViewController(messages, accountMovements, documentsTab, balanceChart, selection,
-                aliasDialog::rename, linkDialog::link, this::label);
+                aliasDialog::rename, linkDialog::link, this::label, new AccountFiguresLine(ui, accountFigures));
         navigation = new NavigationController(messages, new NavigationMapper(messages, labels, accountLabels),
                 presenters.listYears(), selection, this::selected, aliasDialog::rename, this::navigationLoaded);
         movementFilters = new MovementFiltersController(messages, labels, categoryNames, filter);

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.controller;
 
+import javafx.scene.layout.VBox;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
@@ -113,6 +114,18 @@ public final class PortfolioController implements View {
         nodes.add(new Card(messages.get("portfolio.card.holdings"), sections.build(portfolio)));
         if (portfolio.history().size() > 1) {
             nodes.add(new Card(messages.get("portfolio.card.evolution"), chart.evolution(portfolio)));
+        }
+        if (!portfolio.fundRates().isEmpty()) {
+            VBox rows = new VBox(GAP);
+            portfolio.fundRates().forEach(fund -> {
+                Label returns = new Label(fund.returns());
+                returns.setWrapText(true);
+                rows.getChildren().add(new VBox(new Label(fund.label()), returns, new MutedLabel(fund.period())));
+            });
+            Label basis = new MutedLabel(messages.get("portfolio.return.note"));
+            basis.setWrapText(true);
+            rows.getChildren().add(basis);
+            nodes.add(new Card(messages.get("portfolio.card.returns"), rows));
         }
         Label note = new MutedLabel(messages.get("portfolio.note"));
         note.setWrapText(true);
