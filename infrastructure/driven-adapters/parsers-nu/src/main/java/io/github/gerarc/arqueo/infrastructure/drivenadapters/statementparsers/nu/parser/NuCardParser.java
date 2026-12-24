@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.parser;
 
+import java.util.Optional;
+import io.github.gerarc.arqueo.domain.statement.model.ParserFormat;
 import io.github.gerarc.arqueo.domain.statement.model.LineDetail;
 import io.github.gerarc.arqueo.domain.statement.model.TermKind;
 import io.github.gerarc.arqueo.domain.statement.model.Term;
@@ -54,6 +56,11 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementpar
 public final class NuCardParser implements StatementParser {
 
     private final System.Logger log = System.getLogger(NuCardParser.class.getName());
+
+    @Override
+    public Optional<ParserFormat> format() {
+        return Optional.of(FORMAT);
+    }
 
     @Override
     public String id() {

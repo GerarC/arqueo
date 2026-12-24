@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.parser;
 
+import java.util.Optional;
+import io.github.gerarc.arqueo.domain.statement.model.ParserFormat;
 import java.math.BigDecimal;
 import java.util.regex.Matcher;
 import java.util.LinkedHashMap;
@@ -72,6 +74,11 @@ public final class NuAccountParser implements StatementParser {
     public static NuAccountParser legacy() {
         return new NuAccountParser(new NuAccountLayout(LEGACY_ID, LEGACY_CREDITS_LABEL, LEGACY_CREDITS_LABEL,
                 LEGACY_DEBITS_LABEL, MOVEMENTS_END_HEADING));
+    }
+
+    @Override
+    public Optional<ParserFormat> format() {
+        return Optional.of(FORMAT);
     }
 
     @Override

@@ -108,7 +108,8 @@ final class MainWindow implements UiHost {
         this.windowState = windowState;
 
         showHealth(messages.get("health.checking"), Tone.NEUTRAL);
-        UiContext uiContext = new UiContext(messages, formats, new EnumLabels(messages), this::accountLabel,
+        UiContext uiContext = new UiContext(messages, formats, new EnumLabels(messages, presenters.services().statementFormats()::listStatementFormats),
+                this::accountLabel,
                 new CategoryNames(messages), presenters.background(), presenters.writer(), presenters.ui(), this);
         uiModules = presenters.uiModules().stream().map(factory -> factory.create(uiContext)).toList();
         for (UiModule module : uiModules) {

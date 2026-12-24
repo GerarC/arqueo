@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants;
 
+import io.github.gerarc.arqueo.domain.account.model.Institution;
+import io.github.gerarc.arqueo.domain.account.model.AccountKind;
+import io.github.gerarc.arqueo.domain.statement.model.ParserFormat;
 import java.util.regex.Pattern;
 import java.util.Map;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
@@ -49,4 +52,7 @@ public final class AcciValUnifiedParserConstants {
     public static final BigDecimal VALUE_RELATIVE_TOLERANCE = new BigDecimal("0.0001");
 
     public static final BigDecimal VALUE_MIN_TOLERANCE = new BigDecimal("0.01");
+
+    /** What this parser reads; the brand name is shown as it is in every language. */
+    public static final ParserFormat FORMAT = new ParserFormat(new Institution("accionesyvalores"), "Acciones y Valores", "Accival", AccountKind.BROKERAGE);
 }

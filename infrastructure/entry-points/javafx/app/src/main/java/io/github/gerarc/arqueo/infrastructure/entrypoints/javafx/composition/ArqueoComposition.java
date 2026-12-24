@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.composition;
 
+import io.github.gerarc.arqueo.domain.statement.api.ListStatementFormatsServicePort;
 import io.github.gerarc.arqueo.application.statement.service.StatementParserRegistry;
 import io.github.gerarc.arqueo.application.statement.service.impl.DefaultStatementParserRegistry;
 import io.github.gerarc.arqueo.application.data.utils.PendingWrites;
@@ -188,6 +189,11 @@ public final class ArqueoComposition implements ShellServices {
     public void registerViewAction(String actionId, String title, int position) {
         keybindingRegistry.unregister(actionId);
         keybindingRegistry.register(BuiltInActions.viewAction(actionId, title, position));
+    }
+
+    @Override
+    public ListStatementFormatsServicePort statementFormats() {
+        return kernel.service(ListStatementFormatsServicePort.class);
     }
 
     @Override

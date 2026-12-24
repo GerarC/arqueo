@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.application.statement.plugin;
 
+import io.github.gerarc.arqueo.application.statement.usecase.ListStatementFormatsUseCase;
+import io.github.gerarc.arqueo.domain.statement.api.ListStatementFormatsServicePort;
 import io.github.gerarc.arqueo.application.statement.service.StatementParserRegistry;
 import io.github.gerarc.arqueo.application.statement.service.impl.DefaultStatementParserRegistry;
 import io.github.gerarc.arqueo.application.statement.usecase.FindStatementOverviewsUseCase;
@@ -37,6 +39,8 @@ public final class StatementsPlugin implements Plugin {
                 .with(FindStatementParserUseCase.class);
         registry.provide(ParseStatementServicePort.class)
                 .with(ParseStatementUseCase.class);
+        registry.provide(ListStatementFormatsServicePort.class)
+                .with(ListStatementFormatsUseCase.class);
         registry.provide(GetParserRevisionServicePort.class)
                 .with(GetParserRevisionUseCase.class);
     }

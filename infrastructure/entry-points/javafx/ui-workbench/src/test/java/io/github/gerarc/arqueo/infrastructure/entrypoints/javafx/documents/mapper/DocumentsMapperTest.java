@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.documents.mapper;
 
+import io.github.gerarc.arqueo.domain.statement.model.ParserFormat;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
@@ -28,7 +29,8 @@ class DocumentsMapperTest {
 
     private static final Messages MESSAGES = new Messages(SupportedLanguage.ENGLISH);
     private static final DisplayFormats FORMATS = new DisplayFormats(Locale.US);
-    private static final EnumLabels LABELS = new EnumLabels(MESSAGES);
+    private static final EnumLabels LABELS = new EnumLabels(MESSAGES, () -> Map.of(
+            "nu-card", format(AccountKind.CREDIT_CARD), "nu-account", format(AccountKind.SAVINGS)));
     private static final DocumentsMapper MAPPER = new DocumentsMapper(MESSAGES, FORMATS, LABELS);
 
     private static final Account CARD = Account.identifyByLast4(new Institution("nu"), AccountKind.CREDIT_CARD,
@@ -38,6 +40,10 @@ class DocumentsMapperTest {
     private static final String SHA = "d".repeat(64);
     private static final StatementPeriod OCTOBER =
             new StatementPeriod(LocalDate.of(2026, 9, 23), LocalDate.of(2026, 10, 28));
+
+    private static ParserFormat format(AccountKind kind) {
+        return new ParserFormat(new Institution("nu"), "Nu", "Nu", kind);
+    }
 
     private static CoveredDocument document(String parserId) {
         return new CoveredDocument(UUID.fromString("00000000-0000-4000-8000-000000000501"), SHA, parserId, OCTOBER,
@@ -72,7 +78,7 @@ class DocumentsMapperTest {
         DocumentsVm vm = MAPPER.map(yearWith(document("nu-card")));
 
         DocumentRowVm row = vm.rows().get(0);
-        assertThat(row.parserText()).isEqualTo("Nu credit card").isEqualTo(MESSAGES.get("parser.nuCard"));
+        assertThat(row.parserText()).isEqualTo("Nu credit card");
         assertThat(row.parserText()).isNotEqualTo(MESSAGES.get("parser.unknown", "nu-card"));
     }
 
@@ -82,14 +88,14 @@ class DocumentsMapperTest {
         DocumentsVm account = MAPPER.map(yearWith(document("nu-account")));
 
         assertThat(card.rows().get(0).parserText()).isNotEqualTo(account.rows().get(0).parserText());
-        assertThat(account.rows().get(0).parserText()).isEqualTo("Nu account");
+        assertThat(account.rows().get(0).parserText()).isEqualTo("Nu savings account");
     }
 
     @Test
     void theNuCardLabelIsTranslatedToSpanish() {
         Messages spanish = new Messages(SupportedLanguage.SPANISH);
 
-        assertThat(spanish.get("parser.nuCard")).isEqualTo("Tarjeta de crédito Nu");
+        assertThat(spanish.get("parser.format.creditCard", "Nu")).isEqualTo("Tarjeta de crédito Nu");
     }
 
     @Test

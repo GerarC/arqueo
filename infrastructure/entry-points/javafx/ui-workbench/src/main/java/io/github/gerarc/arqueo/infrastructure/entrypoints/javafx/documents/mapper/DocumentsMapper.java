@@ -64,25 +64,12 @@ public final class DocumentsMapper {
         return new DocumentRowVm(
                 document.period().from(),
                 currency == null ? period : messages.get("account.ledger.title", period, currency),
-                document.readAgain() ? messages.get("documents.readAgain", parser(document.parserId()))
-                        : parser(document.parserId()),
+                document.readAgain() ? messages.get("documents.readAgain", labels.parser(document.parserId()))
+                        : labels.parser(document.parserId()),
                 labels.reconciliation(document.reconciliation()),
                 ToneMapper.tone(document.reconciliation()),
                 sha.substring(0, Math.min(SHA_PREFIX_LENGTH, sha.length())),
                 sha);
-    }
-
-    /** The translated parser name, or the raw id for a parser this screen does not know. */
-    private String parser(String parserId) {
-        return switch (parserId) {
-            case "bancolombia-savings" -> messages.get("parser.bancolombiaSavings");
-            case "bancolombia-card", "bancolombia-card-legacy" -> messages.get("parser.bancolombiaCard");
-            case "bancolombia-fund" -> messages.get("parser.bancolombiaFund");
-            case "acciones-y-valores-unified" -> messages.get("parser.accionesYValoresUnified");
-            case "nu-account", "nu-account-legacy" -> messages.get("parser.nuAccount");
-            case "nu-card" -> messages.get("parser.nuCard");
-            default -> messages.get("parser.unknown", parserId);
-        };
     }
 
     private String range(DateRange range) {

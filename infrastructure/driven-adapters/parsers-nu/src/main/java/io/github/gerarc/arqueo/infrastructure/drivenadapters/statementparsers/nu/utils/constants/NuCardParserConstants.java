@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants;
 
+import io.github.gerarc.arqueo.domain.account.model.AccountKind;
+import io.github.gerarc.arqueo.domain.statement.model.ParserFormat;
 import java.util.Collections;
 import java.util.Set;
 import java.util.LinkedHashMap;
@@ -139,4 +141,7 @@ public final class NuCardParserConstants {
         facts.put(CardFigure.MINIMUM_PAYMENT, new FactMapping(FactKind.MINIMUM_PAYMENT, FactSign.AS_PRINTED, ""));
         return Collections.unmodifiableMap(facts);
     }
+
+    /** What this parser reads; the brand name is shown as it is in every language. */
+    public static final ParserFormat FORMAT = new ParserFormat(INSTITUTION, "Nu", "Nu", AccountKind.CREDIT_CARD);
 }

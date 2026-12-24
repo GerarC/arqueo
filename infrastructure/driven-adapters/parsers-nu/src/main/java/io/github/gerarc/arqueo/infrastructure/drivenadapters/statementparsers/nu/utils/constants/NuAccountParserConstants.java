@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.utils.constants;
 
+import io.github.gerarc.arqueo.domain.account.model.AccountKind;
+import io.github.gerarc.arqueo.domain.statement.model.ParserFormat;
 import java.util.Collections;
 import java.util.Set;
 import java.util.Map;
@@ -139,4 +141,7 @@ public final class NuAccountParserConstants {
         facts.put(COSTS_LABEL, new FactMapping(FactKind.FEE_CHARGED, FactSign.NEGATED, "withdrawal"));
         return Collections.unmodifiableMap(facts);
     }
+
+    /** What this parser reads; the brand name is shown as it is in every language. */
+    public static final ParserFormat FORMAT = new ParserFormat(INSTITUTION, "Nu", "Nu", AccountKind.SAVINGS);
 }

@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser;
 
+import java.util.Optional;
+import io.github.gerarc.arqueo.domain.statement.model.ParserFormat;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.BancolombiaCardExtras;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
@@ -24,6 +26,7 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.ba
 import java.math.RoundingMode;
 import java.util.*;
 
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardParserConstants.FORMAT;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardParserConstants.INSTITUTION;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardParserConstants.PARSER_ID;
 
@@ -44,6 +47,11 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementpar
 public final class BancolombiaCardParser implements StatementParser {
 
     private final System.Logger log = System.getLogger(BancolombiaCardParser.class.getName());
+
+    @Override
+    public Optional<ParserFormat> format() {
+        return Optional.of(FORMAT);
+    }
 
     @Override
     public String id() {

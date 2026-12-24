@@ -32,7 +32,7 @@ public final class AccountLabelMapper {
      */
     public String suggestedAlias(Account account) {
         String code = account.institution().code();
-        String institution = messages.find("institution.short." + code).orElseGet(() -> labels.institution(code));
+        String institution = labels.shortInstitution(code);
         String key = switch (account.kind()) {
             case SAVINGS -> "alias.suggested.savings";
             case CREDIT_CARD -> "alias.suggested.creditCard";

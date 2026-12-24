@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser;
 
+import java.util.Optional;
+import io.github.gerarc.arqueo.domain.statement.model.ParserFormat;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaFundParserConstants;
 import io.github.gerarc.arqueo.domain.shared.utils.FactMapper;
 import io.github.gerarc.arqueo.domain.account.model.Account;
@@ -61,6 +63,11 @@ public final class BancolombiaFundParser implements StatementParser {
     private static final List<String> RETURN_LABEL = keys("Rentabilidad", "Periodo:");
     private static final List<String> BAND_ONE = keys("SALDO ANTERIOR", "ADICIONES", "RETIROS");
     private static final List<String> BAND_TWO = keys("REND. NETOS", "RETENCION", "NUEVO SALDO");
+
+    @Override
+    public Optional<ParserFormat> format() {
+        return Optional.of(FORMAT);
+    }
 
     @Override
     public String id() {

@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser;
 
+import java.util.Optional;
+import io.github.gerarc.arqueo.domain.statement.model.ParserFormat;
 import java.util.Map;
 import java.util.HashMap;
 import io.github.gerarc.arqueo.domain.shared.utils.FactMapper;
@@ -58,6 +60,11 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementpar
 public final class BancolombiaSavingsParser implements StatementParser {
 
     private final System.Logger log = System.getLogger(BancolombiaSavingsParser.class.getName());
+
+    @Override
+    public Optional<ParserFormat> format() {
+        return Optional.of(FORMAT);
+    }
 
     @Override
     public String id() {

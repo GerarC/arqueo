@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.domain.statement.spi;
 
+import java.util.Optional;
+import io.github.gerarc.arqueo.domain.statement.model.ParserFormat;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.statement.model.Statement;
 
@@ -13,6 +15,14 @@ public interface StatementParser {
 
     /** Stable identifier of the format, e.g. {@code bancolombia-savings}. */
     String id();
+
+    /**
+     * The institution and product this parser reads, for the names on screen. Empty only for parsers of plugins
+     * whose contract cannot say it.
+     */
+    default Optional<ParserFormat> format() {
+        return Optional.empty();
+    }
 
     /**
      * Raised by one only when the parser learns to extract more from the same documents: the files read with a lower
