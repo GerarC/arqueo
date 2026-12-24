@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.application.analytics.utils;
 
+import java.util.stream.Collectors;
+import java.util.Comparator;
 import io.github.gerarc.arqueo.domain.analytics.model.*;
 import io.github.gerarc.arqueo.domain.analytics.model.BehaviourReport;
 import io.github.gerarc.arqueo.domain.analytics.model.DailySpend;
@@ -53,7 +55,21 @@ public final class BehaviourCalculator {
         }
         List<DailySpend> days = new ArrayList<>();
         perDay.forEach((date, spent) -> days.add(new DailySpend(date, new Money(spent, currency))));
+        BigDecimal fixed = fixed(rows);
         return new BehaviourReport(currency, weekdays, new Money(first, currency), new Money(second, currency),
-                days);
+                days, new Money(fixed, currency), new Money(first.add(second).subtract(fixed), currency));
+    }
+
+    /** What was spent on descriptions that keep a rhythm, by the rule of the recurring movements. */
+    private static BigDecimal fixed(List<FlowRow> rows) {
+        return rows.stream()
+                .filter(row -> row.kind() == FlowKind.EXPENSE && row.amount().signum() < 0
+                        && !row.description().isBlank())
+                .collect(Collectors.groupingBy(RecurringCalculator::key)).values().stream()
+                .filter(group -> RecurringCalculator.cadence(RecurringCalculator.visits(group.stream()
+                        .sorted(Comparator.comparing(FlowRow::date)).toList())).isPresent())
+                .flatMap(List::stream)
+                .map(row -> row.amount().amount().negate())
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 }

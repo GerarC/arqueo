@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.application.analytics.plugin;
 
+import io.github.gerarc.arqueo.application.analytics.usecase.GetSmallSpendingUseCase;
+import io.github.gerarc.arqueo.domain.analytics.api.GetSmallSpendingServicePort;
 import io.github.gerarc.arqueo.application.analytics.usecase.SummarizeFlowsUseCase;
 import io.github.gerarc.arqueo.domain.analytics.api.SummarizeFlowsServicePort;
 import io.github.gerarc.arqueo.application.analytics.usecase.ListFlowRowsUseCase;
@@ -39,6 +41,8 @@ public final class AnalyticsPlugin implements Plugin {
                 .with(GetSummaryReportUseCase.class);
         registry.provide(GetBehaviourReportServicePort.class)
                 .with(GetBehaviourReportUseCase.class);
+        registry.provide(GetSmallSpendingServicePort.class)
+                .with(GetSmallSpendingUseCase.class);
         registry.provide(GetRecurringReportServicePort.class)
                 .with(GetRecurringReportUseCase.class);
         registry.provide(GetCardReportServicePort.class)

@@ -33,7 +33,8 @@ public final class BehaviourMapper {
         BigDecimal total = report.firstFortnight().amount().add(report.secondFortnight().amount());
         return new BehaviourVm(report.currency(), report.empty(), weekdays,
                 report.firstFortnight().amount().doubleValue(), report.secondFortnight().amount().doubleValue(),
-                total.doubleValue(), years(report));
+                total.doubleValue(), years(report),
+                report.fixed().amount().doubleValue(), report.variable().amount().doubleValue());
     }
 
     private WeekdayVm weekday(WeekdaySpend spend) {

@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller;
 
+import java.util.Optional;
+import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller.component.SmallSpendingPanel;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller.component.BehaviourCharts;
@@ -45,9 +48,11 @@ public final class BehaviourController implements View {
     private final BehaviourMapper mapper;
     private final GetBehaviourReportPresenter presenter;
     private final ReportPage page = new ReportPage();
+    private final SmallSpendingPanel small;
 
     public BehaviourController(Messages messages, DisplayFormats formats, BehaviourMapper mapper,
-            GetBehaviourReportPresenter presenter) {
+            GetBehaviourReportPresenter presenter, SmallSpendingPanel small) {
+        this.small = small;
         this.messages = messages;
         this.codes = new CodeMessages(messages);
         this.money = new MoneyFormat(formats);
@@ -68,6 +73,8 @@ public final class BehaviourController implements View {
 
     /** Loads the behaviour of the currency (null: none chosen) and range. */
     public void load(Currency currency, DateRange range, Set<UUID> accounts) {
+        small.show(currency == null || range == null ? Optional.empty()
+                : Optional.of(new SummaryQuery(currency, range, accounts)));
         presenter.load(currency, range, accounts);
     }
 
@@ -109,6 +116,11 @@ public final class BehaviourController implements View {
         for (YearVm year : behaviour.years()) {
             nodes.add(new Card(messages.get("behaviour.card.calendar", year.year()), charts.calendar(year)));
         }
+        ResponsiveGrid shape = new ResponsiveGrid(260, GAP);
+        shape.getChildren().addAll(tile("behaviour.kpi.fixed", behaviour.fixed(), currency),
+                tile("behaviour.kpi.variable", behaviour.variable(), currency));
+        nodes.add(1, shape);
+        nodes.add(new Card(messages.get("behaviour.card.small"), small.node()));
         Label note = new MutedLabel(messages.get("behaviour.note"));
         note.setWrapText(true);
         nodes.add(note);
