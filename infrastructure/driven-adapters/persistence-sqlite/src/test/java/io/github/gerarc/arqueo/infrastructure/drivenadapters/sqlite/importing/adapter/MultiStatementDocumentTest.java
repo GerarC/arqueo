@@ -16,7 +16,6 @@ import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
-import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.exception.SqliteAdapterException;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.adapter.StatementQueryAdapter;
@@ -95,8 +94,7 @@ class MultiStatementDocumentTest {
                 new SourcedMoney(Money.of("1000.00", USD.getCurrencyCode()), new SourceRef(SHA, 2, 4)),
                 new SourcedMoney(Money.of(closing.toPlainString(), USD.getCurrencyCode()), new SourceRef(SHA, 2, 40)),
                 rows,
-                new AccountStatementSummary(zero, zero, Optional.empty(), Optional.empty(), Optional.empty(),
-                        Optional.empty()),
+                new AccountStatementSummary(zero, zero),
                 ReconciliationStatus.RECONCILED);
     }
 
@@ -143,9 +141,9 @@ class MultiStatementDocumentTest {
         commands.saveImported(importOf(SHA, List.of(pesos, dollars), List.of()));
 
         assertThat(commands.findOverlapping(account().id(), COP, MARCH)).singleElement()
-                .satisfies(overlap -> assertThat(overlap.keys()).isEqualTo(MovementKeys.of(pesoRows())));
+                .satisfies(overlap -> assertThat(overlap.keys()).isEqualTo(MovementKey.listOf(pesoRows())));
         assertThat(commands.findOverlapping(account().id(), USD, MARCH)).singleElement()
-                .satisfies(overlap -> assertThat(overlap.keys()).isEqualTo(MovementKeys.of(dollarRows())));
+                .satisfies(overlap -> assertThat(overlap.keys()).isEqualTo(MovementKey.listOf(dollarRows())));
     }
 
     @Test
@@ -154,12 +152,12 @@ class MultiStatementDocumentTest {
         AccountStatement pesos = pesoStatement(SHA, pesoRows());
         AccountStatement dollars = dollarStatement(dollarRows());
         // The dollar movement carries a currency code that is not three letters: the movement table rejects it.
-        List<MovementKey> brokenKeys = new ArrayList<>(MovementKeys.of(dollars.transactions()));
+        List<MovementKey> brokenKeys = new ArrayList<>(MovementKey.listOf(dollars.transactions()));
         MovementKey broken = brokenKeys.get(0);
         brokenKeys.set(0, new MovementKey(broken.date(), broken.amount(), "USDX", broken.descriptionKey(),
                 broken.occurrence()));
         DocumentImport imported = new DocumentImport(FactIds.document(SHA), SHA, SyntheticData.PARSER_ID,
-                List.of(new ImportedStatement(0, pesos, MovementKeys.of(pesos.transactions())),
+                List.of(new ImportedStatement(0, pesos, MovementKey.listOf(pesos.transactions())),
                         new ImportedStatement(1, dollars, brokenKeys)),
                 List.of(), SyntheticData.AT);
         DocumentCommandAdapter commands = new DocumentCommandAdapter(database);

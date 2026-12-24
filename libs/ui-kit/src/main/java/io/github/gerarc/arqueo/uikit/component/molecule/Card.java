@@ -17,6 +17,7 @@ import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.C
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.CardConstants.HEADER_CLASS;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.CardConstants.PLAIN_CLASS;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.CardConstants.STYLE_CLASS;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.CardConstants.RAISED_CLASS;
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.S;
 
 /**
@@ -61,6 +62,12 @@ public final class Card extends VBox {
 
     public Card(String titleText, Node content) {
         this(titleText, content, null);
+    }
+
+    /** Draws the card as a filled, lifted panel, for content that reads as an object of its own. */
+    public Card raised() {
+        getStyleClass().add(RAISED_CLASS);
+        return this;
     }
 
     /** Puts a control (a link-like button, a menu) at the end of the title line. */

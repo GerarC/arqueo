@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.utils.constants;
 
+import java.util.regex.Pattern;
+import java.util.Map;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.parser.AcciValUnifiedParser;
 
@@ -12,6 +14,12 @@ public final class AcciValUnifiedParserConstants {
 
     private AcciValUnifiedParserConstants() {
     }
+
+    /** Window labels of the returns table (first word of "Mensual", "Semestral", "Año corrido"). */
+    public static final Map<String, String> RETURN_WINDOWS =
+            Map.of("Mensual", "month", "Semestral", "sixMonths", "Año", "yearToDate");
+    public static final double RETURNS_MIN_X = 350.0;
+    public static final Pattern RETURN_VALUE = Pattern.compile("-?\\d+([.,]\\d+)?");
 
     public static final String PARSER_ID = "acciones-y-valores-unified";
 

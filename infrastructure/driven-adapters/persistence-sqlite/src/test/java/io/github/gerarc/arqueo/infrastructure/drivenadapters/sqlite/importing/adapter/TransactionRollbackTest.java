@@ -11,7 +11,6 @@ import io.github.gerarc.arqueo.domain.statement.model.AccountStatement;
 import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
-import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.exception.SqliteAdapterException;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.Sql;
@@ -81,7 +80,7 @@ class TransactionRollbackTest {
         SqliteDatabase database = SyntheticData.openDatabase(directory);
         AccountStatement statement = statement(SHA, account(), MARCH, transactions());
         // The second key carries a currency code that is not three letters: the movement table rejects it.
-        List<MovementKey> keys = new java.util.ArrayList<>(MovementKeys.of(statement.transactions()));
+        List<MovementKey> keys = new java.util.ArrayList<>(MovementKey.listOf(statement.transactions()));
         MovementKey broken = keys.get(1);
         keys.set(1, new MovementKey(broken.date(), broken.amount(), "COPX", broken.descriptionKey(),
                 broken.occurrence()));

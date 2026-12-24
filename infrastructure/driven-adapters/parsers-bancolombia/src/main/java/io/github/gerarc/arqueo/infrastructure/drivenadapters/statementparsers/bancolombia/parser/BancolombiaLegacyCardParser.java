@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser;
 
+import java.util.stream.Stream;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.BancolombiaCardExtras;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
@@ -42,6 +44,12 @@ public final class BancolombiaLegacyCardParser implements StatementParser {
     }
 
     /** The coupon, the "ESTADO DE CUENTA EN" heading and the summary title, and none of the newer layout's titles. */
+    /** 2: dates, rates and per-line details are kept. */
+    @Override
+    public int revision() {
+        return 2;
+    }
+
     @Override
     public boolean supports(ExtractedDocument document) {
         boolean coupon = false;
@@ -84,6 +92,8 @@ public final class BancolombiaLegacyCardParser implements StatementParser {
         List<BancolombiaCardRowsRow> rows =
                 BancolombiaLegacyCardRows.read(section.details(), summary.period(), section.currency(), sha);
         return new Parsed(section.currency(), summary, rows,
-                BancolombiaCardStatements.exactDebt(summary.figures(), section.currency()));
+                BancolombiaCardStatements.exactDebt(summary.figures(), section.currency()),
+                BancolombiaCardExtras.legacyDueDate(Stream.concat(Stream.of(section.summary()), section.details().stream())
+                        .flatMap(page -> page.lines().stream()).toList(), sha));
     }
 }

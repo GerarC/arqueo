@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.domain;
 
+import java.util.Set;
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
@@ -16,11 +17,13 @@ class DomainArchitectureTest {
 
     private static final String DOMAIN = "io.github.gerarc.arqueo.domain..";
 
-    // PluginContext and LiveContributions are the plugin contract (what the kernel hands to a plugin), not a feature
-    // port: their shape is guarded by KernelArchitectureTest.
+    // What the kernel hands to a plugin is its contract, not a feature port: its shape is guarded by
+    // KernelArchitectureTest.
+    private static final Set<String> PLUGIN_CONTRACT =
+            Set.of("Registry", "Binding", "Extensions", "Events", "LiveContributions");
+
     private static final DescribedPredicate<JavaClass> NOT_THE_PLUGIN_CONTRACT = DescribedPredicate.describe(
-            "not the plugin contract",
-            type -> !type.getSimpleName().equals("PluginContext") && !type.getSimpleName().equals("LiveContributions"));
+            "not the plugin contract", type -> !PLUGIN_CONTRACT.contains(type.getSimpleName()));
 
     private static JavaClasses domainClasses;
 
@@ -63,7 +66,15 @@ class DomainArchitectureTest {
     @Test
     void modelDoesNotDependOnPortsOrExceptionsOfTheFeature() {
         noClasses().that().resideInAPackage("..domain..model..").and(NOT_THE_PLUGIN_CONTRACT)
-                .should().dependOnClassesThat().resideInAnyPackage("..domain..api..", "..domain..spi..")
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "..domain..api..", "..domain..spi..", "..domain..extension..")
+                .check(domainClasses);
+    }
+
+    @Test
+    void extensionContractsAreInterfaces() {
+        classes().that().resideInAPackage("..domain..extension..").and().doNotHaveSimpleName("package-info")
+                .should().beInterfaces()
                 .check(domainClasses);
     }
 

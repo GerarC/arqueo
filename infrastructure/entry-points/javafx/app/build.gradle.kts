@@ -36,6 +36,7 @@ dependencies {
     implementation(project(":features:keybinding:plugin"))
     implementation(project(":features:planning:plugin"))
     implementation(project(":features:plugin:plugin"))
+    implementation(project(":features:statement:plugin"))
     // The window frame and the UI modules the application itself builds with; every other screen is a plugin picked up above.
     implementation(project(":infrastructure:entry-points:javafx:ui-shell"))
     implementation(project(":infrastructure:entry-points:javafx:ui-core"))
@@ -57,6 +58,7 @@ dependencies {
     testImplementation(project(":features:coverage:plugin"))
     testImplementation(project(":features:statement:api"))
     testImplementation(project(":features:extraction:api"))
+    testImplementation(project(":features:extraction:plugin"))
 }
 
 application {
@@ -66,7 +68,19 @@ application {
     applicationDefaultJvmArgs = listOf("--enable-native-access=ALL-UNNAMED")
 }
 
+// JavaFX goes on the module path: loaded from the class path it warns "Unsupported JavaFX configuration" on every start.
+// Everything else stays on the class path. Native access is granted to the module that now loads the native libraries.
+val javafxModules = "javafx.controls"
+val javafxNativeAccess = "--enable-native-access=ALL-UNNAMED,javafx.graphics"
+fun isJavafxJar(file: File) = file.name.startsWith("javafx-")
+
 tasks.named<JavaExec>("run") {
+    val runtime = sourceSets.main.get().runtimeClasspath
+    classpath = runtime.filter { !isJavafxJar(it) }
+    val javafxJars = runtime.filter { isJavafxJar(it) }
+    jvmArgumentProviders.add(CommandLineArgumentProvider {
+        listOf("--module-path", javafxJars.asPath, "--add-modules", javafxModules, javafxNativeAccess)
+    })
     javaLauncher = javaToolchains.launcherFor(java.toolchain)
     workingDir = rootProject.projectDir
     standardInput = System.`in`
@@ -80,11 +94,19 @@ tasks.named<JavaExec>("run") {
 val appDisplayName = "Arqueo"
 val windowsBuild = System.getProperty("os.name").lowercase().contains("win")
 
+// The jars jpackage packs: the same as installDist, with the JavaFX ones in a folder of their own for the module path.
+val jpackageInput = tasks.register<Sync>("jpackageInput") {
+    from(tasks.named<Sync>("installDist").map { it.destinationDir.resolve("lib") })
+    eachFile { if (isJavafxJar(file)) relativePath = relativePath.prepend("javafx") }
+    into(layout.buildDirectory.dir("jpackage-input"))
+}
+
 fun registerJpackage(taskName: String, packageType: String, summary: String, extraArgs: List<String>) =
     tasks.register<Exec>(taskName) {
         group = "distribution"
         description = summary
-        dependsOn("installDist")
+        dependsOn("installDist", jpackageInput)
+        val inputDir = layout.buildDirectory.dir("jpackage-input")
         val libDir = layout.buildDirectory.dir("install/${project.name}/lib")
         val destination = layout.buildDirectory.dir("jpackage/$packageType")
         val launcher = javaToolchains.launcherFor(java.toolchain)
@@ -117,10 +139,13 @@ fun registerJpackage(taskName: String, packageType: String, summary: String, ext
                 "--app-version", appVersion,
                 "--vendor", "Arqueo",
                 "--description", "Personal bank statements, Colombian income-tax working report and financial profile",
-                "--input", libDir.get().asFile.absolutePath,
+                "--input", inputDir.get().asFile.absolutePath,
                 "--main-jar", mainJar.get(),
                 "--main-class", entryClass.get(),
-                "--java-options", "--enable-native-access=ALL-UNNAMED",
+                "--java-options", javafxNativeAccess,
+                // $APPDIR is replaced by the launcher with the folder of the jars.
+                "--java-options", "--module-path=\$APPDIR/javafx",
+                "--java-options", "--add-modules=$javafxModules",
                 // jdk.localedata: the parsers read amounts and dates with es-CO symbols; without this module the
                 // trimmed JRE falls back to the root locale (inverted separators) and every amount is rejected.
                 "--add-modules", "$modules,jdk.unsupported,java.prefs,java.logging,jdk.localedata",

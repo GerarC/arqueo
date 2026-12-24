@@ -1,7 +1,8 @@
 package io.github.gerarc.arqueo.tools.diagnostics;
 
-import io.github.gerarc.arqueo.application.importing.utils.ProtectedPdfOpener;
-import io.github.gerarc.arqueo.application.importing.utils.StatementParserRegistry;
+import io.github.gerarc.arqueo.application.extraction.usecase.OpenProtectedDocumentUseCase;
+import io.github.gerarc.arqueo.application.statement.service.StatementParserRegistry;
+import io.github.gerarc.arqueo.application.statement.service.impl.DefaultStatementParserRegistry;
 import io.github.gerarc.arqueo.domain.extraction.exception.PdfExtractionException;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.spi.PdfPasswordProvider;
@@ -59,7 +60,7 @@ public final class StatementDiagnostic {
 
         ExtractedDocument document;
         try {
-            document = ProtectedPdfOpener.extract(extractor, passwords, Path.of(args[0]));
+            document = new OpenProtectedDocumentUseCase(extractor, passwords).openProtectedDocument(Path.of(args[0]));
         } catch (PdfExtractionException e) {
             err.println("Extraction failed: " + e.getMessage());
             System.exit(2);
@@ -90,10 +91,7 @@ public final class StatementDiagnostic {
             out.println("closing balance: " + money(statement.closingBalance()));
             out.println("total credits:   " + money(statement.summary().totalCredits()));
             out.println("total debits:    " + money(statement.summary().totalDebits()));
-            statement.summary().interestPaid().ifPresent(m -> out.println("interest paid:   " + money(m)));
-            statement.summary().withholdingTax().ifPresent(m -> out.println("withholding tax: " + money(m)));
-            statement.summary().financialTransactionTax().ifPresent(m -> out.println("4x1000 tax:       " + money(m)));
-            statement.summary().withdrawalCosts().ifPresent(m -> out.println("withdrawal costs: " + money(m)));
+            statement.facts().forEach(fact -> out.println(fact.kind() + " " + fact.detail() + ": " + money(fact.value())));
             BigDecimal credits = BigDecimal.ZERO;
             BigDecimal debits = BigDecimal.ZERO;
             for (Transaction transaction : statement.transactions()) {
@@ -127,6 +125,7 @@ public final class StatementDiagnostic {
         out.println("opening balance (derived): " + money(statement.openingBalance()));
         out.println("closing balance: " + money(statement.closingBalance()));
         statement.figures().forEach((figure, value) -> out.println(figure + ": " + money(value)));
+        statement.facts().forEach(fact -> out.println(fact.kind() + " " + fact.detail() + ": " + money(fact.value())));
         long firstPage = statement.transactions().stream().mapToInt(t -> t.source().page()).min().orElse(0);
         long lastPage = statement.transactions().stream().mapToInt(t -> t.source().page()).max().orElse(0);
         out.println("movements: " + statement.transactions().size() + " (pages " + firstPage + " to " + lastPage
@@ -145,6 +144,7 @@ public final class StatementDiagnostic {
         out.println("closing units: " + decimal(statement.closingUnits()));
         out.println("unit value: " + decimal(statement.unitValue()));
         statement.figures().forEach((figure, value) -> out.println(figure + ": " + money(value)));
+        statement.facts().forEach(fact -> out.println(fact.kind() + " " + fact.detail() + ": " + money(fact.value())));
         out.println("net return percent: " + decimal(statement.netReturnPercent()));
         out.println("annual fee percent: " + decimal(statement.annualFeePercent()));
         out.println("movements: " + statement.transactions().size());
@@ -158,6 +158,7 @@ public final class StatementDiagnostic {
         out.println("as of: " + statement.asOf());
         out.println("period: " + statement.period().from() + " .. " + statement.period().to());
         statement.figures().forEach((figure, value) -> out.println(figure + ": " + money(value)));
+        statement.facts().forEach(fact -> out.println(fact.kind() + " " + fact.detail() + ": " + money(fact.value())));
         for (PositionKind kind : PositionKind.values()) {
             long count = statement.positions().stream().filter(p -> p.kind() == kind).count();
             out.println("positions " + kind + ": " + count);

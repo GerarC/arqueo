@@ -95,7 +95,12 @@ public final class BancolombiaLegacyCardRows {
         BancolombiaCardRowsKind kind = kind(TextNormalizer.key(description));
         BancolombiaCardRows.checkSign(kind, printed, line);
         return Optional.of(new BancolombiaCardRowsRow(kind, date, description, printed,
-                new SourceRef(sha, line.page(), line.number())));
+                new SourceRef(sha, line.page(), line.number()),
+                BancolombiaCardExtras.legacy(words.subList(amounts, words.size()), currency)));
+    }
+
+    static boolean isAmount(String text) {
+        return AMOUNT.matcher(text).matches();
     }
 
     /** The kind of the shared layout plus the cash advance and its commission, which this layout prints. */

@@ -11,7 +11,7 @@ import java.util.Objects;
  * <p>The scale is fixed by the currency (two decimals for COP and USD); an amount with more precision
  * than the currency allows is rejected instead of being rounded.
  */
-public record Money(BigDecimal amount, Currency currency) {
+public record Money(BigDecimal amount, Currency currency) implements Comparable<Money> {
 
     public Money {
         Objects.requireNonNull(amount, "amount");
@@ -50,8 +50,19 @@ public record Money(BigDecimal amount, Currency currency) {
     }
 
     private void requireSameCurrency(Money other) {
+        Objects.requireNonNull(other, "other");
         if (!currency.equals(other.currency)) {
             throw new IllegalArgumentException("Currency mismatch: " + currency + " vs " + other.currency);
         }
+    }
+
+    public Money abs() {
+        return new Money(amount.abs(), currency);
+    }
+
+    @Override
+    public int compareTo(Money other) {
+        requireSameCurrency(other);
+        return amount.compareTo(other.amount);
     }
 }

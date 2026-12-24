@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.mapper;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.viewmodel.SpendingDriverVm;
 import io.github.gerarc.arqueo.domain.classification.model.Category;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.planning.model.CategoryChange;
@@ -44,7 +45,7 @@ public final class ComparisonMapper {
                 figure("profile.kpi.costs", comparison.costs(), false));
         boolean empty = figures.stream().allMatch(f -> f.current() == 0 && f.previous() == 0);
         return new ComparisonVm(comparison.currency(), empty, range(comparison.current()),
-                range(comparison.previous()), figures, number(comparison.currentSavingsRate()),
+                range(comparison.previous()), comparison.current(), figures, number(comparison.currentSavingsRate()),
                 number(comparison.previousSavingsRate()),
                 comparison.spendingByCategory().stream().map(change -> category(change, labels)).toList());
     }
@@ -59,9 +60,12 @@ public final class ComparisonMapper {
         String label = change.categoryId().map(id -> labels.getOrDefault(id, messages.get("profile.uncategorised")))
                 .orElseGet(() -> messages.get("profile.uncategorised"));
         MoneyChange spending = change.spending();
-        return new CategoryChangeVm(label, spending.current().amount().doubleValue(),
+        return new CategoryChangeVm(change.categoryId(), label, spending.current().amount().doubleValue(),
                 spending.previous().amount().doubleValue(), spending.difference().amount().doubleValue(),
-                number(spending.ratio()));
+                number(spending.ratio()), change.drivers().stream().map(driver -> new SpendingDriverVm(
+                        driver.description(), driver.current().amount().doubleValue(), driver.currentCount(),
+                        driver.previous().amount().doubleValue(), driver.previousCount(),
+                        driver.difference().amount().doubleValue())).toList());
     }
 
     private String range(DateRange range) {

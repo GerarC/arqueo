@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.nu.parser;
 
+import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
+import io.github.gerarc.arqueo.domain.shared.model.FactSign;
+import io.github.gerarc.arqueo.domain.shared.model.FactMapping;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.extraction.model.PageContent;
 import io.github.gerarc.arqueo.domain.extraction.model.TextLine;
@@ -117,11 +120,10 @@ class NuCardParserTest {
     void readsEveryPrintedFigureWithItsSignAndItsSourceLine() {
         CardStatement statement = (CardStatement) single(parser.parse(fixture));
 
-        assertThat(statement.figures().keySet()).containsExactlyInAnyOrderElementsOf(
-                expected.figures().keySet().stream().map(CardFigure::valueOf).toList());
+        assertThat(statement.figures().size() + statement.facts().size()).isEqualTo(expected.figures().size());
         for (Map.Entry<String, ExpectedFigure> want : expected.figures().entrySet()) {
             CardFigure name = CardFigure.valueOf(want.getKey());
-            var got = statement.figures().get(name);
+            var got = printed(statement, name);
             assertThat(got.money()).as("amount of %s", name).isEqualTo(cop(want.getValue().amount()));
             assertThat(got.source().page()).as("page of %s", name).isEqualTo(want.getValue().page());
             assertThat(got.source().line()).as("line of %s", name).isEqualTo(want.getValue().line());
@@ -201,9 +203,9 @@ class NuCardParserTest {
     void readsTheCreditLineFromTheLeftBlockOfTheSummary() {
         CardStatement statement = (CardStatement) single(parser.parse(fixture));
 
-        assertThat(statement.figures().get(CardFigure.CREDIT_LIMIT).money()).isEqualTo(cop("2500000.00"));
+        assertThat(printed(statement, CardFigure.CREDIT_LIMIT).money()).isEqualTo(cop("2500000.00"));
         assertThat(statement.figures().get(CardFigure.USED_CREDIT).money()).isEqualTo(cop("47250.00"));
-        assertThat(statement.figures().get(CardFigure.AVAILABLE_CREDIT).money()).isEqualTo(cop("2452750.00"));
+        assertThat(printed(statement, CardFigure.AVAILABLE_CREDIT).money()).isEqualTo(cop("2452750.00"));
     }
 
     @Test
@@ -690,5 +692,28 @@ class NuCardParserTest {
     private static Statement single(List<Statement> statements) {
         assertThat(statements).hasSize(1);
         return statements.get(0);
+    }
+    @Test
+    void translatesItsFiguresToTheCommonFacts() {
+        CardStatement statement = (CardStatement) single(parser.parse(fixture));
+
+        assertThat(statement.facts()).extracting(fact -> fact.kind().name())
+                .containsExactly("INTEREST_CHARGED", "FEE_CHARGED", "FEE_CHARGED", "FEE_CHARGED", "FEE_CHARGED", "CREDIT_LIMIT",
+                        "CREDIT_AVAILABLE", "MINIMUM_PAYMENT");
+        assertThat(statement.facts()).allSatisfy(fact -> assertThat(fact.value().source().fileSha256())
+                .isEqualTo(statement.fileSha256()));
+    }
+
+    /** The figure as the document prints it, whether it kept its own name or became a common fact. */
+    private static SourcedMoney printed(CardStatement statement, CardFigure name) {
+        FactMapping mapping = NuCardParserConstants.FACTS.get(name);
+        if (mapping == null) {
+            return statement.figures().get(name);
+        }
+        SourcedMoney value = statement.facts().stream()
+                .filter(fact -> fact.kind() == mapping.kind() && fact.detail().equals(mapping.detail()))
+                .findFirst().orElseThrow().value();
+        return mapping.sign() == FactSign.NEGATED
+                ? new SourcedMoney(value.money().negate(), value.source()) : value;
     }
 }

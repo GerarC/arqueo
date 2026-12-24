@@ -1,17 +1,23 @@
 package io.github.gerarc.arqueo.application.statement.plugin;
 
-import io.github.gerarc.arqueo.application.statement.utils.LiveStatementParserCatalog;
-import io.github.gerarc.arqueo.domain.statement.spi.StatementParserCatalog;
-import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
+import io.github.gerarc.arqueo.application.statement.service.StatementParserRegistry;
+import io.github.gerarc.arqueo.application.statement.service.impl.DefaultStatementParserRegistry;
+import io.github.gerarc.arqueo.application.statement.usecase.FindStatementOverviewsUseCase;
+import io.github.gerarc.arqueo.application.statement.usecase.FindStatementParserUseCase;
+import io.github.gerarc.arqueo.application.statement.usecase.GetParserRevisionUseCase;
+import io.github.gerarc.arqueo.application.statement.usecase.GetStatementsUseCase;
+import io.github.gerarc.arqueo.application.statement.usecase.ParseStatementUseCase;
+import io.github.gerarc.arqueo.domain.shared.api.Registry;
 import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
 import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
+import io.github.gerarc.arqueo.domain.statement.api.FindStatementOverviewsServicePort;
+import io.github.gerarc.arqueo.domain.statement.api.FindStatementParserServicePort;
+import io.github.gerarc.arqueo.domain.statement.api.GetParserRevisionServicePort;
+import io.github.gerarc.arqueo.domain.statement.api.GetStatementsServicePort;
+import io.github.gerarc.arqueo.domain.statement.api.ParseStatementServicePort;
+import io.github.gerarc.arqueo.domain.statement.spi.StatementParserSource;
 
-import static io.github.gerarc.arqueo.domain.statement.utils.constants.StatementExtensionPoints.PARSER;
-
-/**
- * System plugin "statements": owns the statement parser extension point. Parser plugins contribute to it; the import
- * asks the catalog this plugin provides, so every parser, bundled or from a user, goes through the same reconciliation.
- */
+/** System plugin "statements": builds the use cases of the feature and offers them as services. */
 public final class StatementsPlugin implements Plugin {
 
     @Override
@@ -20,9 +26,18 @@ public final class StatementsPlugin implements Plugin {
     }
 
     @Override
-    public void start(PluginContext context) {
-        LiveStatementParserCatalog catalog = new LiveStatementParserCatalog();
-        context.onContributions(PARSER, catalog);
-        context.provide(StatementParserCatalog.class, catalog);
+    public void configure(Registry registry) {
+        registry.bind(StatementParserRegistry.class)
+                .from(StatementParserSource.class, source -> new DefaultStatementParserRegistry(source::parsers));
+        registry.provide(FindStatementOverviewsServicePort.class)
+                .with(FindStatementOverviewsUseCase.class);
+        registry.provide(GetStatementsServicePort.class)
+                .with(GetStatementsUseCase.class);
+        registry.provide(FindStatementParserServicePort.class)
+                .with(FindStatementParserUseCase.class);
+        registry.provide(ParseStatementServicePort.class)
+                .with(ParseStatementUseCase.class);
+        registry.provide(GetParserRevisionServicePort.class)
+                .with(GetParserRevisionUseCase.class);
     }
 }

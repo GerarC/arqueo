@@ -1,0 +1,66 @@
+package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.mapper;
+
+import io.github.gerarc.arqueo.domain.account.model.Account;
+import io.github.gerarc.arqueo.domain.analytics.model.CardSnapshot;
+import io.github.gerarc.arqueo.domain.analytics.model.DeferredPurchase;
+import io.github.gerarc.arqueo.domain.shared.model.Money;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.viewmodel.CardVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.viewmodel.FigureVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.viewmodel.PurchaseVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.viewmodel.UsageVm;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.utils.constants.CardsConstants.ABSENT;
+
+/** Text for the cards screen; a figure nobody printed shows as a dash, never as zero. */
+public final class CardsMapper {
+
+    private final Messages messages;
+    private final DisplayFormats formats;
+    private final Function<Account, String> accountName;
+
+    public CardsMapper(Messages messages, DisplayFormats formats, Function<Account, String> accountName) {
+        this.messages = messages;
+        this.formats = formats;
+        this.accountName = accountName;
+    }
+
+    public CardVm card(CardSnapshot card) {
+        List<FigureVm> figures = new ArrayList<>();
+        figures.add(new FigureVm(messages.get("cards.minimum"), money(card.minimumPayment())));
+        figures.add(new FigureVm(messages.get("cards.deferred"), money(card.deferred())));
+        return new CardVm(accountName.apply(card.account()), messages.get("cards.cut", formats.date(card.cut())),
+                card.dueDate().map(date -> messages.get("cards.dueDate", formats.date(date))),
+                money(card.totalPayment()), figures, usage(card),
+                card.purchases().stream().map(this::purchase).toList(), card.detailsRead());
+    }
+
+    /** How much of the limit is taken; only when the statement prints both the limit and what is left. */
+    private Optional<UsageVm> usage(CardSnapshot card) {
+        return card.creditLimit().filter(limit -> limit.amount().signum() > 0).flatMap(limit ->
+                card.creditAvailable().map(available -> {
+                    double used = 1 - available.amount().doubleValue() / limit.amount().doubleValue();
+                    return new UsageVm(Math.max(0, Math.min(1, used)), messages.get("cards.available",
+                            formats.money(available), formats.money(limit)));
+                }));
+    }
+
+    private PurchaseVm purchase(DeferredPurchase purchase) {
+        List<String> facts = new ArrayList<>();
+        facts.add(formats.date(purchase.date()));
+        purchase.installment().ifPresent(number -> purchase.installments()
+                .ifPresent(total -> facts.add(messages.get("cards.instalment", number, total))));
+        purchase.monthlyRate().ifPresent(rate -> facts.add(messages.get("cards.monthly", rate.toPlainString())));
+        return new PurchaseVm(purchase.description(), String.join(" · ", facts), formats.money(purchase.pending()));
+    }
+
+    private String money(Optional<Money> money) {
+        return money.map(formats::money).orElse(ABSENT);
+    }
+}

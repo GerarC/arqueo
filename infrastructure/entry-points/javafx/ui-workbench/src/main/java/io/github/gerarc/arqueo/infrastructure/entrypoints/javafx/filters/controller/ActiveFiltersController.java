@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.CategoryNames;
 import io.github.gerarc.arqueo.uikit.component.atom.TextButton;
 import io.github.gerarc.arqueo.uikit.util.node.Nodes;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.model.DashboardFilter;
@@ -24,6 +25,7 @@ public final class ActiveFiltersController {
     private final Messages messages;
     private final DisplayFormats formats;
     private final EnumLabels labels;
+    private final CategoryNames categories;
     private final DashboardFilter filter;
     private final Runnable clearScope;
     private final FlowPane root = new FlowPane(8, 6);
@@ -34,7 +36,8 @@ public final class ActiveFiltersController {
      * @param clearScope what removing the account or institution chip does (the selection lives in the tree)
      */
     public ActiveFiltersController(Messages messages, DisplayFormats formats, EnumLabels labels,
-            DashboardFilter filter, Runnable clearScope) {
+            CategoryNames categories, DashboardFilter filter, Runnable clearScope) {
+        this.categories = categories;
         this.messages = messages;
         this.labels = labels;
         this.formats = formats;
@@ -77,6 +80,11 @@ public final class ActiveFiltersController {
                     .collect(java.util.stream.Collectors.joining(", "));
             root.getChildren().add(chip(messages.get("filters.chip.type", names),
                     () -> filter.typesProperty().set(java.util.Set.of())));
+            any = true;
+        }
+        if (extras.category().isPresent()) {
+            root.getChildren().add(chip(messages.get("filters.chip.category",
+                    categories.text(extras.category().get().categoryId())), () -> filter.categoryProperty().set(null)));
             any = true;
         }
         if (extras.minAmount().isPresent()) {

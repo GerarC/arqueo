@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.tools.diagnostics;
 
+import io.github.gerarc.arqueo.domain.importing.model.ReadAgain;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.coverage.model.AccountCoverage;
 import io.github.gerarc.arqueo.domain.coverage.model.BalanceBreak;
@@ -114,6 +115,8 @@ public final class ImportReportFormatter {
                     + " warnings=" + warnings(imported.issues());
             case AlreadyImported already ->
                     "ALREADY_IMPORTED sha=" + sha(Optional.of(already.sha256()));
+            case ReadAgain again -> "READ_AGAIN sha=" + sha(Optional.of(again.sha256()))
+                    + " parser=" + mask(again.parserId());
             case Failed failed -> "FAILED sha=" + sha(failed.sha256())
                     + " code=" + mask(failed.code())
                     + " params=" + params(failed.params());

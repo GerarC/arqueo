@@ -64,7 +64,8 @@ public final class DocumentsMapper {
         return new DocumentRowVm(
                 document.period().from(),
                 currency == null ? period : messages.get("account.ledger.title", period, currency),
-                parser(document.parserId()),
+                document.readAgain() ? messages.get("documents.readAgain", parser(document.parserId()))
+                        : parser(document.parserId()),
                 labels.reconciliation(document.reconciliation()),
                 ToneMapper.tone(document.reconciliation()),
                 sha.substring(0, Math.min(SHA_PREFIX_LENGTH, sha.length())),

@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.domain.shared.spi;
 
-import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
+import io.github.gerarc.arqueo.domain.shared.api.Registry;
 import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
 
 /**
@@ -9,16 +9,16 @@ import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
  */
 public interface Plugin {
 
-    /** Who this plugin is and what it needs. */
+    /** Who this plugin is. */
     PluginDescriptor descriptor();
 
     /**
-     * Starts the plugin: provide services, contribute to extension points, subscribe to events. Anything it registers
-     * through the context is removed by the kernel when it stops or fails. Throwing marks the plugin as failed.
+     * Declares what the plugin provides, contributes and needs. It must not build anything or touch the outside world:
+     * the kernel calls the declared factories later, in dependency order. A failure marks the plugin as failed.
      */
-    void start(PluginContext context) throws Exception;
+    void configure(Registry registry);
 
-    /** Releases what the plugin holds itself (threads, files). Registrations through the context need no cleanup. */
+    /** Releases what the plugin holds itself (threads, files). What it declared needs no cleanup. */
     default void stop() {
     }
 }

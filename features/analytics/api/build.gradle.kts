@@ -7,6 +7,7 @@ group = "io.github.gerarc.arqueo.features.analytics"
 base.archivesName = "features-analytics-api"
 
 dependencies {
+    api(project(":features:account:api"))
     api(project(":features:statement:api"))
     api(project(":features:shared:api"))
 }

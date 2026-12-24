@@ -190,7 +190,7 @@ public final class QueryMovementsPresenter {
         return Optional.of(new MovementQuery(fixedAccount.or(() -> filters.accountId()), range.get(),
                 new MovementFilter(Optional.of(text).filter(clean -> !clean.isEmpty()),
                         filters.direction(), extras.types(), extras.minAmount(), extras.maxAmount(),
-                        extras.excludeInternal(), extras.anomaliesOnly())));
+                        extras.excludeInternal(), extras.anomaliesOnly(), extras.category())));
     }
 
     /** What an export needs to repeat what the table shows, without the row cap. */

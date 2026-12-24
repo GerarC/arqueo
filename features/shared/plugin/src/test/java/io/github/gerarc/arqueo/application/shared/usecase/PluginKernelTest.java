@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.application.shared.usecase;
 
+import io.github.gerarc.arqueo.domain.shared.api.Events;
 import io.github.gerarc.arqueo.domain.shared.model.ExtensionPoint;
 import io.github.gerarc.arqueo.domain.shared.spi.ContributionListener;
 import io.github.gerarc.arqueo.domain.shared.exception.KernelException;
@@ -28,31 +29,38 @@ class PluginKernelTest {
         return PluginDescriptor.system(id, "1", id);
     }
 
+    private static <T> TestPlugin needing(String id, Class<T> type, List<String> journal) {
+        return new TestPlugin(system(id), journal, registry -> registry.onStart(type, value -> { }));
+    }
+
     private static Map<String, PluginStatus> byId(List<PluginStatus> statuses) {
         return statuses.stream().collect(Collectors.toMap(PluginStatus::id, Function.identity()));
     }
 
     @Test
-    void startsPluginsAfterWhatTheyRequireAndAfterPresentOptionalOnes() {
+    void startsAPluginAfterTheOneThatProvidesWhatItNeeds() {
         List<String> journal = TestPlugin.newJournal();
         try (PluginKernel kernel = new PluginKernel()) {
-            kernel.register(TestPlugin.of(system("ui").requiring("domain").using("export", "absent"), journal));
-            kernel.register(TestPlugin.of(system("export"), journal));
-            kernel.register(TestPlugin.of(system("domain"), journal));
+            kernel.register(needing("ui", Greeter.class, journal));
+            kernel.register(new TestPlugin(system("domain"), journal, r -> r.provide(Greeter.class).instance(() -> "hi")));
             kernel.startAll();
         }
-        assertThat(journal).containsExactly("start export", "start domain", "start ui", "stop ui", "stop domain", "stop export");
+        assertThat(journal).containsExactly("start domain", "start ui", "stop ui", "stop domain");
     }
 
     @Test
-    void aMissingRequirementFailsThatPluginAndItsDependentsOnly() {
+    void aMissingTypeFailsThatPluginAndItsDependentsOnly() {
         List<String> journal = TestPlugin.newJournal();
         PluginKernel kernel = new PluginKernel();
-        kernel.register(TestPlugin.of(system("a").requiring("ghost"), journal));
-        kernel.register(TestPlugin.of(system("b").requiring("a"), journal));
+        kernel.register(new TestPlugin(system("a"), journal, r -> r.provide(Runnable.class)
+                .from(Greeter.class, greeter -> () -> { })));
+        kernel.register(needing("b", Runnable.class, journal));
         kernel.register(TestPlugin.of(system("c"), journal));
+
         Map<String, PluginStatus> status = byId(kernel.startAll());
+
         assertThat(status.get("a").reason()).isEqualTo(MISSING_DEPENDENCY);
+        assertThat(status.get("a").detail()).contains(Greeter.class.getName());
         assertThat(status.get("b").reason()).isEqualTo(DEPENDENCY_FAILED);
         assertThat(status.get("c").state()).isEqualTo(PluginState.RUNNING);
         assertThat(journal).containsExactly("start c");
@@ -61,8 +69,11 @@ class PluginKernelTest {
     @Test
     void aCycleFailsEveryPluginInIt() {
         PluginKernel kernel = new PluginKernel();
-        kernel.register(TestPlugin.of(system("a").requiring("b"), TestPlugin.newJournal()));
-        kernel.register(TestPlugin.of(system("b").requiring("a"), TestPlugin.newJournal()));
+        kernel.register(new TestPlugin(system("a"), TestPlugin.newJournal(),
+                r -> r.provide(Runnable.class).from(Greeter.class, greeter -> () -> { })));
+        kernel.register(new TestPlugin(system("b"), TestPlugin.newJournal(),
+                r -> r.provide(Greeter.class).from(Runnable.class, run -> () -> "hi")));
+
         assertThat(kernel.startAll()).allSatisfy(s -> assertThat(s.reason()).isEqualTo(DEPENDENCY_CYCLE));
     }
 
@@ -71,11 +82,13 @@ class PluginKernelTest {
         List<String> journal = TestPlugin.newJournal();
         PluginKernel kernel = new PluginKernel();
         kernel.register(new TestPlugin(system("a"), journal, ctx -> {
-            ctx.provide(Greeter.class, () -> "hi");
+            ctx.provide(Greeter.class).instance(() -> "hi");
             ctx.contribute(WORDS, "from-a");
-            throw new IllegalStateException("boom");
+            ctx.onStart(Greeter.class, greeter -> {
+                throw new IllegalStateException("boom");
+            });
         }));
-        kernel.register(TestPlugin.of(system("b").requiring("a"), journal));
+        kernel.register(needing("b", Greeter.class, journal));
         Map<String, PluginStatus> status = byId(kernel.startAll());
         assertThat(status.get("a").reason()).isEqualTo(START_FAILED);
         assertThat(status.get("b").reason()).isEqualTo(DEPENDENCY_FAILED);
@@ -87,8 +100,8 @@ class PluginKernelTest {
     void stoppingAPluginStopsItsDependentsFirstAndRemovesItsServices() {
         List<String> journal = TestPlugin.newJournal();
         PluginKernel kernel = new PluginKernel();
-        kernel.register(new TestPlugin(system("a"), journal, ctx -> ctx.provide(Greeter.class, () -> "hi")));
-        kernel.register(TestPlugin.of(system("b").requiring("a"), journal));
+        kernel.register(new TestPlugin(system("a"), journal, ctx -> ctx.provide(Greeter.class).instance(() -> "hi")));
+        kernel.register(needing("b", Greeter.class, journal));
         kernel.startAll();
         List<PluginStatus> stopped = kernel.stop("a");
         assertThat(stopped).extracting(PluginStatus::id).containsExactly("b", "a");
@@ -98,24 +111,57 @@ class PluginKernelTest {
     }
 
     @Test
-    void aServiceIsTypedAndOnlyReachableFromAPluginThatNamesItsProvider() {
+    void aPrivatePartIsBuiltFromOthersAndIsNotOfferedToThem() {
         List<String> seen = new ArrayList<>();
         PluginKernel kernel = new PluginKernel();
-        kernel.register(new TestPlugin(system("provider"), TestPlugin.newJournal(), ctx -> ctx.provide(Greeter.class, () -> "hello")));
-        kernel.register(new TestPlugin(system("friend").requiring("provider"), TestPlugin.newJournal(),
-                ctx -> seen.add(ctx.service(Greeter.class).greet())));
-        kernel.register(new TestPlugin(system("stranger"), TestPlugin.newJournal(), ctx -> ctx.service(Greeter.class)));
-        Map<String, PluginStatus> status = byId(kernel.startAll());
+        kernel.register(new TestPlugin(system("provider"), TestPlugin.newJournal(), ctx -> {
+            ctx.bind(StringBuilder.class).from(() -> new StringBuilder("hel"));
+            ctx.provide(Greeter.class).from(StringBuilder.class, start -> () -> start + "lo");
+        }));
+        kernel.register(new TestPlugin(system("friend"), TestPlugin.newJournal(),
+                ctx -> ctx.onStart(Greeter.class, greeter -> seen.add(greeter.greet()))));
+
+        kernel.startAll();
+
         assertThat(seen).containsExactly("hello");
-        assertThat(status.get("stranger").state()).isEqualTo(PluginState.FAILED);
-        assertThat(status.get("stranger").detail()).contains(SERVICE_NOT_DECLARED);
+        assertThatThrownBy(() -> kernel.service(StringBuilder.class)).isInstanceOf(KernelException.class);
+    }
+
+    @Test
+    void aClassIsBuiltByItsConstructorAndAFactoryAddsTheArgumentsOfTheCall() {
+        ExtensionPoint<Integer> numbers = new ExtensionPoint<>("test.number", Integer.class);
+        ExtensionPoint<GreeterFactory> factories = new ExtensionPoint<>("test.factory", GreeterFactory.class);
+        PluginKernel kernel = new PluginKernel();
+        kernel.register(new TestPlugin(system("app"), TestPlugin.newJournal(), r -> {
+            r.collect(numbers);
+            r.bind(StringBuilder.class).from(() -> new StringBuilder("you"));
+            r.provide(Greeter.class).with(Greeting.class);
+            r.contribute(factories).creating(PunctuatedGreeter.class);
+        }));
+        kernel.register(new TestPlugin(system("late"), TestPlugin.newJournal(), r -> r.contribute(numbers, 7)));
+
+        assertThat(kernel.startAll()).allSatisfy(s -> assertThat(s.state()).isEqualTo(PluginState.RUNNING));
+
+        assertThat(kernel.contributions(factories).getFirst().create("!").greet()).isEqualTo("hello you [7]!");
+    }
+
+    @Test
+    void aClassWithoutASinglePublicConstructorFailsItsPlugin() {
+        PluginKernel kernel = new PluginKernel();
+        kernel.register(new TestPlugin(system("bad"), TestPlugin.newJournal(),
+                r -> r.bind(Object.class).with(String.class)));
+
+        PluginStatus status = kernel.startAll().getFirst();
+
+        assertThat(status.reason()).isEqualTo(START_FAILED);
+        assertThat(status.detail()).contains(CONSTRUCTOR);
     }
 
     @Test
     void twoPluginsCannotProvideTheSameService() {
         PluginKernel kernel = new PluginKernel();
-        kernel.register(new TestPlugin(system("one"), TestPlugin.newJournal(), ctx -> ctx.provide(Greeter.class, () -> "1")));
-        kernel.register(new TestPlugin(system("two"), TestPlugin.newJournal(), ctx -> ctx.provide(Greeter.class, () -> "2")));
+        kernel.register(new TestPlugin(system("one"), TestPlugin.newJournal(), ctx -> ctx.provide(Greeter.class).instance(() -> "1")));
+        kernel.register(new TestPlugin(system("two"), TestPlugin.newJournal(), ctx -> ctx.provide(Greeter.class).instance(() -> "2")));
         Map<String, PluginStatus> status = byId(kernel.startAll());
         assertThat(status.get("two").detail()).contains(SERVICE_DUPLICATE);
         assertThat(kernel.service(Greeter.class).greet()).isEqualTo("1");
@@ -123,17 +169,20 @@ class PluginKernelTest {
 
     @Test
     void userPluginsAreDeniedWithoutAPolicyAndGetTheGuardedServiceWithOne() {
-        PluginDescriptor user = new PluginDescriptor("user", "1", "user", TrustLevel.USER, List.of("provider"), List.of());
+        PluginDescriptor user = new PluginDescriptor("user", "1", "user", TrustLevel.USER);
         List<String> seen = new ArrayList<>();
         PluginKernel kernel = new PluginKernel();
-        kernel.register(new TestPlugin(system("provider"), TestPlugin.newJournal(), ctx -> ctx.provide(Greeter.class, () -> "plain")));
-        kernel.register(new TestPlugin(user, TestPlugin.newJournal(), ctx -> seen.add(ctx.service(Greeter.class).greet())));
+        kernel.register(new TestPlugin(system("provider"), TestPlugin.newJournal(), ctx -> ctx.provide(Greeter.class).instance(() -> "plain")));
+        kernel.register(new TestPlugin(user, TestPlugin.newJournal(), ctx -> ctx.onStart(Greeter.class, greeter -> seen.add(greeter.greet()))));
         assertThat(byId(kernel.startAll()).get("user").detail()).contains(SERVICE_DENIED);
 
         kernel.setServicePolicy(TrustLevel.USER, new ServicePolicy() {
             @Override
             public <T> T apply(PluginDescriptor caller, Class<T> type, T service) {
-                return type.cast(((Greeter) () -> "guarded " + ((Greeter) service).greet()));
+                if (!(service instanceof Greeter greeter)) {
+                    return service;
+                }
+                return type.cast((Greeter) () -> "guarded " + greeter.greet());
             }
         });
         assertThat(kernel.start("user").state()).isEqualTo(PluginState.RUNNING);
@@ -145,8 +194,8 @@ class PluginKernelTest {
         List<String> seen = new ArrayList<>();
         PluginKernel kernel = new PluginKernel();
         kernel.register(new TestPlugin(system("early"), TestPlugin.newJournal(), ctx -> ctx.contribute(WORDS, "early")));
-        kernel.register(new TestPlugin(system("owner").using("early"), TestPlugin.newJournal(),
-                ctx -> ctx.onContributions(WORDS, new ContributionListener<>() {
+        kernel.register(new TestPlugin(system("owner"), TestPlugin.newJournal(),
+                ctx -> ctx.listen(WORDS, new ContributionListener<>() {
                     @Override
                     public void added(String c) {
                         seen.add("+" + c);
@@ -178,13 +227,13 @@ class PluginKernelTest {
     void eventsReachSubscribersAFailingSubscriberDoesNotBreakThePublisherAndChainsStopAtDepthThree() {
         List<String> seen = new ArrayList<>();
         PluginKernel kernel = new PluginKernel();
-        kernel.register(new TestPlugin(system("bad"), TestPlugin.newJournal(), ctx -> ctx.subscribe(String.class, e -> {
+        kernel.register(new TestPlugin(system("bad"), TestPlugin.newJournal(), ctx -> ctx.onStart(Events.class, events -> events.subscribe(String.class, e -> {
             throw new IllegalStateException("subscriber failed");
-        })));
-        kernel.register(new TestPlugin(system("echo"), TestPlugin.newJournal(), ctx -> ctx.subscribe(String.class, e -> {
+        }))));
+        kernel.register(new TestPlugin(system("echo"), TestPlugin.newJournal(), ctx -> ctx.onStart(Events.class, events -> events.subscribe(String.class, e -> {
             seen.add(e);
-            ctx.publish(e + "!");
-        })));
+            kernel.publish(e + "!");
+        }))));
         kernel.startAll();
         kernel.publish("go");
         assertThat(seen).containsExactly("go", "go!", "go!!");

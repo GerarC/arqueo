@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.PaletteCommands;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.PanelLayout;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.SidePanels;
@@ -295,6 +296,11 @@ final class MainWindow implements UiHost {
     @Override
     public void drillDown(FlowKind kind) {
         workbench().ifPresent(workbench -> workbench.drillDown(kind));
+    }
+
+    @Override
+    public void drillDownCategory(Optional<UUID> category, DateRange range) {
+        workbench().ifPresent(workbench -> workbench.drillDownCategory(category, range));
     }
 
     /** After an import every view that depends on what is stored reads it again. */

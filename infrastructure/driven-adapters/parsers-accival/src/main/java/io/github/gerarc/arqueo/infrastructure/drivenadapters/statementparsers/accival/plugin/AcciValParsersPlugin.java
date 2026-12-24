@@ -1,9 +1,9 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.plugin;
 
-import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.parser.AcciValUnifiedParser;
-import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
+import io.github.gerarc.arqueo.domain.shared.api.Registry;
 import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
 import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.parser.AcciValUnifiedParser;
 
 import static io.github.gerarc.arqueo.domain.statement.utils.constants.StatementExtensionPoints.PARSER;
 
@@ -12,11 +12,11 @@ public final class AcciValParsersPlugin implements Plugin {
 
     @Override
     public PluginDescriptor descriptor() {
-        return PluginDescriptor.system("parsers-accival", "1", "AcciVal parsers").requiring("statements");
+        return PluginDescriptor.system("parsers-accival", "1", "AcciVal parsers");
     }
 
     @Override
-    public void start(PluginContext context) {
-        context.contribute(PARSER, new AcciValUnifiedParser());
+    public void configure(Registry registry) {
+        registry.contribute(PARSER, new AcciValUnifiedParser());
     }
 }

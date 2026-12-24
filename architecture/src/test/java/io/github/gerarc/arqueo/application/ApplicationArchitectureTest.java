@@ -1,11 +1,16 @@
 package io.github.gerarc.arqueo.application;
 
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.lang.ArchCondition;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
@@ -13,6 +18,9 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 class ApplicationArchitectureTest {
 
     private static final String APPLICATION = "io.github.gerarc.arqueo.application..";
+
+    private static final String EXTENSIONS = "..application..extension..";
+    private static final String CONTRACTS = "..domain..extension..";
 
     private static JavaClasses applicationClasses;
 
@@ -56,6 +64,36 @@ class ApplicationArchitectureTest {
                 .should().dependOnClassesThat().haveFullyQualifiedName("java.nio.file.Files")
                 .because("file access goes through DocumentFileSource and PdfTextExtractor")
                 .check(applicationClasses);
+    }
+
+    @Test
+    void extensionPackagesHoldOnlyContributionsToOtherFeatures() {
+        classes().that().resideInAPackage(EXTENSIONS)
+                .should().implement(resideInAPackage(CONTRACTS))
+                .check(applicationClasses);
+    }
+
+    @Test
+    void contributionsToOtherFeaturesLiveInAnExtensionPackage() {
+        classes().that().implement(resideInAPackage(CONTRACTS))
+                .should().resideInAPackage(EXTENSIONS)
+                .check(applicationClasses);
+    }
+
+    // Ports are for adapters; the only spi interface the application implements is the entry class of a plugin.
+    @Test
+    void applicationImplementsNoSpiPort() {
+        classes().should(new ArchCondition<JavaClass>("implement no spi port") {
+            @Override
+            public void check(JavaClass type, ConditionEvents events) {
+                type.getAllRawInterfaces().stream()
+                        .filter(port -> port.getPackageName().startsWith("io.github.gerarc.arqueo.domain.")
+                                && port.getPackageName().endsWith(".spi"))
+                        .filter(port -> !port.getSimpleName().equals("Plugin"))
+                        .forEach(port -> events.add(SimpleConditionEvent.violated(type,
+                                type.getName() + " implements the port " + port.getName())));
+            }
+        }).check(applicationClasses);
     }
 
     @Test

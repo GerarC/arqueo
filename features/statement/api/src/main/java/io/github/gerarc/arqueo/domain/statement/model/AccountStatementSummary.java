@@ -3,7 +3,6 @@ package io.github.gerarc.arqueo.domain.statement.model;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 
 import java.util.Objects;
-import java.util.Optional;
 
 /**
  * The figures printed in the summary box of an account statement, exactly as the document prints them.
@@ -21,18 +20,10 @@ import java.util.Optional;
  */
 public record AccountStatementSummary(
         SourcedMoney totalCredits,
-        SourcedMoney totalDebits,
-        Optional<SourcedMoney> interestPaid,
-        Optional<SourcedMoney> withholdingTax,
-        Optional<SourcedMoney> financialTransactionTax,
-        Optional<SourcedMoney> withdrawalCosts) {
+        SourcedMoney totalDebits) {
 
     public AccountStatementSummary {
         Objects.requireNonNull(totalCredits, "totalCredits");
         Objects.requireNonNull(totalDebits, "totalDebits");
-        Objects.requireNonNull(interestPaid, "interestPaid");
-        Objects.requireNonNull(withholdingTax, "withholdingTax");
-        Objects.requireNonNull(financialTransactionTax, "financialTransactionTax");
-        Objects.requireNonNull(withdrawalCosts, "withdrawalCosts");
     }
 }

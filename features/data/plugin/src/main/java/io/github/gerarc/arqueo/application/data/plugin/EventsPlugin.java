@@ -1,8 +1,9 @@
 package io.github.gerarc.arqueo.application.data.plugin;
 
-import io.github.gerarc.arqueo.domain.shared.spi.EventPublisherPort;
-import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
+import io.github.gerarc.arqueo.domain.shared.api.Events;
+import io.github.gerarc.arqueo.domain.shared.api.Registry;
 import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
+import io.github.gerarc.arqueo.domain.shared.spi.EventPublisherPort;
 import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 
 /**
@@ -17,7 +18,8 @@ public final class EventsPlugin implements Plugin {
     }
 
     @Override
-    public void start(PluginContext context) {
-        context.provide(EventPublisherPort.class, context::publish);
+    public void configure(Registry registry) {
+        registry.provide(EventPublisherPort.class)
+                .from(Events.class, events -> events::publish);
     }
 }

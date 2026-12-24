@@ -16,6 +16,8 @@ dependencies {
     implementation(project(":features:transfer:api"))
     implementation(project(":features:shared:api"))
     implementation(project(":features:importing:plugin"))
+    implementation(project(":features:extraction:plugin"))
+    implementation(project(":features:statement:plugin"))
     implementation(project(":infrastructure:driven-adapters:pdf-pdfbox"))
     implementation(project(":infrastructure:driven-adapters:secrets"))
     implementation(project(":infrastructure:entry-points:javafx:app"))

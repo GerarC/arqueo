@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.domain.statement.model;
 
+import io.github.gerarc.arqueo.domain.shared.model.Fact;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 
@@ -22,6 +23,21 @@ public sealed interface Statement extends SourceDocument permits AccountStatemen
     List<Transaction> transactions();
 
     ReconciliationStatus reconciliation();
+
+    /** The figures in the common vocabulary; a portfolio snapshot has none. */
+    default List<Fact> facts() {
+        return List.of();
+    }
+
+    /** Dates and rates of the statement; a portfolio snapshot has none. */
+    default List<Term> terms() {
+        return List.of();
+    }
+
+    /** The same statement with its dates and rates; kinds without them stay as they are. */
+    default Statement withTerms(List<Term> found) {
+        return this;
+    }
 
     /** The balance at the end of the period, with the place it was read from. */
     SourcedMoney closingBalance();

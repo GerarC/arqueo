@@ -2,7 +2,6 @@ package io.github.gerarc.arqueo.application.classification.usecase;
 
 import io.github.gerarc.arqueo.application.classification.utils.RuleMatcher;
 import io.github.gerarc.arqueo.domain.classification.api.ApplyClassificationRulesServicePort;
-import io.github.gerarc.arqueo.domain.classification.model.*;
 import io.github.gerarc.arqueo.domain.classification.model.ApplyResult;
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationCandidate;
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationOrigin;
@@ -32,11 +31,6 @@ public final class ApplyClassificationRulesUseCase implements ApplyClassificatio
     private final ClockPort clock;
 
     private final EventPublisherPort events;
-
-    public ApplyClassificationRulesUseCase(ClassificationRuleQueryPort rules, MovementClassificationQueryPort queries,
-            MovementClassificationCommandPort commands, ClockPort clock) {
-        this(rules, queries, commands, clock, EventPublisherPort.none());
-    }
 
     /** @param events told when the rules changed something; a failure there never fails the call */
     public ApplyClassificationRulesUseCase(ClassificationRuleQueryPort rules, MovementClassificationQueryPort queries,

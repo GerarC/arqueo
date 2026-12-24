@@ -20,38 +20,38 @@ class FlowClassifierTest {
 
     @Test
     void flaggedInternalTransferIsInternalWhateverItsType() {
-        assertThat(FlowClassifier.classify(row("-120", TransactionType.PURCHASE, true))).isEqualTo(FlowKind.INTERNAL);
+        assertThat(row("-120", TransactionType.PURCHASE, true).kind()).isEqualTo(FlowKind.INTERNAL);
     }
 
     @Test
     void cardPaymentAndInternalTransferTypesAreInternal() {
-        assertThat(FlowClassifier.classify(row("-300", TransactionType.CARD_PAYMENT, false)))
+        assertThat(row("-300", TransactionType.CARD_PAYMENT, false).kind())
                 .isEqualTo(FlowKind.INTERNAL);
-        assertThat(FlowClassifier.classify(row("-300", TransactionType.INTERNAL_TRANSFER, false)))
+        assertThat(row("-300", TransactionType.INTERNAL_TRANSFER, false).kind())
                 .isEqualTo(FlowKind.INTERNAL);
     }
 
     @Test
     void fundDepositAndWithdrawalAreInvestments() {
-        assertThat(FlowClassifier.classify(row("-400", TransactionType.FUND_DEPOSIT, false)))
+        assertThat(row("-400", TransactionType.FUND_DEPOSIT, false).kind())
                 .isEqualTo(FlowKind.INVESTMENT);
-        assertThat(FlowClassifier.classify(row("400", TransactionType.FUND_WITHDRAWAL, false)))
+        assertThat(row("400", TransactionType.FUND_WITHDRAWAL, false).kind())
                 .isEqualTo(FlowKind.INVESTMENT);
     }
 
     @Test
     void aCardRefundIsNeverIncomeEvenThoughItsAmountIsPositive() {
-        assertThat(FlowClassifier.classify(row("5", TransactionType.CARD_REFUND, false))).isEqualTo(FlowKind.EXPENSE);
+        assertThat(row("5", TransactionType.CARD_REFUND, false).kind()).isEqualTo(FlowKind.EXPENSE);
     }
 
     @Test
     void otherMovementsFollowTheirSignWhileFeesAreExpenses() {
-        assertThat(FlowClassifier.classify(row("250", TransactionType.UNCLASSIFIED, false))).isEqualTo(FlowKind.INCOME);
-        assertThat(FlowClassifier.classify(row("-250", TransactionType.UNCLASSIFIED, false)))
+        assertThat(row("250", TransactionType.UNCLASSIFIED, false).kind()).isEqualTo(FlowKind.INCOME);
+        assertThat(row("-250", TransactionType.UNCLASSIFIED, false).kind())
                 .isEqualTo(FlowKind.EXPENSE);
-        assertThat(FlowClassifier.classify(row("500", TransactionType.PAYROLL_INCOME, false)))
+        assertThat(row("500", TransactionType.PAYROLL_INCOME, false).kind())
                 .isEqualTo(FlowKind.INCOME);
-        assertThat(FlowClassifier.classify(row("15", TransactionType.COMMISSION, false)))
+        assertThat(row("15", TransactionType.COMMISSION, false).kind())
                 .isEqualTo(FlowKind.EXPENSE);
     }
 }

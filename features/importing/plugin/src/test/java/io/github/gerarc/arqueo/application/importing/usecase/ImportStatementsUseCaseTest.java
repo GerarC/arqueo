@@ -1,7 +1,10 @@
 package io.github.gerarc.arqueo.application.importing.usecase;
 
+import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
+import io.github.gerarc.arqueo.application.statement.service.impl.DefaultStatementParserRegistry;
+import java.util.Optional;
+import java.util.UUID;
 import io.github.gerarc.arqueo.application.importing.utils.constants.OverlapCheckConstants;
-import io.github.gerarc.arqueo.application.importing.utils.StatementParserRegistry;
 import io.github.gerarc.arqueo.domain.classification.model.ApplyResult;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
@@ -50,7 +53,6 @@ import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.Transaction;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
-import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
 import io.github.gerarc.arqueo.domain.transfer.api.DetectInternalTransfersServicePort;
 import io.github.gerarc.arqueo.domain.transfer.model.TransferDetectionResult;
 import org.junit.jupiter.api.BeforeEach;
@@ -91,8 +93,8 @@ class ImportStatementsUseCaseTest {
     }
 
     private ImportStatementsUseCase useCase(StatementParser... parsers) {
-        return new ImportStatementsUseCase(files, extractor, PdfPasswordProvider.none(),
-                new StatementParserRegistry(List.of(parsers)), store, new FakeClock(NOW),
+        return ImportUseCases.statements(files, extractor, PdfPasswordProvider.none(),
+                new DefaultStatementParserRegistry(List.of(parsers)), store, new FakeClock(NOW),
                 () -> new TransferDetectionResult(0, 0));
     }
 
@@ -125,8 +127,7 @@ class ImportStatementsUseCaseTest {
         SourcedMoney opening = new SourcedMoney(Money.of("80000", "COP"), ref);
         SourcedMoney closing = new SourcedMoney(Money.of("138000", "COP"), ref);
         return new AccountStatement(SHA, ACCOUNT, JANUARY, opening, closing, transactions,
-                new AccountStatementSummary(closing, opening, Optional.empty(), Optional.empty(),
-                        Optional.empty(), Optional.empty()),
+                new AccountStatementSummary(closing, opening),
                 status);
     }
 
@@ -157,7 +158,7 @@ class ImportStatementsUseCaseTest {
             assertThat(saved.statements()).singleElement().satisfies(statement -> {
                 assertThat(statement.ordinal()).isZero();
                 assertThat(statement.keys()).hasSize(2);
-                assertThat(statement.keys()).isEqualTo(MovementKeys.of(twoMovements()));
+                assertThat(statement.keys()).isEqualTo(MovementKey.listOf(twoMovements()));
             });
         });
     }
@@ -167,8 +168,8 @@ class ImportStatementsUseCaseTest {
         files.add(pdf(FILE, SHA));
         extractor.prepare(FILE, DOCUMENT);
         List<ImportReport> told = new java.util.ArrayList<>();
-        ImportStatementsUseCase useCase = new ImportStatementsUseCase(files, extractor, PdfPasswordProvider.none(),
-                new StatementParserRegistry(List.of(parserReturning("example-parser", twoMovements()))), store,
+        ImportStatementsUseCase useCase = ImportUseCases.statements(files, extractor, PdfPasswordProvider.none(),
+                new DefaultStatementParserRegistry(List.of(parserReturning("example-parser", twoMovements()))), store,
                 new FakeClock(NOW), () -> new TransferDetectionResult(0, 0), () -> new ApplyResult(0, 0, 0),
                 event -> {
                     told.add(((ImportEnded) event).report());
@@ -425,7 +426,7 @@ class ImportStatementsUseCaseTest {
         UUID otherDocument = FactIds.document("e".repeat(64));
         store.withOverlapping(new OverlappingStatement(FactIds.statement(otherDocument, 1), otherDocument,
                 new StatementPeriod(day(15), LocalDate.of(2026, 2, 15)),
-                MovementKeys.of(twoMovements())));
+                MovementKey.listOf(twoMovements())));
 
         ImportReport report = useCase(parserReturning("example-parser", twoMovements())).importStatements(REQUEST);
 
@@ -465,7 +466,7 @@ class ImportStatementsUseCaseTest {
         assertThat(store.savedImports()).singleElement().satisfies(saved -> {
             assertThat(saved.statements()).singleElement().satisfies(statement -> {
                 assertThat(statement.statement()).isInstanceOf(CardStatement.class);
-                assertThat(statement.keys()).isEqualTo(MovementKeys.of(movements));
+                assertThat(statement.keys()).isEqualTo(MovementKey.listOf(movements));
             });
         });
     }
@@ -523,8 +524,8 @@ class ImportStatementsUseCaseTest {
 
     private ImportStatementsUseCase useCaseWith(PdfTextExtractor extractor, DocumentCommandPort port,
             StatementParser... parsers) {
-        return new ImportStatementsUseCase(files, extractor, PdfPasswordProvider.none(),
-                new StatementParserRegistry(List.of(parsers)), port, new FakeClock(NOW),
+        return ImportUseCases.statements(files, extractor, PdfPasswordProvider.none(),
+                new DefaultStatementParserRegistry(List.of(parsers)), port, new FakeClock(NOW),
                 () -> new TransferDetectionResult(0, 0));
     }
 
@@ -637,6 +638,16 @@ class ImportStatementsUseCaseTest {
             public void saveRejected(DocumentRejection rejection) {
                 // not reached in this test
             }
+
+            @Override
+            public List<List<UUID>> findMovementIds(UUID documentId) {
+                return List.of();
+            }
+
+            @Override
+            public void replaceReading(DocumentImport reading) {
+                // not reached in this test
+            }
         };
         ImportStatementsUseCase useCase = useCaseWith(extractor, brokenStore,
                 parserReturning("example-parser", twoMovements()));
@@ -664,8 +675,7 @@ class ImportStatementsUseCaseTest {
         SourcedMoney opening = new SourcedMoney(Money.of("100", currency), ref);
         SourcedMoney closing = new SourcedMoney(Money.of("60", currency), ref);
         return new AccountStatement(SHA, ACCOUNT, JANUARY, opening, closing, transactions,
-                new AccountStatementSummary(closing, opening, Optional.empty(), Optional.empty(),
-                        Optional.empty(), Optional.empty()),
+                new AccountStatementSummary(closing, opening),
                 status);
     }
 
@@ -695,7 +705,7 @@ class ImportStatementsUseCaseTest {
             assertThat(saved.statements())
                     .extracting(statement -> statement.statement().currency().getCurrencyCode())
                     .containsExactly("COP", "USD");
-            assertThat(saved.statements().get(1).keys()).isEqualTo(MovementKeys.of(usdMovements()));
+            assertThat(saved.statements().get(1).keys()).isEqualTo(MovementKey.listOf(usdMovements()));
         });
     }
 
@@ -778,8 +788,8 @@ class ImportStatementsUseCaseTest {
 
     private ImportStatementsUseCase useCaseWithDetection(DetectInternalTransfersServicePort detection,
             StatementParser... parsers) {
-        return new ImportStatementsUseCase(files, extractor, PdfPasswordProvider.none(),
-                new StatementParserRegistry(List.of(parsers)), store, new FakeClock(NOW), detection);
+        return ImportUseCases.statements(files, extractor, PdfPasswordProvider.none(),
+                new DefaultStatementParserRegistry(List.of(parsers)), store, new FakeClock(NOW), detection);
     }
 
     @Test
@@ -847,5 +857,78 @@ class ImportStatementsUseCaseTest {
         assertThat(onlyResult(report)).isInstanceOfSatisfying(Imported.class,
                 imported -> assertThat(imported.newMovements()).isEqualTo(2));
         assertThat(store.savedImports()).hasSize(1);
+    }
+
+    // ------------------------------------------------------------------ reading documents again (ADR 0032)
+
+    private static final ImportRequest READ_AGAIN =
+            new ImportRequest(List.of(Path.of("inbox")), ImportProgressListener.NONE, true);
+
+    private static StatementParser newerParser() {
+        StatementParser base = parserReturning("example-parser", twoMovements());
+        return new StatementParser() {
+            public String id() {
+                return base.id();
+            }
+
+            public int revision() {
+                return 2;
+            }
+
+            public boolean supports(ExtractedDocument document) {
+                return base.supports(document);
+            }
+
+            public List<Statement> parse(ExtractedDocument document) {
+                return base.parse(document);
+            }
+        };
+    }
+
+    private void storedWithTheFirstRevision(List<List<UUID>> movementIds) {
+        files.add(pdf(FILE, SHA));
+        extractor.prepare(FILE, DOCUMENT);
+        store.withKnown(new KnownDocument(FactIds.document(SHA), SHA, DocumentStatus.IMPORTED,
+                Optional.of("example-parser"), 1)).withMovementIds(movementIds);
+    }
+
+    private static List<List<UUID>> idsOfTwoMovements() {
+        UUID account = statement(twoMovements(), ReconciliationStatus.RECONCILED).account().id();
+        return List.of(MovementKey.listOf(twoMovements()).stream()
+                .map(key -> FactIds.movement(account, key.value())).toList());
+    }
+
+    @Test
+    void anImportedFileIsNotOpenedWhenItsParserHasNothingNew() {
+        storedWithTheFirstRevision(idsOfTwoMovements());
+
+        ImportReport report = useCase(parserReturning("example-parser", twoMovements()))
+                .importStatements(READ_AGAIN);
+
+        assertThat(onlyResult(report)).isInstanceOf(AlreadyImported.class);
+        assertThat(extractor.calls()).isZero();
+    }
+
+    @Test
+    void aNewerParserReadsTheFileAgainOnlyWhenAsked() {
+        storedWithTheFirstRevision(idsOfTwoMovements());
+
+        assertThat(onlyResult(useCase(newerParser()).importStatements(REQUEST)))
+                .isInstanceOf(AlreadyImported.class);
+        assertThat(onlyResult(useCase(newerParser()).importStatements(READ_AGAIN)))
+                .isInstanceOf(ReadAgain.class);
+        assertThat(store.replacedReadings()).singleElement()
+                .satisfies(reading -> assertThat(reading.parserRevision()).isEqualTo(2));
+    }
+
+    @Test
+    void nothingChangesWhenTheNewReadingHasOtherMovements() {
+        storedWithTheFirstRevision(List.of(List.of(UUID.randomUUID())));
+
+        ImportReport report = useCase(newerParser()).importStatements(READ_AGAIN);
+
+        assertThat(onlyResult(report)).isInstanceOfSatisfying(Failed.class,
+                failed -> assertThat(failed.code()).isEqualTo("readAgainMovementsDiffer"));
+        assertThat(store.replacedReadings()).isEmpty();
     }
 }

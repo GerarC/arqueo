@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.controller;
 
+import java.util.Optional;
+import java.util.function.BiConsumer;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
@@ -41,10 +43,13 @@ public final class ProfileController implements View {
     private final ProfileCharts charts;
     private final ProfileMapper mapper;
     private final GetFinancialProfilePresenter presenter;
+    private final BiConsumer<Optional<UUID>, DateRange> openCategory;
+    private DateRange period;
     private final ReportPage page = new ReportPage();
 
     public ProfileController(Messages messages, DisplayFormats formats, ProfileMapper mapper,
-            GetFinancialProfilePresenter presenter) {
+            GetFinancialProfilePresenter presenter, BiConsumer<Optional<UUID>, DateRange> openCategory) {
+        this.openCategory = openCategory;
         this.messages = messages;
         this.codes = new CodeMessages(messages);
         MoneyFormat money = new MoneyFormat(formats);
@@ -66,6 +71,7 @@ public final class ProfileController implements View {
 
     /** Loads the profile of the currency (null: none chosen), range and accounts. */
     public void load(Currency currency, DateRange range, Set<UUID> accounts) {
+        period = range;
         presenter.load(currency, range, accounts);
     }
 
@@ -99,7 +105,7 @@ public final class ProfileController implements View {
         ResponsiveGrid grid = new ResponsiveGrid(440, GAP);
         grid.maxColumnsProperty().set(2);
         if (!profile.categories().isEmpty()) {
-            grid.getChildren().add(new Card(messages.get("profile.card.categories"), charts.categories(profile)));
+            grid.getChildren().add(new Card(messages.get("profile.card.categories"), charts.categories(profile, category -> openCategory.accept(category, period))));
         }
         if (!profile.worth().isEmpty()) {
             grid.getChildren().add(new Card(messages.get("profile.card.netWorth"), charts.netWorth(profile)));

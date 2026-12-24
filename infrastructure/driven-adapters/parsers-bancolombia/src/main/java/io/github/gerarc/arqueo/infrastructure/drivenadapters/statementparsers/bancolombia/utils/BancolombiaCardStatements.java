@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils;
 
+import io.github.gerarc.arqueo.domain.shared.utils.FactMapper;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.domain.shared.model.SourceRef;
@@ -95,10 +96,14 @@ public final class BancolombiaCardStatements {
         List<Transaction> transactions = new ArrayList<>();
         for (BancolombiaCardRowsRow row : section.rows()) {
             transactions.add(new Transaction(row.date(), row.printed().negate(), row.description(), type(row),
-                    Optional.empty(), Optional.empty(), row.source()));
+                    Optional.empty(), Optional.empty(), row.source(), row.detail()));
         }
-        return new CardStatement(sha, account, section.summary().period(), closing, transactions, figures,
-                ReconciliationStatus.RECONCILED);
+        return new CardStatement(sha, account, section.summary().period(), closing, transactions,
+                FactMapper.untranslated(figures, BancolombiaCardSectionsConstants.FACTS),
+                ReconciliationStatus.RECONCILED,
+                FactMapper.map(figures, BancolombiaCardSectionsConstants.FACTS,
+                        BancolombiaCardSectionsConstants.WITHOUT_FACT))
+                .withTerms(section.dueDate().stream().toList());
     }
 
     private static TransactionType type(BancolombiaCardRowsRow row) {

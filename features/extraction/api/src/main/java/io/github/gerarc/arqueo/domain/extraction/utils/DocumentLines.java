@@ -5,6 +5,7 @@ import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 /**
  * Numbers the lines of a document the way every parser must, so that the page and line stored in a
@@ -17,20 +18,16 @@ public final class DocumentLines {
     }
 
     public static List<NumberedLine> of(ExtractedDocument document) {
-        List<NumberedLine> lines = new ArrayList<>();
-        for (PageContent page : document.pages()) {
-            lines.addAll(ofPage(page));
-        }
-        return lines;
+        return document.pages().stream()
+                .flatMap(page -> ofPage(page).stream())
+                .toList();
     }
 
     public static List<NumberedLine> ofPage(PageContent page) {
         List<TextLine> grouped = LineGrouper.group(page.words());
-        List<NumberedLine> lines = new ArrayList<>(grouped.size());
-        for (int i = 0; i < grouped.size(); i++) {
-            lines.add(new NumberedLine(page.pageNumber(), i + 1, grouped.get(i)));
-        }
-        return lines;
+        return IntStream.range(0, grouped.size())
+                .mapToObj(i -> new NumberedLine(page.pageNumber(), i + 1, grouped.get(i)))
+                .toList();
     }
 
     /** Comparison key of the whole line (see {@link TextNormalizer#key(String)}). */

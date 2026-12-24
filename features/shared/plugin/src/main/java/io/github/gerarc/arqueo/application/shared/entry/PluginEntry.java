@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.application.shared.entry;
 
+import io.github.gerarc.arqueo.application.shared.service.impl.DeclaringRegistry;
+import java.util.List;
 import io.github.gerarc.arqueo.domain.shared.model.PluginStatus;
 import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 
@@ -9,6 +11,8 @@ public final class PluginEntry {
     private final Plugin plugin;
     private PluginStatus status;
     private Throwable failure;
+    private DeclaringRegistry declared;
+    private List<String> requires = List.of();
 
     public PluginEntry(Plugin plugin) {
         this.plugin = plugin;
@@ -34,5 +38,23 @@ public final class PluginEntry {
 
     public void failure(Throwable failure) {
         this.failure = failure;
+    }
+
+    /** What the plugin declared the last time it was asked, or null when declaring failed. */
+    public DeclaringRegistry declared() {
+        return declared;
+    }
+
+    public void declared(DeclaringRegistry declared) {
+        this.declared = declared;
+    }
+
+    /** The plugins this one needs, as derived from its declarations. */
+    public List<String> requires() {
+        return requires;
+    }
+
+    public void requires(List<String> requires) {
+        this.requires = List.copyOf(requires);
     }
 }

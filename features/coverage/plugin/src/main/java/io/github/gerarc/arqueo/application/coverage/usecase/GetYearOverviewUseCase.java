@@ -1,8 +1,12 @@
 package io.github.gerarc.arqueo.application.coverage.usecase;
 
+import io.github.gerarc.arqueo.domain.importing.api.ListRejectedDocumentsServicePort;
+import io.github.gerarc.arqueo.domain.account.api.ListAccountAliasesServicePort;
+import io.github.gerarc.arqueo.domain.account.api.ListAccountLinksServicePort;
+import io.github.gerarc.arqueo.domain.statement.api.FindStatementOverviewsServicePort;
+import java.util.Objects;
 import io.github.gerarc.arqueo.application.coverage.utils.CoverageCalculator;
 import io.github.gerarc.arqueo.application.coverage.utils.YearMembership;
-import io.github.gerarc.arqueo.domain.account.spi.AccountQueryPort;
 import io.github.gerarc.arqueo.domain.coverage.api.GetYearOverviewServicePort;
 import io.github.gerarc.arqueo.domain.coverage.model.*;
 import io.github.gerarc.arqueo.domain.coverage.model.AccountCoverage;
@@ -12,11 +16,9 @@ import io.github.gerarc.arqueo.domain.coverage.model.CoverageReport;
 import io.github.gerarc.arqueo.domain.coverage.model.CoveredDocument;
 import io.github.gerarc.arqueo.domain.coverage.model.YearOverview;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentOverview;
-import io.github.gerarc.arqueo.domain.importing.spi.DocumentQueryPort;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
-import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
 
 import java.util.List;
 import java.util.Map;
@@ -30,25 +32,27 @@ import java.util.UUID;
  */
 public final class GetYearOverviewUseCase implements GetYearOverviewServicePort {
 
-    private final StatementQueryPort statements;
-    private final DocumentQueryPort documents;
+    private final FindStatementOverviewsServicePort statements;
+    private final ListRejectedDocumentsServicePort documents;
 
-    private final AccountQueryPort accounts;
+    private final ListAccountAliasesServicePort accountAliases;
+    private final ListAccountLinksServicePort accountLinks;
 
     public GetYearOverviewUseCase(
-            StatementQueryPort statements, DocumentQueryPort documents, AccountQueryPort accounts) {
-        this.statements = statements;
-        this.documents = documents;
-        this.accounts = accounts;
+            FindStatementOverviewsServicePort statements, ListRejectedDocumentsServicePort documents, ListAccountAliasesServicePort accountAliases, ListAccountLinksServicePort accountLinks) {
+        this.statements = Objects.requireNonNull(statements, "statements");
+        this.documents = Objects.requireNonNull(documents, "documents");
+        this.accountAliases = Objects.requireNonNull(accountAliases, "accountAliases");
+        this.accountLinks = Objects.requireNonNull(accountLinks, "accountLinks");
     }
 
     @Override
     public YearOverview getYearOverview(int year) {
-        List<StatementOverview> all = statements.findOverviews();
-        List<DocumentOverview> rejected = documents.findRejected();
+        List<StatementOverview> all = statements.findStatementOverviews();
+        List<DocumentOverview> rejected = documents.listRejectedDocuments();
         CoverageReport report = CoverageCalculator.calculate(all, rejected);
-        Map<UUID, String> aliases = accounts.findAliases();
-        Map<UUID, UUID> links = accounts.findLinks();
+        Map<UUID, String> aliases = accountAliases.listAccountAliases();
+        Map<UUID, UUID> links = accountLinks.listAccountLinks();
         List<AccountYear> accountYears = report.accounts().stream()
                 .map(coverage -> accountYear(coverage, year, aliases, links))
                 .filter(accountYear -> !accountYear.statements().isEmpty())

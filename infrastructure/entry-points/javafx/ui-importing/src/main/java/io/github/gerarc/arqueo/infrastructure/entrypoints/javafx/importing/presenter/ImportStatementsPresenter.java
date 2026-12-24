@@ -81,6 +81,11 @@ public final class ImportStatementsPresenter {
     }
 
     /** Imports the files and folders (UI thread). Ignored, with {@code showBusy()}, while another import runs. */
+    /** Whether the next import also reads again the files a newer parser can get more out of. */
+    public void setReadAgain(boolean value) {
+        readAgain = value;
+    }
+
     public void importPaths(List<Path> paths) {
         if (paths.isEmpty()) {
             return;
@@ -97,6 +102,8 @@ public final class ImportStatementsPresenter {
         List<Path> sources = List.copyOf(paths);
         background.execute(() -> run(sources));
     }
+
+    private volatile boolean readAgain;
 
     private void run(List<Path> sources) {
         ImportProgressListener listener = new ImportProgressListener() {
@@ -119,7 +126,7 @@ public final class ImportStatementsPresenter {
             }
         };
         try {
-            ImportReport report = service.importStatements(new ImportRequest(sources, listener));
+            ImportReport report = service.importStatements(new ImportRequest(sources, listener, readAgain));
             ui.execute(() -> {
                 busy = false;
                 last = report;

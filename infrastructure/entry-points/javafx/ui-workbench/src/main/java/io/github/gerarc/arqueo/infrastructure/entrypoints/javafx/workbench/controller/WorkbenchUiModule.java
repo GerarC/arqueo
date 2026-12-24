@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.workbench.controller;
 
+import java.time.LocalDate;
+import io.github.gerarc.arqueo.domain.movement.model.CategorySelection;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDetailQuery;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
@@ -146,7 +148,7 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
                 aliasDialog::rename, linkDialog::link, this::label);
         navigation = new NavigationController(messages, new NavigationMapper(messages, labels, accountLabels),
                 presenters.listYears(), selection, this::selected, aliasDialog::rename, this::navigationLoaded);
-        movementFilters = new MovementFiltersController(messages, labels, filter);
+        movementFilters = new MovementFiltersController(messages, labels, categoryNames, filter);
         filterPanel = new FilterPanelController(messages, filter, ui.host()::foldRightPanel,
                 this::clearAllFilters, movementFilters.root());
         inspector = new MovementInspectorController(messages,
@@ -156,7 +158,7 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
         accountMovements.setOnRowChosen(this::inspectRow);
         combinedMovements.setOnExport(() -> exportMovements(presenters.combinedMovements()));
         accountMovements.setOnExport(() -> exportMovements(presenters.accountMovements()));
-        activeFilters = new ActiveFiltersController(messages, formats, labels, filter, this::clearScope);
+        activeFilters = new ActiveFiltersController(messages, formats, labels, categoryNames, filter, this::clearScope);
         accountsHost.getChildren().add(new EmptyState(messages.get("center.selectHint")));
         scope = new ViewScope(messages, navigation, activeFilters, movementFilters, ui.host()::viewId,
                 accounts -> publishScope());
@@ -262,11 +264,22 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
     }
 
     @Override
+    public void drillDownCategory(Optional<UUID> category, DateRange range) {
+        // Movements are shown one year at a time: a longer period opens its latest year.
+        LocalDate today = LocalDate.now();
+        LocalDate to = range.to().isAfter(today) ? today : range.to();
+        LocalDate yearStart = to.withDayOfYear(1);
+        LocalDate from = range.from().isBefore(yearStart) ? yearStart : range.from();
+        filter.setMovementExtras(new MovementExtras(Set.of(), Optional.empty(), Optional.empty(), true, false,
+                Optional.of(new CategorySelection(category))));
+        crossFilter.toMovements(from, to, FlowKind.EXPENSE);
+    }
+
+    @Override
     public void inspect(UUID movementId, UUID accountId, java.time.LocalDate date) {
         inspector.inspect(new MovementDetailQuery(movementId, accountId, date));
     }
 
-    @Override
     public void drillDown(java.time.YearMonth month, FlowKind kind) {
         crossFilter.toMovements(month.atDay(1), month.atEndOfMonth(), kind);
     }

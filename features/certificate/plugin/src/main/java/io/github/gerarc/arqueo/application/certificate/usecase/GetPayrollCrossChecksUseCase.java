@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.application.certificate.usecase;
 
+import io.github.gerarc.arqueo.domain.analytics.api.ListFlowRowsServicePort;
 import io.github.gerarc.arqueo.application.certificate.utils.PayrollCrossCheckCalculator;
-import io.github.gerarc.arqueo.domain.analytics.spi.AnalyticsQueryPort;
 import io.github.gerarc.arqueo.domain.certificate.api.GetPayrollCrossChecksServicePort;
 import io.github.gerarc.arqueo.domain.certificate.model.IncomeCertificate;
 import io.github.gerarc.arqueo.domain.certificate.model.PayrollCrossCheck;
@@ -18,9 +18,9 @@ import static io.github.gerarc.arqueo.application.certificate.utils.constants.Ge
 public final class GetPayrollCrossChecksUseCase implements GetPayrollCrossChecksServicePort {
 
     private final IncomeCertificateQueryPort certificates;
-    private final AnalyticsQueryPort analytics;
+    private final ListFlowRowsServicePort analytics;
 
-    public GetPayrollCrossChecksUseCase(IncomeCertificateQueryPort certificates, AnalyticsQueryPort analytics) {
+    public GetPayrollCrossChecksUseCase(IncomeCertificateQueryPort certificates, ListFlowRowsServicePort analytics) {
         this.certificates = Objects.requireNonNull(certificates, "certificates");
         this.analytics = Objects.requireNonNull(analytics, "analytics");
     }
@@ -30,7 +30,7 @@ public final class GetPayrollCrossChecksUseCase implements GetPayrollCrossChecks
         List<PayrollCrossCheck> checks = new ArrayList<>();
         for (IncomeCertificate certificate : certificates.findByYear(year)) {
             checks.add(PayrollCrossCheckCalculator.calculate(certificate,
-                    analytics.findFlowRows(COP, new DateRange(certificate.from(), certificate.to()))));
+                    analytics.listFlowRows(COP, new DateRange(certificate.from(), certificate.to()))));
         }
         return checks;
     }

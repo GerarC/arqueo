@@ -1,9 +1,9 @@
 package io.github.gerarc.arqueo.application.planning.usecase;
 
+import io.github.gerarc.arqueo.domain.analytics.api.ListFlowRowsServicePort;
 import io.github.gerarc.arqueo.application.planning.utils.BudgetCalculator;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
-import io.github.gerarc.arqueo.domain.analytics.spi.AnalyticsQueryPort;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.planning.api.ListBudgetProgressServicePort;
 import io.github.gerarc.arqueo.domain.planning.model.Budget;
@@ -22,9 +22,9 @@ import java.util.Objects;
 public final class ListBudgetProgressUseCase implements ListBudgetProgressServicePort {
 
     private final BudgetQueryPort budgets;
-    private final AnalyticsQueryPort analytics;
+    private final ListFlowRowsServicePort analytics;
 
-    public ListBudgetProgressUseCase(BudgetQueryPort budgets, AnalyticsQueryPort analytics) {
+    public ListBudgetProgressUseCase(BudgetQueryPort budgets, ListFlowRowsServicePort analytics) {
         this.budgets = Objects.requireNonNull(budgets, "budgets");
         this.analytics = Objects.requireNonNull(analytics, "analytics");
     }
@@ -38,7 +38,7 @@ public final class ListBudgetProgressUseCase implements ListBudgetProgressServic
             return new BudgetReport(query.currency(), month, List.of());
         }
         LocalDate from = month.atDay(1).isBefore(query.range().from()) ? query.range().from() : month.atDay(1);
-        List<FlowRow> rows = analytics.findFlowRows(query.currency(), new DateRange(from, query.range().to()))
+        List<FlowRow> rows = analytics.listFlowRows(query.currency(), new DateRange(from, query.range().to()))
                 .stream().filter(row -> query.includes(row.accountId())).toList();
         return new BudgetReport(query.currency(), month, BudgetCalculator.progress(found, rows));
     }

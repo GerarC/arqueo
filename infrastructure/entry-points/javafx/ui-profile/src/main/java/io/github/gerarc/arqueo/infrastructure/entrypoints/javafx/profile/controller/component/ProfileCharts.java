@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.controller.component;
 
+import java.util.UUID;
+import java.util.Optional;
+import java.util.function.Consumer;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.model.CategoryVm;
@@ -32,12 +35,13 @@ public final class ProfileCharts {
     }
 
     /** Horizontal bars, the biggest category first: category names are long and read badly under a vertical bar. */
-    public Node categories(ProfileVm profile) {
+    public Node categories(ProfileVm profile, Consumer<Optional<UUID>> open) {
         Currency currency = profile.currency();
         RankedBars bars = new RankedBars(value -> money.format(value, currency),
                 (series, category, value) -> messages.get("summary.tooltip.bar", series, category,
                         money.format(value, currency)));
         List<CategoryVm> top = profile.categories().stream().limit(TOP_CATEGORIES).toList();
+        bars.setOnChosen(index -> open.accept(top.get(index).categoryId()));
         bars.setBars(messages.get("profile.series.spent"),
                 top.stream().map(c -> new Bar(c.label(), c.amount())).toList());
         return bars;

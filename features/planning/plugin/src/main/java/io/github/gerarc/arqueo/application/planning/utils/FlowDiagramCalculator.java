@@ -1,6 +1,5 @@
 package io.github.gerarc.arqueo.application.planning.utils;
 
-import io.github.gerarc.arqueo.domain.analytics.utils.FlowClassifier;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
@@ -44,7 +43,7 @@ public final class FlowDiagramCalculator {
         Map<Optional<UUID>, Money> income = new LinkedHashMap<>();
         Map<Optional<UUID>, Money> spending = new LinkedHashMap<>();
         for (FlowRow row : rows) {
-            switch (FlowClassifier.classify(row)) {
+            switch (row.kind()) {
                 case INCOME -> income.merge(row.categoryId(), row.amount(), Money::plus);
                 case EXPENSE -> spending.merge(row.categoryId(), row.amount().negate(), Money::plus);
                 default -> { }

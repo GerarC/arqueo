@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.application.data.usecase;
 
-import io.github.gerarc.arqueo.domain.data.spi.EntityWriter;
+import io.github.gerarc.arqueo.domain.data.extension.EntityWriter;
 import io.github.gerarc.arqueo.domain.data.exception.DataQueryException;
 import io.github.gerarc.arqueo.domain.data.model.ChangeRecord;
 import io.github.gerarc.arqueo.domain.data.model.SaveEntityCommand;
@@ -71,8 +71,8 @@ class SaveAndUndoTest {
         public void delete(String id) { notes.remove(id); }
     };
 
-    private final SaveEntityUseCase save = new SaveEntityUseCase(List.of(writer), commands, clock, published::add, queries, () -> backups.incrementAndGet());
-    private final UndoActorChangesUseCase undo = new UndoActorChangesUseCase(List.of(writer), queries, commands, clock);
+    private final SaveEntityUseCase save = DataUseCases.save(List.of(writer), commands, clock, published::add, queries, () -> backups.incrementAndGet());
+    private final UndoActorChangesUseCase undo = DataUseCases.undo(List.of(writer), queries, commands, clock);
 
     private void set(String id, String category) {
         save.saveEntity(new SaveEntityCommand("movement", Optional.of(id), Map.of("categoryId", category), "plugin-a"));
@@ -128,15 +128,15 @@ class SaveAndUndoTest {
     }
 
     private final List<EntityWriter> all = List.of(writer, noteWriter);
-    private final SaveEntitiesUseCase saveAll = new SaveEntitiesUseCase(all, commands, clock, published::add, queries,
+    private final SaveEntitiesUseCase saveAll = DataUseCases.saveEntities(all, commands, clock, published::add, queries,
             () -> backups.incrementAndGet());
-    private final DeleteEntityUseCase delete = new DeleteEntityUseCase(all, commands, clock, published::add, queries,
+    private final DeleteEntityUseCase delete = DataUseCases.delete(all, commands, clock, published::add, queries,
             () -> backups.incrementAndGet());
-    private final UndoActorChangesUseCase undoAll = new UndoActorChangesUseCase(all, queries, commands, clock);
+    private final UndoActorChangesUseCase undoAll = DataUseCases.undo(all, queries, commands, clock);
 
     @Test
     void aCreationIsUndoneByDeletingAndADeletionByCreatingAgain() {
-        String id = new SaveEntityUseCase(all, commands, clock, published::add, queries, () -> { })
+        String id = DataUseCases.save(all, commands, clock, published::add, queries, () -> { })
                 .saveEntity(new SaveEntityCommand("note", Optional.empty(), Map.of("text", "hi"), "plugin-a"));
 
         assertThat(notes).containsKey(id);
@@ -187,7 +187,7 @@ class SaveAndUndoTest {
     @Test
     void aBatchOverTheUsersThresholdWaitsUntilTheUserAnswers() {
         var pending = new io.github.gerarc.arqueo.application.data.utils.PendingWrites();
-        SaveEntitiesUseCase guarded = new SaveEntitiesUseCase(all, commands, clock, published::add, queries,
+        SaveEntitiesUseCase guarded = DataUseCases.saveEntities(all, commands, clock, published::add, queries,
                 () -> { }, () -> 1, pending);
         var command = new io.github.gerarc.arqueo.domain.data.model.SaveEntitiesCommand("plugin-a", List.of(
                 new SaveEntityCommand("note", Optional.empty(), Map.of("text", "one"), "plugin-a"),

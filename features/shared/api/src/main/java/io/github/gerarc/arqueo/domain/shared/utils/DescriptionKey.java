@@ -16,7 +16,9 @@ public final class DescriptionKey {
     }
 
     public static String of(String description) {
-        return SPACES.matcher(DIGITS.matcher(description).replaceAll("#")).replaceAll(" ").trim()
+        return SPACES.matcher(DIGITS.matcher(description).replaceAll("#"))
+                .replaceAll(" ")
+                .trim()
                 .toUpperCase(Locale.ROOT);
     }
 }

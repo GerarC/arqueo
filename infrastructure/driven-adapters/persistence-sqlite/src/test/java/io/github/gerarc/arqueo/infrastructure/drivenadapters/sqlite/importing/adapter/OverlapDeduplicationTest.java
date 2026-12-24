@@ -1,12 +1,12 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.adapter;
 
+import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
 import io.github.gerarc.arqueo.domain.importing.model.ImportCounts;
 import io.github.gerarc.arqueo.domain.importing.model.OverlappingStatement;
 import io.github.gerarc.arqueo.domain.shared.utils.FactIds;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.statement.model.TransactionType;
-import io.github.gerarc.arqueo.domain.statement.utils.MovementKeys;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.Sql;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.SyntheticData;
@@ -133,7 +133,7 @@ class OverlapDeduplicationTest {
         assertThat(other.documentId()).isEqualTo(FactIds.document(SHA_A));
         assertThat(other.statementId()).isEqualTo(FactIds.statement(FactIds.document(SHA_A), 0));
         assertThat(other.period()).isEqualTo(PERIOD_A);
-        assertThat(other.keys()).isEqualTo(MovementKeys.of(statementA().transactions()));
+        assertThat(other.keys()).isEqualTo(MovementKey.listOf(statementA().transactions()));
     }
 
     @Test

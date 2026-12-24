@@ -1,7 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.plugin;
 
-import io.github.gerarc.arqueo.domain.importing.api.ImportStatementsServicePort;
-import io.github.gerarc.arqueo.domain.shared.api.PluginContext;
+import io.github.gerarc.arqueo.domain.shared.api.Registry;
 import io.github.gerarc.arqueo.domain.shared.model.PluginDescriptor;
 import io.github.gerarc.arqueo.domain.shared.spi.Plugin;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.controller.ImportingUiModule;
@@ -12,12 +11,11 @@ public final class UiImportingPlugin implements Plugin {
 
     @Override
     public PluginDescriptor descriptor() {
-        return PluginDescriptor.system("ui-importing", "1", "Import area").requiring("importing");
+        return PluginDescriptor.system("ui-importing", "1", "Import area");
     }
 
     @Override
-    public void start(PluginContext context) {
-        ImportStatementsServicePort service = context.service(ImportStatementsServicePort.class);
-        context.contribute(UiExtensionPoints.MODULE, ui -> new ImportingUiModule(service, ui));
+    public void configure(Registry registry) {
+        registry.contribute(UiExtensionPoints.MODULE).creating(ImportingUiModule.class);
     }
 }

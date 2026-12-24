@@ -70,7 +70,7 @@ class SaveBudgetUseCaseTest {
             return false;
         }
     };
-    private final SaveBudgetUseCase save = new SaveBudgetUseCase(commands, categories, () -> NOW);
+    private final SaveBudgetUseCase save = new SaveBudgetUseCase(commands, categories::findAll, () -> NOW);
 
     @Test
     void savingTwiceForTheSameCategoryAndCurrencyChangesTheCapInsteadOfAddingAnother() {

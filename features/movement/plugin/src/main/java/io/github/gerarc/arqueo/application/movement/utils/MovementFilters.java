@@ -28,6 +28,7 @@ public final class MovementFilters {
                 && (filter.types().isEmpty() || filter.types().contains(view.type()))
                 && filter.minAmount().map(min -> magnitude(view).compareTo(min) >= 0).orElse(true)
                 && filter.maxAmount().map(max -> magnitude(view).compareTo(max) <= 0).orElse(true)
+                && filter.category().map(wanted -> wanted.categoryId().equals(view.categoryId())).orElse(true)
                 && !(filter.excludeInternal() && view.internalTransfer())
                 && !(filter.anomaliesOnly() && !view.anomaly());
     }
