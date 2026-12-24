@@ -2,7 +2,6 @@ package io.github.gerarc.arqueo.application.classification.usecase;
 
 import io.github.gerarc.arqueo.application.classification.utils.RuleMatcher;
 import io.github.gerarc.arqueo.domain.classification.api.ApplyClassificationRulesServicePort;
-import io.github.gerarc.arqueo.domain.classification.model.*;
 import io.github.gerarc.arqueo.domain.classification.model.ApplyResult;
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationCandidate;
 import io.github.gerarc.arqueo.domain.classification.model.ClassificationOrigin;

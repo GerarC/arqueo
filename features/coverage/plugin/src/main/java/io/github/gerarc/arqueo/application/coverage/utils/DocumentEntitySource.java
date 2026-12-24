@@ -38,7 +38,9 @@ public final class DocumentEntitySource implements EntitySource {
 
     @Override
     public List<Map<String, Object>> rows() {
-        return coverage.getCoverageReport().rejectedDocuments().stream().map(DocumentEntitySource::row).toList();
+        return coverage.getCoverageReport().rejectedDocuments().stream()
+                .map(DocumentEntitySource::row)
+                .toList();
     }
 
     private static Map<String, Object> row(DocumentOverview document) {

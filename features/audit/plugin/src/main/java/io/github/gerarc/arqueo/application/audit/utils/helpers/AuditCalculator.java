@@ -1,12 +1,12 @@
-package io.github.gerarc.arqueo.application.audit.utils;
+package io.github.gerarc.arqueo.application.audit.utils.helpers;
 
+import io.github.gerarc.arqueo.application.audit.utils.entities.Key;
 import io.github.gerarc.arqueo.domain.audit.model.BalanceJump;
 import io.github.gerarc.arqueo.domain.audit.model.DuplicateGroup;
 import io.github.gerarc.arqueo.domain.audit.model.StatementCheck;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
-import io.github.gerarc.arqueo.domain.shared.utils.DescriptionKey;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 
 import java.math.BigDecimal;
@@ -90,21 +90,22 @@ public final class AuditCalculator {
      * first. Two different merchants that charge the same amount on the same day are not duplicates.
      */
     public static List<DuplicateGroup> duplicates(List<StatementLine> lines, DateRange range) {
-        record Key(UUID accountId, java.time.LocalDate date, Money amount, String descriptionKey) {
-        }
         Set<UUID> seen = new HashSet<>();
         Map<Key, List<StatementLine>> groups = new LinkedHashMap<>();
         for (StatementLine line : lines) {
             if (range.contains(line.date()) && seen.add(line.movementId())) {
-                groups.computeIfAbsent(new Key(line.accountId(), line.date(), line.amount(),
-                                DescriptionKey.of(line.description())),
-                        _ -> new ArrayList<>()).add(line);
+                groups.computeIfAbsent(Key.of(line), _ -> new ArrayList<>()).add(line);
             }
         }
+
         return groups.entrySet().stream()
                 .filter(entry -> entry.getValue().size() > 1)
-                .map(entry -> new DuplicateGroup(entry.getKey().accountId(), entry.getKey().date(),
-                        entry.getKey().amount(), entry.getValue().size(), entry.getValue().getFirst().description()))
+                .map(entry -> {
+                    Key key = entry.getKey();
+                    List<StatementLine> group = entry.getValue();
+                    return new DuplicateGroup(key.accountId(), key.date(), key.amount(),
+                            group.size(), group.getFirst().description());
+                })
                 .sorted(Comparator.comparing(DuplicateGroup::date).reversed())
                 .toList();
     }

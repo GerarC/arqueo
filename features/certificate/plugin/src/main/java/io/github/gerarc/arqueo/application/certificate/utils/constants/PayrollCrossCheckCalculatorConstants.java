@@ -9,4 +9,5 @@ public final class PayrollCrossCheckCalculatorConstants {
     }
 
     public static final int[] DEDUCTION_BOXES = {53, 54, 55, 56, 57, 58, 60};
+    public static final int GROSS_INCOME_BOX = 52;
 }

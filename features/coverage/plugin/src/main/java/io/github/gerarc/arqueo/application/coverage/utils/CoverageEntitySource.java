@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.ENTITY_COVERAGE;
 
@@ -41,20 +42,18 @@ public final class CoverageEntitySource implements EntitySource {
 
     @Override
     public List<Map<String, Object>> rows() {
-        List<Map<String, Object>> rows = new ArrayList<>();
-        for (AccountCoverage account : coverage.getCoverageReport().accounts()) {
-            account.covered().forEach(range -> rows.add(row(account, COVERED, range)));
-            account.gaps().forEach(range -> rows.add(row(account, GAP, range)));
-        }
-        return rows;
+        return coverage.getCoverageReport().accounts().stream()
+                .flatMap(account -> Stream.concat(
+                        account.covered().stream().map(range -> row(account, COVERED, range)),
+                        account.gaps().stream().map(range -> row(account, GAP, range))))
+                .toList();
     }
 
     private static Map<String, Object> row(AccountCoverage account, String kind, DateRange range) {
-        Map<String, Object> row = new HashMap<>();
-        row.put("accountId", account.accountId().toString());
-        row.put("kind", kind);
-        row.put("from", range.from());
-        row.put("to", range.to());
-        return row;
+        return Map.of(
+                "accountId", account.accountId().toString(),
+                "kind", kind,
+                "from", range.from(),
+                "to", range.to());
     }
 }

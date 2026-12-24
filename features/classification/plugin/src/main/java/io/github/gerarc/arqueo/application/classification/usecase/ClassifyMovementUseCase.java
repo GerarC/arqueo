@@ -40,9 +40,7 @@ public final class ClassifyMovementUseCase implements ClassifyMovementServicePor
 
     @Override
     public void classifyMovement(ClassifyMovementCommand command) {
-        if (!queries.movementExists(command.movementId())) {
-            throw new ClassificationMovementNotFoundException(command.movementId());
-        }
+        if (!queries.movementExists(command.movementId())) throw new ClassificationMovementNotFoundException(command.movementId());
         log.log(System.Logger.Level.DEBUG, "Classifying movement {0} (clear: {1})", command.movementId(),
                 command.clears());
         boolean byPlugin = command.origin() == ClassificationOrigin.PLUGIN;

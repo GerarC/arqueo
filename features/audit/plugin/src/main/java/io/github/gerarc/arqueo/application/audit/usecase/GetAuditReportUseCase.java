@@ -1,9 +1,11 @@
 package io.github.gerarc.arqueo.application.audit.usecase;
 
-import io.github.gerarc.arqueo.application.audit.utils.AuditCalculator;
-import io.github.gerarc.arqueo.domain.account.model.AccountKind;
+import io.github.gerarc.arqueo.application.audit.utils.helpers.AuditCalculator;
 import io.github.gerarc.arqueo.domain.audit.api.GetAuditReportServicePort;
+import io.github.gerarc.arqueo.domain.audit.model.AuditDocument;
+import io.github.gerarc.arqueo.domain.audit.model.AuditIssue;
 import io.github.gerarc.arqueo.domain.audit.model.AuditReport;
+import io.github.gerarc.arqueo.domain.audit.model.FlaggedMovement;
 import io.github.gerarc.arqueo.domain.audit.spi.AuditQueryPort;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.model.StatementLine;
@@ -12,9 +14,12 @@ import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementQueryPort;
 
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
-/** Builds the audit from the stored documents, statements and movements. */
+/**
+ * Builds the audit from the stored documents, statements and movements.
+ */
 public final class GetAuditReportUseCase implements GetAuditReportServicePort {
 
     private final AuditQueryPort audit;
@@ -32,29 +37,39 @@ public final class GetAuditReportUseCase implements GetAuditReportServicePort {
         Objects.requireNonNull(range, "range");
         Set<UUID> scope = Set.copyOf(Objects.requireNonNull(accounts, "accounts"));
         boolean everything = scope.isEmpty();
+        Predicate<UUID> inScope = id -> everything || scope.contains(id);
+
         List<StatementOverview> overviews = statements.findOverviews().stream()
-                .filter(overview -> everything || scope.contains(overview.accountId())).toList();
+                .filter(o -> inScope.test(o.accountId())).toList();
         List<StatementLine> lines = movements.findLines(Optional.empty(), range).stream()
-                .filter(line -> everything || scope.contains(line.accountId())).toList();
-        // Documents are limited to those that hold a statement of the accounts; the rest cannot be attributed.
+                .filter(l -> inScope.test(l.accountId())).toList();
+
         // The balance of a fund or a portfolio moves with prices between rows, so it is not checked row by row.
         Set<UUID> revalued = overviews.stream()
-                .filter(overview -> overview.account().kind() == AccountKind.INVESTMENT_FUND
-                        || overview.account().kind() == AccountKind.BROKERAGE)
-                .map(StatementOverview::accountId).collect(Collectors.toSet());
+                .filter(o -> o.account().kind().isRevalued())
+                .map(StatementOverview::accountId)
+                .collect(Collectors.toSet());
         List<StatementLine> checkedForJumps = lines.stream()
-                .filter(line -> !revalued.contains(line.accountId())).toList();
-        Set<String> hashes = overviews.stream().map(StatementOverview::sha256).collect(Collectors.toSet());
+                .filter(l -> !revalued.contains(l.accountId())).toList();
+
+        // Documents are limited to those that hold a statement of the accounts; the rest cannot be attributed.
+        Set<String> hashes = overviews.stream()
+                .map(StatementOverview::sha256)
+                .collect(Collectors.toSet());
+        Predicate<String> inDocuments = hash -> everything || hashes.contains(hash);
+
+        List<AuditDocument> documents = audit.findDocuments().stream().filter(d -> inDocuments.test(d.sha256())).toList();
+        List<AuditIssue> issues = audit.findIssues().stream().filter(i -> inDocuments.test(i.sha256())).toList();
+        List<FlaggedMovement> unclassified = audit.findUnclassified(range).stream().filter(m -> inScope.test(m.accountId())).toList();
+        List<FlaggedMovement> withoutLiveSource = audit.findWithoutLiveSource().stream().filter(m -> inScope.test(m.accountId())).toList();
+
         return new AuditReport(
-                audit.findDocuments().stream().filter(document -> everything || hashes.contains(document.sha256()))
-                        .toList(),
-                audit.findIssues().stream().filter(issue -> everything || hashes.contains(issue.sha256())).toList(),
+                documents,
+                issues,
                 AuditCalculator.statementChecks(overviews, lines, range),
                 AuditCalculator.balanceJumps(checkedForJumps),
                 AuditCalculator.duplicates(lines, range),
-                audit.findUnclassified(range).stream()
-                        .filter(movement -> everything || scope.contains(movement.accountId())).toList(),
-                audit.findWithoutLiveSource().stream()
-                        .filter(movement -> everything || scope.contains(movement.accountId())).toList());
+                unclassified,
+                withoutLiveSource);
     }
 }

@@ -5,5 +5,9 @@ public enum AccountKind {
     SAVINGS,
     CREDIT_CARD,
     INVESTMENT_FUND,
-    BROKERAGE
+    BROKERAGE;
+
+    public boolean isRevalued() {
+        return this == INVESTMENT_FUND || this == BROKERAGE;
+    }
 }

@@ -135,7 +135,7 @@ public final class RuleWriter implements EntityWriter {
                     optional(values, MIN_AMOUNT, BigDecimal::new),
                     optional(values, MAX_AMOUNT, BigDecimal::new),
                     optional(values, DAY_OF_MONTH, Integer::valueOf));
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException _) {
             throw new DataQueryException(BAD_VALUE, ENTITY_RULE);
         }
     }
@@ -155,7 +155,7 @@ public final class RuleWriter implements EntityWriter {
     private static UUID uuid(String text) {
         try {
             return UUID.fromString(text);
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException _) {
             throw new DataQueryException(BAD_VALUE, "id");
         }
     }

@@ -16,7 +16,9 @@ import java.util.Objects;
 
 import static io.github.gerarc.arqueo.domain.data.utils.constants.DataConstants.ENTITY_STATEMENT;
 
-/** The stored statements: period, parser and whether they reconcile. No file name or path (they are never stored). */
+/**
+ * The stored statements: period, parser and whether they reconcile. No file name or path (they are never stored).
+ */
 public final class StatementEntitySource implements EntitySource {
 
     private static final EntityDescriptor DESCRIPTOR = new EntityDescriptor(ENTITY_STATEMENT, List.of(
@@ -40,19 +42,19 @@ public final class StatementEntitySource implements EntitySource {
 
     @Override
     public List<Map<String, Object>> rows() {
-        List<Map<String, Object>> rows = new ArrayList<>();
-        for (AccountCoverage account : coverage.getCoverageReport().accounts()) {
-            for (CoveredDocument document : account.documents()) {
-                Map<String, Object> row = new HashMap<>();
-                row.put("id", document.documentId().toString());
-                row.put("accountId", account.accountId().toString());
-                row.put("parser", document.parserId());
-                row.put("from", document.period().from());
-                row.put("to", document.period().to());
-                row.put("reconciliation", document.reconciliation().name());
-                rows.add(row);
-            }
-        }
-        return rows;
+        return coverage.getCoverageReport().accounts().stream()
+                .flatMap(account -> account.documents().stream()
+                        .map(document -> toRow(account, document)))
+                .toList();
+    }
+
+    private static Map<String, Object> toRow(AccountCoverage account, CoveredDocument document) {
+        return Map.of(
+                "id", document.documentId().toString(),
+                "parser", document.parserId(),
+                "from", document.period().from(),
+                "to", document.period().to(),
+                "reconciliation", document.reconciliation().name(),
+                "accountId", account.accountId().toString());
     }
 }

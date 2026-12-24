@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.application.account.utils;
 
+import io.github.gerarc.arqueo.domain.account.model.AccountSummary;
 import io.github.gerarc.arqueo.domain.data.spi.EntityWriter;
 import io.github.gerarc.arqueo.domain.account.api.UpdateAccountAliasServicePort;
 import io.github.gerarc.arqueo.domain.account.model.UpdateAccountAliasCommand;
@@ -46,7 +47,7 @@ public final class AccountAliasWriter implements EntityWriter {
     @Override
     public Map<String, String> current(String id) {
         Map<String, String> state = new HashMap<>();
-        queries.findAccount(uuid(id)).flatMap(summary -> summary.alias()).ifPresent(alias -> state.put(FIELD_ALIAS, alias));
+        queries.findAccount(uuid(id)).flatMap(AccountSummary::alias).ifPresent(alias -> state.put(FIELD_ALIAS, alias));
         return state;
     }
 

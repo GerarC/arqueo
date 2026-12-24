@@ -80,7 +80,7 @@ public final class CategoryWriter implements EntityWriter {
         try {
             return create.createCategory(new CreateCategoryCommand(name, CategoryKind.valueOf(
                     kind == null ? CategoryKind.EXPENSE.name() : kind))).id().toString();
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException _) {
             throw new DataQueryException(BAD_VALUE, ENTITY_CATEGORY, KIND);
         }
     }
