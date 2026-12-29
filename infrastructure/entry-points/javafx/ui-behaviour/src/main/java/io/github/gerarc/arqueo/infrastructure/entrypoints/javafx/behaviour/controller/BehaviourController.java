@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.viewmodel.WeekdayVm;
+import java.util.Comparator;
+import io.github.gerarc.arqueo.uikit.component.atom.ConclusionLabel;
 import java.util.Optional;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller.component.SmallSpendingPanel;
@@ -125,6 +128,9 @@ public final class BehaviourController implements View {
         note.setWrapText(true);
         nodes.add(note);
         page.content().getChildren().setAll(nodes);
+        behaviour.weekdays().stream().filter(day -> day.spent() > 0).max(Comparator.comparingDouble(WeekdayVm::spent))
+                .ifPresent(day -> page.content().getChildren().add(0,
+                        new ConclusionLabel(messages.get("behaviour.conclusion", day.label()))));
     }
 
     private Card tile(String labelKey, double value, Currency currency) {

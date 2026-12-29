@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.ConclusionLabel;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmodel.ErrorVm;
@@ -64,6 +65,9 @@ public final class CardsController implements CardsView {
         ResponsiveGrid grid = new ResponsiveGrid(CARD_MIN_WIDTH, GAP);
         grid.maxColumnsProperty().set(CARD_COLUMNS);
         grid.getChildren().addAll(cards.stream().map(panels::build).toList());
-        page.content().getChildren().setAll(grid);
+        long asking = cards.stream().filter(card -> card.dueDate().isPresent()).count();
+        ConclusionLabel conclusion = new ConclusionLabel(asking == 0 ? messages.get("cards.conclusion.none")
+                : messages.get("cards.conclusion.some", String.valueOf(asking), String.valueOf(cards.size())));
+        page.content().getChildren().setAll(conclusion, grid);
     }
 }

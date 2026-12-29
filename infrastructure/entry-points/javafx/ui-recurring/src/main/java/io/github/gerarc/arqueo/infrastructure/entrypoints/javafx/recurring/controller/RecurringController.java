@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.ConclusionLabel;
 import java.util.ArrayList;
 import java.util.List;
 import javafx.scene.layout.VBox;
@@ -125,7 +126,11 @@ public final class RecurringController implements View {
                 .filter(each -> each.horizonDays() == horizon).findFirst().orElse(recurring.projections().getFirst());
         Label note = new MutedLabel(messages.get("recurring.note"));
         note.setWrapText(true);
-        List<Node> nodes = new ArrayList<>(List.of(kpis.build(recurring, projection),
+        String conclusion = projection.negativeDays() == 0
+                ? messages.get("recurring.conclusion.holds", String.valueOf(projection.horizonDays()))
+                : messages.get("recurring.conclusion.negative", String.valueOf(projection.negativeDays()),
+                        String.valueOf(projection.horizonDays()));
+        List<Node> nodes = new ArrayList<>(List.of(new ConclusionLabel(conclusion), kpis.build(recurring, projection),
                 new Card(messages.get("recurring.card.projection"), projectionPanel.build(projection, currency,
                         days -> {
                             horizon = days;

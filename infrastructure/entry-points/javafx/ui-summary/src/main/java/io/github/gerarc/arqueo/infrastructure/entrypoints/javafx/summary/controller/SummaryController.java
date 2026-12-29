@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.ConclusionLabel;
 import java.util.List;
 import javafx.scene.layout.VBox;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.controller.component.BankCostTable;
@@ -47,6 +48,7 @@ import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.
 public final class SummaryController implements View, BankCostsView {
 
     private final Messages messages;
+    private final DisplayFormats formats;
     private final CodeMessages codes;
     private final SummaryMapper mapper;
     private final GetSummaryReportPresenter presenter;
@@ -64,6 +66,7 @@ public final class SummaryController implements View, BankCostsView {
     public SummaryController(Messages messages, DisplayFormats formats, SummaryMapper mapper,
             GetSummaryReportPresenter presenter) {
         this.messages = messages;
+        this.formats = formats;
         this.codes = new CodeMessages(messages);
         this.mapper = mapper;
         this.presenter = presenter;
@@ -114,6 +117,16 @@ public final class SummaryController implements View, BankCostsView {
         presenter.load(currency, range, accounts);
     }
 
+    private String conclusion(SummaryVm summary) {
+        MoneyFormat money = new MoneyFormat(formats);
+        Currency currency = summary.currency();
+        return summary.net().signum() >= 0
+                ? messages.get("summary.conclusion.kept", money.format(summary.net(), currency),
+                        money.format(summary.income(), currency))
+                : messages.get("summary.conclusion.over", money.format(summary.net().negate(), currency),
+                        money.format(summary.income(), currency));
+    }
+
     @Override
     public void showLoading() {
         page.showLoading(messages.get("app.loading"));
@@ -149,6 +162,7 @@ public final class SummaryController implements View, BankCostsView {
                 new Card(messages.get("summary.card.inflows"), tables.ranked(summary.inflows(), currency)));
         Label note = new MutedLabel(messages.get("summary.note"));
         note.setWrapText(true);
-        page.content().getChildren().setAll(kpis.build(summary), panels, note, costs);
+        page.content().getChildren().setAll(new ConclusionLabel(conclusion(summary)), kpis.build(summary), panels,
+                note, costs);
     }
 }

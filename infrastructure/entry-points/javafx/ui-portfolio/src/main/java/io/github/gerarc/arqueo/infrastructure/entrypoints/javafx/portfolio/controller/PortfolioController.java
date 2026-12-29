@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.ConclusionLabel;
 import javafx.scene.layout.VBox;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
@@ -105,6 +106,11 @@ public final class PortfolioController implements View {
         List<Node> nodes = new ArrayList<>();
         Label asOf = new MutedLabel(messages.get("portfolio.asOf", formats.date(portfolio.asOf())));
         nodes.add(asOf);
+        if (portfolio.equityGain() != null && portfolio.equity().signum() != 0) {
+            nodes.add(new ConclusionLabel(messages.get(portfolio.equityGain().signum() >= 0
+                    ? "portfolio.conclusion.up" : "portfolio.conclusion.down",
+                    new MoneyFormat(formats).format(portfolio.equityGain().abs(), portfolio.currency()))));
+        }
         nodes.add(tiles.row(portfolio));
         ResponsiveGrid overview = new ResponsiveGrid(MIN_COLUMN_WIDTH, GAP);
         overview.getChildren().addAll(
