@@ -59,7 +59,10 @@ public final class PortfolioMapper {
     }
 
     private HoldingVm holding(PortfolioHolding holding) {
-        return new HoldingVm(kindLabel(holding.kind()), holding.label(),
+        // A cash account is only known by its masked number, so it also says what it is.
+        String label = holding.kind() == PositionKind.CASH_ACCOUNT
+                ? kindLabel(holding.kind()) + " " + holding.label() : holding.label();
+        return new HoldingVm(kindLabel(holding.kind()), label,
                 holding.acquiredOn().orElse(null), holding.quantity().orElse(null),
                 amount(holding.costPrice()), holding.unitPrice().orElse(null), holding.value().amount(),
                 amount(holding.cost()), amount(holding.gain()), holding.gainPercent().orElse(null), holding.share());
