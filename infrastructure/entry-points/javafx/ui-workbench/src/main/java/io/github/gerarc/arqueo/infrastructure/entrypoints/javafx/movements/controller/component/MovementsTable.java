@@ -31,14 +31,14 @@ public final class MovementsTable {
             table.column(messages.get("movements.column.account"), MovementRowVm::accountLabel);
         }
         table.column(messages.get("movements.column.description"), MovementRowVm::description, ColumnOption.PRIMARY)
-                .column(messages.get("movements.column.type"), MovementRowVm::typeText)
+                .column(messages.get("movements.column.type"), MovementRowVm::typeText, ColumnOption.SECONDARY)
                 .column(messages.get("movements.column.category"), MovementRowVm::categoryText)
                 .nodeColumn(messages.get("movements.column.amount"),
                         row -> new AmountLabel(row.amount(), ignored -> row.amountText()),
                         Comparator.comparing(MovementRowVm::amount), MovementRowVm::amountText,
                         ColumnOption.RIGHT, ColumnOption.MONO)
                 .column(messages.get("movements.column.balance"), MovementRowVm::balanceText,
-                        ColumnOption.RIGHT, ColumnOption.MONO, ColumnOption.UNSORTABLE)
+                        ColumnOption.SECONDARY, ColumnOption.RIGHT, ColumnOption.MONO, ColumnOption.UNSORTABLE)
                 .nodeColumn(messages.get("movements.column.flags"), this::flagsCell, null)
                 .nodeColumn(messages.get("movements.column.source"), this::sourceCell, null)
                 .placeholder(messages.get("movements.empty"), messages.get("movements.empty.hint"));

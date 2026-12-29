@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
+import java.util.function.Consumer;
+import javafx.scene.input.KeyCode;
 import io.github.gerarc.arqueo.uikit.component.organism.model.Cell;
 import io.github.gerarc.arqueo.uikit.component.organism.utils.FocusTooltip;
 import io.github.gerarc.arqueo.uikit.util.text.KitText;
@@ -109,6 +111,17 @@ public final class CalendarHeatMap extends GridPane {
                 reading = false;
                 focusTip.hide();
                 mark(null);
+            }
+        });
+    }
+
+    /** What happens when a day is clicked, or chosen with Enter. */
+    public void setOnDayChosen(Consumer<LocalDate> handler) {
+        squares.forEach((date, square) -> square.setOnMouseClicked(event -> handler.accept(date)));
+        addEventHandler(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.ENTER) {
+                handler.accept(current);
+                event.consume();
             }
         });
     }

@@ -326,6 +326,12 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
     }
 
     @Override
+    public void drillDownDates(DateRange range) {
+        rememberOrigin();
+        crossFilter.toMovements(range.from(), range.to(), null);
+    }
+
+    @Override
     public void inspect(UUID movementId, UUID accountId, java.time.LocalDate date) {
         inspector.inspect(new MovementDetailQuery(movementId, accountId, date));
     }

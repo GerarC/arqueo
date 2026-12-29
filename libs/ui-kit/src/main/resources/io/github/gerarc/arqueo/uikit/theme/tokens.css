@@ -722,3 +722,15 @@
 .uk-donut-arc.uk-dim { -fx-opacity: 0.35; }
 .uk-donut-total { -fx-font-size: 16px; -fx-font-weight: bold; -fx-fill: -color-fg-default; }
 .uk-donut-caption { -fx-font-size: 12px; -fx-fill: -color-fg-muted; }
+
+/* On/off switch */
+.uk-switch, .uk-switch:selected, .uk-switch:hover { -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 4 0 4 0; -fx-graphic-text-gap: 8; }
+.uk-switch:focused .uk-switch-track { -fx-border-color: -uk-color-accent; }
+.uk-switch-track { -fx-min-width: 36; -fx-max-width: 36; -fx-min-height: 18; -fx-max-height: 18; -fx-padding: 2; -fx-background-color: -uk-color-selection; -fx-border-color: -uk-color-border; }
+.uk-switch:selected .uk-switch-track { -fx-background-color: -uk-color-accent; }
+.uk-switch-knob { -fx-min-width: 12; -fx-max-width: 12; -fx-min-height: 12; -fx-max-height: 12; -fx-background-color: -color-fg-default; }
+
+/* Narrow windows: larger targets, so they can be touched */
+.arqueo-compact .button, .arqueo-compact .menu-button, .arqueo-compact .uk-nav-item, .arqueo-compact .uk-icon-button, .arqueo-compact .uk-rail .uk-icon-button { -fx-min-height: 40; }
+.arqueo-compact .uk-tree .tree-cell { -fx-min-height: 40; }
+.arqueo-compact .table-row-cell { -fx-cell-size: 40; }

@@ -46,6 +46,9 @@ public interface UiHost {
     /** Lifts every limit of the tree and the dates: all accounts, the whole history. */
     void showAll();
 
+    /** Goes to the movements of exactly these dates. */
+    void drillDownDates(DateRange range);
+
     /** Goes to the movements of the current period whose description has this text. */
     void drillDownText(String text, FlowKind kind);
 

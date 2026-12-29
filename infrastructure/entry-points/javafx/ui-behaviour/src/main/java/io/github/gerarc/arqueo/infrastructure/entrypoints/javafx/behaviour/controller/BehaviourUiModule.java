@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller;
 
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller.component.SmallSpendingPanel;
 import io.github.gerarc.arqueo.domain.analytics.api.GetSmallSpendingServicePort;
 import io.github.gerarc.arqueo.uikit.util.icon.Icon;
@@ -26,7 +27,8 @@ public final class BehaviourUiModule implements UiModule {
         this.ui = ui;
         this.view = new BehaviourController(ui.messages(), ui.formats(), new BehaviourMapper(ui.messages(), ui.formats()),
                 new GetBehaviourReportPresenter(report, ui.background(), ui.ui()),
-                new SmallSpendingPanel(ui, smallSpending));
+                new SmallSpendingPanel(ui, smallSpending),
+                day -> ui.host().drillDownDates(new DateRange(day, day)));
     }
 
     @Override

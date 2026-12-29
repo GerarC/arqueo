@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.ConclusionLabel;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
@@ -99,6 +100,10 @@ public final class ProfileController implements View {
             return;
         }
         List<Node> nodes = new ArrayList<>();
+        if (profile.runwayMonths() != null) {
+            nodes.add(new ConclusionLabel(messages.get("profile.conclusion.runway",
+                    String.valueOf(Math.round(Math.floor(profile.runwayMonths()))))));
+        }
         nodes.add(tiles.flow(profile));
         nodes.add(tiles.position(profile));
 

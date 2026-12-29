@@ -1,7 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.controller;
 
 import javafx.beans.binding.Bindings;
-import javafx.scene.control.CheckBox;
+import io.github.gerarc.arqueo.uikit.component.atom.SwitchControl;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiContext;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiScope;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiSettingsSection;
@@ -54,7 +54,7 @@ public final class PrivacyUiModule implements UiModule {
     @Override
     public List<UiSettingsSection> settingsSections() {
         return List.of(new UiSettingsSection(SETTINGS_ORDER, ui.messages().get("settings.privacy.title"), () -> {
-            CheckBox toggle = new CheckBox();
+            SwitchControl toggle = new SwitchControl();
             toggle.textProperty().bind(Bindings.when(privacy.enabledProperty())
                     .then(ui.messages().get("settings.privacy.on"))
                     .otherwise(ui.messages().get("settings.privacy.off")));

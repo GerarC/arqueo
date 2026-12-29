@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.controller;
 
+import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.portfolio.api.GetPortfolioServicePort;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiContext;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiScope;
@@ -22,7 +23,8 @@ public final class PortfolioUiModule implements UiModule {
     public PortfolioUiModule(GetPortfolioServicePort portfolio, UiContext ui) {
         this.ui = ui;
         this.view = new PortfolioController(ui.messages(), ui.formats(), new PortfolioMapper(ui.messages(), ui.formats()),
-                new GetPortfolioPresenter(portfolio, ui.background(), ui.ui()));
+                new GetPortfolioPresenter(portfolio, ui.background(), ui.ui()),
+                () -> ui.host().drillDown(FlowKind.INVESTMENT));
     }
 
     @Override

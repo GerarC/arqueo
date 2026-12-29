@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller;
 
+import java.util.function.Consumer;
+import java.time.LocalDate;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.model.WeekdayVm;
 import java.util.Comparator;
 import io.github.gerarc.arqueo.uikit.component.atom.ConclusionLabel;
@@ -45,6 +47,7 @@ import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviou
 public final class BehaviourController implements View {
 
     private final Messages messages;
+    private final Consumer<LocalDate> openDay;
     private final CodeMessages codes;
     private final MoneyFormat money;
     private final BehaviourCharts charts;
@@ -54,7 +57,9 @@ public final class BehaviourController implements View {
     private final SmallSpendingPanel small;
 
     public BehaviourController(Messages messages, DisplayFormats formats, BehaviourMapper mapper,
-            GetBehaviourReportPresenter presenter, SmallSpendingPanel small) {
+            GetBehaviourReportPresenter presenter, SmallSpendingPanel small,
+            Consumer<LocalDate> openDay) {
+        this.openDay = openDay;
         this.small = small;
         this.messages = messages;
         this.codes = new CodeMessages(messages);
@@ -117,7 +122,7 @@ public final class BehaviourController implements View {
                 new Card(messages.get("behaviour.card.fortnight"), charts.fortnights(behaviour, currency)));
         List<Node> nodes = new ArrayList<>(List.of(kpis, grid));
         for (YearVm year : behaviour.years()) {
-            nodes.add(new Card(messages.get("behaviour.card.calendar", year.year()), charts.calendar(year)));
+            nodes.add(new Card(messages.get("behaviour.card.calendar", year.year()), charts.calendar(year, openDay)));
         }
         ResponsiveGrid shape = new ResponsiveGrid(260, GAP);
         shape.getChildren().addAll(tile("behaviour.kpi.fixed", behaviour.fixed(), currency),

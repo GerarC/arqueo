@@ -35,6 +35,10 @@ public final class PanelLayout {
             if (now <= 0) {
                 return;
             }
+            stack.getStyleClass().remove("arqueo-compact");
+            if (now < COMPACT_WIDTH) {
+                stack.getStyleClass().add("arqueo-compact");
+            }
             // The window folds and unfolds the side panels by itself; this is never saved as the user's choice.
             if (now < NARROW_WIDTH && shell.rightExpandedProperty().get()) {
                 autoCollapsedRight = true;

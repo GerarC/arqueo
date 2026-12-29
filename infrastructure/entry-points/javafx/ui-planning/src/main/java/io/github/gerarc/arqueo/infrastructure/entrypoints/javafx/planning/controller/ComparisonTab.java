@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.ConclusionLabel;
 import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.atom.TextButton;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.viewmodel.SpendingDriverVm;
@@ -137,6 +138,10 @@ public final class ComparisonTab implements PlanningTab, ComparisonView {
                 comparison.previousRange()));
         heading.getStyleClass().add("uk-muted");
         nodes.add(heading);
+        comparison.figures().stream().filter(figure -> "summary.kpi.expense".equals(figure.labelKey())).findFirst()
+                .ifPresent(spending -> nodes.add(new ConclusionLabel(messages.get(
+                        spending.difference() > 0 ? "planning.conclusion.more" : "planning.conclusion.less",
+                        money.format(BigDecimal.valueOf(Math.abs(spending.difference())), comparison.currency())))));
         nodes.add(figures(comparison));
         if (!comparison.categories().isEmpty()) {
             nodes.add(new Card(messages.get("planning.card.categories"), categories(comparison)));

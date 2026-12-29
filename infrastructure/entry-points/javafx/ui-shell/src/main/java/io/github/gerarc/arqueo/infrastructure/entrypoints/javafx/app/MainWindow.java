@@ -316,6 +316,11 @@ final class MainWindow implements UiHost {
     }
 
     @Override
+    public void drillDownDates(DateRange range) {
+        workbench().ifPresent(workbench -> workbench.drillDownDates(range));
+    }
+
+    @Override
     public void showAll() {
         workbench().ifPresent(UiWorkbench::showAll);
     }

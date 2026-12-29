@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.TextButton;
 import io.github.gerarc.arqueo.uikit.component.atom.ConclusionLabel;
 import javafx.scene.layout.VBox;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
@@ -45,13 +46,15 @@ public final class PortfolioController implements View {
     private final HoldingsSections sections;
     private final DistributionBar distribution;
     private final CompositionDonut donut;
+    private final Runnable openMovements;
     private final PortfolioChart chart;
     private final PortfolioMapper mapper;
     private final GetPortfolioPresenter presenter;
     private final ReportPage page = new ReportPage();
 
     public PortfolioController(Messages messages, DisplayFormats formats, PortfolioMapper mapper,
-            GetPortfolioPresenter presenter) {
+            GetPortfolioPresenter presenter, Runnable openMovements) {
+        this.openMovements = openMovements;
         this.messages = messages;
         this.formats = formats;
         this.codes = new CodeMessages(messages);
@@ -112,6 +115,7 @@ public final class PortfolioController implements View {
                     new MoneyFormat(formats).format(portfolio.equityGain().abs(), portfolio.currency()))));
         }
         nodes.add(tiles.row(portfolio));
+        nodes.add(new TextButton(messages.get("portfolio.movements"), openMovements));
         ResponsiveGrid overview = new ResponsiveGrid(MIN_COLUMN_WIDTH, GAP);
         overview.getChildren().addAll(
                 new Card(messages.get("portfolio.card.distribution"), distribution.build(portfolio)),
