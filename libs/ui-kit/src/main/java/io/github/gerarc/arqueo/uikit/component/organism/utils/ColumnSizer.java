@@ -14,6 +14,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.ColumnSizerConstants.PRIMARY_MIN_WIDTH;
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.ColumnSizerConstants.*;
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.FontsConstants.MONOSPACE_FAMILY;
 
@@ -118,6 +119,9 @@ public final class ColumnSizer {
         double target = Math.min(Math.max(header, percentile), MAX_PREF_WIDTH);
         double max = Math.min(widest, MAX_PREF_WIDTH);
         double min = Math.min(Math.max(Math.min(header, MAX_MIN_WIDTH), Math.min(longestWord, MAX_WORD_WIDTH)), target);
+        if (sample.primary()) {
+            min = Math.max(min, Math.min(target, PRIMARY_MIN_WIDTH));
+        }
         boolean wraps = !sample.singleLine() && widths[measured - 1] > target + 1;
         return new ColumnFit(min, target, Math.max(max, target), false, wraps);
     }

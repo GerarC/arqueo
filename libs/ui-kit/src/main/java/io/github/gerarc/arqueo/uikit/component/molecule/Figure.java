@@ -39,6 +39,9 @@ public final class Figure extends VBox {
         label.getStyleClass().add(LABEL_CLASS);
         whole.getStyleClass().add(VALUE_CLASS);
         fraction.getStyleClass().add(FRACTION_CLASS);
+        // A figure is never cut: the tile grows or the label above it shrinks first.
+        whole.setMinWidth(USE_PREF_SIZE);
+        fraction.setMinWidth(USE_PREF_SIZE);
         // The fraction is always in the line and takes no room while it is empty.
         fraction.visibleProperty().bind(fraction.textProperty().isNotEmpty());
         fraction.managedProperty().bind(fraction.visibleProperty());

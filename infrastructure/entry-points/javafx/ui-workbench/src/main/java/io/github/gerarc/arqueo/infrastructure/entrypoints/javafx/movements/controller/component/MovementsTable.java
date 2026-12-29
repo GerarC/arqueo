@@ -30,7 +30,7 @@ public final class MovementsTable {
         if (combined) {
             table.column(messages.get("movements.column.account"), MovementRowVm::accountLabel);
         }
-        table.column(messages.get("movements.column.description"), MovementRowVm::description)
+        table.column(messages.get("movements.column.description"), MovementRowVm::description, ColumnOption.PRIMARY)
                 .column(messages.get("movements.column.type"), MovementRowVm::typeText)
                 .column(messages.get("movements.column.category"), MovementRowVm::categoryText)
                 .nodeColumn(messages.get("movements.column.amount"),

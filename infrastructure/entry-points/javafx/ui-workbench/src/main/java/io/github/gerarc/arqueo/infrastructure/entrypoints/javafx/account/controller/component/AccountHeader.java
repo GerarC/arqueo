@@ -8,8 +8,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
@@ -48,9 +47,10 @@ public final class AccountHeader {
         show(previous, false);
         Button rename = action("alias.action.rename", onRename);
         Button link = action("link.action.link", onLink);
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox line = new HBox(M, title, technical, spacer, link, rename);
+        title.setWrapText(true);
+        link.setMinWidth(Region.USE_PREF_SIZE);
+        rename.setMinWidth(Region.USE_PREF_SIZE);
+        FlowPane line = new FlowPane(M, S, title, technical, link, rename);
         line.setAlignment(Pos.CENTER_LEFT);
         root.getChildren().addAll(breadcrumb, line, previous);
     }

@@ -186,6 +186,7 @@ public final class ComparisonTab implements PlanningTab, ComparisonView {
                         ColumnOption.RIGHT)
                 .nodeColumn(messages.get("planning.column.change"),
                         row -> chip(row.current(), row.previous(), false, currency), null,
+                        row -> chip(row.current(), row.previous(), false, currency).getText(),
                         ColumnOption.RIGHT);
         table.setItems(comparison.categories());
         table.selectedProperty().addListener((observable, previous, row) -> explain(comparison, row));

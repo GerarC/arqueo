@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.mapper;
 
+import java.time.format.DateTimeFormatter;
+import java.time.YearMonth;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.audit.model.*;
 import io.github.gerarc.arqueo.domain.audit.model.AuditDocument;
 import io.github.gerarc.arqueo.domain.audit.model.AuditIssue;
@@ -85,7 +88,7 @@ public final class AuditMapper {
             chainTone = Tone.WARNING;
         }
         return new StatementVm(
-                formats.date(check.period().from()) + " - " + formats.date(check.period().to()),
+                period(check.period()),
                 label(check.accountId()), labels.accountKind(check.kind()), check.parserId(),
                 labels.reconciliation(check.reconciliation()), ToneMapper.tone(check.reconciliation()),
                 prefix(check.sha256()),
@@ -119,5 +122,13 @@ public final class AuditMapper {
 
     private static String prefix(String sha256) {
         return sha256.length() <= HASH_PREFIX ? sha256 : sha256.substring(0, HASH_PREFIX);
+    }
+
+    /** A whole calendar month is named by the month, which is how most statements come. */
+    private String period(DateRange period) {
+        YearMonth month = YearMonth.from(period.from());
+        return period.from().equals(month.atDay(1)) && period.to().equals(month.atEndOfMonth())
+                ? DateTimeFormatter.ofPattern("MMM yyyy", formats.formatLocale()).format(month)
+                : formats.date(period.from()) + " - " + formats.date(period.to());
     }
 }

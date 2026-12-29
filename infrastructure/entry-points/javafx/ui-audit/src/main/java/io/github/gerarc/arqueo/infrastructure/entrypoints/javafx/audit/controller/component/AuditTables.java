@@ -25,25 +25,27 @@ public final class AuditTables {
     /** Statements; with figures it shows the balance chain (Reconciliation), without it the parser and hash. */
     public DataTable<StatementVm> statements(List<StatementVm> rows, boolean figures) {
         DataTable<StatementVm> table = new DataTable<StatementVm>()
-                .column(messages.get("audit.column.period"), StatementVm::periodText)
-                .column(messages.get("audit.column.account"), StatementVm::accountLabel)
-                .column(messages.get("audit.column.kind"), StatementVm::kindText);
+                .column(messages.get("audit.column.period"), StatementVm::periodText, ColumnOption.SINGLE_LINE)
+                .column(messages.get("audit.column.account"), StatementVm::accountLabel, ColumnOption.PRIMARY);
         if (figures) {
-            table.column(messages.get("audit.column.opening"), StatementVm::openingText, ColumnOption.RIGHT)
+            // What the screen is for comes first; the account already says what kind of product it is.
+            table.column(messages.get("audit.column.difference"), StatementVm::differenceText, ColumnOption.RIGHT)
+                    .nodeColumn(messages.get("audit.column.reconciliation"),
+                            row -> new Badge(row.reconciliationText(), row.reconciliationTone()),
+                            Comparator.comparing(StatementVm::reconciliationText), StatementVm::reconciliationText)
+                    .column(messages.get("audit.column.opening"), StatementVm::openingText, ColumnOption.RIGHT)
                     .column(messages.get("audit.column.net"), StatementVm::netText, ColumnOption.RIGHT)
                     .column(messages.get("audit.column.closing"), StatementVm::closingText, ColumnOption.RIGHT)
-                    .column(messages.get("audit.column.difference"), StatementVm::differenceText,
-                            ColumnOption.RIGHT)
                     .nodeColumn(messages.get("audit.column.chain"),
                             row -> new Badge(row.chainText(), row.chainTone()),
-                            Comparator.comparing(StatementVm::chainText));
+                            Comparator.comparing(StatementVm::chainText), StatementVm::chainText);
         } else {
-            table.column(messages.get("audit.column.parser"), StatementVm::parserText)
-                    .column(messages.get("audit.column.hash"), StatementVm::shaPrefix);
+            table.column(messages.get("audit.column.kind"), StatementVm::kindText)
+                    .column(messages.get("audit.column.parser"), StatementVm::parserText)
+                    .nodeColumn(messages.get("audit.column.reconciliation"),
+                            row -> new Badge(row.reconciliationText(), row.reconciliationTone()),
+                            Comparator.comparing(StatementVm::reconciliationText), StatementVm::reconciliationText);
         }
-        table.nodeColumn(messages.get("audit.column.reconciliation"),
-                row -> new Badge(row.reconciliationText(), row.reconciliationTone()),
-                Comparator.comparing(StatementVm::reconciliationText));
         table.placeholder(messages.get("audit.empty.statements"), null);
         return fill(table, rows);
     }

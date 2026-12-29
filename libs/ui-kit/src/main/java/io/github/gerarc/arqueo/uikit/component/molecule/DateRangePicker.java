@@ -63,13 +63,11 @@ public final class DateRangePicker extends VBox {
             picker.getEditor().setPrefColumnCount(PICKER_COLUMNS);
             picker.setMinWidth(0);
             picker.setMaxWidth(Double.MAX_VALUE);
-            HBox.setHgrow(picker, Priority.ALWAYS);
         }
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox row = new HBox(S, fromPicker, toPicker);
+        VBox row = new VBox(XS, fromPicker, toPicker);
         row.getStyleClass().add(ROW_CLASS);
-        row.setAlignment(Pos.CENTER_LEFT);
         HBox tools = new HBox(S, presets(), spacer, clear);
         tools.setAlignment(Pos.CENTER_LEFT);
         message.getStyleClass().add(MESSAGE_CLASS);

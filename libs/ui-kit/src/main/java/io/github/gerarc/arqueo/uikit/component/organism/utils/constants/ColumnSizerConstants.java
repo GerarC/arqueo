@@ -5,6 +5,8 @@ import io.github.gerarc.arqueo.uikit.component.organism.utils.ColumnSizer;
 /** Constants of {@link ColumnSizer}. */
 public final class ColumnSizerConstants {
 
+    public static final double PRIMARY_MIN_WIDTH = 240;
+
     private ColumnSizerConstants() {
     }
 

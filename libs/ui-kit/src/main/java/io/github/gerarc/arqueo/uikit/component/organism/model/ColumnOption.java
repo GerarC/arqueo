@@ -14,6 +14,8 @@ public enum ColumnOption {
     WRAP,
     /** The text is never wrapped, even when the column is too narrow for some rows (dates, short labels). */
     SINGLE_LINE,
+    /** The column the others give way to: it keeps a readable width when the table is narrow. */
+    PRIMARY,
     /** The cells use the monospaced font (amounts, codes); it only affects how the column width is measured. */
     MONO
 }
