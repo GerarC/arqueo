@@ -72,6 +72,5 @@ public final class AuditUiModule implements UiModule {
         int alerts = report.alerts();
         ui.host().health(alerts, report.severe());
         ui.host().badge(AUDIT_VIEW, alerts == 0 ? null : String.valueOf(alerts));
-        ui.host().badge(DOCUMENTS_VIEW, String.valueOf(report.documents().size()));
     }
 }

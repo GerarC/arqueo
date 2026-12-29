@@ -12,7 +12,9 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.utils.constants.AuditViewsControllerConstants.KPI_MIN_WIDTH;
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.M;
@@ -57,21 +59,39 @@ public final class AuditPages {
 
     public List<Node> audit(AuditVm report) {
         int docsAndIssues = report.errorIssues() + report.rejectedDocuments();
-        return List.of(kpis(
-                        kpi("audit.kpi.jumps", report.jumps().size(), report.jumps().isEmpty() ? Tone.SUCCESS
-                                : Tone.DANGER),
-                        kpi("audit.kpi.duplicates", report.duplicates().size(),
-                                report.duplicates().isEmpty() ? Tone.SUCCESS : Tone.WARNING),
-                        kpi("audit.kpi.unclassified", report.unclassified().size(), Tone.INFO),
-                        kpi("audit.kpi.withoutSource", report.withoutSource().size(),
-                                report.withoutSource().isEmpty() ? Tone.SUCCESS : Tone.WARNING),
-                        kpi("audit.kpi.docsIssues", docsAndIssues, docsAndIssues == 0 ? Tone.SUCCESS : Tone.DANGER)),
-                new Card(messages.get("audit.card.jumps"), findings.jumps(report.jumps())),
-                new Card(messages.get("audit.card.duplicates"), findings.duplicates(report.duplicates())),
-                new Card(messages.get("audit.card.issues"), tables.issues(report.issues())),
-                new Card(messages.get("audit.card.withoutSource"), findings.flagged(report.withoutSource())),
-                new Card(messages.get("audit.card.unclassified"), findings.flagged(report.unclassified())),
-                note("audit.unclassified.note"));
+        List<Node> page = new ArrayList<>(List.of(kpis(
+                kpi("audit.kpi.jumps", report.jumps().size(), report.jumps().isEmpty() ? Tone.SUCCESS
+                        : Tone.DANGER),
+                kpi("audit.kpi.duplicates", report.duplicates().size(),
+                        report.duplicates().isEmpty() ? Tone.SUCCESS : Tone.WARNING),
+                kpi("audit.kpi.unclassified", report.unclassified().size(), Tone.INFO),
+                kpi("audit.kpi.withoutSource", report.withoutSource().size(),
+                        report.withoutSource().isEmpty() ? Tone.SUCCESS : Tone.WARNING),
+                kpi("audit.kpi.docsIssues", docsAndIssues, docsAndIssues == 0 ? Tone.SUCCESS : Tone.DANGER))));
+        // What has findings comes first; a section with nothing is one line at the end.
+        List<Node> quiet = new ArrayList<>();
+        section(page, quiet, "audit.card.jumps", "audit.empty.jumps", report.jumps(), findings::jumps);
+        section(page, quiet, "audit.card.issues", "audit.empty.issues", report.issues(), tables::issues);
+        section(page, quiet, "audit.card.duplicates", "audit.empty.duplicates", report.duplicates(),
+                findings::duplicates);
+        section(page, quiet, "audit.card.withoutSource", "audit.empty.flagged", report.withoutSource(),
+                findings::flagged);
+        section(page, quiet, "audit.card.unclassified", "audit.empty.flagged", report.unclassified(),
+                findings::flagged);
+        page.addAll(quiet);
+        if (!report.unclassified().isEmpty()) {
+            page.add(note("audit.unclassified.note"));
+        }
+        return page;
+    }
+
+    private <T> void section(List<Node> page, List<Node> quiet, String titleKey, String emptyKey, List<T> rows,
+            Function<List<T>, Node> table) {
+        if (rows.isEmpty()) {
+            quiet.add(new MutedLabel(messages.get(titleKey) + ": " + messages.get(emptyKey)));
+        } else {
+            page.add(new Card(messages.get(titleKey), table.apply(rows)));
+        }
     }
 
     private ResponsiveGrid kpis(Node... tiles) {

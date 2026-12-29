@@ -22,6 +22,8 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 
+import java.util.Map;
+import java.util.stream.Collectors;
 import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.UUID;
@@ -49,8 +51,8 @@ public final class AuditMapper {
 
     public AuditVm map(AuditReport report) {
         return new AuditVm(
-                report.documents().stream().map(this::document).toList(),
-                report.issues().stream().map(this::issue).toList(),
+                report.documents().stream().map(document -> document(document, names(report))).toList(),
+                report.issues().stream().map(issue -> issue(issue, names(report))).toList(),
                 report.statements().stream().map(this::statement).toList(),
                 report.jumps().stream().map(this::jump).toList(),
                 report.duplicates().stream().map(this::duplicate).toList(),
@@ -60,15 +62,27 @@ public final class AuditMapper {
                 report.severe());
     }
 
-    private DocumentVm document(AuditDocument document) {
-        return new DocumentVm(prefix(document.sha256()), labels.documentStatus(document.status()),
-                ToneMapper.tone(document.status()), document.parserId() == null ? "" : document.parserId(),
+    /** A document is named by the account and period of its statements; only one that has none shows its code. */
+    private Map<String, String> names(AuditReport report) {
+        return report.statements().stream().collect(Collectors.toMap(StatementCheck::sha256,
+                check -> label(check.accountId()) + " · " + period(check.period()),
+                (first, second) -> first));
+    }
+
+    private static String name(String sha256, Map<String, String> names) {
+        return names.getOrDefault(sha256, prefix(sha256));
+    }
+
+    private DocumentVm document(AuditDocument document, Map<String, String> names) {
+        return new DocumentVm(name(document.sha256(), names), labels.documentStatus(document.status()),
+                ToneMapper.tone(document.status()),
+                document.parserId() == null ? "" : labels.parser(document.parserId()),
                 document.attempts());
     }
 
-    private IssueVm issue(AuditIssue issue) {
+    private IssueVm issue(AuditIssue issue, Map<String, String> names) {
         boolean error = issue.severity() == Severity.ERROR;
-        return new IssueVm(prefix(issue.sha256()),
+        return new IssueVm(name(issue.sha256(), names),
                 messages.get(error ? "audit.severity.error" : "audit.severity.warning"),
                 error ? Tone.DANGER : Tone.WARNING, codes.describe(issue.code(), issue.params()));
     }
@@ -89,7 +103,7 @@ public final class AuditMapper {
         }
         return new StatementVm(
                 period(check.period()),
-                label(check.accountId()), labels.accountKind(check.kind()), check.parserId(),
+                label(check.accountId()), labels.accountKind(check.kind()), labels.parser(check.parserId()),
                 labels.reconciliation(check.reconciliation()), ToneMapper.tone(check.reconciliation()),
                 prefix(check.sha256()),
                 check.opening().map(value -> money(value, check)).orElse("-"),

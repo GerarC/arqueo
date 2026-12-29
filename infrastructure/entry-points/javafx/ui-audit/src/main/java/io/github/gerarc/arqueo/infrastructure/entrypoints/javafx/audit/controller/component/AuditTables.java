@@ -52,7 +52,7 @@ public final class AuditTables {
 
     public DataTable<DocumentVm> documents(List<DocumentVm> rows) {
         DataTable<DocumentVm> table = new DataTable<DocumentVm>()
-                .column(messages.get("audit.column.hash"), DocumentVm::shaPrefix)
+                .column(messages.get("audit.column.hash"), DocumentVm::shaPrefix, ColumnOption.PRIMARY)
                 .nodeColumn(messages.get("audit.column.status"), row -> new Badge(row.statusText(), row.statusTone()),
                         Comparator.comparing(DocumentVm::statusText))
                 .column(messages.get("audit.column.parser"), DocumentVm::parserText)
