@@ -15,6 +15,7 @@ import io.github.gerarc.arqueo.uikit.component.molecule.DateRangePicker;
 import io.github.gerarc.arqueo.uikit.component.molecule.FormRow;
 import io.github.gerarc.arqueo.uikit.component.molecule.SearchField;
 import io.github.gerarc.arqueo.uikit.util.convert.OptionConverter;
+import java.util.Objects;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.geometry.Pos;
@@ -68,11 +69,11 @@ final class UnclassifiedFilterBar {
         sign.getItems().setAll(RuleSign.values());
         sign.setConverter(new OptionConverter<>(value -> value == null ? "" : mapper.sign(value)));
         sign.setValue(RuleSign.ANY);
-        account.setConverter(new OptionConverter<>(value -> value == null || value.isEmpty() ? any()
+        account.setConverter(new OptionConverter<>(value -> value.isEmpty() ? any()
                 : accountNames.getOrDefault(value.get(), "")));
-        institution.setConverter(new OptionConverter<>(value -> value == null || value.isEmpty() ? any()
+        institution.setConverter(new OptionConverter<>(value -> value.isEmpty() ? any()
                 : labels.institution(value.get())));
-        kind.setConverter(new OptionConverter<>(value -> value == null || value.isEmpty() ? any()
+        kind.setConverter(new OptionConverter<>(value -> value.isEmpty() ? any()
                 : labels.accountKind(value.get())));
         dates = new DateRangePicker(messages.get("classification.filter.from"),
                 messages.get("classification.filter.to"), messages.get("classification.filter.clear"));
@@ -133,7 +134,7 @@ final class UnclassifiedFilterBar {
     }
 
     private <T> void refill(ComboBox<Optional<T>> box, List<Optional<T>> options) {
-        Optional<T> chosen = box.getValue() == null ? Optional.empty() : box.getValue();
+        Optional<T> chosen = Objects.requireNonNullElse(box.getValue(), Optional.<T>empty());
         box.getItems().setAll(java.util.stream.Stream.concat(java.util.stream.Stream.of(Optional.<T>empty()),
                 options.stream()).toList());
         box.setValue(box.getItems().contains(chosen) ? chosen : Optional.empty());
@@ -172,7 +173,7 @@ final class UnclassifiedFilterBar {
     }
 
     private static <T> Optional<T> orEmpty(ComboBox<Optional<T>> box) {
-        return box.getValue() == null ? Optional.empty() : box.getValue();
+        return Objects.requireNonNullElse(box.getValue(), Optional.<T>empty());
     }
 
     private String any() {

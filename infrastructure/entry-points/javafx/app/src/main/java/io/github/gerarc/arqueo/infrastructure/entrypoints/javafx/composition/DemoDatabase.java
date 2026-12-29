@@ -23,6 +23,8 @@ public final class DemoDatabase {
     }
 
     /** A new temporary folder holding a seeded database; the folder is removed at exit, best effort. */
+    // S5443: the JDK creates temporary files and folders readable by their owner only.
+    @SuppressWarnings("java:S5443")
     public static Path createSeeded() {
         try {
             Path folder = Files.createTempDirectory(FOLDER_PREFIX);

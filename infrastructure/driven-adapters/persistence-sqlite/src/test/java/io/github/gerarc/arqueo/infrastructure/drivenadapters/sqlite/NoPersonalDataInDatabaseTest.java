@@ -8,6 +8,7 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.importing.ad
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.shared.database.SqliteDatabase;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.Sql;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.support.SyntheticData;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -75,7 +76,7 @@ class NoPersonalDataInDatabaseTest {
         Scan scan = scan(seededDatabase());
 
         assertThat(scan.identifiers()).isNotEmpty();
-        assertThat(scan.identifiers()).noneMatch(name -> name.matches("(?i).*(path|file|word).*"));
+        assertThat(scan.identifiers()).noneMatch(name -> Pattern.compile("path|file|word", Pattern.CASE_INSENSITIVE).matcher(name).find());
     }
 
     @Test

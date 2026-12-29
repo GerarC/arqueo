@@ -48,7 +48,11 @@ public final class EventBus {
                 }
             }
         } finally {
-            depth.set(current);
+            if (current == 0) {
+                depth.remove();
+            } else {
+                depth.set(current);
+            }
         }
     }
 

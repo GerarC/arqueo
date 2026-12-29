@@ -410,6 +410,8 @@ public final class PluginJarLoader {
      * @return the private copy of the folder
      * @throws IOException when the copy cannot be made or its hash is not the approved one
      */
+    // S5443: the JDK creates temporary files and folders readable by their owner only.
+    @SuppressWarnings("java:S5443")
     private static Path privateCopy(Path folder, String sha256) throws IOException {
         Path copy = Files.createTempDirectory(PRIVATE_COPY_PREFIX);
         try {

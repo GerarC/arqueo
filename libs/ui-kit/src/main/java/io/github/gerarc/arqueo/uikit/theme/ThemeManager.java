@@ -67,6 +67,8 @@ public final class ThemeManager {
      *
      * @throws IllegalArgumentException when a theme with that id exists
      */
+    // S5443: the JDK creates temporary files and folders readable by their owner only.
+    @SuppressWarnings("java:S5443")
     public ThemeVariant registerTheme(String id, String label, boolean dark, ThemePalette palette,
             Optional<String> extraCss) {
         Objects.requireNonNull(label, "label");

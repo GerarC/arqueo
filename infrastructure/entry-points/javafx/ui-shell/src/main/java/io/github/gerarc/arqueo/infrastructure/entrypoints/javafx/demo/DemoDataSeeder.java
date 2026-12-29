@@ -50,6 +50,8 @@ public final class DemoDataSeeder {
 
     private final StoreDemoDocumentsServicePort store;
     private final Supplier<Instant> clock;
+    // S2245: seeded on purpose, so the demo data is the same every run; nothing here is a secret.
+    @SuppressWarnings("java:S2245")
     private final Random random = new Random(SEED);
     private final List<DocumentImport> imported = new ArrayList<>();
     private final List<DocumentRejection> rejected = new ArrayList<>();

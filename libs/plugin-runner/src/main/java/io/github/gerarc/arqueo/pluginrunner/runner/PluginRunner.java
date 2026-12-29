@@ -30,6 +30,11 @@ public final class PluginRunner {
             context.awaitHello();
             plugin = (ArqueoPlugin) Class.forName(args[0]).getDeclaredConstructor().newInstance();
             plugin.register(context);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            context.failed(e);
+            System.exit(2);
+            return;
         } catch (Throwable e) {
             context.failed(e);
             System.exit(2);
