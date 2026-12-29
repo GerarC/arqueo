@@ -31,4 +31,7 @@ public interface UiWorkbench {
 
     /** The data changed under the filters: hand them to the views again. */
     void dataChanged();
+
+    /** See {@link UiHost#showAll()}. */
+    void showAll();
 }

@@ -10,6 +10,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.viewmodel
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
 import io.github.gerarc.arqueo.uikit.component.template.ReportPage;
 import javafx.scene.control.ScrollPane;
+import io.github.gerarc.arqueo.uikit.component.atom.TextButton;
 
 import java.util.List;
 
@@ -20,11 +21,13 @@ import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.ut
 public final class CardsController implements CardsView {
 
     private final Messages messages;
+    private final Runnable showAll;
     private final CodeMessages codes;
     private final ReportPage page = new ReportPage();
     private final CardPanel panels;
 
-    public CardsController(Messages messages) {
+    public CardsController(Messages messages, Runnable showAll) {
+        this.showAll = showAll;
         this.messages = messages;
         this.codes = new CodeMessages(messages);
         this.panels = new CardPanel(messages);
@@ -54,7 +57,8 @@ public final class CardsController implements CardsView {
     public void showCards(List<CardVm> cards) {
         page.ready();
         if (cards.isEmpty()) {
-            page.content().getChildren().setAll(new EmptyState(messages.get("cards.empty")));
+            page.content().getChildren().setAll(new EmptyState(messages.get("cards.empty")),
+                    new TextButton(messages.get("empty.showAll"), showAll));
             return;
         }
         ResponsiveGrid grid = new ResponsiveGrid(CARD_MIN_WIDTH, GAP);

@@ -43,6 +43,9 @@ public interface UiHost {
     /** Goes to the movements of one month of the given kind. */
     void drillDown(YearMonth month, FlowKind kind);
 
+    /** Lifts every limit of the tree and the dates: all accounts, the whole history. */
+    void showAll();
+
     /** Goes to the movements of the current range of the given kind. */
     void drillDown(FlowKind kind);
 

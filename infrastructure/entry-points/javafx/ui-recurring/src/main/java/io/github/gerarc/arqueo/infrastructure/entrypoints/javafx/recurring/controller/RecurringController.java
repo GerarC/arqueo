@@ -29,6 +29,7 @@ import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
 import io.github.gerarc.arqueo.uikit.component.molecule.Card;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import io.github.gerarc.arqueo.uikit.component.atom.TextButton;
 
 import java.util.Currency;
 
@@ -39,6 +40,7 @@ import java.util.Currency;
 public final class RecurringController implements View {
 
     private final Messages messages;
+    private final Runnable showAll;
     private final CodeMessages codes;
     private final RecurringKpis kpis;
     private final ProjectionPanel projectionPanel;
@@ -50,7 +52,8 @@ public final class RecurringController implements View {
     private int horizon = RecurringMapperConstants.HORIZONS.getFirst();
 
     public RecurringController(Messages messages, DisplayFormats formats, RecurringMapper mapper,
-            GetRecurringReportPresenter presenter) {
+            GetRecurringReportPresenter presenter, Runnable showAll) {
+        this.showAll = showAll;
         this.messages = messages;
         this.codes = new CodeMessages(messages);
         MoneyFormat money = new MoneyFormat(formats);
@@ -113,7 +116,8 @@ public final class RecurringController implements View {
     private void render() {
         RecurringVm recurring = shown;
         if (recurring.empty()) {
-            page.content().getChildren().setAll(new EmptyState(messages.get("recurring.empty")));
+            page.content().getChildren().setAll(new EmptyState(messages.get("recurring.empty")),
+                    new TextButton(messages.get("empty.showAll"), showAll));
             return;
         }
         Currency currency = recurring.currency();

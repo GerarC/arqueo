@@ -302,6 +302,12 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
     }
 
     @Override
+    public void showAll() {
+        navigation.select(new YearNode(ALL_YEARS));
+        filter.select(RangeKind.ALL);
+    }
+
+    @Override
     public void dataChanged() {
         applyFilter();
     }

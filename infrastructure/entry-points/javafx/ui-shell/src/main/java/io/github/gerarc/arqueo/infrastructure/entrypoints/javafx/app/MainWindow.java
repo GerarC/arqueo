@@ -295,6 +295,11 @@ final class MainWindow implements UiHost {
     }
 
     @Override
+    public void showAll() {
+        workbench().ifPresent(UiWorkbench::showAll);
+    }
+
+    @Override
     public void drillDown(FlowKind kind) {
         workbench().ifPresent(workbench -> workbench.drillDown(kind));
     }
