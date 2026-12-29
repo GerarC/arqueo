@@ -51,6 +51,7 @@ public final class BehaviourController implements View {
     private final Messages messages;
     private final DisplayFormats formats;
     private final Consumer<LocalDate> openDay;
+    private final Runnable openSpending;
     private final CodeMessages codes;
     private final MoneyFormat money;
     private final BehaviourCharts charts;
@@ -61,8 +62,9 @@ public final class BehaviourController implements View {
 
     public BehaviourController(Messages messages, DisplayFormats formats, BehaviourMapper mapper,
             GetBehaviourReportPresenter presenter, SmallSpendingPanel small,
-            Consumer<LocalDate> openDay) {
+            Consumer<LocalDate> openDay, Runnable openSpending) {
         this.openDay = openDay;
+        this.openSpending = openSpending;
         this.small = small;
         this.messages = messages;
         this.formats = formats;
@@ -116,7 +118,8 @@ public final class BehaviourController implements View {
         Currency currency = behaviour.currency();
         ResponsiveGrid kpis = new ResponsiveGrid(260, GAP);
         kpis.getChildren().addAll(
-                tile("behaviour.kpi.total", behaviour.totalSpent(), currency),
+                tile("behaviour.kpi.total", behaviour.totalSpent(), currency)
+                        .opens(openSpending, messages.get("behaviour.kpi.openMovements")),
                 tile("behaviour.kpi.first", behaviour.firstFortnight(), currency),
                 tile("behaviour.kpi.second", behaviour.secondFortnight(), currency));
         ResponsiveGrid grid = new ResponsiveGrid(440, GAP);

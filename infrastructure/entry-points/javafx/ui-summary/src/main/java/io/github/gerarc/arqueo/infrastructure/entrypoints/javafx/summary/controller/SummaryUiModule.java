@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.controller;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.constants.UiViewIds;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
 import io.github.gerarc.arqueo.domain.analytics.api.GetBankCostReportServicePort;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.presenter.GetBankCostReportPresenter;
@@ -39,6 +40,7 @@ public final class SummaryUiModule implements UiModule {
         view.setOnMovementChosen(row -> ui.host().inspect(row.movementId(), row.accountId(), row.date()));
         view.setOnMonthChosen((month, kind) -> ui.host().drillDown(month, kind));
         view.setOnKindChosen(kind -> ui.host().drillDown(kind));
+        view.setOnAccountsChosen(() -> ui.host().showView(UiViewIds.ACCOUNTS));
     }
 
     @Override

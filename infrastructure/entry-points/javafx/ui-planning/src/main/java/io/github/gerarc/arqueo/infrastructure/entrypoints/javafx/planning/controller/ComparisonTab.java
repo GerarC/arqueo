@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller;
 
+import java.util.function.Consumer;
+import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.uikit.component.atom.ConclusionLabel;
 import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.atom.TextButton;
@@ -62,13 +64,16 @@ public final class ComparisonTab implements PlanningTab, ComparisonView {
     private final ComparisonMapper mapper;
     private final GetPeriodComparisonPresenter presenter;
     private final BiConsumer<Optional<UUID>, DateRange> openCategory;
+    private final Consumer<FlowKind> openKind;
     private final VBox drivers = new VBox();
     private final ReportPage page = new ReportPage();
     private final VBox root;
 
     public ComparisonTab(Messages messages, DisplayFormats formats, ComparisonMapper mapper,
-            GetPeriodComparisonPresenter presenter, BiConsumer<Optional<UUID>, DateRange> openCategory) {
+            GetPeriodComparisonPresenter presenter, BiConsumer<Optional<UUID>, DateRange> openCategory,
+            Consumer<FlowKind> openKind) {
         this.openCategory = openCategory;
+        this.openKind = openKind;
         this.messages = messages;
         this.formats = formats;
         this.codes = new CodeMessages(messages);
@@ -167,7 +172,12 @@ public final class ComparisonTab implements PlanningTab, ComparisonView {
         Figure figure = new Figure(messages.get(change.labelKey()), parts.whole(), parts.fraction()).compact();
         figure.setTrailing(chip(change.current(), change.previous(), change.upIsGood(), currency));
         Label previous = new MutedLabel(messages.get("planning.previous", money.format(change.previous(), currency)));
-        return new Card(null, new VBox(4, figure, previous));
+        Card card = new Card(null, new VBox(4, figure, previous));
+        FlowKind kind = "summary.kpi.income".equals(change.labelKey()) ? FlowKind.INCOME
+                : "summary.kpi.expense".equals(change.labelKey()) ? FlowKind.EXPENSE : null;
+        // Only the figures that are a sum of movements have a list behind them.
+        return kind == null ? card
+                : card.opens(() -> openKind.accept(kind), messages.get("planning.openMovements"));
     }
 
     private Card savingsRateTile(ComparisonVm comparison) {

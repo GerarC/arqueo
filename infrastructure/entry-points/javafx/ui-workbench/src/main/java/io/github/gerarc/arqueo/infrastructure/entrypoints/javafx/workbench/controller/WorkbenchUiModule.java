@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.workbench.controller;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.utils.constants.CashFlowConstants.CASH_FLOW_TYPES;
 import javafx.scene.layout.Region;
 import static io.github.gerarc.arqueo.domain.coverage.utils.constants.YearConstants.ALL_YEARS;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.component.AccountFiguresLine;
@@ -340,20 +341,27 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
 
     public void drillDown(java.time.YearMonth month, FlowKind kind) {
         rememberOrigin();
+        showOnly(kind);
         crossFilter.toMovements(month.atDay(1), month.atEndOfMonth(), kind);
     }
 
     @Override
     public void drillDown(FlowKind kind) {
         rememberOrigin();
-        if (kind == FlowKind.INCOME || kind == FlowKind.EXPENSE) {
-            crossFilter.toMovements(filter.toDateRange().from(), filter.toDateRange().to(), kind);
-        } else if (kind == FlowKind.INVESTMENT) {
-            filter.setMovementExtras(new MovementExtras(
-                    Set.of(TransactionType.FUND_DEPOSIT, TransactionType.FUND_WITHDRAWAL), Optional.empty(),
-                    Optional.empty(), false, false));
+        // There is no list for internal transfers: their pairs have a window of their own.
+        if (kind != FlowKind.INTERNAL) {
+            showOnly(kind);
             crossFilter.toMovements(filter.toDateRange().from(), filter.toDateRange().to(), kind);
         }
+    }
+
+    /** Narrows the list to what the figure adds up: income and spending leave the internal transfers out. */
+    private void showOnly(FlowKind kind) {
+        boolean cashFlow = kind == FlowKind.INCOME || kind == FlowKind.EXPENSE;
+        Set<TransactionType> types = kind == FlowKind.INVESTMENT
+                ? Set.of(TransactionType.FUND_DEPOSIT, TransactionType.FUND_WITHDRAWAL)
+                : cashFlow ? CASH_FLOW_TYPES : Set.of();
+        filter.setMovementExtras(new MovementExtras(types, Optional.empty(), Optional.empty(), cashFlow, false));
     }
 
     @Override

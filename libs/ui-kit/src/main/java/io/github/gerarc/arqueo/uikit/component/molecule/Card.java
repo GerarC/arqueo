@@ -1,5 +1,11 @@
 package io.github.gerarc.arqueo.uikit.component.molecule;
 
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.CardConstants.OPENABLE_CLASS;
+import javafx.scene.layout.Pane;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.KeyCode;
+import javafx.scene.Cursor;
+import javafx.scene.AccessibleRole;
 import io.github.gerarc.arqueo.uikit.component.atom.CardTitle;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import javafx.scene.layout.GridPane;
@@ -86,6 +92,40 @@ public final class Card extends VBox {
         header.getChildren().add(node);
         placeHeader();
         return this;
+    }
+
+    /**
+     * Makes the whole card open something (the movements behind a figure): with the mouse, a tap, Enter or Space.
+     *
+     * @param hint what a screen reader is told the card does
+     */
+    public Card opens(Runnable action, String hint) {
+        getStyleClass().add(OPENABLE_CLASS);
+        setCursor(Cursor.HAND);
+        setFocusTraversable(true);
+        setAccessibleRole(AccessibleRole.BUTTON);
+        setAccessibleText(hint);
+        markFigures(body);
+        setOnMouseClicked(event -> {
+            if (event.getButton() == MouseButton.PRIMARY && event.isStillSincePress()) {
+                action.run();
+            }
+        });
+        setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ENTER || event.getCode() == KeyCode.SPACE) {
+                action.run();
+                event.consume();
+            }
+        });
+        return this;
+    }
+
+    private static void markFigures(Node node) {
+        if (node instanceof Figure figure) {
+            figure.markOpenable();
+        } else if (node instanceof Pane pane) {
+            pane.getChildren().forEach(Card::markFigures);
+        }
     }
 
     public StringProperty titleProperty() {

@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.controller.component;
 
+import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
+import java.util.function.Consumer;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.viewmodel.ProfileVm;
@@ -23,7 +25,10 @@ public final class ProfileTiles {
     private final DisplayFormats formats;
     private final MoneyFormat money;
 
-    public ProfileTiles(Messages messages, DisplayFormats formats, MoneyFormat money) {
+    private final Consumer<FlowKind> openKind;
+
+    public ProfileTiles(Messages messages, DisplayFormats formats, MoneyFormat money, Consumer<FlowKind> openKind) {
+        this.openKind = openKind;
         this.messages = messages;
         this.formats = formats;
         this.money = money;
@@ -32,8 +37,8 @@ public final class ProfileTiles {
     public Node flow(ProfileVm profile) {
         Currency currency = profile.currency();
         return row(
-                amount("summary.kpi.income", profile.income(), currency),
-                amount("summary.kpi.expense", profile.spent(), currency),
+                opens(amount("summary.kpi.income", profile.income(), currency), FlowKind.INCOME),
+                opens(amount("summary.kpi.expense", profile.spent(), currency), FlowKind.EXPENSE),
                 amount("summary.kpi.net", profile.net(), currency),
                 text("summary.kpi.savingsRate", percent(profile.savingsRate())),
                 amount("profile.kpi.averageSpend", profile.averageSpend(), currency));
@@ -61,15 +66,19 @@ public final class ProfileTiles {
         return new Card(messages.get("profile.card.costs"), grid);
     }
 
+    private Card opens(Card tile, FlowKind kind) {
+        return tile.opens(() -> openKind.accept(kind), messages.get("profile.openMovements"));
+    }
+
     private ResponsiveGrid row(Node... tiles) {
         return MetricTile.row(TILE_MIN_WIDTH, GAP, tiles);
     }
 
-    private Node amountTile(String label, MoneyParts parts) {
+    private Card amountTile(String label, MoneyParts parts) {
         return MetricTile.amount(label, parts.whole(), parts.fraction(), null, null);
     }
 
-    private Node amount(String labelKey, double value, Currency currency) {
+    private Card amount(String labelKey, double value, Currency currency) {
         MoneyParts parts = parts(value, currency);
         return amountTile(messages.get(labelKey), parts);
     }

@@ -17,4 +17,5 @@ public final class FigureConstants {
     public static final String VALUE_CLASS = "uk-figure-value";
 
     public static final String FRACTION_CLASS = "uk-figure-fraction";
+    public static final String OPENABLE_MARK = " \u2192";
 }

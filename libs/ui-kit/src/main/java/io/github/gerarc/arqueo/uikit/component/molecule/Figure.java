@@ -14,6 +14,7 @@ import javafx.scene.layout.VBox;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.FigureConstants.COMPACT_CLASS;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.FigureConstants.FRACTION_CLASS;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.FigureConstants.LABEL_CLASS;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.FigureConstants.OPENABLE_MARK;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.FigureConstants.STYLE_CLASS;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.FigureConstants.VALUE_CLASS;
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.S;
@@ -80,6 +81,11 @@ public final class Figure extends VBox {
 
     public StringProperty fractionProperty() {
         return fraction.textProperty();
+    }
+
+    /** An arrow after the label: the figure leads somewhere, which a finger cannot find out by hovering. */
+    public void markOpenable() {
+        label.setText(label.getText() + OPENABLE_MARK);
     }
 
     /** Sets the fraction shown after the whole part; null or empty hides it. */

@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.controller.component;
 
+import java.util.function.Consumer;
+import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.BalanceVm;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,8 +34,13 @@ public final class KpiRow {
     private final DisplayFormats formats;
     private final MoneyFormat money;
     private final ChangeText changeText;
+    private final Consumer<FlowKind> openKind;
+    private final Runnable openAccounts;
 
-    public KpiRow(Messages messages, DisplayFormats formats, MoneyFormat money) {
+    public KpiRow(Messages messages, DisplayFormats formats, MoneyFormat money, Consumer<FlowKind> openKind,
+            Runnable openAccounts) {
+        this.openKind = openKind;
+        this.openAccounts = openAccounts;
         this.messages = messages;
         this.formats = formats;
         this.money = money;
@@ -45,19 +52,26 @@ public final class KpiRow {
         InsightsVm insights = summary.insights();
         List<Card> tiles = new ArrayList<>();
         if (summary.balance() != null) {
-            tiles.add(balanceTile(summary.balance(), currency));
+            tiles.add(balanceTile(summary.balance(), currency)
+                    .opens(openAccounts, messages.get("summary.kpi.openAccounts")));
         }
         MonthChangeVm change = insights.change();
         tiles.addAll(List.of(
-                amountTile("summary.kpi.income", summary.income(), currency,
+                opens(amountTile("summary.kpi.income", summary.income(), currency,
                         chip(change, MonthChangeVm::income, MonthChangeVm::previousIncome, currency, true)),
-                amountTile("summary.kpi.expense", summary.expense(), currency,
+                        FlowKind.INCOME),
+                opens(amountTile("summary.kpi.expense", summary.expense(), currency,
                         chip(change, MonthChangeVm::expense, MonthChangeVm::previousExpense, currency, false)),
+                        FlowKind.EXPENSE),
                 amountTile("summary.kpi.net", summary.net(), currency,
                         chip(change, MonthChangeVm::net, MonthChangeVm::previousNet, currency, true)),
                 savingsRateTile(insights.savingsRatePercent()),
                 internalTile(summary.internalCount())));
         return MetricTile.row(KPI_MIN_WIDTH, GAP, tiles.toArray(Card[]::new));
+    }
+
+    private Card opens(Card tile, FlowKind kind) {
+        return tile.opens(() -> openKind.accept(kind), messages.get("summary.kpi.openMovements"));
     }
 
     /** What the selected accounts hold at the end of the range, a card in debt subtracting. */

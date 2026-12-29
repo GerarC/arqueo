@@ -16,4 +16,5 @@ public final class CardConstants {
     public static final String ACCENTED_CLASS = "uk-accented";
     /** Narrower than this, a title and its action do not share a line. */
     public static final double ACTIONS_BELOW_WIDTH = 420;
+    public static final String OPENABLE_CLASS = "uk-card-openable";
 }

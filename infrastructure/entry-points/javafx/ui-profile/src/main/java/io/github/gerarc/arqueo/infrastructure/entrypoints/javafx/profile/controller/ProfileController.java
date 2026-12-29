@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.profile.controller;
 
+import java.util.function.Consumer;
+import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.uikit.component.atom.ConclusionLabel;
 import java.util.Optional;
 import java.util.function.BiConsumer;
@@ -49,12 +51,13 @@ public final class ProfileController implements View {
     private final ReportPage page = new ReportPage();
 
     public ProfileController(Messages messages, DisplayFormats formats, ProfileMapper mapper,
-            GetFinancialProfilePresenter presenter, BiConsumer<Optional<UUID>, DateRange> openCategory) {
+            GetFinancialProfilePresenter presenter, BiConsumer<Optional<UUID>, DateRange> openCategory,
+            Consumer<FlowKind> openKind) {
         this.openCategory = openCategory;
         this.messages = messages;
         this.codes = new CodeMessages(messages);
         MoneyFormat money = new MoneyFormat(formats);
-        this.tiles = new ProfileTiles(messages, formats, money);
+        this.tiles = new ProfileTiles(messages, formats, money, openKind);
         this.charts = new ProfileCharts(messages, formats, money);
         this.mapper = mapper;
         this.presenter = presenter;

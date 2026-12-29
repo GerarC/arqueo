@@ -62,6 +62,7 @@ public final class SummaryController implements View, BankCostsView {
     private Consumer<RankedVm> onMovementChosen = ignored -> { };
     private BiConsumer<YearMonth, FlowKind> onMonthChosen = (month, kind) -> { };
     private Consumer<FlowKind> onKindChosen = ignored -> { };
+    private Runnable onAccounts = () -> { };
 
     public SummaryController(Messages messages, DisplayFormats formats, SummaryMapper mapper,
             GetSummaryReportPresenter presenter) {
@@ -72,7 +73,7 @@ public final class SummaryController implements View, BankCostsView {
         this.presenter = presenter;
         MoneyFormat money = new MoneyFormat(formats);
         // The handlers can be set after construction, so the pieces call through to the current one.
-        this.kpis = new KpiRow(messages, formats, money);
+        this.kpis = new KpiRow(messages, formats, money, kind -> onKindChosen.accept(kind), () -> onAccounts.run());
         this.charts = new FlowCharts(messages, formats, money, (month, kind) -> onMonthChosen.accept(month, kind));
         this.tables = new RankingTables(messages, money, row -> onMovementChosen.accept(row),
                 kind -> onKindChosen.accept(kind));
@@ -103,6 +104,10 @@ public final class SummaryController implements View, BankCostsView {
     }
 
     /** What happens when the user chooses a row of the volume by kind table. */
+    public void setOnAccountsChosen(Runnable handler) {
+        this.onAccounts = handler;
+    }
+
     public void setOnKindChosen(Consumer<FlowKind> handler) {
         this.onKindChosen = handler;
     }

@@ -1,7 +1,12 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
+import java.util.concurrent.atomic.AtomicInteger;
 import javafx.scene.layout.GridPane;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.KeyCode;
 import io.github.gerarc.arqueo.uikit.component.molecule.SplitPanels;
+import io.github.gerarc.arqueo.uikit.component.molecule.Figure;
+import io.github.gerarc.arqueo.uikit.component.molecule.Card;
 import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.model.DonutSlice;
 import io.github.gerarc.arqueo.uikit.component.atom.AmountField;
@@ -345,6 +350,17 @@ class OrganismsTest {
             panels.resize(900, 400);
             assertThat(GridPane.getColumnIndex(list)).isEqualTo(1);
             assertThat(GridPane.getRowIndex(list)).isZero();
+        });
+    }
+
+    @Test
+    void aCardThatOpensSomethingAnswersTheKeyboardAndSaysSo() throws Exception {
+        onFx(() -> {
+            AtomicInteger opened = new AtomicInteger();
+            Card card = new Card(null, new Figure("Income", "10")).opens(opened::incrementAndGet, "Open");
+            card.fireEvent(new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.ENTER, false, false, false, false));
+            assertThat(opened).hasValue(1);
+            assertThat(card.isFocusTraversable()).isTrue();
         });
     }
 }
