@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.balance.presenter;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.YearPeriod;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.movement.api.GetBalanceHistoryServicePort;
 import io.github.gerarc.arqueo.domain.movement.model.BalanceHistory;
@@ -81,8 +82,8 @@ public final class GetBalanceHistoryPresenter {
             return;
         }
         UUID requestedAccount = accountId;
-        LocalDate first = LocalDate.of(year, 1, 1);
-        LocalDate lastDay = LocalDate.of(year, 12, 31);
+        LocalDate first = YearPeriod.first(year);
+        LocalDate lastDay = YearPeriod.last(year);
         LocalDate from = globalRange != null && globalRange.from().isAfter(first) ? globalRange.from() : first;
         LocalDate to = globalRange != null && globalRange.to().isBefore(lastDay) ? globalRange.to() : lastDay;
         long mine = ++request;

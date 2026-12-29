@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.application.analytics.usecase;
 
+import static io.github.gerarc.arqueo.domain.coverage.utils.constants.YearConstants.ALL_YEARS;
 import io.github.gerarc.arqueo.domain.statement.api.FindStatementOverviewsServicePort;
 import io.github.gerarc.arqueo.domain.statement.api.GetStatementsServicePort;
 import io.github.gerarc.arqueo.domain.statement.model.StatementOverview;
@@ -32,7 +33,7 @@ public final class GetAccountFiguresUseCase implements GetAccountFiguresServiceP
     public Optional<AccountFigures> getAccountFigures(UUID accountId, int year) {
         Objects.requireNonNull(accountId, "accountId");
         return overviews.findStatementOverviews().stream()
-                .filter(overview -> overview.accountId().equals(accountId) && overview.period().to().getYear() == year)
+                .filter(overview -> overview.accountId().equals(accountId) && (year == ALL_YEARS || overview.period().to().getYear() == year))
                 .sorted(Comparator.comparing((StatementOverview o) -> o.period().to()).reversed())
                 .flatMap(overview -> statementsByHash.getStatements(overview.sha256()).stream()
                         .filter(AccountStatement.class::isInstance).map(AccountStatement.class::cast)

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.component;
 
+import static io.github.gerarc.arqueo.domain.coverage.utils.constants.YearConstants.ALL_YEARS;
 import io.github.gerarc.arqueo.uikit.util.node.Nodes;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.AccountNode;
@@ -62,10 +63,10 @@ public final class AccountHeader {
     /** Updates the names shown (after a rename or a language change). */
     public void label(AccountNode account) {
         this.current = account;
-        title.setText(messages.get("account.view.title", account.label(), String.valueOf(account.year())));
+        String year = account.year() == ALL_YEARS ? messages.get("nav.all") : String.valueOf(account.year());
+        title.setText(messages.get("account.view.title", account.label(), year));
         breadcrumb.setText(account.institution().isEmpty()
-                ? String.valueOf(account.year())
-                : String.join(BREADCRUMB_SEPARATOR, String.valueOf(account.year()), account.institution()));
+                ? year : String.join(BREADCRUMB_SEPARATOR, year, account.institution()));
         titleTip.setText(account.tooltip());
         setText(technical, technicalText(account));
         setText(previous, account.previousAccountId().flatMap(previousLabel)

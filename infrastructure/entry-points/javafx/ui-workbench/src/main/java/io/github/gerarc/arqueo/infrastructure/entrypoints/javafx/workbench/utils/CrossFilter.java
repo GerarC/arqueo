@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.workbench.utils;
 
+import static io.github.gerarc.arqueo.domain.coverage.utils.constants.YearConstants.ALL_YEARS;
 import java.util.function.Consumer;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.AccountViewController;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.constants.UiViewIds;
@@ -49,10 +50,11 @@ public final class CrossFilter {
      */
     public void toMovements(LocalDate from, LocalDate to, FlowKind kind) {
         inspector.hide();
-        filter.setCustom(from, to);
-        if (scope.shown() == null || scope.shown().year() != from.getYear()) {
+        // The tree sets its own period when it is selected, so the range asked for is set after it.
+        if (scope.shown() == null || scope.shown().year() != ALL_YEARS && scope.shown().year() != from.getYear()) {
             navigation.select(new YearNode(from.getYear()));
         }
+        filter.setCustom(from, to);
         showView.accept(UiViewIds.ACCOUNTS);
         if (scope.shown() instanceof AccountNode) {
             accountView.showMovementsTab();

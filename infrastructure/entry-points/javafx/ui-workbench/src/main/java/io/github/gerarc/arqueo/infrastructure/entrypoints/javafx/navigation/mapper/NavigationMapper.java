@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.mapper;
 
+import static io.github.gerarc.arqueo.domain.coverage.utils.constants.YearConstants.ALL_YEARS;
+import java.util.UUID;
+import java.util.Optional;
 import io.github.gerarc.arqueo.domain.account.model.AccountSummary;
 import io.github.gerarc.arqueo.domain.coverage.model.YearEntry;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.mapper.AccountLabelMapper;
@@ -34,7 +37,16 @@ public final class NavigationMapper {
                 .sorted(Comparator.comparingInt(YearEntry::year).reversed())
                 .map(entry -> yearGroup(entry, rows))
                 .toList();
-        return new NavigationVm(groups, rows);
+        return new NavigationVm(groups, rows, entries.isEmpty() ? Optional.empty() : Optional.of(all(entries, rows)));
+    }
+
+    /** Every account of every year, once each, as its newest year names it. */
+    private YearGroup all(List<YearEntry> entries, Map<NavNode, RowContent> rows) {
+        Map<UUID, AccountSummary> newest = new LinkedHashMap<>();
+        entries.stream().sorted(Comparator.comparingInt(YearEntry::year).reversed())
+                .forEach(entry -> entry.accounts()
+                        .forEach(summary -> newest.putIfAbsent(summary.accountId(), summary)));
+        return yearGroup(new YearEntry(ALL_YEARS, List.copyOf(newest.values())), rows);
     }
 
     private YearGroup yearGroup(YearEntry entry, Map<NavNode, RowContent> rows) {
@@ -50,7 +62,8 @@ public final class NavigationMapper {
 
         YearNode year = new YearNode(entry.year());
         int accountCount = entry.accounts().size();
-        rows.put(year, new RowContent(String.valueOf(entry.year()), countText(accountCount), null, null,
+        String name = entry.year() == ALL_YEARS ? messages.get("nav.all") : String.valueOf(entry.year());
+        rows.put(year, new RowContent(name, countText(accountCount), null, null,
                 String.valueOf(accountCount)));
         return new YearGroup(year, institutions);
     }

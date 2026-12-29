@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.workbench.controller;
 
+import static io.github.gerarc.arqueo.domain.coverage.utils.constants.YearConstants.ALL_YEARS;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.component.AccountFiguresLine;
 import io.github.gerarc.arqueo.domain.analytics.api.GetAccountFiguresServicePort;
 import java.time.LocalDate;
@@ -448,8 +449,10 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
         boolean restored = node.equals(restoreTarget);
         restoreTarget = null;
         boolean reload = !sameAsShown && !restored;
-        widenRangeToInclude(node.year());
         scope.show(node);
+        if (reload) {
+            followTreeRange(node.year());
+        }
         switch (node) {
             case YearNode year -> {
                 accountsHost.getChildren().setAll(yearView.root());
@@ -478,15 +481,15 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
         scope.mayHaveChanged();
     }
 
-    /**
-     * The default range is the current year to date, which hides every earlier year the user picks in the tree. When
-     * the year has no day inside the active range the range is opened to all dates instead of showing an empty table.
-     */
-    private void widenRangeToInclude(int year) {
-        DateRange range = filter.toDateRange();
-        boolean outside = range.to().getYear() < year || range.from().getYear() > year;
-        if (outside) {
+    /** The tree sets the period: a year is that year (up to today for the current one), "all" is the whole history. */
+    private void followTreeRange(int year) {
+        int current = LocalDate.now().getYear();
+        if (year == ALL_YEARS) {
             filter.select(RangeKind.ALL);
+        } else if (year == current) {
+            filter.select(RangeKind.YEAR_TO_DATE);
+        } else {
+            filter.setCustom(LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31));
         }
     }
 

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.controller;
 
+import static io.github.gerarc.arqueo.domain.coverage.utils.constants.YearConstants.ALL_YEARS;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
@@ -88,7 +89,7 @@ public final class YearOverviewController implements View {
 
     /** Shows a year: loads its overview and the movements of all its accounts. */
     public void show(int year) {
-        title.setText(messages.get("overview.year.title", String.valueOf(year)));
+        title.setText(messages.get("overview.year.title", name(year)));
         presenter.load(year);
         combined.open(year, Optional.empty());
     }
@@ -98,9 +99,13 @@ public final class YearOverviewController implements View {
      * The label is the institution name as the tree shows it.
      */
     public void show(int year, String institutionCode, String institutionLabel, Set<UUID> accountIds) {
-        title.setText(messages.get("overview.entity.title", String.valueOf(year), institutionLabel));
+        title.setText(messages.get("overview.entity.title", name(year), institutionLabel));
         presenter.load(year, Optional.of(institutionCode));
         combined.openInstitution(year, accountIds);
+    }
+
+    private String name(int year) {
+        return year == ALL_YEARS ? messages.get("nav.all") : String.valueOf(year);
     }
 
     /** Loads the shown year again (after a rename, for instance). */

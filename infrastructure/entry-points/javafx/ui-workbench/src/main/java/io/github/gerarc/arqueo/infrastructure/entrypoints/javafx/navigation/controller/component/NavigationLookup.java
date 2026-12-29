@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 /** Questions about the tree that is shown now: first year, institution or account, and the accounts of a year. */
 public final class NavigationLookup {
@@ -56,7 +57,7 @@ public final class NavigationLookup {
     }
 
     private List<InstitutionGroup> institutionsOf(int year) {
-        return current == null ? List.of() : current.years().stream()
+        return current == null ? List.of() : Stream.concat(current.all().stream(), current.years().stream())
                 .filter(group -> group.year().year() == year)
                 .flatMap(group -> group.institutions().stream())
                 .toList();
