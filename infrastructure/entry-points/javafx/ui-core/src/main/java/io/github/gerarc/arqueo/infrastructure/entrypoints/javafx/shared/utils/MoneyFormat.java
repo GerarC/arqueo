@@ -7,7 +7,11 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.viewmode
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormatSymbols;
+import java.text.NumberFormat;
 import java.util.Currency;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.constants.MoneyFormatConstants.MILLION;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.constants.MoneyFormatConstants.WITHOUT_CENTS;
 
 /**
  * Formats amounts of a given currency the way the views show them: rounded to the decimals of that currency and
@@ -28,6 +32,28 @@ public final class MoneyFormat {
 
     public String format(double value, Currency currency) {
         return format(BigDecimal.valueOf(value), currency);
+    }
+
+    /** A shorter text for headlines: millions with one decimal; smaller amounts without cents. */
+    public String compact(BigDecimal value, Currency currency) {
+        if (value.abs().compareTo(MILLION) < 0) {
+            return value.abs().compareTo(WITHOUT_CENTS) < 0 ? format(value, currency)
+                    : parts(value, currency).whole();
+        }
+        String text = format(value, currency);
+        int digit = 0;
+        while (digit < text.length() && !Character.isDigit(text.charAt(digit))) {
+            digit++;
+        }
+        NumberFormat number = NumberFormat.getNumberInstance(formats.formatLocale());
+        number.setMaximumFractionDigits(1);
+        return text.substring(0, digit) + number.format(value.abs().divide(MILLION, 1, RoundingMode.HALF_UP)) + " M";
+    }
+
+    /** The headline form of a figure; {@link MoneyParts#fraction()} is empty when it is abbreviated. */
+    public MoneyParts headline(BigDecimal value, Currency currency) {
+        return value.abs().compareTo(MILLION) < 0 ? parts(value, currency)
+                : new MoneyParts(compact(value, currency), "");
     }
 
     /** The same text split at the decimal separator (the whole text when the currency has no decimals). */

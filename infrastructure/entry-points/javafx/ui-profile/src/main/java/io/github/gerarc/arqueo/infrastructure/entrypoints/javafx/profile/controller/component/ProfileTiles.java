@@ -83,7 +83,7 @@ public final class ProfileTiles {
     }
 
     private MoneyParts parts(double value, Currency currency) {
-        return money.parts(BigDecimal.valueOf(value), currency);
+        return money.headline(BigDecimal.valueOf(value), currency);
     }
 
     private String percent(Double fraction) {

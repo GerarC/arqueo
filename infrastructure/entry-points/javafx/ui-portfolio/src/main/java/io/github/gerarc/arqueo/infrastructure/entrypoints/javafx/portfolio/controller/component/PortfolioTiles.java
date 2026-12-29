@@ -39,7 +39,7 @@ public final class PortfolioTiles {
     }
 
     private Node amount(String labelKey, BigDecimal value, Currency currency) {
-        MoneyParts parts = money.parts(value, currency);
+        MoneyParts parts = money.headline(value, currency);
         return MetricTile.amount(messages.get(labelKey), parts.whole(), parts.fraction(), null, null);
     }
 

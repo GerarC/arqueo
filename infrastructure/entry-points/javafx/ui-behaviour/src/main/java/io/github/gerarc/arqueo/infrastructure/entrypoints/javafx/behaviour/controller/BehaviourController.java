@@ -128,7 +128,7 @@ public final class BehaviourController implements View {
     }
 
     private Card tile(String labelKey, double value, Currency currency) {
-        MoneyParts parts = money.parts(BigDecimal.valueOf(value), currency);
+        MoneyParts parts = money.headline(BigDecimal.valueOf(value), currency);
         return new Card(null, new Figure(messages.get(labelKey), parts.whole(), parts.fraction()).compact());
     }
 }

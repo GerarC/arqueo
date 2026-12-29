@@ -3,6 +3,9 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.contro
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.BalanceVm;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.ChangeText;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.MonthChangeVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.MoneyFormat;
@@ -28,11 +31,13 @@ public final class KpiRow {
     private final Messages messages;
     private final DisplayFormats formats;
     private final MoneyFormat money;
+    private final ChangeText changeText;
 
     public KpiRow(Messages messages, DisplayFormats formats, MoneyFormat money) {
         this.messages = messages;
         this.formats = formats;
         this.money = money;
+        this.changeText = new ChangeText(messages, formats);
     }
 
     public Node build(SummaryVm summary) {
@@ -42,10 +47,14 @@ public final class KpiRow {
         if (summary.balance() != null) {
             tiles.add(balanceTile(summary.balance(), currency));
         }
+        MonthChangeVm change = insights.change();
         tiles.addAll(List.of(
-                amountTile("summary.kpi.income", summary.income(), currency, insights.incomeChangePercent(), true),
-                amountTile("summary.kpi.expense", summary.expense(), currency, insights.expenseChangePercent(), false),
-                amountTile("summary.kpi.net", summary.net(), currency, insights.netChangePercent(), true),
+                amountTile("summary.kpi.income", summary.income(), currency,
+                        chip(change, MonthChangeVm::income, MonthChangeVm::previousIncome, currency, true)),
+                amountTile("summary.kpi.expense", summary.expense(), currency,
+                        chip(change, MonthChangeVm::expense, MonthChangeVm::previousExpense, currency, false)),
+                amountTile("summary.kpi.net", summary.net(), currency,
+                        chip(change, MonthChangeVm::net, MonthChangeVm::previousNet, currency, true)),
                 savingsRateTile(insights.savingsRatePercent()),
                 internalTile(summary.internalCount())));
         return MetricTile.row(KPI_MIN_WIDTH, GAP, tiles.toArray(Card[]::new));
@@ -53,31 +62,33 @@ public final class KpiRow {
 
     /** What the selected accounts hold at the end of the range, a card in debt subtracting. */
     private Card balanceTile(BalanceVm balance, Currency currency) {
-        MoneyParts parts = money.parts(balance.net(), currency);
+        MoneyParts parts = money.headline(balance.net(), currency);
         String tooltip = messages.get("summary.balance.tooltip", money.format(balance.assets(), currency),
                 money.format(balance.debts(), currency));
         return MetricTile.amount(messages.get("summary.kpi.balance"), parts.whole(), parts.fraction(), null, tooltip);
     }
 
-    /** An amount with, beside it, how much it changed in the last month against the one before (when known). */
-    private Card amountTile(String labelKey, BigDecimal value, Currency currency, Double changePercent,
-            boolean upIsGood) {
-        MoneyParts parts = money.parts(value, currency);
-        Node trailing = null;
-        if (changePercent != null) {
-            DeltaChip chip = new DeltaChip(String.format(formats.formatLocale(), "%+.1f %%", changePercent),
-                    changeTone(changePercent, upIsGood));
-            QuickTooltip.install(chip, messages.get("summary.change.tooltip"));
-            trailing = chip;
-        }
-        return MetricTile.amount(messages.get(labelKey), parts.whole(), parts.fraction(), trailing, null);
+    /** An amount with, beside it, how much the last complete month moved against the one before (when known). */
+    private Card amountTile(String labelKey, BigDecimal value, Currency currency, Node trailing) {
+        MoneyParts parts = money.headline(value, currency);
+        return MetricTile.amount(messages.get(labelKey), parts.whole(), parts.fraction(), trailing,
+                money.format(value, currency));
     }
 
-    private static Tone changeTone(double changePercent, boolean upIsGood) {
-        if (changePercent == 0) {
-            return Tone.NEUTRAL;
+    private Node chip(MonthChangeVm change, Function<MonthChangeVm, BigDecimal> last,
+            Function<MonthChangeVm, BigDecimal> previous, Currency currency, boolean upIsGood) {
+        if (change == null) {
+            return null;
         }
-        return (changePercent > 0) == upIsGood ? Tone.SUCCESS : Tone.DANGER;
+        BigDecimal now = last.apply(change);
+        BigDecimal before = previous.apply(change);
+        return changeText.describe(now, before, currency).map(text -> {
+            DeltaChip chip = new DeltaChip(text,
+                    (now.compareTo(before) > 0) == upIsGood ? Tone.SUCCESS : Tone.DANGER);
+            QuickTooltip.install(chip,
+                    messages.get("summary.change.tooltip", change.month(), change.previous()));
+            return chip;
+        }).orElse(null);
     }
 
     private Card savingsRateTile(Double ratePercent) {
