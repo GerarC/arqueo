@@ -34,4 +34,7 @@ public interface UiWorkbench {
 
     /** See {@link UiHost#showAll()}. */
     void showAll();
+
+    /** See {@link UiHost#drillDownText}. */
+    void drillDownText(String text, FlowKind kind);
 }

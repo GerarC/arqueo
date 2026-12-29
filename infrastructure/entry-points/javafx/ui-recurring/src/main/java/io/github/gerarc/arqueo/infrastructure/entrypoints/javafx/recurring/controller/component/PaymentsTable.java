@@ -8,6 +8,7 @@ import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 
 import java.util.Currency;
 import java.util.List;
+import java.util.function.Consumer;
 
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.utils.constants.RecurringControllerConstants.TABLE_HEIGHT;
 
@@ -22,7 +23,7 @@ public final class PaymentsTable {
         this.money = money;
     }
 
-    public DataTable<PaymentVm> build(List<PaymentVm> payments, Currency currency) {
+    public DataTable<PaymentVm> build(List<PaymentVm> payments, Currency currency, Consumer<PaymentVm> onChosen) {
         DataTable<PaymentVm> table = new DataTable<PaymentVm>()
                 .column(messages.get("recurring.column.description"), PaymentVm::description)
                 .formattedColumn(messages.get("recurring.column.times"), PaymentVm::occurrences, String::valueOf,
@@ -34,6 +35,11 @@ public final class PaymentsTable {
                 .column(messages.get("recurring.column.cadence"), PaymentVm::cadenceText)
                 .placeholder(messages.get("recurring.empty"), null);
         table.setItems(payments);
+        table.selectedProperty().addListener((observable, previous, chosen) -> {
+            if (chosen != null) {
+                onChosen.accept(chosen);
+            }
+        });
         table.setPrefHeight(TABLE_HEIGHT);
         return table;
     }

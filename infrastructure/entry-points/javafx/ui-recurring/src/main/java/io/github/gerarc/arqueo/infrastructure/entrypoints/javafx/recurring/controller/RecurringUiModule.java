@@ -22,7 +22,7 @@ public final class RecurringUiModule implements UiModule {
     public RecurringUiModule(GetRecurringReportServicePort report, UiContext ui) {
         this.ui = ui;
         this.view = new RecurringController(ui.messages(), ui.formats(), new RecurringMapper(ui.messages(), ui.formats()),
-                new GetRecurringReportPresenter(report, ui.background(), ui.ui()), ui.host()::showAll);
+                new GetRecurringReportPresenter(report, ui.background(), ui.ui()), ui.host()::showAll, ui.host()::drillDownText);
     }
 
     @Override

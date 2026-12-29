@@ -30,6 +30,8 @@ import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
 import io.github.gerarc.arqueo.uikit.component.molecule.Card;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
+import java.util.function.BiConsumer;
 import io.github.gerarc.arqueo.uikit.component.atom.TextButton;
 
 import java.util.Currency;
@@ -42,6 +44,7 @@ public final class RecurringController implements View {
 
     private final Messages messages;
     private final Runnable showAll;
+    private final BiConsumer<String, FlowKind> onPayment;
     private final CodeMessages codes;
     private final RecurringKpis kpis;
     private final ProjectionPanel projectionPanel;
@@ -53,7 +56,9 @@ public final class RecurringController implements View {
     private int horizon = RecurringMapperConstants.HORIZONS.getFirst();
 
     public RecurringController(Messages messages, DisplayFormats formats, RecurringMapper mapper,
-            GetRecurringReportPresenter presenter, Runnable showAll) {
+            GetRecurringReportPresenter presenter, Runnable showAll,
+            BiConsumer<String, FlowKind> onPayment) {
+        this.onPayment = onPayment;
         this.showAll = showAll;
         this.messages = messages;
         this.codes = new CodeMessages(messages);
@@ -136,7 +141,9 @@ public final class RecurringController implements View {
                             horizon = days;
                             render();
                         })),
-                new Card(messages.get("recurring.card.payments"), payments.build(recurring.payments(), currency)),
+                new Card(messages.get("recurring.card.payments"), payments.build(recurring.payments(), currency,
+                        payment -> onPayment.accept(payment.description(),
+                                payment.average().signum() < 0 ? FlowKind.EXPENSE : FlowKind.INCOME))),
                 note));
         if (!recurring.changes().isEmpty()) {
             // Above the table of payments.

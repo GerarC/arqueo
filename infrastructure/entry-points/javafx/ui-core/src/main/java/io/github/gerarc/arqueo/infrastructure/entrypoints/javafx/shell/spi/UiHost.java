@@ -46,6 +46,9 @@ public interface UiHost {
     /** Lifts every limit of the tree and the dates: all accounts, the whole history. */
     void showAll();
 
+    /** Goes to the movements of the current period whose description has this text. */
+    void drillDownText(String text, FlowKind kind);
+
     /** Opens the unclassified movements, narrowed to those with this description. */
     void classify(String description);
 

@@ -71,6 +71,8 @@ import java.util.stream.Collectors;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Priority;
+import javafx.scene.control.Button;
+import io.github.gerarc.arqueo.uikit.util.node.Nodes;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
@@ -113,6 +115,8 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
     private final MovementInspectorController inspector;
     private final ActiveFiltersController activeFilters;
     private final Label viewing = new Label();
+    private final Button back = new Button();
+    private String cameFrom;
     private final DisplayFormats formats;
     private CompletableFuture<Void> navigationRefresh;
     private NavNode restoreTarget;
@@ -200,7 +204,10 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
     public Optional<Node> workspaceHeader() {
         viewing.getStyleClass().add("uk-card-title");
         viewing.setWrapText(true);
-        return Optional.of(new VBox(4, viewing, activeFilters.root()));
+        back.setOnAction(event -> goBack());
+        back.setText(messages.get("viewing.back"));
+        Nodes.show(back, false);
+        return Optional.of(new VBox(4, back, viewing, activeFilters.root()));
     }
 
     @Override
@@ -244,6 +251,10 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
     public void viewShown(String viewId) {
         scope.updateLabel();
         updateViewing();
+        if (!UiViewIds.ACCOUNTS.equals(viewId)) {
+            cameFrom = null;
+        }
+        Nodes.show(back, cameFrom != null);
     }
 
     /** After an import: reloads the navigation and the data of what is selected (it may have new statements). */
@@ -277,6 +288,7 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
 
     @Override
     public void drillDownCategory(Optional<UUID> category, DateRange range) {
+        rememberOrigin();
         // Movements are shown one year at a time: a longer period opens its latest year.
         LocalDate today = LocalDate.now();
         LocalDate to = range.to().isAfter(today) ? today : range.to();
@@ -288,16 +300,43 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
     }
 
     @Override
+    public void drillDownText(String text, FlowKind kind) {
+        rememberOrigin();
+        DateRange range = filter.toDateRange();
+        filter.textProperty().set(text);
+        crossFilter.toMovements(range.from(), range.to(), kind);
+    }
+
+    /** Keeps the view a figure was opened from, to offer the way back. */
+    private void rememberOrigin() {
+        String view = ui.host().viewId();
+        if (!UiViewIds.ACCOUNTS.equals(view)) {
+            cameFrom = view;
+        }
+    }
+
+    private void goBack() {
+        String view = cameFrom;
+        cameFrom = null;
+        filter.textProperty().set("");
+        filter.setMovementExtras(new MovementExtras(Set.of(), Optional.empty(), Optional.empty(), false, false,
+                Optional.empty()));
+        ui.host().showView(view);
+    }
+
+    @Override
     public void inspect(UUID movementId, UUID accountId, java.time.LocalDate date) {
         inspector.inspect(new MovementDetailQuery(movementId, accountId, date));
     }
 
     public void drillDown(java.time.YearMonth month, FlowKind kind) {
+        rememberOrigin();
         crossFilter.toMovements(month.atDay(1), month.atEndOfMonth(), kind);
     }
 
     @Override
     public void drillDown(FlowKind kind) {
+        rememberOrigin();
         if (kind == FlowKind.INCOME || kind == FlowKind.EXPENSE) {
             crossFilter.toMovements(filter.toDateRange().from(), filter.toDateRange().to(), kind);
         } else if (kind == FlowKind.INVESTMENT) {

@@ -51,7 +51,9 @@ public final class CrossFilter {
     public void toMovements(LocalDate from, LocalDate to, FlowKind kind) {
         inspector.hide();
         // The tree sets its own period when it is selected, so the range asked for is set after it.
-        if (scope.shown() == null || scope.shown().year() != ALL_YEARS && scope.shown().year() != from.getYear()) {
+        if (from.equals(DashboardFilter.EARLIEST)) {
+            navigation.select(new YearNode(ALL_YEARS));
+        } else if (scope.shown() == null || scope.shown().year() != ALL_YEARS && scope.shown().year() != from.getYear()) {
             navigation.select(new YearNode(from.getYear()));
         }
         filter.setCustom(from, to);
