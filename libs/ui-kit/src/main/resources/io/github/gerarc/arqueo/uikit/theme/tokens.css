@@ -731,6 +731,9 @@
 .uk-switch-knob { -fx-min-width: 12; -fx-max-width: 12; -fx-min-height: 12; -fx-max-height: 12; -fx-background-color: -color-fg-default; }
 
 /* Narrow windows: larger targets, so they can be touched */
-.arqueo-compact .button, .arqueo-compact .menu-button, .arqueo-compact .uk-nav-item, .arqueo-compact .uk-icon-button, .arqueo-compact .uk-rail .uk-icon-button { -fx-min-height: 40; }
+.arqueo-compact .button, .arqueo-compact .menu-button, .arqueo-compact .uk-nav-item { -fx-min-height: 40; }
+/* The rail keeps its size: its buttons must all fit in the height of the window. */
+.arqueo-compact .uk-icon-button { -fx-min-height: 40; }
+.arqueo-compact .uk-rail .uk-icon-button { -fx-min-height: 30; }
 .arqueo-compact .uk-tree .tree-cell { -fx-min-height: 40; }
 .arqueo-compact .table-row-cell { -fx-cell-size: 40; }

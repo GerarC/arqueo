@@ -40,8 +40,8 @@ public final class AuditTables {
                             row -> new Badge(row.chainText(), row.chainTone()),
                             Comparator.comparing(StatementVm::chainText), StatementVm::chainText);
         } else {
-            table.column(messages.get("audit.column.kind"), StatementVm::kindText)
-                    .column(messages.get("audit.column.parser"), StatementVm::parserText)
+            table.column(messages.get("audit.column.kind"), StatementVm::kindText, ColumnOption.SECONDARY)
+                    .column(messages.get("audit.column.parser"), StatementVm::parserText, ColumnOption.SECONDARY)
                     .nodeColumn(messages.get("audit.column.reconciliation"),
                             row -> new Badge(row.reconciliationText(), row.reconciliationTone()),
                             Comparator.comparing(StatementVm::reconciliationText), StatementVm::reconciliationText);

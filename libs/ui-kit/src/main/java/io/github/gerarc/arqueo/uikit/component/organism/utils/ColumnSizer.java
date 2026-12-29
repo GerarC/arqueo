@@ -48,6 +48,9 @@ public final class ColumnSizer {
         boolean wrapChanged = false;
         for (TableColumn<T, ?> column : table.getColumns()) {
             watch(column);
+            if (!column.isVisible()) {
+                continue;
+            }
             if (Boolean.TRUE.equals(column.getProperties().get(MANUAL_KEY))) {
                 fixed += column.getPrefWidth();
                 continue;

@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller;
 
+import java.time.DayOfWeek;
+import java.time.format.TextStyle;
 import java.util.function.Consumer;
 import java.time.LocalDate;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.model.WeekdayVm;
@@ -47,6 +49,7 @@ import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviou
 public final class BehaviourController implements View {
 
     private final Messages messages;
+    private final DisplayFormats formats;
     private final Consumer<LocalDate> openDay;
     private final CodeMessages codes;
     private final MoneyFormat money;
@@ -62,6 +65,7 @@ public final class BehaviourController implements View {
         this.openDay = openDay;
         this.small = small;
         this.messages = messages;
+        this.formats = formats;
         this.codes = new CodeMessages(messages);
         this.money = new MoneyFormat(formats);
         this.charts = new BehaviourCharts(messages, formats, money);
@@ -135,7 +139,10 @@ public final class BehaviourController implements View {
         page.content().getChildren().setAll(nodes);
         behaviour.weekdays().stream().filter(day -> day.spent() > 0).max(Comparator.comparingDouble(WeekdayVm::spent))
                 .ifPresent(day -> page.content().getChildren().add(0,
-                        new ConclusionLabel(messages.get("behaviour.conclusion", day.label()))));
+                        new ConclusionLabel(messages.get("behaviour.conclusion",
+                                // The weekdays come Monday first; the sentence takes the whole name, not the axis one.
+                                DayOfWeek.of(behaviour.weekdays().indexOf(day) + 1)
+                                        .getDisplayName(TextStyle.FULL, formats.formatLocale())))));
     }
 
     private Card tile(String labelKey, double value, Currency currency) {

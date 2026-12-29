@@ -57,10 +57,10 @@ public final class AppShell extends BorderPane {
      */
     public AppShell(Node top, Node left, Node leftRail, Node center, Node right, Node rightRail, Node bottom) {
         this.left = scrolling(left);
-        this.leftRail = leftRail;
+        this.leftRail = scrolling(leftRail);
         this.center = center;
         this.right = scrolling(right);
-        this.rightRail = rightRail;
+        this.rightRail = scrolling(rightRail);
         setTop(top);
         setBottom(bottom);
         // The centre may shrink to nothing: a tall bottom panel must never push the top bar out of the window.

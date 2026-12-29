@@ -73,8 +73,15 @@ public final class AuditMapper {
         return names.getOrDefault(sha256, prefix(sha256));
     }
 
+    /** A read document with no statement in the period is named by what read it, not only by its code. */
+    private String documentName(AuditDocument document, Map<String, String> names) {
+        String code = prefix(document.sha256());
+        return names.getOrDefault(document.sha256(), document.parserId() == null ? code
+                : messages.get("audit.document.outside", labels.parser(document.parserId()), code));
+    }
+
     private DocumentVm document(AuditDocument document, Map<String, String> names) {
-        return new DocumentVm(name(document.sha256(), names), labels.documentStatus(document.status()),
+        return new DocumentVm(documentName(document, names), labels.documentStatus(document.status()),
                 ToneMapper.tone(document.status()),
                 document.parserId() == null ? "" : labels.parser(document.parserId()),
                 document.attempts());
