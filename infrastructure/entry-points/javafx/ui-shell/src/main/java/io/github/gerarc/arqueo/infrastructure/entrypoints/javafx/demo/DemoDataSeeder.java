@@ -1,5 +1,10 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo;
 
+import io.github.gerarc.arqueo.domain.statement.model.CardFigure;
+import io.github.gerarc.arqueo.domain.statement.model.CardStatement;
+import java.time.YearMonth;
+import java.util.EnumMap;
+import java.util.Map;
 import io.github.gerarc.arqueo.domain.statement.model.MovementKey;
 import io.github.gerarc.arqueo.domain.shared.model.FactKind;
 import io.github.gerarc.arqueo.domain.shared.model.Fact;
@@ -35,6 +40,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.function.Supplier;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.utils.constants.DemoDataSeederConstants.CARD_PARSER_ID;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo.utils.constants.DemoDataSeederConstants.*;
 
 /**
@@ -95,8 +101,53 @@ public final class DemoDataSeeder {
         for (List<Plan> chain : List.of(accountA, accountB, accountC)) {
             seedChain(chain);
         }
+        seedCard();
         seedRejections();
         store.storeDemoDocuments(new DemoDocuments(imported, rejected));
+    }
+
+    /** A credit card of early 2026 with a charge that comes back every month, so cards and recurring have data. */
+    private void seedCard() {
+        Account card = Account.identify(BANCOLOMBIA, AccountKind.CREDIT_CARD, "DEMO000046633");
+        long previous = 0;
+        for (int month = 1; month <= 3; month++) {
+            previous = storeCard(card, YearMonth.of(2026, month), previous);
+        }
+    }
+
+    /** Stores one month of the card, which pays the month before in full, and returns what it asks for. */
+    private long storeCard(Account card, YearMonth month, long previous) {
+        String sha = sha256("demo-" + (++documentCounter));
+        List<Row> rows = new ArrayList<>();
+        if (previous > 0) {
+            rows.add(new Row(month.atDay(3), previous, TransactionType.CARD_PAYMENT, "Pago Tarjeta Demo"));
+        }
+        rows.add(new Row(month.atDay(5), -38_900, TransactionType.PURCHASE, "Suscripcion Musica Demo"));
+        rows.add(new Row(month.atDay(12), -round(60_000 + random.nextInt(200_000)), TransactionType.PURCHASE,
+                "Compra Tienda Ejemplo"));
+        rows.add(new Row(month.atDay(21), -round(30_000 + random.nextInt(90_000)), TransactionType.PURCHASE,
+                "Compra Restaurante Muestra"));
+        List<Transaction> transactions = new ArrayList<>();
+        long total = 0;
+        for (int i = 0; i < rows.size(); i++) {
+            Row row = rows.get(i);
+            total -= row.type() == TransactionType.CARD_PAYMENT ? 0 : row.amount();
+            transactions.add(new Transaction(row.date(), money(row.amount()), row.description(), row.type(),
+                    Optional.empty(), Optional.empty(), new SourceRef(sha, 1, FIRST_ROW_LINE + i)));
+        }
+        Map<CardFigure, SourcedMoney> figures = new EnumMap<>(CardFigure.class);
+        figures.put(CardFigure.PREVIOUS_BALANCE, figure(sha, previous, 1));
+        figures.put(CardFigure.TOTAL_PAYMENT, figure(sha, total, 2));
+        figures.put(CardFigure.MINIMUM_PAYMENT, figure(sha, total / 1000 * 100, 3));
+        figures.put(CardFigure.CREDIT_LIMIT, figure(sha, 4_000_000, 4));
+        figures.put(CardFigure.AVAILABLE_CREDIT, figure(sha, 4_000_000 - total, 5));
+        CardStatement statement = new CardStatement(sha, card,
+                new StatementPeriod(month.atDay(1), month.atEndOfMonth()), figure(sha, -total, 6), transactions,
+                figures, ReconciliationStatus.RECONCILED);
+        imported.add(new DocumentImport(FactIds.document(sha), sha, CARD_PARSER_ID,
+                List.of(new ImportedStatement(0, statement, MovementKey.listOf(transactions))), List.of(),
+                clock.get()));
+        return total;
     }
 
     private void seedChain(List<Plan> chain) {
