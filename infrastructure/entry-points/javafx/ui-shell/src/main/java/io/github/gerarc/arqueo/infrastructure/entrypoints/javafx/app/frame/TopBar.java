@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame;
 
+import io.github.gerarc.arqueo.uikit.util.node.Nodes;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiMenuEntry;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiTopBarItem;
 import java.util.ArrayList;
@@ -19,6 +20,9 @@ import javafx.beans.value.ObservableValue;
 import javafx.scene.layout.Region;
 import javafx.stage.Stage;
 
+import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.S;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.utils.constants.TopBarConstants.SEARCH_COMPACT_WIDTH;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.utils.constants.MainWindowConstants.COMPACT_WIDTH;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.utils.constants.TopBarConstants.*;
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.M;
 
@@ -63,6 +67,11 @@ public final class TopBar {
         bar.getChildren().addAll(actions);
         bar.getChildren().add(controls);
         bar.setAlignment(Pos.CENTER_LEFT);
+        // In a narrow window the title goes (the task bar has it) and the search shrinks to its icon and key, so
+        // the actions and the window buttons stay inside. The window width is asked: the bar is never under its
+        // own minimum.
+        stage.widthProperty().addListener((observable, previous, width) -> compact(bar, title, search,
+                width.doubleValue() < COMPACT_WIDTH));
         bar.getStyleClass().addAll("uk-toolbar", "arqueo-top-bar");
         return bar;
     }
@@ -76,6 +85,13 @@ public final class TopBar {
             menu.getItems().add(item);
         });
         return menu;
+    }
+
+    private static void compact(HBox bar, Label title, Region search, boolean narrow) {
+        Nodes.show(title, !narrow);
+        search.setMinWidth(narrow ? SEARCH_COMPACT_WIDTH : SEARCH_MIN_WIDTH);
+        search.setPrefWidth(narrow ? SEARCH_COMPACT_WIDTH : SEARCH_PREF_WIDTH);
+        bar.setSpacing(narrow ? S : M);
     }
 
     private static void keepWidth(Region... nodes) {

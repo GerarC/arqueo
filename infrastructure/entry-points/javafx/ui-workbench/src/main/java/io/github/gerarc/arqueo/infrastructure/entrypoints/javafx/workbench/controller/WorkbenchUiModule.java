@@ -204,6 +204,7 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
     public Optional<Node> workspaceHeader() {
         viewing.getStyleClass().add("uk-card-title");
         viewing.setWrapText(true);
+        viewing.setMinWidth(0);
         back.setOnAction(event -> goBack());
         back.setText(messages.get("viewing.back"));
         Nodes.show(back, false);

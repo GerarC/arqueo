@@ -12,7 +12,8 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiP
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 import java.util.List;
 import javafx.scene.control.Label;
-import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 
 import java.util.stream.Collectors;
 
@@ -24,7 +25,7 @@ public final class DataStatusController {
     private final UiContext ui;
     private final GetCoverageReportServicePort coverage;
     private final Label text = new MutedLabel("");
-    private final FlowPane line;
+    private final HBox line;
     private final Runnable importFiles;
     private String late = "";
 
@@ -33,8 +34,11 @@ public final class DataStatusController {
         this.coverage = coverage;
         this.importFiles = importFiles;
         text.setWrapText(true);
-        this.line = new FlowPane(GAP, GAP, text,
-                new TextButton(ui.messages().get("dataStatus.import"), importFiles));
+        // The sentence wraps instead of widening the window; the button keeps its size.
+        text.setMinWidth(0);
+        TextButton load = new TextButton(ui.messages().get("dataStatus.import"), importFiles);
+        load.setMinWidth(Region.USE_PREF_SIZE);
+        this.line = new HBox(GAP, text, load);
         line.setAlignment(Pos.CENTER_LEFT);
         line.getStyleClass().add("arqueo-data-status");
         show(false);

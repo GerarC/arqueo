@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.application.analytics.utils;
 
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
+import java.util.stream.IntStream;
+import java.time.YearMonth;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
@@ -81,6 +84,23 @@ class BankingCalculatorsTest {
                 ReconciliationStatus.RECONCILED, List.of());
 
         assertThat(CardReportCalculator.snapshot(statement).deferred()).isEmpty();
+    }
+
+    @Test
+    void theHistoryOfACardKeepsOnlyTheCutsOfThePeriod() {
+        Account card = Account.identifyByLast4(new Institution("example"), AccountKind.CREDIT_CARD, "0000");
+        List<CardStatement> ledger = IntStream.rangeClosed(1, 14)
+                .mapToObj(back -> YearMonth.of(2025, 1).plusMonths(back - 1L))
+                .map(month -> new CardStatement(SHA, card,
+                        new StatementPeriod(month.atDay(1), month.atEndOfMonth()), sourced("-100"), List.of(),
+                        Map.of(), ReconciliationStatus.RECONCILED, List.of()))
+                .toList();
+        DateRange year = new DateRange(LocalDate.of(2025, 1, 1), LocalDate.of(2025, 12, 31));
+
+        CardSnapshot snapshot = CardReportCalculator.snapshot(ledger.get(11), ledger, year);
+
+        assertThat(snapshot.cycles()).hasSize(12)
+                .allSatisfy(cycle -> assertThat(cycle.cut().getYear()).isEqualTo(2025));
     }
 
     private static Transaction purchase(String value, String pending) {
