@@ -296,8 +296,8 @@ class OrganismsTest {
             table.layout();
             java.util.Map<javafx.scene.control.TableColumn<String, ?>, io.github.gerarc.arqueo.uikit.component.organism.model.ColumnSample<String>> samples =
                     new java.util.HashMap<>();
-            samples.put(text, new io.github.gerarc.arqueo.uikit.component.organism.model.ColumnSample<>(row -> row, false, false));
-            samples.put(figure, new io.github.gerarc.arqueo.uikit.component.organism.model.ColumnSample<>(row -> "1,234,567.00", true, true));
+            samples.put(text, new io.github.gerarc.arqueo.uikit.component.organism.model.ColumnSample<>(row -> row, false, false, false));
+            samples.put(figure, new io.github.gerarc.arqueo.uikit.component.organism.model.ColumnSample<>(row -> "1,234,567.00", true, true, false));
 
             io.github.gerarc.arqueo.uikit.component.organism.utils.ColumnSizer.fit(table, samples);
 

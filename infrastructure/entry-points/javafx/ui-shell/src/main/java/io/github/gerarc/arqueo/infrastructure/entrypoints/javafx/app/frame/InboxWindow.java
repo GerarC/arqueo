@@ -3,7 +3,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiPendingItem;
 import io.github.gerarc.arqueo.uikit.component.atom.Badge;
-import io.github.gerarc.arqueo.uikit.component.molecule.EmptyState;
+import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
 import io.github.gerarc.arqueo.uikit.component.organism.ToolWindow;
 import io.github.gerarc.arqueo.uikit.component.organism.model.FramedWindowTexts;
 import io.github.gerarc.arqueo.uikit.component.organism.model.ToolWindowTexts;

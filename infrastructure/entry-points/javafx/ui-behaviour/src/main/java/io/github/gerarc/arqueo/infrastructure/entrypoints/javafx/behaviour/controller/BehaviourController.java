@@ -1,6 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller;
 
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.viewmodel.WeekdayVm;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.model.WeekdayVm;
 import java.util.Comparator;
 import io.github.gerarc.arqueo.uikit.component.atom.ConclusionLabel;
 import java.util.Optional;

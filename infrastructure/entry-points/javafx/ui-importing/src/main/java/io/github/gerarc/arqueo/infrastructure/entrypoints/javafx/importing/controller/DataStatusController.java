@@ -2,7 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.cont
 
 import io.github.gerarc.arqueo.domain.coverage.api.GetCoverageReportServicePort;
 import io.github.gerarc.arqueo.domain.coverage.model.CoverageReport;
-import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.BackgroundCalls;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presenter.BackgroundCalls;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiContext;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.uikit.component.atom.TextButton;

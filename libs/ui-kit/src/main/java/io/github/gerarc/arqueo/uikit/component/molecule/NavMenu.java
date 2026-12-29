@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.uikit.component.molecule;
 
+import io.github.gerarc.arqueo.uikit.component.molecule.utils.ToggleGroupHeading;
 import io.github.gerarc.arqueo.uikit.component.molecule.utils.NavEntry;
 import io.github.gerarc.arqueo.uikit.component.molecule.utils.SingleSelection;
 import io.github.gerarc.arqueo.uikit.util.icon.Icon;
@@ -24,7 +25,6 @@ import java.util.function.Function;
 
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.NavMenuConstants.BADGE_CLASS;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.NavMenuConstants.BADGE_SEPARATOR;
-import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.NavMenuConstants.HEADING_CLASS;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.NavMenuConstants.ICON_SIZE;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.NavMenuConstants.ITEM_CLASS;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.NavMenuConstants.LABEL_CLASS;
@@ -44,11 +44,20 @@ public final class NavMenu<T> extends VBox {
     private final SingleSelection<T> selection = new SingleSelection<>(selected);
     private final Map<T, NavEntry> entries = new HashMap<>();
     private final Function<T, String> label;
+    /** The heading each item was added under; items added before any heading have none. */
+    private final Map<T, ToggleGroupHeading> groups = new HashMap<>();
+    private ToggleGroupHeading lastHeading;
 
     public NavMenu(List<T> items, Function<T, String> label) {
         this.label = label;
         getStyleClass().add(STYLE_CLASS);
         items.forEach(this::add);
+        selected.addListener((observable, previous, chosen) -> {
+            ToggleGroupHeading group = groups.get(chosen);
+            if (group != null) {
+                group.open(true);
+            }
+        });
         addEventFilter(KeyEvent.KEY_PRESSED, this::onKey);
     }
 
@@ -79,16 +88,22 @@ public final class NavMenu<T> extends VBox {
         entries.put(item, entry);
         selection.add(button, item);
         getChildren().add(button);
+        if (lastHeading != null) {
+            groups.put(item, lastHeading);
+            lastHeading.add(button);
+        }
         if (selected.get() == null) {
             selected.set(item);
         }
     }
 
-    /** Adds a small non-selectable heading that starts a group of items. */
+    /**
+     * Adds a heading that starts a group: the items added after it fold under it. A group starts folded and opens by
+     * itself when one of its items is selected.
+     */
     public void addHeading(String text) {
-        Label heading = new Label(text);
-        heading.getStyleClass().add(HEADING_CLASS);
-        getChildren().add(heading);
+        lastHeading = new ToggleGroupHeading(text);
+        getChildren().add(lastHeading.button());
     }
 
     /** Adds a thin rule between two groups of items. */
@@ -160,7 +175,7 @@ public final class NavMenu<T> extends VBox {
         List<ToggleButton> enabled = getChildren().stream()
                 .filter(ToggleButton.class::isInstance)
                 .map(ToggleButton.class::cast)
-                .filter(button -> !button.isDisable())
+                .filter(button -> !button.isDisable() && button.isVisible())
                 .toList();
         if (enabled.isEmpty()) {
             return;

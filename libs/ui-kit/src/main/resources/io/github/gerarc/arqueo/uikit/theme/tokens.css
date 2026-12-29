@@ -173,7 +173,8 @@
 .uk-nav-item .uk-nav-label { -fx-text-fill: -color-fg-default; }
 .uk-nav-item:selected .uk-nav-label { -fx-text-fill: -color-fg-default; -fx-font-weight: bold; }
 .uk-nav-item:disabled { -fx-opacity: 0.45; }
-.uk-nav-heading { -fx-text-fill: -color-fg-muted; -fx-font-size: 12px; -fx-padding: 12 12 4 14; }
+.uk-nav-heading { -fx-text-fill: -color-fg-muted; -fx-font-size: 12px; -fx-padding: 8 12 4 14; -fx-background-color: transparent; -fx-border-color: transparent; -fx-alignment: center-left; -fx-cursor: hand; }
+.uk-nav-heading:hover, .uk-nav-heading:focused { -fx-text-fill: -color-fg-default; -fx-background-color: -uk-color-hover; }
 .uk-nav-separator { -fx-padding: 4 0 4 0; }
 .uk-nav-badge {
     -fx-background-color: -uk-color-neutral-bg;

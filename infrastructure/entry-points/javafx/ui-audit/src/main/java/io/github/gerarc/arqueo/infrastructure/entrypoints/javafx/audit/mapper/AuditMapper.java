@@ -2,7 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.mapper;
 
 import java.time.format.DateTimeFormatter;
 import java.time.YearMonth;
-import io.github.gerarc.arqueo.domain.shared.model.DateRange;
+import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.audit.model.*;
 import io.github.gerarc.arqueo.domain.audit.model.AuditDocument;
 import io.github.gerarc.arqueo.domain.audit.model.AuditIssue;
@@ -139,7 +139,7 @@ public final class AuditMapper {
     }
 
     /** A whole calendar month is named by the month, which is how most statements come. */
-    private String period(DateRange period) {
+    private String period(StatementPeriod period) {
         YearMonth month = YearMonth.from(period.from());
         return period.from().equals(month.atDay(1)) && period.to().equals(month.atEndOfMonth())
                 ? DateTimeFormatter.ofPattern("MMM yyyy", formats.formatLocale()).format(month)
