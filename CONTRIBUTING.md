@@ -51,6 +51,18 @@ ArchUnit tests fail the build when the rule is broken.
 JDK 25 is required (see the README). Work in small, verifiable steps and keep tax rules out of the
 code: they belong in per-year configuration.
 
+## Dependency verification
+
+Gradle checks every downloaded dependency against `gradle/verification-metadata.xml`. After adding or upgrading a
+dependency or plugin, regenerate it, review the diff and commit it with the change:
+
+```
+./gradlew -I gradle/verification-platforms.init.gradle --write-verification-metadata sha256 build :libs:ui-kit:resolveAllPlatforms
+```
+
+The init script records the JavaFX jars of every platform; without it the build fails on the other systems. Gradle only
+adds entries: remove the ones of the replaced version by hand.
+
 ## Documentation
 
 The guides live in [`documentation/`](documentation/README.md) and are the single source: a workflow publishes them
