@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.controller.component;
 
+import javafx.scene.layout.HBox;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.viewmodel.CycleVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.viewmodel.CardVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.viewmodel.PurchaseVm;
@@ -33,6 +34,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.utils.constants.CardsConstants.HISTORY_GAP;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.utils.constants.CardsConstants.HISTORY_TABLE_WIDTH;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.utils.constants.CardsConstants.HISTORY_ROWS;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.utils.constants.CardsConstants.HISTORY_WINDOW_WIDTH;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.utils.constants.CardsConstants.HISTORY_WINDOW_HEIGHT;
@@ -57,7 +59,7 @@ public final class CardPanel {
         VBox body = new VBox(PANEL_SPACING, total);
         card.dueDate().ifPresent(text -> body.getChildren().add(new Badge(text, Tone.WARNING)));
         card.usage().ifPresent(usage -> body.getChildren().add(new VBox(PANEL_SPACING / 3,
-                bar(usage), new MutedLabel(usage.text()))));
+                bar(usage), wrapped(usage.text()))));
         KeyValueRows figures = new KeyValueRows();
         card.figures().forEach(figure -> figures.add(figure.label(), figure.value()));
         body.getChildren().add(figures);
@@ -71,7 +73,7 @@ public final class CardPanel {
             body.getChildren().add(wrapped(messages.get("cards.unread")));
         }
         Card panel = new Card(card.name(), body);
-        panel.action(new MutedLabel(card.cut()));
+        panel.action(whole(new MutedLabel(card.cut())));
         panel.raised();
         return panel;
     }
@@ -96,7 +98,7 @@ public final class CardPanel {
     private Node history(CardVm card) {
         List<CycleVm> cycles = card.cycles();
         VBox box = new VBox(PANEL_SPACING / 3, new MutedLabel(messages.get("cards.history", card.currency())),
-                table(cycles.subList(0, Math.min(HISTORY_ROWS, cycles.size()))));
+                responsive(cycles.subList(0, Math.min(HISTORY_ROWS, cycles.size()))));
         if (cycles.size() > HISTORY_ROWS) {
             box.getChildren().add(new TextButton(
                     messages.get("cards.history.all", String.valueOf(cycles.size())), () -> openHistory(card)));
@@ -109,11 +111,41 @@ public final class CardPanel {
                 new FramedWindowTexts(messages.get("window.minimize"), messages.get("window.maximize"),
                         messages.get("window.restore"), messages.get("window.close"))),
                 owner, HISTORY_WINDOW_WIDTH, HISTORY_WINDOW_HEIGHT);
-        ScrollPane scroll = new ScrollPane(table(card.cycles()));
+        ScrollPane scroll = new ScrollPane(responsive(card.cycles()));
         scroll.setFitToWidth(true);
         scroll.getStyleClass().add("uk-page-scroll");
         window.tab(messages.get("cards.history", card.currency()), scroll);
         window.open();
+    }
+
+    /** The history as columns, or as one block per cut where the columns do not fit. */
+    private Node responsive(List<CycleVm> cycles) {
+        VBox host = new VBox(table(cycles));
+        host.setMinWidth(0);
+        host.widthProperty().addListener((observable, previous, width) -> {
+            boolean narrow = width.doubleValue() < HISTORY_TABLE_WIDTH;
+            if (narrow != host.getChildren().getFirst() instanceof VBox) {
+                host.getChildren().setAll(narrow ? stacked(cycles) : table(cycles));
+            }
+        });
+        return host;
+    }
+
+    private VBox stacked(List<CycleVm> cycles) {
+        VBox list = new VBox(HISTORY_GAP);
+        for (CycleVm cycle : cycles) {
+            Region gap = new Region();
+            HBox.setHgrow(gap, Priority.ALWAYS);
+            VBox block = new VBox(new HBox(PANEL_SPACING / 3, whole(new Label(cycle.cut())), gap,
+                    new Badge(cycle.verdict(), cycle.tone())));
+            cycle.due().ifPresent(text -> block.getChildren().add(new MutedLabel(text)));
+            block.getChildren().add(wrappedValue(messages.get("cards.history.asked") + " " + cycle.asked()
+                    + " · " + messages.get("cards.history.paid") + " " + cycle.paid()));
+            cycle.minimum().ifPresent(text -> block.getChildren().add(new MutedLabel(text)));
+            cycle.interest().ifPresent(text -> block.getChildren().add(wrapped(text)));
+            list.getChildren().add(block);
+        }
+        return list;
     }
 
     /**
@@ -156,6 +188,12 @@ public final class CardPanel {
 
     private static <T extends Label> T whole(T label) {
         label.setMinWidth(Region.USE_PREF_SIZE);
+        return label;
+    }
+
+    private static Label wrappedValue(String text) {
+        Label label = new Label(text);
+        label.setWrapText(true);
         return label;
     }
 

@@ -34,6 +34,16 @@ public final class WindowControls extends HBox {
     private final String maximizeText;
     private final String restoreText;
 
+    private final Button[] sizing;
+
+    /** Leaves only the close button, for a window the size of a phone. */
+    public void setCloseOnly(boolean only) {
+        for (Button button : sizing) {
+            button.setVisible(!only);
+            button.setManaged(!only);
+        }
+    }
+
     public WindowControls(Stage stage, String minimizeTooltip, String maximizeTooltip, String restoreTooltip,
             String closeTooltip) {
         this.maximizeText = maximizeTooltip;
@@ -49,6 +59,7 @@ public final class WindowControls extends HBox {
         close.getStyleClass().add(CLOSE_CLASS);
         close.setOnAction(event -> WindowChrome.close(stage));
         getChildren().addAll(minimize, maximize, close);
+        this.sizing = new Button[] {minimize, maximize};
         // The property lives as long as the stage; the listener is only attached while this node is in a scene.
         var state = WindowChrome.maximizedProperty(stage);
         refreshMaximize(state.get());

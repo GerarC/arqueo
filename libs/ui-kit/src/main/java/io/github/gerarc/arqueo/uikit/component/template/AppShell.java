@@ -1,5 +1,10 @@
 package io.github.gerarc.arqueo.uikit.component.template;
 
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.layout.StackPane;
+import static io.github.gerarc.arqueo.uikit.component.template.utils.constants.AppShellConstants.DRAWER_MARGIN;
+import static io.github.gerarc.arqueo.uikit.component.template.utils.constants.AppShellConstants.DRAWER_WIDTH;
 import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.DoubleProperty;
@@ -36,6 +41,8 @@ public final class AppShell extends BorderPane {
     private final Node right;
     private final Node rightRail;
     private final SplitPane split = new SplitPane();
+    private final BooleanProperty drawers = new SimpleBooleanProperty(this, "drawers", false);
+    private final StackPane middle = new StackPane(split);
     private final DoubleProperty leftWidth = new SimpleDoubleProperty(this, "leftWidth");
     private final DoubleProperty rightWidth = new SimpleDoubleProperty(this, "rightWidth");
     /** True while the dividers are being placed by code, so that the move is not taken for a drag. */
@@ -66,7 +73,8 @@ public final class AppShell extends BorderPane {
         // The centre may shrink to nothing: a tall bottom panel must never push the top bar out of the window.
         split.setMinHeight(0);
         setMinHeight(0);
-        setCenter(split);
+        middle.setMinSize(0, 0);
+        setCenter(middle);
         leftWidth.set(widthOf(this.left, DEFAULT_LEFT_WIDTH));
         rightWidth.set(widthOf(this.right, DEFAULT_RIGHT_WIDTH));
         // Minimum widths: a divider can never crush a panel.
@@ -85,6 +93,7 @@ public final class AppShell extends BorderPane {
         if (this.right != null) {
             SplitPane.setResizableWithParent(this.right, false);
         }
+        drawers.addListener((_, _, _) -> rebuild());
         leftExpanded.addListener((_, _, _) -> rebuild());
         rightExpanded.addListener((_, _, _) -> rebuild());
         split.widthProperty().addListener((_, previous, width) -> {
@@ -93,6 +102,11 @@ public final class AppShell extends BorderPane {
             }
         });
         rebuild();
+    }
+
+    /** While on, an expanded side panel slides over the content instead of sharing the width, and there are no rails. */
+    public BooleanProperty drawersProperty() {
+        return drawers;
     }
 
     public BooleanProperty leftExpandedProperty() {
@@ -140,6 +154,23 @@ public final class AppShell extends BorderPane {
 
     /** Shows the panels and rails the two flags ask for and puts the dividers back where the user left them. */
     private void rebuild() {
+        middle.getChildren().setAll(split);
+        if (center instanceof Region region) {
+            // Beside panels the content keeps a readable width; alone on a phone it takes what there is.
+            region.setMinWidth(drawers.get() ? 0 : MIN_CENTER_WIDTH);
+        }
+        if (drawers.get()) {
+            split.getItems().setAll(center);
+            setLeft(null);
+            setRight(null);
+            if (left != null && leftExpanded.get()) {
+                drawer(left, Pos.CENTER_LEFT, leftExpanded);
+            }
+            if (right != null && rightExpanded.get()) {
+                drawer(right, Pos.CENTER_RIGHT, rightExpanded);
+            }
+            return;
+        }
         boolean showLeft = left != null && leftExpanded.get();
         boolean showRight = right != null && rightExpanded.get();
         List<Node> items = new ArrayList<>();
@@ -164,6 +195,21 @@ public final class AppShell extends BorderPane {
         Platform.runLater(this::placeDividers);
     }
 
+    /** Lays a panel over one side of the content, above a shade that closes it when touched. */
+    private void drawer(Node panel, Pos side, BooleanProperty open) {
+        Region shade = new Region();
+        shade.getStyleClass().add("uk-drawer-shade");
+        shade.setOnMouseClicked(_ -> open.set(false));
+        StackPane sheet = new StackPane(panel);
+        sheet.getStyleClass().add("uk-drawer");
+        sheet.setMaxWidth(DRAWER_WIDTH);
+        StackPane.setAlignment(sheet, side);
+        // A margin of shade is always left, so the drawer can be closed in the narrowest window.
+        StackPane.setMargin(sheet, side == Pos.CENTER_LEFT ? new Insets(0, DRAWER_MARGIN, 0, 0)
+                : new Insets(0, 0, 0, DRAWER_MARGIN));
+        middle.getChildren().addAll(shade, sheet);
+    }
+
     /** Remembers the width a divider drag gave to the panel next to it. */
     private void dragged(int dividerIndex, double position) {
         double total = split.getWidth();
@@ -181,7 +227,7 @@ public final class AppShell extends BorderPane {
 
     private void placeDividers() {
         double total = split.getWidth();
-        if (total <= 0) {
+        if (total <= 0 || drawers.get()) {
             return;
         }
         boolean showLeft = left != null && leftExpanded.get();

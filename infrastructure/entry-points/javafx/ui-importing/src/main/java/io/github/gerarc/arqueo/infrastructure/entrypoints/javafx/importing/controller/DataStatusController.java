@@ -36,6 +36,7 @@ public final class DataStatusController {
         text.setWrapText(true);
         // The sentence wraps instead of widening the window; the button keeps its size.
         text.setMinWidth(0);
+        text.setMinHeight(Region.USE_PREF_SIZE);
         TextButton load = new TextButton(ui.messages().get("dataStatus.import"), importFiles);
         load.setMinWidth(Region.USE_PREF_SIZE);
         this.line = new HBox(GAP, text, load);

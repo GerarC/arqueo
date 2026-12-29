@@ -737,3 +737,15 @@
 .arqueo-compact .uk-rail .uk-icon-button { -fx-min-height: 30; }
 .arqueo-compact .uk-tree .tree-cell { -fx-min-height: 40; }
 .arqueo-compact .table-row-cell { -fx-cell-size: 40; }
+
+/* Drawers of the phone layout */
+.uk-drawer-shade { -fx-background-color: rgba(0, 0, 0, 0.55); }
+.uk-drawer { -fx-background-color: -color-bg-default; -fx-border-color: -uk-color-border; -fx-border-width: 0 1 0 1; }
+
+.uk-overflow-menu > .arrow-button { -fx-padding: 0; }
+.uk-overflow-menu > .arrow-button > .arrow { -fx-padding: 0; -fx-shape: null; }
+
+/* Phone layout: smaller margins, but nothing touches the edge */
+.arqueo-phone .uk-page-content { -fx-padding: 16 12 16 12; }
+.arqueo-phone .uk-toolbar { -fx-padding: 8 12 8 12; }
+.titled-pane.uk-bottom-panel > .title { -fx-padding: 6 12 6 12; }

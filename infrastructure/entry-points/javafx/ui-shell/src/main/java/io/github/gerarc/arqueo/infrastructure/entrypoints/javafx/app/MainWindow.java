@@ -142,7 +142,7 @@ final class MainWindow implements UiHost {
         ObservableValue<String> paletteHint = uiModules.stream().map(UiModule::paletteHint).flatMap(Optional::stream)
                 .findFirst().orElseGet(() -> new SimpleStringProperty(""));
         Region bar = TopBar.build(messages, windowTitle(demo), healthPill, topBarItems,
-                TopBar.tools(messages, toolEntries), paletteHint, this::openPalette, stage);
+                TopBar.tools(messages, toolEntries), paletteHint, this::openPalette, panels, stage);
         AppShell shell = new AppShell(bar, SidePanels.navigationPanel(messages, switcher, sidebars, panels),
                 SidePanels.leftRail(messages, switcher, panels), center(), rightPanel.map(this::region)
                         .orElseGet(Region::new),
@@ -162,6 +162,7 @@ final class MainWindow implements UiHost {
         paletteCommands = new PaletteCommands(messages, toasts, switcher, panels, this::printView,
                 () -> moreCommands(toolEntries));
         panels.install(shell, stack);
+        switcher.addViewListener(panels::closeDrawers);
         uiModules.forEach(UiModule::start);
         uiModules.forEach(UiModule::ready);
     }
@@ -440,7 +441,11 @@ final class MainWindow implements UiHost {
         overlays.forEach(overlay -> StackPane.setAlignment(overlay, Pos.CENTER_RIGHT));
         centerStack.getStyleClass().add("uk-sheet");
         VBox box = new VBox(8);
-        box.getChildren().addAll(headers);
+        VBox top = new VBox(8);
+        top.getChildren().addAll(headers);
+        // What is said above the content never touches the panels or the edge of the window.
+        top.setPadding(new Insets(0, 12, 0, 12));
+        box.getChildren().add(top);
         box.getChildren().add(centerStack);
         box.setPadding(new Insets(12, 0, 0, 0));
         box.getStyleClass().add("arqueo-center");

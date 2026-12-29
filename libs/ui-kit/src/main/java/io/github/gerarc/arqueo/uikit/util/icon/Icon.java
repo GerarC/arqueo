@@ -49,6 +49,7 @@ public enum Icon {
     CHECK("M5 12 L10 17 L19 7"),
     /** A cross (close, remove). */
     CLOSE("M6 6 L18 18 M18 6 L6 18"),
+    MORE("M12 5 V7 M12 11 V13 M12 17 V19"),
     /** A circle with an "i". */
     INFO("M12 3 A9 9 0 1 0 12 21 A9 9 0 1 0 12 3 M12 11 V16 M12 7.5 V8"),
     /** A triangle with an exclamation mark. */

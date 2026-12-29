@@ -137,6 +137,7 @@ public final class ComparisonTab implements PlanningTab, ComparisonView {
         Label heading = new Label(messages.get("planning.comparison.range", comparison.currentRange(),
                 comparison.previousRange()));
         heading.getStyleClass().add("uk-muted");
+        heading.setWrapText(true);
         nodes.add(heading);
         comparison.figures().stream().filter(figure -> "summary.kpi.expense".equals(figure.labelKey())).findFirst()
                 .ifPresent(spending -> nodes.add(new ConclusionLabel(messages.get(

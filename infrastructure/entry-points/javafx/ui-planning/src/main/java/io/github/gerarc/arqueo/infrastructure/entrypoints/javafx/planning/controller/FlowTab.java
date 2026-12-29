@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller;
 
+import javafx.scene.control.ScrollPane;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
@@ -23,6 +24,8 @@ import java.util.Currency;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.utils.constants.PlanningControllerConstants.FLOW_MIN_WIDTH;
 
 /**
  * The flow tab: where the income of the range went, as a Sankey diagram from income by category, through the total,
@@ -82,6 +85,17 @@ public final class FlowTab implements PlanningTab, FlowView {
         page.showError(messages.get("planning.flow.loadError", codes.describe(error.code(), error.params())));
     }
 
+    /** The diagram with its labels needs some width: under it, it scrolls sideways instead of squeezing. */
+    private static Node scrolling(SankeyChart chart) {
+        ScrollPane scroll = new ScrollPane(chart);
+        scroll.setFitToHeight(true);
+        scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.getStyleClass().add("uk-page-scroll");
+        scroll.viewportBoundsProperty().addListener((observable, previous, bounds) ->
+                chart.setPrefWidth(Math.max(FLOW_MIN_WIDTH, bounds.getWidth())));
+        return scroll;
+    }
+
     @Override
     public void showFlow(FlowVm flow) {
         page.ready();
@@ -95,7 +109,7 @@ public final class FlowTab implements PlanningTab, FlowView {
                 money.format(flow.spending(), flow.currency())));
         totals.getStyleClass().add("uk-muted");
         nodes.add(totals);
-        nodes.add(new Card(messages.get("planning.flow.title"), chart));
+        nodes.add(new Card(messages.get("planning.flow.title"), scrolling(chart)));
         if (flow.deficit()) {
             Label note = new MutedLabel(messages.get("planning.flow.deficitNote"));
             note.setWrapText(true);

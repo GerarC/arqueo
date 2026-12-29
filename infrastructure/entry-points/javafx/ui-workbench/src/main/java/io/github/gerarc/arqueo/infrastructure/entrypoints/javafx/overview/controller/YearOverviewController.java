@@ -70,7 +70,7 @@ public final class YearOverviewController implements View {
         tabs.getSelectionModel().selectedIndexProperty()
                 .addListener((observable, previous, index) -> selection.yearTab(index.intValue()));
         VBox.setVgrow(tabs, Priority.ALWAYS);
-        root.setPadding(new Insets(0, 16, 8, 16));
+        root.setPadding(new Insets(12, 16, 8, 16));
         root.getChildren().addAll(title, tabs);
     }
 

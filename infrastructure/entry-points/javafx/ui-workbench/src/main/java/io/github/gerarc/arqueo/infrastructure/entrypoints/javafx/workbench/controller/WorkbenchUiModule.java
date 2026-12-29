@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.workbench.controller;
 
+import javafx.scene.layout.Region;
 import static io.github.gerarc.arqueo.domain.coverage.utils.constants.YearConstants.ALL_YEARS;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.component.AccountFiguresLine;
 import io.github.gerarc.arqueo.domain.analytics.api.GetAccountFiguresServicePort;
@@ -205,6 +206,7 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
         viewing.getStyleClass().add("uk-card-title");
         viewing.setWrapText(true);
         viewing.setMinWidth(0);
+        viewing.setMinHeight(Region.USE_PREF_SIZE);
         back.setOnAction(event -> goBack());
         back.setText(messages.get("viewing.back"));
         Nodes.show(back, false);

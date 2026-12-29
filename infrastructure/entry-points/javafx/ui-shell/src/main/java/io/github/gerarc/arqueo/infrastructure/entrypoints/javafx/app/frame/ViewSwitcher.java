@@ -137,6 +137,11 @@ public final class ViewSwitcher {
         return viewId;
     }
 
+    /** Runs each time the user chooses a view. */
+    public void addViewListener(Runnable listener) {
+        menu.selectedProperty().addListener((observable, previous, chosen) -> listener.run());
+    }
+
     public void select(String id) {
         ModuleTarget module = modules.get(id);
         if (module != null) {

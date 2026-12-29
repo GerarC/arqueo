@@ -5,6 +5,7 @@ import io.github.gerarc.arqueo.uikit.component.organism.utils.FocusTooltip;
 import io.github.gerarc.arqueo.uikit.util.text.KitText;
 import io.github.gerarc.arqueo.uikit.util.text.KitTexts;
 import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
+import javafx.scene.layout.GridPane;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
 import javafx.scene.control.Label;
@@ -50,7 +51,7 @@ import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstan
  * <p>With no slices it says so ({@link #setEmptyText}). From the keyboard the chart is one stop: Left/Up and Right/Down
  * move from slice to slice, Home and End go to the first and last, and the slice reached is read out.
  */
-public final class DonutChart extends HBox {
+public final class DonutChart extends GridPane {
 
     private final Pane ring = new Pane();
     private final Label total = new Label();
@@ -68,9 +69,15 @@ public final class DonutChart extends HBox {
     private int reached = -1;
     private boolean reading;
 
+    @Override
+    protected double computeMinWidth(double height) {
+        return SIDE;
+    }
+
     public DonutChart() {
-        // Always one line: the ring on the left, the legend taking the width that is left.
-        super(L);
+        // The legend sits beside the ring, or under it when the width does not fit both.
+        setHgap(L);
+        setVgap(L);
         setAlignment(Pos.CENTER_LEFT);
         ring.setMinSize(SIDE, SIDE);
         ring.setPrefSize(SIDE, SIDE);
@@ -92,10 +99,15 @@ public final class DonutChart extends HBox {
         face.setMinSize(SIDE, SIDE);
         face.setMaxSize(SIDE, SIDE);
         legend.setAlignment(Pos.CENTER_LEFT);
-        legend.setMinWidth(LEGEND_MIN_WIDTH);
         legend.setMaxWidth(Double.MAX_VALUE);
-        HBox.setHgrow(legend, Priority.ALWAYS);
-        getChildren().addAll(face, legend);
+        GridPane.setHgrow(legend, Priority.ALWAYS);
+        add(face, 0, 0);
+        add(legend, 1, 0);
+        widthProperty().addListener((_, _, width) -> {
+            boolean under = width.doubleValue() < SIDE + L + LEGEND_MIN_WIDTH;
+            GridPane.setConstraints(legend, under ? 0 : 1, under ? 1 : 0);
+            legend.setMinWidth(under ? 0 : LEGEND_MIN_WIDTH);
+        });
         setFocusTraversable(true);
         getStyleClass().add("uk-chart-host");
         setPadding(new Insets(2));

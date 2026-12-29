@@ -3,6 +3,9 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.utils
 /** Constants of the Planning view and its tabs. */
 public final class PlanningControllerConstants {
 
+    /** The narrowest the flow diagram is drawn. */
+    public static final double FLOW_MIN_WIDTH = 640;
+
     private PlanningControllerConstants() {
     }
 

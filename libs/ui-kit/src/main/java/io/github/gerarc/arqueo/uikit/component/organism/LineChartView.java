@@ -43,6 +43,7 @@ import java.util.function.Function;
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.LineChartViewConstants.DOT_RADIUS;
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.LineChartViewConstants.LEGEND_SIDE_WIDTH;
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.LineChartViewConstants.MANY_SERIES;
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.LineChartViewConstants.NARROW_WIDTH;
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.LineChartViewConstants.MAX_POINTS;
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.LineChartViewConstants.MAX_ROWS_IN_TOOLTIP;
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.LineChartViewConstants.TOOLTIP_OFFSET;
@@ -168,6 +169,7 @@ public final class LineChartView extends VBox {
         VBox.setVgrow(plot, Priority.ALWAYS);
         getChildren().addAll(legendTop, plot);
         placeLegend(false);
+        widthProperty().addListener((observable, previous, width) -> placeLegend(manySeries()));
         setAccessibleText(xLabel + ", " + yLabel);
         setAccessibleHelp(KitTexts.get(KitText.CHART_HINT));
         setFocusTraversable(true);
@@ -207,7 +209,7 @@ public final class LineChartView extends VBox {
             }
         }
         legend.setEntries(names, swatches);
-        placeLegend(lines.size() > MANY_SERIES);
+        placeLegend(manySeries());
         if (first <= last) {
             long span = Math.max(1, last - first);
             xAxis.setLowerBound(first);
@@ -249,7 +251,20 @@ public final class LineChartView extends VBox {
     }
 
     /** Few lines: the legend is one row above the chart. Many lines: a scrolling column beside it. */
-    private void placeLegend(boolean beside) {
+    private boolean manySeries() {
+        return lines.size() > MANY_SERIES;
+    }
+
+    /** Beside the plot only when the plot keeps most of the width; in a narrow chart the legend goes under it. */
+    private void placeLegend(boolean many) {
+        boolean narrow = getWidth() > 0 && getWidth() < NARROW_WIDTH;
+        boolean beside = many && !narrow;
+        if (narrow == (getChildren().indexOf(legendTop) == 0)) {
+            legendTop.toFront();
+            if (!narrow) {
+                legendTop.toBack();
+            }
+        }
         legend.setVertical(beside);
         legendTop.getChildren().clear();
         legendSide.setContent(null);
