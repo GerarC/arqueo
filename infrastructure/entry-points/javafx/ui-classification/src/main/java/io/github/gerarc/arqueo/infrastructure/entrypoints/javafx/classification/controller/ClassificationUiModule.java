@@ -27,6 +27,8 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiV
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UiModule;
 
 import java.util.List;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiPendingItem;
+import io.github.gerarc.arqueo.uikit.theme.Tone;
 import java.util.Map;
 
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.constants.ClassificationUiModuleConstants.ACTION;
@@ -38,7 +40,8 @@ public final class ClassificationUiModule implements UiModule {
 
     private final ClassificationController window;
     private final UiHost host;
-    private final ListUnclassifiedMovementsPresenter pending;
+    private final ListUnclassifiedMovementsPresenter unclassified;
+    private int count;
     private final Button topBarButton = new Button();
 
     public ClassificationUiModule(ListClassificationRulesServicePort listRules, CreateClassificationRuleServicePort createRule, UpdateClassificationRuleServicePort updateRule, DeleteClassificationRuleServicePort deleteRule, ReorderClassificationRulesServicePort reorderRules, ApplyClassificationRulesServicePort applyRules, ListCategoriesServicePort listCategories, CreateCategoryServicePort createCategory, ClassifyMovementServicePort classifyMovement, ListUnclassifiedMovementsServicePort listUnclassified, UiContext ui) {
@@ -50,7 +53,7 @@ public final class ClassificationUiModule implements UiModule {
                 new ClassificationErrors(ui.messages()), ui.categoryNames(), ui.host()::owner);
         this.host = ui.host();
         window.onChanged(host::dataChanged);
-        this.pending = presenters.listUnclassified();
+        this.unclassified = presenters.listUnclassified();
         topBarButton.setText(ui.messages().get("classification.topbar"));
         topBarButton.setOnAction(event -> window.open());
     }
@@ -72,8 +75,18 @@ public final class ClassificationUiModule implements UiModule {
 
     @Override
     public void refresh() {
-        pending.list(list -> topBarButton.setText(list.isEmpty() ? ui.messages().get("classification.topbar")
-                : ui.messages().get("classification.topbar.pending", list.size())), error -> { });
+        unclassified.list(list -> {
+            count = list.size();
+            topBarButton.setText(count == 0 ? ui.messages().get("classification.topbar")
+                    : ui.messages().get("classification.topbar.pending", count));
+        }, error -> { });
+    }
+
+    @Override
+    public List<UiPendingItem> pending() {
+        return count == 0 ? List.of() : List.of(new UiPendingItem(Tone.INFO,
+                ui.messages().get("classification.pending", count), ui.messages().get("classification.topbar"),
+                window::open));
     }
 
     @Override

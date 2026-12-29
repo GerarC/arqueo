@@ -8,6 +8,9 @@ import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.uikit.component.atom.TextButton;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiPendingItem;
+import io.github.gerarc.arqueo.uikit.theme.Tone;
+import java.util.List;
 import javafx.scene.control.Label;
 import javafx.scene.layout.FlowPane;
 
@@ -22,16 +25,25 @@ public final class DataStatusController {
     private final GetCoverageReportServicePort coverage;
     private final Label text = new MutedLabel("");
     private final FlowPane line;
+    private final Runnable importFiles;
+    private String late = "";
 
     public DataStatusController(UiContext ui, GetCoverageReportServicePort coverage, Runnable importFiles) {
         this.ui = ui;
         this.coverage = coverage;
+        this.importFiles = importFiles;
         text.setWrapText(true);
         this.line = new FlowPane(GAP, GAP, text,
                 new TextButton(ui.messages().get("dataStatus.import"), importFiles));
         line.setAlignment(Pos.CENTER_LEFT);
         line.getStyleClass().add("arqueo-data-status");
         show(false);
+    }
+
+    /** The accounts whose statements stop before the others, as one item with the import as its way out. */
+    public List<UiPendingItem> pending() {
+        return late.isEmpty() ? List.of() : List.of(new UiPendingItem(Tone.WARNING,
+                ui.messages().get("dataStatus.pending", late), ui.messages().get("dataStatus.import"), importFiles));
     }
 
     public Node root() {
@@ -44,7 +56,7 @@ public final class DataStatusController {
 
     private void render(CoverageReport report) {
         report.completeUntil().ifPresentOrElse(until -> {
-            String late = report.lagging().stream()
+            late = report.lagging().stream()
                     .map(account -> ui.accountLabel().apply(account.accountId())
                             .orElseGet(() -> ui.labels().account(account.account())))
                     .distinct().collect(Collectors.joining(", "));

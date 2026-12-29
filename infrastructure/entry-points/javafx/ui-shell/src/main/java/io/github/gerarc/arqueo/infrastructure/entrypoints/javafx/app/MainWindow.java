@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.InboxWindow;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.PaletteCommands;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.PanelLayout;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.SidePanels;
@@ -96,6 +97,7 @@ final class MainWindow implements UiHost {
     private final ToastHost toasts = new ToastHost();
     private final CommandPalette palette;
     private PaletteCommands paletteCommands;
+    private InboxWindow inbox;
     private UiScope lastScope;
 
     MainWindow(Messages messages, DisplayFormats formats, boolean demo, SupportedLanguage current,
@@ -204,15 +206,24 @@ final class MainWindow implements UiHost {
     private List<Command> moreCommands(List<UiMenuEntry> toolEntries) {
         List<Command> more = new ArrayList<>(uiModules.stream().flatMap(module -> module.commands().stream()).toList());
         String actions = messages.get("palette.group.action");
+        more.add(new Command(actions, messages.get("inbox.title"), this::openInbox));
         toolEntries.stream().sorted(Comparator.comparingInt(UiMenuEntry::order))
                 .forEach(entry -> more.add(new Command(actions, entry.title(), entry.action())));
         return more;
     }
 
+    private void openInbox() {
+        if (inbox == null) {
+            inbox = new InboxWindow(messages,
+                    () -> uiModules.stream().flatMap(module -> module.pending().stream()).toList(), this::owner);
+        }
+        inbox.open();
+    }
+
     private void showHealth(String text, Tone tone) {
         io.github.gerarc.arqueo.uikit.component.atom.Badge badge = new io.github.gerarc.arqueo.uikit.component.atom.Badge(text, tone);
         badge.setCursor(javafx.scene.Cursor.HAND);
-        badge.setOnMouseClicked(event -> switcher.select(UiViewIds.AUDIT));
+        badge.setOnMouseClicked(event -> openInbox());
         Tooltip.install(badge, new Tooltip(messages.get("health.tooltip")));
         healthPill.getChildren().setAll(badge);
     }

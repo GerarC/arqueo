@@ -14,6 +14,7 @@ import javafx.scene.Node;
 
 import java.nio.file.Path;
 import java.util.List;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiPendingItem;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -51,6 +52,11 @@ public final class ImportingUiModule implements UiModule {
     @Override
     public Optional<Node> workspaceHeader() {
         return Optional.of(status.root());
+    }
+
+    @Override
+    public List<UiPendingItem> pending() {
+        return status.pending();
     }
 
     @Override
