@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.privacy.controller;
 
-import io.github.gerarc.arqueo.uikit.component.atom.StateToggleButton;
+import javafx.beans.binding.Bindings;
+import javafx.scene.control.CheckBox;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiContext;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiScope;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiSettingsSection;
@@ -10,7 +11,6 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.con
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.uikit.component.organism.model.Command;
 import javafx.scene.Parent;
-import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
@@ -54,8 +54,11 @@ public final class PrivacyUiModule implements UiModule {
     @Override
     public List<UiSettingsSection> settingsSections() {
         return List.of(new UiSettingsSection(SETTINGS_ORDER, ui.messages().get("settings.privacy.title"), () -> {
-            ToggleButton toggle = new StateToggleButton(ui.messages().get("settings.privacy.toggle"), null,
-                    privacy.enabledProperty());
+            CheckBox toggle = new CheckBox();
+            toggle.textProperty().bind(Bindings.when(privacy.enabledProperty())
+                    .then(ui.messages().get("settings.privacy.on"))
+                    .otherwise(ui.messages().get("settings.privacy.off")));
+            toggle.selectedProperty().bindBidirectional(privacy.enabledProperty());
             return new VBox(GAP, toggle, new MutedLabel(ui.messages().get("settings.privacy.note"), true));
         }));
     }

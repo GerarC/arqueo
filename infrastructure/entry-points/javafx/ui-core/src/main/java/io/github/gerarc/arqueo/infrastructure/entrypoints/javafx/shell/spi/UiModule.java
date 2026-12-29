@@ -115,6 +115,10 @@ public interface UiModule {
     default void pluginsChanged() {
     }
 
+    /** Shows the unclassified movements with this description; only the classification does something. */
+    default void classify(String description) {
+    }
+
     /** Connects the module to its data; called once the window is built. */
     default void start() {
     }

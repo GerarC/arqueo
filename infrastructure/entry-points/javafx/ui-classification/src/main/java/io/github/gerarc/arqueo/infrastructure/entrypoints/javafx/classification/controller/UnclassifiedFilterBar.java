@@ -108,6 +108,12 @@ final class UnclassifiedFilterBar {
         repeated.selectedProperty().addListener((observable, previous, current) -> fire());
     }
 
+    /** Looks for this text, dropping every other filter. */
+    void show(String description) {
+        clear();
+        text.setText(description);
+    }
+
     Node node() {
         return root;
     }

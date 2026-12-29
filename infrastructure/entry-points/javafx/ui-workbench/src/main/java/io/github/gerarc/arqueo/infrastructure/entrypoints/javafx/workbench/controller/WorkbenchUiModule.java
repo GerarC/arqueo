@@ -158,7 +158,7 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
                 this::clearAllFilters, movementFilters.root());
         inspector = new MovementInspectorController(messages,
                 new MovementDetailMapper(messages, formats, labels, this::label, categoryNames::text),
-                presenters.movementDetail());
+                presenters.movementDetail(), ui.host()::classify);
         combinedMovements.setOnRowChosen(this::inspectRow);
         accountMovements.setOnRowChosen(this::inspectRow);
         combinedMovements.setOnExport(() -> exportMovements(presenters.combinedMovements()));

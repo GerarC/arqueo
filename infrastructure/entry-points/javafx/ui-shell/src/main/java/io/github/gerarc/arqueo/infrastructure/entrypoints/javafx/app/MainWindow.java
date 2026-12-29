@@ -295,6 +295,11 @@ final class MainWindow implements UiHost {
     }
 
     @Override
+    public void classify(String description) {
+        uiModules.forEach(module -> module.classify(description));
+    }
+
+    @Override
     public void showAll() {
         workbench().ifPresent(UiWorkbench::showAll);
     }

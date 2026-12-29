@@ -11,6 +11,12 @@ import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
 import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.model.UnclassifiedGroup;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.UnclassifiedGroups;
+import io.github.gerarc.arqueo.uikit.util.node.Nodes;
+import javafx.beans.binding.Bindings;
+import javafx.beans.binding.BooleanBinding;
+import javafx.scene.control.CheckBox;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -40,6 +46,8 @@ final class UnclassifiedTab {
     private final Consumer<ClassificationRuleDraft> createRuleFromFilter;
     private final UnclassifiedFilterBar filters;
     private final DataTable<UnclassifiedVm> unclassified = new DataTable<>();
+    private final DataTable<UnclassifiedGroup> groups = new DataTable<>();
+    private final CheckBox grouped = new CheckBox();
     private final Label count = new Label();
     private final Button classifyFiltered = new Button();
     private List<UnclassifiedVm> all = List.of();
@@ -61,27 +69,40 @@ final class UnclassifiedTab {
                         Comparator.comparing(UnclassifiedVm::amount), UnclassifiedVm::amountText,
                         ColumnOption.RIGHT, ColumnOption.MONO, ColumnOption.SINGLE_LINE)
                 .placeholder(m.get("classification.unclassified.empty"), m.get("classification.unclassified.hint"));
+        groups.column(m.get("classification.column.description"), UnclassifiedGroup::description, ColumnOption.PRIMARY)
+                .formattedColumn(m.get("classification.column.times"), group -> group.rows().size(), String::valueOf,
+                        ColumnOption.RIGHT)
+                .column(m.get("classification.column.latest"), group -> group.rows().getFirst().dateText(),
+                        ColumnOption.SINGLE_LINE)
+                .placeholder(m.get("classification.unclassified.empty"), m.get("classification.unclassified.hint"));
+        grouped.setText(m.get("classification.unclassified.grouped"));
+        grouped.setSelected(true);
+        grouped.selectedProperty().addListener((observable, previous, current) -> showGrouping());
         filters.filterProperty().addListener((observable, previous, current) -> applyFilter());
     }
 
     Node node() {
         var m = ctx.messages();
         Button classify = new Button(m.get("classification.button.classify"));
-        classify.setOnAction(event -> selected().ifPresent(this::classify));
+        classify.setOnAction(event -> classifySelected());
         Button rule = new Button(m.get("classification.button.createRule"));
-        rule.setOnAction(event -> selected().ifPresent(createRule));
+        rule.setOnAction(event -> first().ifPresent(createRule));
         classifyFiltered.setOnAction(event -> classifyAllShown());
         Button ruleFromFilters = new Button(m.get("classification.button.ruleFromFilters"));
         ruleFromFilters.setOnAction(event -> ruleFromFilters());
         ruleFromFilters.disableProperty().bind(filters.filterProperty().map(UnclassifiedFilter::isNone));
         Button refresh = new Button(m.get("classification.button.refresh"));
         refresh.setOnAction(event -> reload());
-        classify.disableProperty().bind(unclassified.selectedProperty().isNull());
-        rule.disableProperty().bind(unclassified.selectedProperty().isNull());
+        BooleanBinding nothing = Bindings.createBooleanBinding(() -> first().isEmpty(),
+                unclassified.selectedProperty(), groups.selectedProperty(), grouped.selectedProperty());
+        classify.disableProperty().bind(nothing);
+        rule.disableProperty().bind(nothing);
         count.getStyleClass().add("uk-muted");
-        FlowPane actions = new FlowPane(S, S, classify, rule, classifyFiltered, ruleFromFilters, refresh, count);
+        FlowPane actions = new FlowPane(S, S, grouped, classify, rule, classifyFiltered, ruleFromFilters, refresh, count);
         actions.setAlignment(Pos.CENTER_LEFT);
-        VBox box = new VBox(S, filters.node(), actions, unclassified);
+        VBox box = new VBox(S, filters.node(), actions, unclassified, groups);
+        VBox.setVgrow(groups, Priority.ALWAYS);
+        showGrouping();
         box.setPadding(new Insets(S, 0, 0, 0));
         VBox.setVgrow(unclassified, Priority.ALWAYS);
         actions.prefWrapLengthProperty().bind(box.widthProperty());
@@ -101,6 +122,7 @@ final class UnclassifiedTab {
         UnclassifiedFilter filter = filters.filterProperty().get();
         shown = UnclassifiedMatcher.apply(filter, all);
         unclassified.setItems(shown);
+        groups.setItems(UnclassifiedGroups.of(shown));
         var m = ctx.messages();
         count.setText(filter.isNone() ? m.get("classification.unclassified.count", all.size())
                 : m.get("classification.filter.count", shown.size(), all.size()));
@@ -108,8 +130,31 @@ final class UnclassifiedTab {
         classifyFiltered.setDisable(shown.isEmpty());
     }
 
-    private Optional<UnclassifiedVm> selected() {
+    /** Narrows the list to one description. */
+    void show(String description) {
+        filters.show(description);
+    }
+
+    private void showGrouping() {
+        Nodes.show(groups, grouped.isSelected());
+        Nodes.show(unclassified, !grouped.isSelected());
+    }
+
+    /** The selected movement, or the newest one of the selected group. */
+    private Optional<UnclassifiedVm> first() {
+        if (grouped.isSelected()) {
+            return Optional.ofNullable(groups.selectedProperty().get()).map(group -> group.rows().getFirst());
+        }
         return Optional.ofNullable(unclassified.selectedProperty().get());
+    }
+
+    private void classifySelected() {
+        UnclassifiedGroup group = groups.selectedProperty().get();
+        if (grouped.isSelected() && group != null && group.rows().size() > 1) {
+            classifyAll(group.rows());
+        } else {
+            first().ifPresent(this::classify);
+        }
     }
 
     private void classify(UnclassifiedVm row) {
@@ -120,7 +165,11 @@ final class UnclassifiedTab {
 
     /** One type and category for every filtered movement, written one after the other and refreshed once at the end. */
     private void classifyAllShown() {
-        List<UnclassifiedVm> targets = List.copyOf(shown);
+        classifyAll(shown);
+    }
+
+    private void classifyAll(List<UnclassifiedVm> rows) {
+        List<UnclassifiedVm> targets = List.copyOf(rows);
         classifyDialog.showMany(ctx.window().get(), targets.size()).ifPresent(choice ->
                 classifyFrom(targets, 0, choice));
     }

@@ -10,6 +10,7 @@ import java.util.Optional;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_LEFT_PANEL;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_PALETTE;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_PRIVACY;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_CLASSIFY;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_RIGHT_PANEL;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_SETTINGS;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.VIEW_ACTION_PREFIX;
@@ -25,7 +26,7 @@ public final class BuiltInActions {
         List<KeybindingAction> actions = new ArrayList<>(List.of(
                 action(ACTION_PALETTE, "ctrl+KeyK"), action(ACTION_LEFT_PANEL, "ctrl+KeyB"),
                 action(ACTION_RIGHT_PANEL, "ctrl+shift+KeyB"), action(ACTION_PRIVACY, "ctrl+shift+KeyP"),
-                action(ACTION_SETTINGS, "ctrl+Comma")));
+                action(ACTION_SETTINGS, "ctrl+Comma"), action(ACTION_CLASSIFY, "ctrl+shift+KeyC")));
         return actions;
     }
 

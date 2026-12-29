@@ -59,6 +59,12 @@ public final class ToolWindow {
         return this;
     }
 
+    /** Brings the tab with that body to the front. */
+    public void select(Node body) {
+        tabs.getTabs().stream().filter(tab -> tab.getContent() == body).findFirst()
+                .ifPresent(tabs.getSelectionModel()::select);
+    }
+
     /** Shows the window, or brings it to the front when it is already open. */
     public void open() {
         if (stage == null) {
