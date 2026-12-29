@@ -1,8 +1,10 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.certificate.utils.constants;
 
+import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.certificate.parser.Form220Parser;
 
+import java.util.Comparator;
 import java.util.regex.Pattern;
 
 /** Constants of {@link Form220Parser}. */
@@ -29,4 +31,8 @@ public final class Form220ParserConstants {
     public static final int FIRST_BOX = 36;
 
     public static final int LAST_BOX = 60;
+
+    public static final int HEADER_WORD_LIMIT = 40;
+    public static final Comparator<TextWord> READING_ORDER =
+            Comparator.comparingDouble(TextWord::y).thenComparingDouble(TextWord::x);
 }

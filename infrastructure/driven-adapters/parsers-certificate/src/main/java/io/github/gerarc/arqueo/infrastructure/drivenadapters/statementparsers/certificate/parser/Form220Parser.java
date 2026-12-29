@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.certificate.utils.constants.Form220ParserConstants.*;
 
@@ -25,17 +26,21 @@ public final class Form220Parser implements IncomeCertificateParser {
 
     private final System.Logger log = System.getLogger(Form220Parser.class.getName());
 
+
     @Override
     public boolean supports(ExtractedDocument document) {
-        for (PageContent page : document.pages()) {
-            StringBuilder text = new StringBuilder();
-            page.words().stream().sorted(Comparator.comparingDouble(TextWord::y).thenComparingDouble(TextWord::x))
-                    .limit(40).forEach(word -> text.append(word.text()).append(' '));
-            if (TextNormalizer.key(text.toString()).contains(TITLE)) {
-                return true;
-            }
-        }
-        return false;
+        return document.pages().stream()
+                .map(this::headerText)
+                .map(TextNormalizer::key)
+                .anyMatch(text -> text.contains(TITLE));
+    }
+
+    private String headerText(PageContent page) {
+        return page.words().stream()
+                .sorted(READING_ORDER)
+                .limit(HEADER_WORD_LIMIT)
+                .map(TextWord::text)
+                .collect(Collectors.joining(" "));
     }
 
     @Override
