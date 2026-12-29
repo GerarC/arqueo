@@ -36,7 +36,7 @@ public final class CardsUiModule implements UiModule {
         this.accountName = account -> ui.accountLabel().apply(account.id())
                 .orElseGet(() -> ui.labels().account(account));
         CardsMapper mapper = new CardsMapper(ui.messages(), ui.formats(), accountName);
-        this.cards = new CardsController(ui.messages(), ui.host()::showAll);
+        this.cards = new CardsController(ui.messages(), ui.host()::showAll, ui.host()::owner);
         this.cardPresenter = new GetCardReportPresenter(cardReport, mapper, ui.background(), ui.ui());
     }
 

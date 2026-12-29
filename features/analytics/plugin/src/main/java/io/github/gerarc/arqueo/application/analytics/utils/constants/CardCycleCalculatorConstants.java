@@ -13,7 +13,4 @@ public final class CardCycleCalculatorConstants {
 
     /** A payment this close above the minimum is a minimum payment. */
     public static final BigDecimal MINIMUM_MARGIN = BigDecimal.ONE;
-
-    /** Cuts shown per card. */
-    public static final int CYCLES_SHOWN = 12;
 }

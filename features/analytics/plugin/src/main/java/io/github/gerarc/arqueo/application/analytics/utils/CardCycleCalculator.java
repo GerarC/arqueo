@@ -14,7 +14,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-import static io.github.gerarc.arqueo.application.analytics.utils.constants.CardCycleCalculatorConstants.CYCLES_SHOWN;
 import static io.github.gerarc.arqueo.application.analytics.utils.constants.CardCycleCalculatorConstants.MINIMUM_MARGIN;
 import static io.github.gerarc.arqueo.application.analytics.utils.constants.CardCycleCalculatorConstants.NEXT_CUT_GAP_DAYS;
 
@@ -32,7 +31,7 @@ public final class CardCycleCalculator {
         List<CardStatement> ordered = statements.stream()
                 .sorted(Comparator.comparing((CardStatement s) -> s.period().to())).toList();
         List<CardCycle> cycles = new ArrayList<>();
-        for (int i = ordered.size() - 1; i >= 0 && cycles.size() < CYCLES_SHOWN; i--) {
+        for (int i = ordered.size() - 1; i >= 0; i--) {
             CardStatement statement = ordered.get(i);
             LocalDate cut = statement.period().to();
             Optional<CardStatement> next = i + 1 < ordered.size()

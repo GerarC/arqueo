@@ -12,6 +12,8 @@ import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
 import io.github.gerarc.arqueo.uikit.component.template.ReportPage;
 import javafx.scene.control.ScrollPane;
 import io.github.gerarc.arqueo.uikit.component.atom.TextButton;
+import java.util.function.Supplier;
+import javafx.stage.Window;
 
 import java.util.List;
 
@@ -27,11 +29,11 @@ public final class CardsController implements CardsView {
     private final ReportPage page = new ReportPage();
     private final CardPanel panels;
 
-    public CardsController(Messages messages, Runnable showAll) {
+    public CardsController(Messages messages, Runnable showAll, Supplier<Window> owner) {
         this.showAll = showAll;
         this.messages = messages;
         this.codes = new CodeMessages(messages);
-        this.panels = new CardPanel(messages);
+        this.panels = new CardPanel(messages, owner);
         page.showPlaceholder(new EmptyState(messages.get("summary.noCurrency")));
     }
 

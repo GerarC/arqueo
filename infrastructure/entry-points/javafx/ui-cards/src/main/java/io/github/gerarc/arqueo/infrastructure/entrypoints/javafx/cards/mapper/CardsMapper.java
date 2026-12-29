@@ -42,7 +42,7 @@ public final class CardsMapper {
         return new CardVm(accountName.apply(card.account()), messages.get("cards.cut", formats.date(card.cut())),
                 card.dueDate().filter(date -> owesSomething(card))
                         .map(date -> messages.get("cards.dueDate", formats.date(date))),
-                money(card.totalPayment()), figures, usage(card),
+                money(card.totalPayment()), card.currency().getCurrencyCode(), figures, usage(card),
                 card.purchases().stream().map(this::purchase).toList(), card.detailsRead(),
                 card.cycles().stream().map(this::cycle).toList());
     }
@@ -72,11 +72,16 @@ public final class CardsMapper {
     }
 
     private CycleVm cycle(CardCycle cycle) {
-        String paid = cycle.outcome() == CardPaymentOutcome.UNKNOWN ? ABSENT : formats.money(cycle.paid());
-        return new CycleVm(formats.date(cycle.cut()), cycle.dueDate().map(formats::date).orElse(ABSENT),
-                formats.money(cycle.asked()), money(cycle.minimum()), paid,
+        String paid = cycle.outcome() == CardPaymentOutcome.UNKNOWN ? ABSENT : formats.amount(cycle.paid());
+        // The minimum is only worth a line when it is not simply everything that was asked.
+        Optional<String> minimum = cycle.minimum()
+                .filter(least -> least.amount().compareTo(cycle.asked().amount()) != 0)
+                .map(least -> messages.get("cards.history.minimum", formats.amount(least)));
+        return new CycleVm(formats.date(cycle.cut()),
+                cycle.dueDate().map(date -> messages.get("cards.history.due", formats.date(date))),
+                formats.amount(cycle.asked()), minimum, paid,
                 cycle.interest().filter(money -> money.signum() != 0)
-                        .map(money -> messages.get("cards.history.interest", formats.money(money))),
+                        .map(money -> messages.get("cards.history.interest", formats.amount(money))),
                 verdict(cycle.outcome()), tone(cycle.outcome()));
     }
 

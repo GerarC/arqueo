@@ -3,6 +3,11 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.utils.co
 public final class CardsConstants {
 
     public static final double HISTORY_GAP = 16;
+    public static final double HISTORY_ROW_GAP = 8;
+    /** The cuts a card panel lists: a year of them. */
+    public static final int HISTORY_ROWS = 12;
+    public static final double HISTORY_WINDOW_WIDTH = 620;
+    public static final double HISTORY_WINDOW_HEIGHT = 640;
 
     private CardsConstants() {
     }

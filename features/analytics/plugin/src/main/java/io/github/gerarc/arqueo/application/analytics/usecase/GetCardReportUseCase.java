@@ -56,10 +56,9 @@ public final class GetCardReportUseCase implements GetCardReportServicePort {
                 .flatMap(newest -> {
                     List<CardStatement> ledger = cards.stream()
                             .filter(overview -> overview.accountId().equals(newest.accountId()))
-                            .filter(overview -> !overview.period().to().isAfter(newest.period().to()))
                             .flatMap(statementsOf).toList();
                     return statementsOf.apply(newest)
-                            .map(statement -> CardReportCalculator.snapshot(statement, ledger));
+                            .map(statement -> CardReportCalculator.snapshot(statement, ledger, query.range()));
                 })
                 .sorted(Comparator.comparing(CardSnapshot::cut).reversed()
                         .thenComparing(snapshot -> snapshot.account().last4()))

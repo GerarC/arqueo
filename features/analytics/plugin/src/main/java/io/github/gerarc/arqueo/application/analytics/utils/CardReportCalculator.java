@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.application.analytics.utils;
 
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
+import io.github.gerarc.arqueo.domain.analytics.model.CardCycle;
 import io.github.gerarc.arqueo.domain.analytics.model.CardSnapshot;
 import io.github.gerarc.arqueo.domain.analytics.model.DeferredPurchase;
 import io.github.gerarc.arqueo.domain.shared.model.Fact;
@@ -25,7 +27,23 @@ public final class CardReportCalculator {
         return snapshot(statement, List.of(statement));
     }
 
-    /** @param ledger every statement of the same card and currency up to this one */
+    /**
+     * The statement with the history of the cuts inside a period. The statements after the period are still read:
+     * they are where the payment of its last cut appears.
+     *
+     * @param ledger every statement of the same card and currency
+     */
+    public static CardSnapshot snapshot(CardStatement statement, List<CardStatement> ledger, DateRange period) {
+        CardSnapshot whole = snapshot(statement, ledger);
+        List<CardCycle> cycles = whole.cycles().stream()
+                .filter(cycle -> period.contains(cycle.cut()) && !cycle.cut().isAfter(statement.period().to()))
+                .toList();
+        return new CardSnapshot(whole.account(), whole.currency(), whole.cut(), whole.dueDate(),
+                whole.minimumPayment(), whole.totalPayment(), whole.creditLimit(), whole.creditAvailable(),
+                whole.detailsRead(), whole.deferred(), whole.purchases(), cycles);
+    }
+
+    /** @param ledger every statement of the same card and currency */
     public static CardSnapshot snapshot(CardStatement statement, List<CardStatement> ledger) {
         List<DeferredPurchase> purchases = new ArrayList<>();
         Money deferred = Money.zero(statement.closingBalance().money().currency());

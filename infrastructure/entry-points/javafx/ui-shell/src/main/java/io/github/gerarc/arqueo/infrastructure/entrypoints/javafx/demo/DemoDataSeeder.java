@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.demo;
 
+import io.github.gerarc.arqueo.domain.statement.model.TermKind;
+import io.github.gerarc.arqueo.domain.statement.model.Term;
 import io.github.gerarc.arqueo.domain.statement.model.CardFigure;
 import io.github.gerarc.arqueo.domain.statement.model.CardStatement;
 import java.time.YearMonth;
@@ -143,7 +145,13 @@ public final class DemoDataSeeder {
         figures.put(CardFigure.AVAILABLE_CREDIT, figure(sha, 4_000_000 - total, 5));
         CardStatement statement = new CardStatement(sha, card,
                 new StatementPeriod(month.atDay(1), month.atEndOfMonth()), figure(sha, -total, 6), transactions,
-                figures, ReconciliationStatus.RECONCILED);
+                figures, ReconciliationStatus.RECONCILED,
+                List.of(new Fact(FactKind.TOTAL_PAYMENT, "", figure(sha, total, 2)),
+                        new Fact(FactKind.MINIMUM_PAYMENT, "", figure(sha, total / 1000 * 100, 3)),
+                        new Fact(FactKind.CREDIT_LIMIT, "", figure(sha, 4_000_000, 4)),
+                        new Fact(FactKind.CREDIT_AVAILABLE, "", figure(sha, 4_000_000 - total, 5))),
+                List.of(new Term(TermKind.DUE_DATE, "", month.plusMonths(1).atDay(16).toString(),
+                        new SourceRef(sha, 1, 7))));
         imported.add(new DocumentImport(FactIds.document(sha), sha, CARD_PARSER_ID,
                 List.of(new ImportedStatement(0, statement, MovementKey.listOf(transactions))), List.of(),
                 clock.get()));

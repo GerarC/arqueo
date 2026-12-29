@@ -12,16 +12,31 @@ import io.github.gerarc.arqueo.uikit.theme.Tone;
 import io.github.gerarc.arqueo.uikit.component.molecule.Card;
 import io.github.gerarc.arqueo.uikit.component.molecule.Figure;
 import io.github.gerarc.arqueo.uikit.component.molecule.KeyValueRows;
+import javafx.geometry.HPos;
+import javafx.geometry.VPos;
+import javafx.stage.Window;
+import java.util.function.Supplier;
+import javafx.scene.control.ScrollPane;
+import io.github.gerarc.arqueo.uikit.component.atom.TextButton;
+import io.github.gerarc.arqueo.uikit.component.organism.ToolWindow;
+import io.github.gerarc.arqueo.uikit.component.organism.model.FramedWindowTexts;
+import io.github.gerarc.arqueo.uikit.component.organism.model.ToolWindowTexts;
+import javafx.geometry.Pos;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.Priority;
 import javafx.scene.Node;
 import java.util.List;
 import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.utils.constants.CardsConstants.HISTORY_GAP;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.utils.constants.CardsConstants.HISTORY_ROWS;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.utils.constants.CardsConstants.HISTORY_WINDOW_WIDTH;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.utils.constants.CardsConstants.HISTORY_WINDOW_HEIGHT;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.utils.constants.CardsConstants.HISTORY_ROW_GAP;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.utils.constants.CardsConstants.HIGH_USAGE;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.utils.constants.CardsConstants.PANEL_SPACING;
 
@@ -30,8 +45,11 @@ public final class CardPanel {
 
     private final Messages messages;
 
-    public CardPanel(Messages messages) {
+    private final Supplier<Window> owner;
+
+    public CardPanel(Messages messages, Supplier<Window> owner) {
         this.messages = messages;
+        this.owner = owner;
     }
 
     public Card build(CardVm card) {
@@ -74,28 +92,66 @@ public final class CardPanel {
         return new VBox(PANEL_SPACING / 3, new MutedLabel(messages.get("cards.purchases")), rows);
     }
 
-    /** The payment history as a table; it scrolls sideways in a narrow window instead of cutting a figure. */
+    /** The latest cuts; a card with years of history opens the rest in a window, so its panel keeps its size. */
     private Node history(CardVm card) {
-        GridPane table = new GridPane(HISTORY_GAP, PANEL_SPACING / 3);
-        List<String> headers = List.of("cards.history.cut", "cards.history.due", "cards.history.asked",
-                "cards.history.minimum", "cards.history.paid", "cards.history.result");
+        List<CycleVm> cycles = card.cycles();
+        VBox box = new VBox(PANEL_SPACING / 3, new MutedLabel(messages.get("cards.history", card.currency())),
+                table(cycles.subList(0, Math.min(HISTORY_ROWS, cycles.size()))));
+        if (cycles.size() > HISTORY_ROWS) {
+            box.getChildren().add(new TextButton(
+                    messages.get("cards.history.all", String.valueOf(cycles.size())), () -> openHistory(card)));
+        }
+        return box;
+    }
+
+    private void openHistory(CardVm card) {
+        ToolWindow window = new ToolWindow(new ToolWindowTexts(card.name(),
+                new FramedWindowTexts(messages.get("window.minimize"), messages.get("window.maximize"),
+                        messages.get("window.restore"), messages.get("window.close"))),
+                owner, HISTORY_WINDOW_WIDTH, HISTORY_WINDOW_HEIGHT);
+        ScrollPane scroll = new ScrollPane(table(card.cycles()));
+        scroll.setFitToWidth(true);
+        scroll.getStyleClass().add("uk-page-scroll");
+        window.tab(messages.get("cards.history", card.currency()), scroll);
+        window.open();
+    }
+
+    /**
+     * The cut with its due date, what was asked, what was paid and how it went. The currency is said once, in the
+     * title, so the four columns fit a card.
+     */
+    private GridPane table(List<CycleVm> cycles) {
+        GridPane table = new GridPane(HISTORY_GAP, HISTORY_ROW_GAP);
+        ColumnConstraints first = new ColumnConstraints();
+        first.setHgrow(Priority.ALWAYS);
+        table.getColumnConstraints().addAll(first, rightAligned(), rightAligned(), rightAligned());
+        List<String> headers = List.of("cards.history.cut", "cards.history.asked", "cards.history.paid",
+                "cards.history.result");
         for (int column = 0; column < headers.size(); column++) {
             table.add(whole(new MutedLabel(messages.get(headers.get(column)))), column, 0);
         }
         int row = 1;
-        for (CycleVm cycle : card.cycles()) {
-            table.addRow(row++, whole(new Label(cycle.cut())), whole(new Label(cycle.due())),
-                    whole(new Label(cycle.asked())), whole(new Label(cycle.minimum())), whole(new Label(cycle.paid())),
-                    new Badge(cycle.verdict(), cycle.tone()));
+        for (CycleVm cycle : cycles) {
+            VBox cut = new VBox(whole(new Label(cycle.cut())));
+            cycle.due().ifPresent(text -> cut.getChildren().add(whole(new MutedLabel(text))));
+            VBox asked = new VBox(whole(new Label(cycle.asked())));
+            asked.setAlignment(Pos.TOP_RIGHT);
+            cycle.minimum().ifPresent(text -> asked.getChildren().add(whole(new MutedLabel(text))));
+            Label paid = whole(new Label(cycle.paid()));
+            Badge verdict = new Badge(cycle.verdict(), cycle.tone());
+            table.addRow(row++, cut, asked, paid, verdict);
+            List.of(cut, asked, paid, verdict).forEach(node -> GridPane.setValignment(node, VPos.TOP));
             if (cycle.interest().isPresent()) {
-                table.add(whole(new MutedLabel(cycle.interest().get())), 0, row++, headers.size(), 1);
+                table.add(wrapped(cycle.interest().get()), 0, row++, headers.size(), 1);
             }
         }
-        ScrollPane scroll = new ScrollPane(table);
-        scroll.setFitToHeight(true);
-        scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        scroll.getStyleClass().add("edge-to-edge");
-        return new VBox(PANEL_SPACING / 3, new MutedLabel(messages.get("cards.history")), scroll);
+        return table;
+    }
+
+    private static ColumnConstraints rightAligned() {
+        ColumnConstraints column = new ColumnConstraints();
+        column.setHalignment(HPos.RIGHT);
+        return column;
     }
 
     private static <T extends Label> T whole(T label) {
