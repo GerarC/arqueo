@@ -26,7 +26,8 @@ public final class AuditTables {
     public DataTable<StatementVm> statements(List<StatementVm> rows, boolean figures) {
         DataTable<StatementVm> table = new DataTable<StatementVm>()
                 .column(messages.get("audit.column.period"), StatementVm::periodText, ColumnOption.SINGLE_LINE)
-                .column(messages.get("audit.column.account"), StatementVm::accountLabel, ColumnOption.PRIMARY);
+                .column(messages.get("audit.column.account"), StatementVm::accountLabel, ColumnOption.PRIMARY,
+                        ColumnOption.SINGLE_LINE);
         if (figures) {
             // What the screen is for comes first; the account already says what kind of product it is.
             table.column(messages.get("audit.column.difference"), StatementVm::differenceText, ColumnOption.RIGHT)

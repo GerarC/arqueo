@@ -125,6 +125,10 @@ public final class ColumnSizer {
         if (sample.primary()) {
             min = Math.max(min, Math.min(target, PRIMARY_MIN_WIDTH));
         }
+        if (sample.singleLine()) {
+            // A date or an account number cut in half says nothing: the table scrolls sideways before it cuts one.
+            min = target;
+        }
         boolean wraps = !sample.singleLine() && widths[measured - 1] > target + 1;
         return new ColumnFit(min, target, Math.max(max, target), false, wraps);
     }
