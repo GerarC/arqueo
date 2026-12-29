@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.controller;
 
 import io.github.gerarc.arqueo.domain.importing.api.ImportStatementsServicePort;
+import io.github.gerarc.arqueo.domain.coverage.api.GetCoverageReportServicePort;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.mapper.ImportResultMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.presenter.ImportStatementsPresenter;
@@ -26,11 +27,13 @@ public final class ImportingUiModule implements UiModule {
 
     private final UiContext ui;
     private final ImportBarController bar;
+    private final DataStatusController status;
 
-    public ImportingUiModule(ImportStatementsServicePort service, UiContext ui) {
+    public ImportingUiModule(ImportStatementsServicePort service, GetCoverageReportServicePort coverage, UiContext ui) {
         this.ui = ui;
         this.bar = new ImportBarController(ui.messages(),
                 new ImportStatementsPresenter(service, ui.writer(), ui.ui()), ui.host()::owner);
+        this.status = new DataStatusController(ui, coverage, bar::chooseFiles);
     }
 
     /** The import area, for the developer tools that import through the window. */
@@ -43,6 +46,21 @@ public final class ImportingUiModule implements UiModule {
         Node menu = bar.toolbarMenu();
         menu.getStyleClass().add("accent");
         return List.of(new UiTopBarItem(TOP_BAR_ORDER, menu));
+    }
+
+    @Override
+    public Optional<Node> workspaceHeader() {
+        return Optional.of(status.root());
+    }
+
+    @Override
+    public void refresh() {
+        status.refresh();
+    }
+
+    @Override
+    public void ready() {
+        status.refresh();
     }
 
     @Override

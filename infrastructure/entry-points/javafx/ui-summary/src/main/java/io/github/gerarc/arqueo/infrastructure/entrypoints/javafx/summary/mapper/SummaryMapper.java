@@ -49,7 +49,7 @@ public final class SummaryMapper {
                 && report.volumeByKind().isEmpty();
         return new SummaryVm(report.currency(), empty, report.totals().income().amount(),
                 report.totals().expense().amount().abs(), report.totals().net().amount(), report.internalCount(),
-                report.monthly().stream().map(flow -> month(flow, singleYear(report))).toList(),
+                report.monthly().stream().map(flow -> month(flow, singleYear(report), completeUntil.orElse(null))).toList(),
                 report.daily().stream().map(this::day).toList(),
                 report.positions().stream().map(this::position).toList(),
                 report.topOutflows().stream().map(this::ranked).toList(),
@@ -80,8 +80,11 @@ public final class SummaryMapper {
         return report.monthly().stream().map(flow -> flow.month().getYear()).distinct().count() <= 1;
     }
 
-    private MonthVm month(MonthlyFlow flow, boolean singleYear) {
-        return new MonthVm(flow.month(), (singleYear ? shortMonth : monthWithYear).format(flow.month().atDay(1)),
+    /** A month the statements do not cover to its end is marked, so it does not read as a drop. */
+    private MonthVm month(MonthlyFlow flow, boolean singleYear, LocalDate completeUntil) {
+        String name = (singleYear ? shortMonth : monthWithYear).format(flow.month().atDay(1));
+        boolean partial = completeUntil != null && flow.month().atEndOfMonth().isAfter(completeUntil);
+        return new MonthVm(flow.month(), partial ? name + " *" : name,
                 flow.totals().income().amount().doubleValue(),
                 flow.totals().expense().amount().doubleValue(), flow.totals().net().amount().doubleValue());
     }
