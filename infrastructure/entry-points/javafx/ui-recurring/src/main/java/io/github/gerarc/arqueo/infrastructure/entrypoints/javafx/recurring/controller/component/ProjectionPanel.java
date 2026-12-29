@@ -10,6 +10,8 @@ import io.github.gerarc.arqueo.uikit.component.organism.LineChartView;
 import io.github.gerarc.arqueo.uikit.component.organism.model.LineChartViewSeries;
 import io.github.gerarc.arqueo.uikit.component.organism.model.Point;
 import javafx.scene.layout.VBox;
+import javafx.scene.control.Label;
+import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 
 import java.math.BigDecimal;
 import java.util.Currency;
@@ -42,7 +44,15 @@ public final class ProjectionPanel {
                 onHorizon.accept(chosen);
             }
         });
-        return new VBox(S, horizons, chart(projection, currency));
+        VBox panel = new VBox(S, horizons);
+        if (!projection.points().isEmpty()) {
+            Label from = new MutedLabel(messages.get("recurring.from",
+                    formats.date(projection.points().getFirst().date())));
+            from.setWrapText(true);
+            panel.getChildren().add(from);
+        }
+        panel.getChildren().add(chart(projection, currency));
+        return panel;
     }
 
     private LineChartView chart(ProjectionVm projection, Currency currency) {

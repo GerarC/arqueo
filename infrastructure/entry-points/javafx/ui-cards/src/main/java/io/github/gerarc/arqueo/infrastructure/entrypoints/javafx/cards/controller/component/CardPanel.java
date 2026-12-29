@@ -13,10 +13,15 @@ import io.github.gerarc.arqueo.uikit.component.molecule.Card;
 import io.github.gerarc.arqueo.uikit.component.molecule.Figure;
 import io.github.gerarc.arqueo.uikit.component.molecule.KeyValueRows;
 import javafx.scene.Node;
+import java.util.List;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.utils.constants.CardsConstants.HISTORY_GAP;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.utils.constants.CardsConstants.HIGH_USAGE;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.utils.constants.CardsConstants.PANEL_SPACING;
 
@@ -69,14 +74,33 @@ public final class CardPanel {
         return new VBox(PANEL_SPACING / 3, new MutedLabel(messages.get("cards.purchases")), rows);
     }
 
+    /** The payment history as a table; it scrolls sideways in a narrow window instead of cutting a figure. */
     private Node history(CardVm card) {
-        KeyValueRows rows = new KeyValueRows();
-        for (CycleVm cycle : card.cycles()) {
-            MutedLabel facts = wrapped(cycle.facts());
-            VBox name = new VBox(new Label(cycle.title()), facts);
-            rows.getChildren().add(new BorderPane(name, null, new Badge(cycle.verdict(), cycle.tone()), null, null));
+        GridPane table = new GridPane(HISTORY_GAP, PANEL_SPACING / 3);
+        List<String> headers = List.of("cards.history.cut", "cards.history.due", "cards.history.asked",
+                "cards.history.minimum", "cards.history.paid", "cards.history.result");
+        for (int column = 0; column < headers.size(); column++) {
+            table.add(whole(new MutedLabel(messages.get(headers.get(column)))), column, 0);
         }
-        return new VBox(PANEL_SPACING / 3, new MutedLabel(messages.get("cards.history")), rows);
+        int row = 1;
+        for (CycleVm cycle : card.cycles()) {
+            table.addRow(row++, whole(new Label(cycle.cut())), whole(new Label(cycle.due())),
+                    whole(new Label(cycle.asked())), whole(new Label(cycle.minimum())), whole(new Label(cycle.paid())),
+                    new Badge(cycle.verdict(), cycle.tone()));
+            if (cycle.interest().isPresent()) {
+                table.add(whole(new MutedLabel(cycle.interest().get())), 0, row++, headers.size(), 1);
+            }
+        }
+        ScrollPane scroll = new ScrollPane(table);
+        scroll.setFitToHeight(true);
+        scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.getStyleClass().add("edge-to-edge");
+        return new VBox(PANEL_SPACING / 3, new MutedLabel(messages.get("cards.history")), scroll);
+    }
+
+    private static <T extends Label> T whole(T label) {
+        label.setMinWidth(Region.USE_PREF_SIZE);
+        return label;
     }
 
     private static MutedLabel wrapped(String text) {

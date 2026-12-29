@@ -2,6 +2,8 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.utils.co
 
 public final class CardsConstants {
 
+    public static final double HISTORY_GAP = 16;
+
     private CardsConstants() {
     }
 

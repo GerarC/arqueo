@@ -40,7 +40,8 @@ public final class CardsMapper {
         figures.add(new FigureVm(messages.get("cards.minimum"), money(card.minimumPayment())));
         figures.add(new FigureVm(messages.get("cards.deferred"), money(card.deferred())));
         return new CardVm(accountName.apply(card.account()), messages.get("cards.cut", formats.date(card.cut())),
-                card.dueDate().map(date -> messages.get("cards.dueDate", formats.date(date))),
+                card.dueDate().filter(date -> owesSomething(card))
+                        .map(date -> messages.get("cards.dueDate", formats.date(date))),
                 money(card.totalPayment()), figures, usage(card),
                 card.purchases().stream().map(this::purchase).toList(), card.detailsRead(),
                 card.cycles().stream().map(this::cycle).toList());
@@ -65,17 +66,17 @@ public final class CardsMapper {
         return new PurchaseVm(purchase.description(), String.join(" · ", facts), formats.money(purchase.pending()));
     }
 
+    /** A card that asks for nothing has no date to remind of; a figure the statement does not print is not zero. */
+    private static boolean owesSomething(CardSnapshot card) {
+        return card.totalPayment().map(total -> total.amount().signum() > 0).orElse(true);
+    }
+
     private CycleVm cycle(CardCycle cycle) {
-        List<String> facts = new ArrayList<>();
-        cycle.dueDate().ifPresent(date -> facts.add(messages.get("cards.history.due", formats.date(date))));
-        facts.add(messages.get("cards.history.asked", formats.money(cycle.asked())));
-        cycle.minimum().ifPresent(least -> facts.add(messages.get("cards.history.minimum", formats.money(least))));
-        if (cycle.outcome() != CardPaymentOutcome.UNKNOWN) {
-            facts.add(messages.get("cards.history.paid", formats.money(cycle.paid())));
-        }
-        cycle.interest().filter(money -> money.signum() != 0).ifPresent(money ->
-                facts.add(messages.get("cards.history.interest", formats.money(money))));
-        return new CycleVm(messages.get("cards.cut", formats.date(cycle.cut())), String.join(" · ", facts),
+        String paid = cycle.outcome() == CardPaymentOutcome.UNKNOWN ? ABSENT : formats.money(cycle.paid());
+        return new CycleVm(formats.date(cycle.cut()), cycle.dueDate().map(formats::date).orElse(ABSENT),
+                formats.money(cycle.asked()), money(cycle.minimum()), paid,
+                cycle.interest().filter(money -> money.signum() != 0)
+                        .map(money -> messages.get("cards.history.interest", formats.money(money))),
                 verdict(cycle.outcome()), tone(cycle.outcome()));
     }
 
