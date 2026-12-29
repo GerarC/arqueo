@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.DataTableConstants.PHONE_HIDDEN_MIN_TABLE_WIDTH;
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.DataTableConstants.SECONDARY_MIN_TABLE_WIDTH;
 import io.github.gerarc.arqueo.uikit.component.atom.AmountLabel;
 import io.github.gerarc.arqueo.uikit.component.atom.EmptyState;
@@ -56,6 +57,7 @@ public final class DataTable<T> extends VBox {
     private final List<Function<T, String>> copiers = new ArrayList<>();
     private final PauseTransition refit = new PauseTransition(Duration.millis(REFIT_DELAY_MS));
     private final List<TableColumn<T, ?>> secondary = new ArrayList<>();
+    private final List<TableColumn<T, ?>> phoneHidden = new ArrayList<>();
     private final Map<TableColumn<T, ?>, ColumnSample<T>> samples = new HashMap<>();
     private boolean fitPending;
     private final ObjectProperty<ObservableList<T>> items =
@@ -87,6 +89,7 @@ public final class DataTable<T> extends VBox {
         table.skinProperty().addListener((observable, previous, current) -> scheduleFit());
         table.widthProperty().addListener((observable, previous, width) -> {
             secondary.forEach(column -> column.setVisible(width.doubleValue() >= SECONDARY_MIN_TABLE_WIDTH));
+            phoneHidden.forEach(column -> column.setVisible(width.doubleValue() >= PHONE_HIDDEN_MIN_TABLE_WIDTH));
             if (previous.doubleValue() == 0 && width.doubleValue() > 0) {
                 scheduleFit();
             } else {
@@ -112,10 +115,17 @@ public final class DataTable<T> extends VBox {
                 chosen.contains(ColumnOption.SINGLE_LINE), chosen.contains(ColumnOption.PRIMARY)));
         copiers.add(row -> format.apply(value.apply(row)));
         table.getColumns().add(column);
+        dropWhenNarrow(column, chosen);
+        return this;
+    }
+
+    private void dropWhenNarrow(TableColumn<T, ?> column, Set<ColumnOption> chosen) {
         if (chosen.contains(ColumnOption.SECONDARY)) {
             secondary.add(column);
         }
-        return this;
+        if (chosen.contains(ColumnOption.PHONE_HIDDEN)) {
+            phoneHidden.add(column);
+        }
     }
 
     /** Adds a right-aligned amount column whose cells are {@link AmountLabel}s (positive, negative, zero). */
@@ -187,6 +197,7 @@ public final class DataTable<T> extends VBox {
         });
         copiers.add(sampleText == null ? row -> "" : sampleText);
         table.getColumns().add(column);
+        dropWhenNarrow(column, chosen);
         return this;
     }
 

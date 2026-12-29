@@ -18,6 +18,7 @@ import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.FramedWindowConstants.BAR_HEIGHT;
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.FramedWindowConstants.CLOSE_ONLY_WIDTH;
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.FramedWindowConstants.MIN_HEIGHT;
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.FramedWindowConstants.MIN_WIDTH;
 
@@ -42,8 +43,12 @@ public final class FramedWindow {
         label.getStyleClass().add("uk-app-title");
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox bar = new HBox(12, label, spacer,
-                new WindowControls(stage, texts.minimize(), texts.maximize(), texts.restore(), texts.close()));
+        WindowControls controls =
+                new WindowControls(stage, texts.minimize(), texts.maximize(), texts.restore(), texts.close());
+        // As wide as a phone there is nothing to minimize or maximize to, and the title needs the room.
+        stage.widthProperty().addListener((observable, previous, width) ->
+                controls.setCloseOnly(width.doubleValue() < CLOSE_ONLY_WIDTH));
+        HBox bar = new HBox(12, label, spacer, controls);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.getStyleClass().add("uk-toolbar");
         bar.setMinHeight(BAR_HEIGHT);

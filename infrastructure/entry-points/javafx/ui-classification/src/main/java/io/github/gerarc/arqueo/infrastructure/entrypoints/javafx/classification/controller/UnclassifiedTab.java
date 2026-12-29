@@ -14,6 +14,7 @@ import io.github.gerarc.arqueo.uikit.theme.Tone;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.model.UnclassifiedGroup;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.UnclassifiedGroups;
 import io.github.gerarc.arqueo.uikit.util.node.Nodes;
+import javafx.scene.control.ScrollPane;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.scene.control.CheckBox;
@@ -31,6 +32,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.constants.ClassificationControllerConstants.TABLE_MIN_HEIGHT;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.constants.RuleDialogConstants.MAX_PATTERN;
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.S;
 
@@ -62,7 +64,8 @@ final class UnclassifiedTab {
         this.filters = new UnclassifiedFilterBar(ctx.messages(), labels, ctx.mapper());
         var m = ctx.messages();
         unclassified.column(m.get("classification.column.date"), UnclassifiedVm::dateText, ColumnOption.SINGLE_LINE)
-                .column(m.get("classification.column.account"), UnclassifiedVm::accountLabel)
+                .column(m.get("classification.column.account"), UnclassifiedVm::accountLabel,
+                        ColumnOption.PHONE_HIDDEN)
                 .column(m.get("classification.column.description"), UnclassifiedVm::description)
                 .nodeColumn(m.get("classification.column.amount"),
                         row -> new AmountLabel(row.amount(), ignored -> row.amountText()),
@@ -107,7 +110,13 @@ final class UnclassifiedTab {
         VBox.setVgrow(unclassified, Priority.ALWAYS);
         actions.prefWrapLengthProperty().bind(box.widthProperty());
         applyFilter();
-        return box;
+        // In a short window the filters take most of the height: the tab scrolls instead of squeezing the tables out.
+        unclassified.setMinHeight(TABLE_MIN_HEIGHT);
+        groups.setMinHeight(TABLE_MIN_HEIGHT);
+        ScrollPane scroll = new ScrollPane(box);
+        scroll.setFitToWidth(true);
+        scroll.setFitToHeight(true);
+        return scroll;
     }
 
     void reload() {

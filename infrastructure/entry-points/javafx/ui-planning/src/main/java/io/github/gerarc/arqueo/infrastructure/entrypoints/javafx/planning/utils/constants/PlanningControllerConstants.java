@@ -14,4 +14,6 @@ public final class PlanningControllerConstants {
     public static final double TILE_MIN_WIDTH = 250;
 
     public static final double TOOLBAR_PADDING = 12;
+    /** Narrower than this the flow is told as two lists: the diagram would show only a slice of itself. */
+    public static final double FLOW_LIST_BELOW_WIDTH = 560;
 }

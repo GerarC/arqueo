@@ -88,7 +88,7 @@ public final class AuditPages {
     private <T> void section(List<Node> page, List<Node> quiet, String titleKey, String emptyKey, List<T> rows,
             Function<List<T>, Node> table) {
         if (rows.isEmpty()) {
-            quiet.add(new MutedLabel(messages.get(titleKey) + ": " + messages.get(emptyKey)));
+            quiet.add(new MutedLabel(messages.get(titleKey) + ": " + messages.get(emptyKey), true));
         } else {
             page.add(new Card(messages.get(titleKey), table.apply(rows)));
         }

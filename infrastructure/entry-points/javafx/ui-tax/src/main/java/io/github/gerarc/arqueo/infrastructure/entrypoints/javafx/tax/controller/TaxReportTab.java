@@ -23,7 +23,7 @@ final class TaxReportTab {
         this.ctx = ctx;
         var m = ctx.messages();
         for (DataTable<TaxRowVm> rows : List.of(filing, equity, income, simulation)) {
-            rows.column(m.get("tax.column.item"), TaxRowVm::label)
+            rows.column(m.get("tax.column.item"), TaxRowVm::label, ColumnOption.WRAP)
                     .column(m.get("tax.column.value"), TaxRowVm::value, ColumnOption.RIGHT, ColumnOption.MONO)
                     .column(m.get("tax.column.note"), TaxRowVm::note)
                     .placeholder(m.get("tax.empty"), "");

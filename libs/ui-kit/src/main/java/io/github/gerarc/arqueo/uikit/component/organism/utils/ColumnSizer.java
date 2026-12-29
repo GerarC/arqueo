@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.ColumnSizerConstants.PRIMARY_MIN_WIDTH;
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.DataTableConstants.PHONE_HIDDEN_MIN_TABLE_WIDTH;
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.ColumnSizerConstants.*;
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.FontsConstants.MONOSPACE_FAMILY;
 
@@ -123,13 +124,16 @@ public final class ColumnSizer {
         double max = Math.min(widest, MAX_PREF_WIDTH);
         double min = Math.min(Math.max(Math.min(header, MAX_MIN_WIDTH), Math.min(longestWord, MAX_WORD_WIDTH)), target);
         if (sample.primary()) {
-            min = Math.max(min, Math.min(target, PRIMARY_MIN_WIDTH));
+            // On a narrow table the readable width cannot take so much that the figures leave the view.
+            min = Math.max(min, Math.min(target, Math.min(PRIMARY_MIN_WIDTH, table.getWidth() * PRIMARY_MAX_SHARE)));
         }
-        if (sample.singleLine()) {
+        // At phone width there is no room to scroll comfortably: the text wraps between words instead.
+        boolean whole = sample.singleLine() && table.getWidth() >= PHONE_HIDDEN_MIN_TABLE_WIDTH;
+        if (whole) {
             // A date or an account number cut in half says nothing: the table scrolls sideways before it cuts one.
             min = target;
         }
-        boolean wraps = !sample.singleLine() && widths[measured - 1] > target + 1;
+        boolean wraps = !whole && widths[measured - 1] > (sample.singleLine() ? min : target) + 1;
         return new ColumnFit(min, target, Math.max(max, target), false, wraps);
     }
 

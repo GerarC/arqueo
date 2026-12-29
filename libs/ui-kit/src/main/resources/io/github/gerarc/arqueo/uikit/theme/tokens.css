@@ -737,6 +737,8 @@
 .arqueo-compact .uk-rail .uk-icon-button { -fx-min-height: 30; }
 .arqueo-compact .uk-tree .tree-cell { -fx-min-height: 40; }
 .arqueo-compact .table-row-cell { -fx-cell-size: 40; }
+/* Cells wrap on a phone, so a row has room for three lines. */
+.arqueo-compact.arqueo-phone .table-row-cell, .arqueo-phone .table-row-cell { -fx-cell-size: 56; }
 
 /* Drawers of the phone layout */
 .uk-drawer-shade { -fx-background-color: rgba(0, 0, 0, 0.55); }
@@ -747,5 +749,9 @@
 
 /* Phone layout: smaller margins, but nothing touches the edge */
 .arqueo-phone .uk-page-content { -fx-padding: 16 12 16 12; }
+/* Smaller table text, so a date, a few words and a whole amount fit side by side. */
+.arqueo-phone .table-view { -fx-font-size: 12px; }
 .arqueo-phone .uk-toolbar { -fx-padding: 8 12 8 12; }
 .titled-pane.uk-bottom-panel > .title { -fx-padding: 6 12 6 12; }
+/* Touch: the controls a finger presses are as tall as the buttons. */
+.arqueo-compact .toggle-button, .arqueo-compact .combo-box-base, .arqueo-compact .text-field, .arqueo-compact .tab, .arqueo-compact .check-box { -fx-min-height: 40; }

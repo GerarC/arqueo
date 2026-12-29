@@ -33,13 +33,15 @@ public final class AuditTables {
             table.column(messages.get("audit.column.difference"), StatementVm::differenceText, ColumnOption.RIGHT)
                     .nodeColumn(messages.get("audit.column.reconciliation"),
                             row -> new Badge(row.reconciliationText(), row.reconciliationTone()),
-                            Comparator.comparing(StatementVm::reconciliationText), StatementVm::reconciliationText)
-                    .column(messages.get("audit.column.opening"), StatementVm::openingText, ColumnOption.RIGHT)
-                    .column(messages.get("audit.column.net"), StatementVm::netText, ColumnOption.RIGHT)
-                    .column(messages.get("audit.column.closing"), StatementVm::closingText, ColumnOption.RIGHT)
+                            Comparator.comparing(StatementVm::reconciliationText), StatementVm::reconciliationText, ColumnOption.PHONE_HIDDEN)
+                    .column(messages.get("audit.column.opening"), StatementVm::openingText, ColumnOption.RIGHT,
+                            ColumnOption.PHONE_HIDDEN)
+                    .column(messages.get("audit.column.net"), StatementVm::netText, ColumnOption.RIGHT, ColumnOption.PHONE_HIDDEN)
+                    .column(messages.get("audit.column.closing"), StatementVm::closingText, ColumnOption.RIGHT,
+                            ColumnOption.PHONE_HIDDEN)
                     .nodeColumn(messages.get("audit.column.chain"),
                             row -> new Badge(row.chainText(), row.chainTone()),
-                            Comparator.comparing(StatementVm::chainText), StatementVm::chainText);
+                            Comparator.comparing(StatementVm::chainText), StatementVm::chainText, ColumnOption.PHONE_HIDDEN);
         } else {
             table.column(messages.get("audit.column.kind"), StatementVm::kindText, ColumnOption.SECONDARY)
                     .column(messages.get("audit.column.parser"), StatementVm::parserText, ColumnOption.SECONDARY)

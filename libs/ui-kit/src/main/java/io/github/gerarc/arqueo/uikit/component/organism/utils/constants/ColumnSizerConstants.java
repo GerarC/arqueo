@@ -41,4 +41,5 @@ public final class ColumnSizerConstants {
     public static final double SCROLLBAR_ROOM = 16;
     /** How long the width must stay still before the columns are measured again (milliseconds). */
     public static final int REFIT_DELAY_MS = 150;
+    public static final double PRIMARY_MAX_SHARE = 0.3;
 }

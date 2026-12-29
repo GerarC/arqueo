@@ -26,21 +26,24 @@ public final class MovementsTable {
 
     public MovementsTable(Messages messages, DisplayFormats formats, boolean combined) {
         this.messages = messages;
-        table.formattedColumn(messages.get("movements.column.date"), MovementRowVm::date, formats::date);
+        table.formattedColumn(messages.get("movements.column.date"), MovementRowVm::date, formats::date,
+                ColumnOption.SINGLE_LINE);
         if (combined) {
-            table.column(messages.get("movements.column.account"), MovementRowVm::accountLabel);
+            table.column(messages.get("movements.column.account"), MovementRowVm::accountLabel,
+                    ColumnOption.PHONE_HIDDEN);
         }
         table.column(messages.get("movements.column.description"), MovementRowVm::description, ColumnOption.PRIMARY)
                 .column(messages.get("movements.column.type"), MovementRowVm::typeText, ColumnOption.SECONDARY)
-                .column(messages.get("movements.column.category"), MovementRowVm::categoryText)
+                .column(messages.get("movements.column.category"), MovementRowVm::categoryText,
+                        ColumnOption.PHONE_HIDDEN)
                 .nodeColumn(messages.get("movements.column.amount"),
                         row -> new AmountLabel(row.amount(), ignored -> row.amountText()),
                         Comparator.comparing(MovementRowVm::amount), MovementRowVm::amountText,
                         ColumnOption.RIGHT, ColumnOption.MONO)
                 .column(messages.get("movements.column.balance"), MovementRowVm::balanceText,
                         ColumnOption.SECONDARY, ColumnOption.RIGHT, ColumnOption.MONO, ColumnOption.UNSORTABLE)
-                .nodeColumn(messages.get("movements.column.flags"), this::flagsCell, null)
-                .nodeColumn(messages.get("movements.column.source"), this::sourceCell, null)
+                .nodeColumn(messages.get("movements.column.flags"), this::flagsCell, null, ColumnOption.PHONE_HIDDEN)
+                .nodeColumn(messages.get("movements.column.source"), this::sourceCell, null, ColumnOption.PHONE_HIDDEN)
                 .placeholder(messages.get("movements.empty"), messages.get("movements.empty.hint"));
     }
 

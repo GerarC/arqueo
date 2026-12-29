@@ -18,6 +18,8 @@ public enum ColumnOption {
     PRIMARY,
     /** The column is dropped while the table is narrow. */
     SECONDARY,
+    /** The column is dropped only at phone widths, where the figures would be pushed out of view. */
+    PHONE_HIDDEN,
     /** The cells use the monospaced font (amounts, codes); it only affects how the column width is measured. */
     MONO
 }

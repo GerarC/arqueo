@@ -7,15 +7,14 @@ import io.github.gerarc.arqueo.domain.classification.model.CreateCategoryCommand
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.model.ClassificationTabContext;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.viewmodel.CategoryVm;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
+import javafx.scene.layout.FlowPane;
 import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
@@ -63,9 +62,7 @@ final class CategoriesTab {
                 },
                 ctx.onError()::accept));
         Label note = new MutedLabel(m.get("classification.category.note"), true);
-        HBox form = new HBox(S, name, kind, create);
-        form.setAlignment(Pos.CENTER_LEFT);
-        HBox.setHgrow(name, Priority.ALWAYS);
+        FlowPane form = new FlowPane(S, S, name, kind, create);
         VBox box = new VBox(S, note, form, categories);
         box.setPadding(new Insets(S, 0, 0, 0));
         VBox.setVgrow(categories, Priority.ALWAYS);

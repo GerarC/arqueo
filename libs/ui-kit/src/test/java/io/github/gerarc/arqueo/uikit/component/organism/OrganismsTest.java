@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
+import javafx.scene.layout.GridPane;
+import io.github.gerarc.arqueo.uikit.component.molecule.SplitPanels;
+import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.model.DonutSlice;
 import io.github.gerarc.arqueo.uikit.component.atom.AmountField;
 import io.github.gerarc.arqueo.uikit.component.atom.DigitsField;
@@ -21,7 +24,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -102,7 +105,7 @@ class OrganismsTest {
                 .onMove((row, step) -> { })
                 .onDelete(row -> { })
                 .onAdd(() -> { });
-        HBox bar = (HBox) list.getChildren().get(1);
+        Pane bar = (Pane) list.getChildren().get(1);
         assertThat(bar.getChildren()).extracting(node -> ((Button) node).getText())
                 .containsExactly("Add", "Delete", "Up", "Down");
 
@@ -312,6 +315,36 @@ class OrganismsTest {
             io.github.gerarc.arqueo.uikit.component.organism.utils.ColumnSizer.reset(table);
             io.github.gerarc.arqueo.uikit.component.organism.utils.ColumnSizer.fit(table, samples);
             assertThat(text.getPrefWidth()).isNotEqualTo(123);
+        });
+    }
+
+    @Test
+    void aNarrowTableDropsOnlyTheColumnsMarkedForIt() throws Exception {
+        onFx(() -> {
+            DataTable<String> table = new DataTable<String>()
+                    .column("Date", text -> text)
+                    .column("Account", text -> text, ColumnOption.PHONE_HIDDEN)
+                    .nodeColumn("Source", Label::new, null, ColumnOption.SECONDARY);
+            table.tableView().resize(360, 200);
+            assertThat(table.tableView().getColumns()).extracting(column -> column.isVisible())
+                    .containsExactly(true, false, false);
+            table.tableView().resize(1000, 200);
+            assertThat(table.tableView().getColumns()).extracting(column -> column.isVisible())
+                    .containsExactly(true, true, true);
+        });
+    }
+
+    @Test
+    void aSidePanelGoesAboveItsListWhenThereIsNoRoomForBoth() throws Exception {
+        onFx(() -> {
+            Pane form = new Pane();
+            Pane list = new Pane();
+            SplitPanels panels = new SplitPanels(8, 600, form, list);
+            panels.resize(360, 400);
+            assertThat(GridPane.getRowIndex(list)).isEqualTo(1);
+            panels.resize(900, 400);
+            assertThat(GridPane.getColumnIndex(list)).isEqualTo(1);
+            assertThat(GridPane.getRowIndex(list)).isZero();
         });
     }
 }

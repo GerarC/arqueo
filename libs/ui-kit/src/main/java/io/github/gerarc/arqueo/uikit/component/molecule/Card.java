@@ -2,17 +2,18 @@ package io.github.gerarc.arqueo.uikit.component.molecule;
 
 import io.github.gerarc.arqueo.uikit.component.atom.CardTitle;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
+import javafx.scene.layout.GridPane;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.StringProperty;
 import javafx.collections.ListChangeListener;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.CardConstants.ACCENTED_CLASS;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.CardConstants.ACTIONS_BELOW_WIDTH;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.CardConstants.BODY_CLASS;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.CardConstants.HEADER_CLASS;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.CardConstants.PLAIN_CLASS;
@@ -29,7 +30,8 @@ public final class Card extends VBox {
 
     private final CardTitle title = new CardTitle(null);
     private final VBox body = new VBox();
-    private final HBox header = new HBox(S);
+    private final GridPane header = new GridPane();
+    private boolean stacked;
     private final ObjectProperty<Tone> accent = new SimpleObjectProperty<>(this, "accent");
 
     public Card(String titleText, Node content, Tone accentTone) {
@@ -41,8 +43,17 @@ public final class Card extends VBox {
         VBox.setVgrow(body, Priority.ALWAYS);
         header.getStyleClass().add(HEADER_CLASS);
         header.setAlignment(Pos.CENTER_LEFT);
-        HBox.setHgrow(title, Priority.ALWAYS);
+        header.setHgap(S);
+        header.setVgap(S);
+        GridPane.setHgrow(title, Priority.ALWAYS);
         header.getChildren().add(title);
+        widthProperty().addListener((observable, previous, width) -> {
+            boolean narrow = width.doubleValue() > 0 && width.doubleValue() < ACTIONS_BELOW_WIDTH;
+            if (narrow != stacked) {
+                stacked = narrow;
+                placeHeader();
+            }
+        });
         if (content != null) {
             body.getChildren().add(content);
         }
@@ -73,6 +84,7 @@ public final class Card extends VBox {
     /** Puts a control (a link-like button, a menu) at the end of the title line. */
     public Card action(Node node) {
         header.getChildren().add(node);
+        placeHeader();
         return this;
     }
 
@@ -82,6 +94,13 @@ public final class Card extends VBox {
 
     public ObjectProperty<Tone> accentProperty() {
         return accent;
+    }
+
+    /** The actions sit at the end of the title line, or below the title when that line has no room for both. */
+    private void placeHeader() {
+        for (int index = 0; index < header.getChildren().size(); index++) {
+            GridPane.setConstraints(header.getChildren().get(index), stacked ? 0 : index, stacked ? index : 0);
+        }
     }
 
     private void refreshHeader() {

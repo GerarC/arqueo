@@ -7,4 +7,6 @@ public final class DataStatusConstants {
 
     private DataStatusConstants() {
     }
+    /** Below this width the line says it in fewer words: the names are in the list of things to resolve. */
+    public static final double SHORT_TEXT_WIDTH = 520;
 }

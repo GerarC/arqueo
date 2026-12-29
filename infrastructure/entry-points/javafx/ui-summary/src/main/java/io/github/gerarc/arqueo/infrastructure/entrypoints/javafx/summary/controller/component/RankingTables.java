@@ -33,8 +33,8 @@ public final class RankingTables {
 
     public DataTable<RankedVm> ranked(List<RankedVm> rows, Currency currency) {
         DataTable<RankedVm> table = new DataTable<RankedVm>()
-                .column(messages.get("summary.column.date"), RankedVm::dateText)
-                .column(messages.get("summary.column.account"), RankedVm::accountLabel)
+                .column(messages.get("summary.column.date"), RankedVm::dateText, ColumnOption.SINGLE_LINE)
+                .column(messages.get("summary.column.account"), RankedVm::accountLabel, ColumnOption.PHONE_HIDDEN)
                 .column(messages.get("summary.column.description"), RankedVm::description)
                 .amountColumn(messages.get("summary.column.amount"), RankedVm::amount,
                         amount -> money.format(amount, currency))

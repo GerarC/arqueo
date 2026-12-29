@@ -18,6 +18,7 @@ import javafx.scene.layout.Region;
 import java.util.stream.Collectors;
 
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.utils.constants.DataStatusConstants.GAP;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.importing.utils.constants.DataStatusConstants.SHORT_TEXT_WIDTH;
 
 /** The line above the views that says how far the statements go and which ones are still to import. */
 public final class DataStatusController {
@@ -28,6 +29,8 @@ public final class DataStatusController {
     private final HBox line;
     private final Runnable importFiles;
     private String late = "";
+    private int lateCount;
+    private String date = "";
 
     public DataStatusController(UiContext ui, GetCoverageReportServicePort coverage, Runnable importFiles) {
         this.ui = ui;
@@ -42,6 +45,7 @@ public final class DataStatusController {
         this.line = new HBox(GAP, text, load);
         line.setAlignment(Pos.CENTER_LEFT);
         line.getStyleClass().add("arqueo-data-status");
+        line.widthProperty().addListener((observable, previous, width) -> write());
         show(false);
     }
 
@@ -61,15 +65,28 @@ public final class DataStatusController {
 
     private void render(CoverageReport report) {
         report.completeUntil().ifPresentOrElse(until -> {
+            lateCount = report.lagging().size();
             late = report.lagging().stream()
                     .map(account -> ui.accountLabel().apply(account.accountId())
                             .orElseGet(() -> ui.labels().account(account.account())))
                     .distinct().collect(Collectors.joining(", "));
-            String date = ui.formats().date(until);
-            text.setText(late.isEmpty() ? ui.messages().get("dataStatus.upTo", date)
-                    : ui.messages().get("dataStatus.missing", date, late));
+            date = ui.formats().date(until);
+            write();
             show(true);
         }, () -> show(false));
+    }
+
+    private void write() {
+        if (date.isEmpty()) {
+            return;
+        }
+        boolean brief = line.getWidth() > 0 && line.getWidth() < SHORT_TEXT_WIDTH;
+        if (late.isEmpty()) {
+            text.setText(ui.messages().get(brief ? "dataStatus.upToShort" : "dataStatus.upTo", date));
+        } else {
+            text.setText(brief ? ui.messages().get("dataStatus.missingShort", date, lateCount)
+                    : ui.messages().get("dataStatus.missing", date, late));
+        }
     }
 
     private void show(boolean visible) {
