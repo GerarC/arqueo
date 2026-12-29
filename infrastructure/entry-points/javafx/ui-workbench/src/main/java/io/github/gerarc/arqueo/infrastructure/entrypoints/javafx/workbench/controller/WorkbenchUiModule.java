@@ -112,6 +112,8 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
     private final AccountLinkController linkDialog;
     private final MovementInspectorController inspector;
     private final ActiveFiltersController activeFilters;
+    private final Label viewing = new Label();
+    private final DisplayFormats formats;
     private CompletableFuture<Void> navigationRefresh;
     private NavNode restoreTarget;
 
@@ -126,7 +128,7 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
         this.presenters = state.presenters();
         this.plugins = ui.host().service(UserPluginServices.class);
         this.restoreTarget = selection.selected();
-        DisplayFormats formats = ui.formats();
+        this.formats = ui.formats();
 
         CodeMessages codes = new CodeMessages(messages);
         AccountLabelMapper accountLabels = new AccountLabelMapper(messages, labels);
@@ -196,7 +198,9 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
 
     @Override
     public Optional<Node> workspaceHeader() {
-        return Optional.of(activeFilters.root());
+        viewing.getStyleClass().add("uk-card-title");
+        viewing.setWrapText(true);
+        return Optional.of(new VBox(4, viewing, activeFilters.root()));
     }
 
     @Override
@@ -231,12 +235,15 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
     public void ready() {
         applyFilter();
         filter.addChangeListener(this::applyFilter);
+        filter.addChangeListener(this::updateViewing);
+        updateViewing();
         navigation.start();
     }
 
     @Override
     public void viewShown(String viewId) {
         scope.updateLabel();
+        updateViewing();
     }
 
     /** After an import: reloads the navigation and the data of what is selected (it may have new statements). */
@@ -456,6 +463,7 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
         restoreTarget = null;
         boolean reload = !sameAsShown && !restored;
         scope.show(node);
+        updateViewing();
         if (reload) {
             followTreeRange(node.year());
         }
@@ -485,6 +493,13 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
             }
         }
         scope.mayHaveChanged();
+    }
+
+    private void updateViewing() {
+        DateRange range = filter.toDateRange();
+        String period = filter.rangeKindProperty().get() == RangeKind.ALL ? messages.get("viewing.history")
+                : formats.date(range.from()) + " - " + formats.date(range.to());
+        viewing.setText(messages.get("viewing.label", scope.describe(), period));
     }
 
     /** The tree sets the period: a year is that year (up to today for the current one), "all" is the whole history. */

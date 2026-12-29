@@ -43,6 +43,17 @@ public final class ViewScope {
         this.onScopeChanged = onScopeChanged;
     }
 
+    /** What the tree limits the views to, in words. */
+    public String describe() {
+        return switch (shown) {
+            case null -> messages.get("viewing.all");
+            case YearNode year -> year.year() == ALL_YEARS ? messages.get("viewing.all")
+                    : messages.get("viewing.year", String.valueOf(year.year()));
+            case InstitutionNode institution -> institution.label();
+            case AccountNode account -> account.label();
+        };
+    }
+
     /** The selected node of the tree, or null before the first selection. */
     public NavNode shown() {
         return shown;

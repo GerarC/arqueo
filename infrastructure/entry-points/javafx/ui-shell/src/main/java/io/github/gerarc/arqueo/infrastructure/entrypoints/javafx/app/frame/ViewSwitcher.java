@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.utils.ViewGroups;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.ModuleTarget;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.model.PluginTarget;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiViewSlot;
@@ -15,6 +16,8 @@ import java.util.Map;
 import java.util.Optional;
 import javafx.scene.Node;
 import javafx.scene.layout.StackPane;
+
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.utils.constants.ViewGroupsConstants.HEADINGS;
 
 /**
  * Which view the centre shows. The accounts content (year overview or one account) is the default; the other views
@@ -45,7 +48,8 @@ public final class ViewSwitcher {
         this.onModeChanged = onModeChanged;
         this.reloadViews = reloadViews;
         List<ViewTarget> items = new ArrayList<>();
-        views.stream().sorted(java.util.Comparator.comparingInt(UiViewSlot::order)).forEach(slot -> {
+        views.stream().sorted(java.util.Comparator.<UiViewSlot>comparingInt(slot -> ViewGroups.of(slot.id()))
+                .thenComparingInt(UiViewSlot::order)).forEach(slot -> {
             ModuleTarget module = new ModuleTarget(slot);
             modules.put(slot.id(), module);
             items.add(module);
@@ -54,10 +58,18 @@ public final class ViewSwitcher {
         items.addAll(plugins);
         this.target = modules.containsKey(UiViewIds.ACCOUNTS) ? modules.get(UiViewIds.ACCOUNTS)
                 : modules.values().stream().findFirst().orElse(null);
-        this.menu = new NavMenu<>(items, item -> switch (item) {
+        this.menu = new NavMenu<>(List.of(), item -> switch (item) {
             case ModuleTarget module -> module.slot().title();
             case PluginTarget plugin -> plugin.view().title();
         });
+        int group = -1;
+        for (ViewTarget item : items) {
+            if (item instanceof ModuleTarget module && ViewGroups.of(module.slot().id()) != group) {
+                group = ViewGroups.of(module.slot().id());
+                menu.addHeading(messages.get(HEADINGS.get(group)));
+            }
+            menu.add(item);
+        }
         if (target != null) {
             viewId = ((ModuleTarget) target).slot().id();
             menu.select(target);
