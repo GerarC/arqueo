@@ -72,10 +72,17 @@ public final class RuleMatcher {
         if (!matchesAmount(candidate.amount().abs())) {
             return false;
         }
-        if (rule.dayOfMonth().isPresent() && rule.dayOfMonth().get() != candidate.date().getDayOfMonth()) {
+        if (!matchesDay(candidate.date().getDayOfMonth())) {
             return false;
         }
         return matchesDescription(candidate);
+    }
+
+    /** The exact day of the rule, or the inclusive range that starts on it. */
+    private boolean matchesDay(int day) {
+        return rule.dayOfMonth()
+                .map(first -> day >= first && day <= rule.lastDayOfMonth().orElse(first))
+                .orElse(true);
     }
 
     /** Both bounds are inclusive and compare the absolute amount. */

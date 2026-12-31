@@ -7,4 +7,6 @@ public final class ClassificationUiModuleConstants {
     }
 
     public static final String ACTION = "classification";
+    /** Left of the privacy button and the health pill. */
+    public static final int TOP_BAR_ORDER = 5;
 }

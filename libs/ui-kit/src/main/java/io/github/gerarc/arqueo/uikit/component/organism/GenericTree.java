@@ -246,6 +246,8 @@ public final class GenericTree<T> extends StackPane {
             // Also while the row has keyboard focus (or the button itself does), or the action would be mouse-only.
             action.visibleProperty().bind(cell.hoverProperty().or(cell.selectedProperty())
                     .or(cell.focusedProperty()).or(cell.focusWithinProperty()));
+            // It takes no room while hidden, so a narrow panel shows the whole name.
+            action.managedProperty().bind(action.visibleProperty());
             row.getChildren().add(action);
         }
         return row;

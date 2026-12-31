@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.overview.mapper;
 
+import static io.github.gerarc.arqueo.domain.coverage.utils.constants.YearConstants.ALL_YEARS;
 import io.github.gerarc.arqueo.domain.coverage.model.AccountYear;
 import io.github.gerarc.arqueo.domain.coverage.model.BalanceBreak;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
@@ -54,7 +55,7 @@ public final class YearOverviewMapper {
                 .filter(account -> institutionCode.isEmpty()
                         || account.account().institution().code().equals(institutionCode.get()))
                 .map(account -> card(overview.year(), account, ledgerCount(overview, account))).toList();
-        String year = String.valueOf(overview.year());
+        String year = overview.year() == ALL_YEARS ? messages.get("nav.all") : String.valueOf(overview.year());
         String title = institutionCode
                 .map(code -> messages.get("overview.entity.title", year, labels.institution(code)))
                 .orElseGet(() -> messages.get("overview.year.title", year));

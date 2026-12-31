@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser;
 
+import java.util.Optional;
+import io.github.gerarc.arqueo.domain.statement.model.ParserFormat;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaFundParserConstants;
 import io.github.gerarc.arqueo.domain.shared.utils.FactMapper;
 import io.github.gerarc.arqueo.domain.account.model.Account;
@@ -15,7 +17,6 @@ import io.github.gerarc.arqueo.domain.shared.model.SourcedMoney;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementParseException;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementReconciliationException;
-import io.github.gerarc.arqueo.domain.statement.model.*;
 import io.github.gerarc.arqueo.domain.statement.model.Check;
 import io.github.gerarc.arqueo.domain.statement.model.FundFigure;
 import io.github.gerarc.arqueo.domain.statement.model.FundStatement;
@@ -61,6 +62,11 @@ public final class BancolombiaFundParser implements StatementParser {
     private static final List<String> RETURN_LABEL = keys("Rentabilidad", "Periodo:");
     private static final List<String> BAND_ONE = keys("SALDO ANTERIOR", "ADICIONES", "RETIROS");
     private static final List<String> BAND_TWO = keys("REND. NETOS", "RETENCION", "NUEVO SALDO");
+
+    @Override
+    public Optional<ParserFormat> format() {
+        return Optional.of(FORMAT);
+    }
 
     @Override
     public String id() {
@@ -155,19 +161,21 @@ public final class BancolombiaFundParser implements StatementParser {
 
     /** The first number of the line that says "over the value of the portfolio" (the fee is printed on two lines). */
     private static SourcedDecimal readAnnualFee(List<NumberedLine> lines, String sha) {
-        for (NumberedLine line : lines) {
-            if (DocumentLines.key(line.text()).contains(FEE_LINE)) {
-                for (TextWord word : line.text().words()) {
-                    if (BancolombiaFundRows.isNumber(word.text())) {
-                        return new SourcedDecimal(BancolombiaFundRows.number(word.text(), line),
-                                new SourceRef(sha, line.page(), line.number()));
-                    }
-                }
-                throw new StatementParseException("summaryAmountMissing", line.page(), line.number(),
-                        Map.of(FIELD_KEY, "annualFeePercent"));
-            }
-        }
-        throw new StatementParseException("summaryFieldMissing", 0, 0, Map.of(FIELD_KEY, "annualFeePercent"));
+        NumberedLine line = lines.stream()
+                .filter(candidate -> DocumentLines.key(candidate.text()).contains(FEE_LINE))
+                .findFirst()
+                .orElseThrow(() -> new StatementParseException(
+                        "summaryFieldMissing", 0, 0, Map.of(FIELD_KEY, "annualFeePercent")));
+
+        TextWord number = line.text().words().stream()
+                .filter(word -> BancolombiaFundRows.isNumber(word.text()))
+                .findFirst()
+                .orElseThrow(() -> new StatementParseException(
+                        "summaryAmountMissing", line.page(), line.number(), Map.of(FIELD_KEY, "annualFeePercent")));
+
+        return new SourcedDecimal(
+                BancolombiaFundRows.number(number.text(), line),
+                new SourceRef(sha, line.page(), line.number()));
     }
 
     private static BancolombiaFundParserSummary readSummary(List<NumberedLine> lines, String sha) {
@@ -226,7 +234,7 @@ public final class BancolombiaFundParser implements StatementParser {
         List<Transaction> transactions = getAllTransactions(header.period(), summary, rows);
         return new FundStatement(sha, header.account(), header.period(), summary.previousBalance(),
                 summary.newBalance(), summary.previousUnits(), summary.newUnits(), header.unitValue(), FactMapper.untranslated(figures, BancolombiaFundParserConstants.FACTS),
-                header.netReturn(), header.annualFee(), transactions, ReconciliationStatus.RECONCILED,
+                Optional.of(header.netReturn()), Optional.of(header.annualFee()), transactions, ReconciliationStatus.RECONCILED,
                 FactMapper.map(figures, BancolombiaFundParserConstants.FACTS, BancolombiaFundParserConstants.WITHOUT_FACT));
     }
 
@@ -312,15 +320,9 @@ public final class BancolombiaFundParser implements StatementParser {
 
     /** Index of the first word that starts the sequence of keys, or -1. */
     private static int indexOf(List<TextWord> words, List<String> keys) {
-        for (int i = 0; i + keys.size() <= words.size(); i++) {
-            boolean all = true;
-            for (int j = 0; j < keys.size() && all; j++) {
-                all = BancolombiaFundRows.key(words.get(i + j)).equals(keys.get(j));
-            }
-            if (all) {
-                return i;
-            }
-        }
-        return -1;
+        List<String> wordKeys = words.stream()
+                .map(BancolombiaFundRows::key)
+                .toList();
+        return Collections.indexOfSubList(wordKeys, keys);
     }
 }

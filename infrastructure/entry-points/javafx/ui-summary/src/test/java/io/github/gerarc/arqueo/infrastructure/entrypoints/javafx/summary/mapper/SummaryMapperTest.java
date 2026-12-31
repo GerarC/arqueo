@@ -39,8 +39,8 @@ class SummaryMapperTest {
     }
 
     @Test
-    void insightsArePercentagesOfTheFractionsTheReportWorksOut() {
-        // Savings rate 600 / 1000; income change (1000 - 800) / 800; expense change (400 - 300) / 300; net (600 - 500) / 500.
+    void insightsCarryTheSavingsRateAndTheLastTwoMonths() {
+        // Savings rate 600 / 1000; both months are complete, so February is compared with January.
         List<MonthlyFlow> months = List.of(
                 new MonthlyFlow(YearMonth.of(2025, 1), totals("800", "-300")),
                 new MonthlyFlow(YearMonth.of(2025, 2), totals("1000", "-400")));
@@ -48,9 +48,8 @@ class SummaryMapperTest {
         InsightsVm insights = MAPPER.map(report(totals("1000", "-400"), months)).insights();
 
         assertThat(insights.savingsRatePercent()).isCloseTo(60.0, org.assertj.core.data.Offset.offset(0.01));
-        assertThat(insights.incomeChangePercent()).isCloseTo(25.0, org.assertj.core.data.Offset.offset(0.01));
-        assertThat(insights.expenseChangePercent()).isCloseTo(33.33, org.assertj.core.data.Offset.offset(0.01));
-        assertThat(insights.netChangePercent()).isCloseTo(20.0, org.assertj.core.data.Offset.offset(0.01));
+        assertThat(insights.change().income()).isGreaterThan(insights.change().previousIncome());
+        assertThat(insights.change().expense()).isPositive();
     }
 
     @Test
@@ -61,8 +60,6 @@ class SummaryMapperTest {
         InsightsVm insights = MAPPER.map(report(totals("0", "-50"), months)).insights();
 
         assertThat(insights.savingsRatePercent()).isNull();
-        assertThat(insights.incomeChangePercent()).isNull();
-        assertThat(insights.expenseChangePercent()).isNull();
-        assertThat(insights.netChangePercent()).isNull();
+        assertThat(insights.change()).isNull();
     }
 }

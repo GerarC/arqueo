@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.domain.statement.model;
 
+import java.util.Optional;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.Institution;
 import io.github.gerarc.arqueo.domain.shared.model.Fact;
@@ -22,8 +23,8 @@ import java.util.*;
  * @param unitValue        value of one unit in pesos at the end of the period, with the printed precision (a plain
  *                         decimal because {@code Money} does not keep more decimals than the currency has)
  * @param figures          the printed summary figures (every {@link FundFigure})
- * @param netReturnPercent net return of the period, in percent
- * @param annualFeePercent average monthly commission over the portfolio value, annualised, in percent
+ * @param netReturnPercent net return of the period, in percent, when printed
+ * @param annualFeePercent average monthly commission over the portfolio value, annualised, in percent, when printed
  * @param transactions     the movements, in document order
  * @param reconciliation   outcome of the checks (a returned statement is never {@code NOT_RECONCILED})
  */
@@ -37,8 +38,8 @@ public record FundStatement(
         SourcedDecimal closingUnits,
         SourcedDecimal unitValue,
         Map<FundFigure, SourcedMoney> figures,
-        SourcedDecimal netReturnPercent,
-        SourcedDecimal annualFeePercent,
+        Optional<SourcedDecimal> netReturnPercent,
+        Optional<SourcedDecimal> annualFeePercent,
         List<Transaction> transactions,
         ReconciliationStatus reconciliation,
         List<Fact> facts,
@@ -54,8 +55,8 @@ public record FundStatement(
             SourcedDecimal closingUnits,
             SourcedDecimal unitValue,
             Map<FundFigure, SourcedMoney> figures,
-            SourcedDecimal netReturnPercent,
-            SourcedDecimal annualFeePercent,
+            Optional<SourcedDecimal> netReturnPercent,
+            Optional<SourcedDecimal> annualFeePercent,
             List<Transaction> transactions,
             ReconciliationStatus reconciliation,
             List<Fact> facts) {
@@ -79,8 +80,8 @@ public record FundStatement(
             SourcedDecimal closingUnits,
             SourcedDecimal unitValue,
             Map<FundFigure, SourcedMoney> figures,
-            SourcedDecimal netReturnPercent,
-            SourcedDecimal annualFeePercent,
+            Optional<SourcedDecimal> netReturnPercent,
+            Optional<SourcedDecimal> annualFeePercent,
             List<Transaction> transactions,
             ReconciliationStatus reconciliation) {
         this(fileSha256, account, period, openingBalance, closingBalance, openingUnits, closingUnits, unitValue, figures, netReturnPercent, annualFeePercent, transactions, reconciliation, List.of());

@@ -23,15 +23,15 @@ public final class ClassificationRuleRepository {
     public void insert(ClassificationRule rule, Instant at) {
         String now = at.toString();
         handle.execute("INSERT INTO classification_rule (id, priority, enabled, builtin, match_mode, pattern, account_kind,"
-                        + " institution, sign, transaction_type, category_id, min_amount, max_amount, day_of_month,"
-                        + " created_at, updated_at, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)", rule.id(), rule.priority(), rule.enabled() ? 1 : 0, rule.builtin() ? 1 : 0, rule.matchMode(), rule.pattern(), rule.accountKind().orElse(null), rule.institution().orElse(null), rule.sign(), rule.type().orElse(null), rule.categoryId().orElse(null), rule.minAmount().orElse(null), rule.maxAmount().orElse(null), rule.dayOfMonth().orElse(null), now, now);
+                        + " institution, sign, transaction_type, category_id, min_amount, max_amount, day_of_month, last_day_of_month,"
+                        + " created_at, updated_at, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)", rule.id(), rule.priority(), rule.enabled() ? 1 : 0, rule.builtin() ? 1 : 0, rule.matchMode(), rule.pattern(), rule.accountKind().orElse(null), rule.institution().orElse(null), rule.sign(), rule.type().orElse(null), rule.categoryId().orElse(null), rule.minAmount().orElse(null), rule.maxAmount().orElse(null), rule.dayOfMonth().orElse(null), rule.lastDayOfMonth().orElse(null), now, now);
     }
 
     /** Replaces the editable fields, version + 1. */
     public void update(ClassificationRule rule, Instant at) {
         handle.execute("UPDATE classification_rule SET enabled = ?, match_mode = ?, pattern = ?, account_kind = ?,"
                         + " institution = ?, sign = ?, transaction_type = ?, category_id = ?, min_amount = ?, max_amount = ?,"
-                        + " day_of_month = ?, updated_at = ?, version = version + 1 WHERE id = ? AND deleted_at IS NULL", rule.enabled() ? 1 : 0, rule.matchMode(), rule.pattern(), rule.accountKind().orElse(null), rule.institution().orElse(null), rule.sign(), rule.type().orElse(null), rule.categoryId().orElse(null), rule.minAmount().orElse(null), rule.maxAmount().orElse(null), rule.dayOfMonth().orElse(null), at.toString(), rule.id());
+                        + " day_of_month = ?, last_day_of_month = ?, updated_at = ?, version = version + 1 WHERE id = ? AND deleted_at IS NULL", rule.enabled() ? 1 : 0, rule.matchMode(), rule.pattern(), rule.accountKind().orElse(null), rule.institution().orElse(null), rule.sign(), rule.type().orElse(null), rule.categoryId().orElse(null), rule.minAmount().orElse(null), rule.maxAmount().orElse(null), rule.dayOfMonth().orElse(null), rule.lastDayOfMonth().orElse(null), at.toString(), rule.id());
     }
 
     /** Soft-deletes the rule, version + 1. */
@@ -62,6 +62,7 @@ public final class ClassificationRuleRepository {
     private static RuleRow row(java.sql.ResultSet rs) throws java.sql.SQLException {
         return new RuleRow(rs.getString(1), rs.getInt(2), rs.getInt(3) != 0, rs.getInt(4) != 0, rs.getString(5),
                 rs.getString(6), rs.getString(7), rs.getString(8), rs.getString(9), rs.getString(10),
-                rs.getString(11), rs.getString(12), rs.getString(13), (Integer) rs.getObject(14));
+                rs.getString(11), rs.getString(12), rs.getString(13), (Integer) rs.getObject(14),
+                (Integer) rs.getObject(15));
     }
 }

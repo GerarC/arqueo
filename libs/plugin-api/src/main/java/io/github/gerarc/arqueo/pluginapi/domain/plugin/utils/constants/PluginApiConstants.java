@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.pluginapi.domain.plugin.utils.constants;
 
+import java.util.Set;
+
 /** The contract between the application and its plugins. */
 public final class PluginApiConstants {
 
@@ -9,7 +11,10 @@ public final class PluginApiConstants {
     /**
      * Version of the plugin contract. It goes up whenever a change could break a plugin built for the previous one.
      */
-    public static final String API_VERSION = "3";
+    public static final String API_VERSION = "4";
+
+    /** The contract versions Arqueo loads: 4 only adds to 3, so plugins built for 3 keep working. */
+    public static final Set<String> SUPPORTED_API_VERSIONS = Set.of("3", API_VERSION);
 
     /** Manifest attribute with the id of the plugin (also the name of its folder). */
     public static final String ATTRIBUTE_ID = "Arqueo-Plugin-Id";

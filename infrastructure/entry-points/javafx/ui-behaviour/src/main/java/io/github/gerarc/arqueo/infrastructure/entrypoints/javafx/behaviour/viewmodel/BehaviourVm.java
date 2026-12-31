@@ -18,5 +18,5 @@ import java.util.List;
  * @param years           one calendar per year that has expenses, newest first
  */
 public record BehaviourVm(Currency currency, boolean empty, List<WeekdayVm> weekdays, double firstFortnight,
-        double secondFortnight, double totalSpent, List<YearVm> years) {
+        double secondFortnight, double totalSpent, List<YearVm> years, double fixed, double variable) {
 }

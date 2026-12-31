@@ -26,6 +26,7 @@ import java.util.UUID;
  * @param minAmount   only movements whose absolute amount is at least this, when present
  * @param maxAmount   only movements whose absolute amount is at most this, when present
  * @param dayOfMonth  only movements booked on this day of the month (1 to 31), when present
+ * @param lastDayOfMonth with {@code dayOfMonth}, the last day of a range that starts there, when present
  */
 public record ClassificationRule(
         UUID id,
@@ -41,7 +42,8 @@ public record ClassificationRule(
         Optional<UUID> categoryId,
         Optional<BigDecimal> minAmount,
         Optional<BigDecimal> maxAmount,
-        Optional<Integer> dayOfMonth) {
+        Optional<Integer> dayOfMonth,
+        Optional<Integer> lastDayOfMonth) {
 
     public ClassificationRule {
         Objects.requireNonNull(id, "id");
@@ -55,9 +57,19 @@ public record ClassificationRule(
         Objects.requireNonNull(minAmount, "minAmount");
         Objects.requireNonNull(maxAmount, "maxAmount");
         Objects.requireNonNull(dayOfMonth, "dayOfMonth");
+        Objects.requireNonNull(lastDayOfMonth, "lastDayOfMonth");
         if (type.isEmpty() && categoryId.isEmpty()) {
             throw new IllegalArgumentException("a rule assigns a type, a category or both");
         }
+    }
+
+    /** A rule whose day condition, if any, is one exact day. */
+    public ClassificationRule(UUID id, int priority, boolean enabled, boolean builtin, MatchMode matchMode,
+            String pattern, Optional<AccountKind> accountKind, Optional<String> institution, RuleSign sign,
+            Optional<TransactionType> type, Optional<UUID> categoryId, Optional<BigDecimal> minAmount,
+            Optional<BigDecimal> maxAmount, Optional<Integer> dayOfMonth) {
+        this(id, priority, enabled, builtin, matchMode, pattern, accountKind, institution, sign, type, categoryId,
+                minAmount, maxAmount, dayOfMonth, Optional.empty());
     }
 
     /** A rule without amount or day conditions. */
@@ -71,6 +83,6 @@ public record ClassificationRule(
     /** The same rule at another position. */
     public ClassificationRule withPriority(int value) {
         return new ClassificationRule(id, value, enabled, builtin, matchMode, pattern, accountKind, institution,
-                sign, type, categoryId, minAmount, maxAmount, dayOfMonth);
+                sign, type, categoryId, minAmount, maxAmount, dayOfMonth, lastDayOfMonth);
     }
 }

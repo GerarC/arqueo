@@ -22,6 +22,7 @@ import java.util.UUID;
  * @param minAmount   only movements whose absolute amount is at least this, when present
  * @param maxAmount   only movements whose absolute amount is at most this, when present
  * @param dayOfMonth  only movements booked on this day of the month (1 to 31), when present
+ * @param lastDayOfMonth with {@code dayOfMonth}, the last day of a range that starts there, when present
  */
 public record ClassificationRuleDraft(
         MatchMode matchMode,
@@ -34,7 +35,8 @@ public record ClassificationRuleDraft(
         boolean enabled,
         Optional<BigDecimal> minAmount,
         Optional<BigDecimal> maxAmount,
-        Optional<Integer> dayOfMonth) {
+        Optional<Integer> dayOfMonth,
+        Optional<Integer> lastDayOfMonth) {
 
     public ClassificationRuleDraft {
         Objects.requireNonNull(matchMode, "matchMode");
@@ -47,6 +49,16 @@ public record ClassificationRuleDraft(
         Objects.requireNonNull(minAmount, "minAmount");
         Objects.requireNonNull(maxAmount, "maxAmount");
         Objects.requireNonNull(dayOfMonth, "dayOfMonth");
+        Objects.requireNonNull(lastDayOfMonth, "lastDayOfMonth");
+    }
+
+    /** A draft whose day condition, if any, is one exact day. */
+    public ClassificationRuleDraft(MatchMode matchMode, String pattern, Optional<AccountKind> accountKind,
+            Optional<String> institution, RuleSign sign, Optional<TransactionType> type,
+            Optional<UUID> categoryId, boolean enabled, Optional<BigDecimal> minAmount,
+            Optional<BigDecimal> maxAmount, Optional<Integer> dayOfMonth) {
+        this(matchMode, pattern, accountKind, institution, sign, type, categoryId, enabled, minAmount, maxAmount,
+                dayOfMonth, Optional.empty());
     }
 
     /** A draft without amount or day conditions. */

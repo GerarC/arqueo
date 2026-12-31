@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.example.parser;
 
+import java.util.Optional;
+import io.github.gerarc.arqueo.pluginapi.domain.parser.model.ProductKind;
+import io.github.gerarc.arqueo.pluginapi.domain.parser.model.ParserFormat;
 import io.github.gerarc.arqueo.pluginapi.domain.parser.exception.StatementFormatException;
 import io.github.gerarc.arqueo.pluginapi.domain.parser.model.DocumentText;
 import io.github.gerarc.arqueo.pluginapi.domain.parser.model.LineText;
@@ -15,6 +18,7 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
+import static io.github.gerarc.arqueo.example.utils.constants.ExampleConstants.INSTITUTION_NAME;
 import static io.github.gerarc.arqueo.example.utils.constants.ExampleConstants.CURRENCY;
 import static io.github.gerarc.arqueo.example.utils.constants.ExampleConstants.HEADER;
 import static io.github.gerarc.arqueo.example.utils.constants.ExampleConstants.INSTITUTION_CODE;
@@ -46,6 +50,12 @@ public final class ExampleStatementParser implements StatementParser {
     @Override
     public String id() {
         return PARSER_ID;
+    }
+
+    @Override
+    public Optional<ParserFormat> format() {
+        return Optional.of(new ParserFormat(INSTITUTION_CODE, INSTITUTION_NAME, INSTITUTION_NAME,
+                ProductKind.SAVINGS));
     }
 
     @Override

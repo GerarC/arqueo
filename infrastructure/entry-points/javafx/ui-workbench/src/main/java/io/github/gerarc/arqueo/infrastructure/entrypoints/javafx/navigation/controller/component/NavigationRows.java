@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.controller.component;
 
+import static io.github.gerarc.arqueo.domain.coverage.utils.constants.YearConstants.ALL_YEARS;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.AccountNode;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.InstitutionNode;
@@ -31,7 +32,7 @@ public final class NavigationRows {
 
     public static String text(NavNode node) {
         return switch (node) {
-            case YearNode year -> String.valueOf(year.year());
+            case YearNode year -> year.year() == ALL_YEARS ? "*" : String.valueOf(year.year());
             case InstitutionNode institution -> institution.label();
             case AccountNode account -> account.label();
         };

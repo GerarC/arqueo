@@ -5,13 +5,15 @@ import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
 import io.github.gerarc.arqueo.uikit.component.organism.FramedWindow;
 import io.github.gerarc.arqueo.uikit.component.organism.model.FramedWindowTexts;
 import io.github.gerarc.arqueo.uikit.theme.Theme;
+import javafx.scene.layout.Region;
+import javafx.geometry.VPos;
+import javafx.scene.layout.FlowPane;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -33,8 +35,9 @@ public final class InternalTransfersWindow {
     public Stage build(Window owner, Button detect, Node status, Node messageSlot, DataTable<?> table) {
         Label rule = new Label(messages.get("transfers.rule"));
         rule.setWrapText(true);
-        HBox actions = new HBox(12, detect, status);
-        actions.setAlignment(Pos.CENTER_LEFT);
+        rule.setMinHeight(Region.USE_PREF_SIZE);
+        FlowPane actions = new FlowPane(12, 8, detect, status);
+        actions.setRowValignment(VPos.CENTER);
         VBox content = new VBox(8, rule, actions, messageSlot, table);
         content.setPadding(new Insets(12));
         VBox.setVgrow(table, Priority.ALWAYS);

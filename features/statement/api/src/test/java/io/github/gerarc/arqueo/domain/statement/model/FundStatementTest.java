@@ -51,7 +51,7 @@ class FundStatementTest {
                 new SourcedMoney(cop("100000.00"), new SourceRef(SHA, 1, 4)),
                 new SourcedMoney(cop("131250.00"), CLOSING_SOURCE),
                 openingUnits, closingUnits, unitValue, figures,
-                decimal("1.25", 21), decimal("0.10", 22), transactions, ReconciliationStatus.RECONCILED);
+                Optional.of(decimal("1.25", 21)), Optional.of(decimal("0.10", 22)), transactions, ReconciliationStatus.RECONCILED);
     }
 
     private static FundStatement statementWithUnits(SourcedDecimal openingUnits, SourcedDecimal closingUnits,
@@ -77,7 +77,7 @@ class FundStatementTest {
         assertThat(fund.closingBalance().money()).isEqualTo(cop("131250.00"));
         assertThat(fund.closingUnits().value()).isEqualByComparingTo("1050.00");
         assertThat(fund.unitValue().value()).isEqualByComparingTo("125.00");
-        assertThat(fund.netReturnPercent().value()).isEqualByComparingTo("1.25");
+        assertThat(fund.netReturnPercent().orElseThrow().value()).isEqualByComparingTo("1.25");
         assertThat(fund.figures()).containsOnlyKeys(FundFigure.values());
     }
 
@@ -112,7 +112,7 @@ class FundStatementTest {
                 new SourcedMoney(Money.of("1000.00", "USD"), CLOSING_SOURCE),
                 new SourcedMoney(cop("131250.00"), CLOSING_SOURCE),
                 decimal("1000.00", 6), decimal("1050.00", 7), decimal("125.00", 8), allFigures(),
-                decimal("1.25", 21), decimal("0.10", 22), List.of(), ReconciliationStatus.RECONCILED))
+                Optional.of(decimal("1.25", 21)), Optional.of(decimal("0.10", 22)), List.of(), ReconciliationStatus.RECONCILED))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("single currency");
     }
@@ -192,7 +192,7 @@ class FundStatementTest {
         assertThatThrownBy(() -> new FundStatement(SHA, FUND_ACCOUNT, MARCH,
                 new SourcedMoney(cop("100000.00"), CLOSING_SOURCE), null,
                 decimal("1000.00", 6), decimal("1050.00", 7), decimal("125.00", 8), allFigures(),
-                decimal("1.25", 21), decimal("0.10", 22), List.of(), ReconciliationStatus.RECONCILED))
+                Optional.of(decimal("1.25", 21)), Optional.of(decimal("0.10", 22)), List.of(), ReconciliationStatus.RECONCILED))
                 .isInstanceOf(NullPointerException.class)
                 .hasMessageContaining("closingBalance");
     }

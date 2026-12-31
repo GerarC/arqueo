@@ -10,4 +10,6 @@ public final class MovementsControllerConstants {
 
     /** Stands for "all accounts" in the account filter. */
     public static final AccountRef ALL_ACCOUNTS = new AccountRef(null, "", "");
+    /** The least height the table keeps before the tab starts to scroll. */
+    public static final double TABLE_MIN_HEIGHT = 320;
 }

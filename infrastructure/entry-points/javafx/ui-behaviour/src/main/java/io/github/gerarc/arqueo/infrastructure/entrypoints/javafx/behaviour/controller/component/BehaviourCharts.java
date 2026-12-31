@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller.component;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.utils.constants.BehaviourChartsConstants.SCROLLBAR_ROOM;
+import javafx.geometry.Insets;
+import java.util.function.Consumer;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.model.HeatCellVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.model.YearVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.viewmodel.BehaviourVm;
@@ -70,7 +73,7 @@ public final class BehaviourCharts {
                 List.of(SeriesStyle.classes(null, index)));
     }
 
-    public Node calendar(YearVm year) {
+    public Node calendar(YearVm year, Consumer<LocalDate> openDay) {
         Map<LocalDate, Cell> cells = new HashMap<>();
         for (HeatCellVm cell : year.cells()) {
             cells.put(cell.date(), new Cell(cell.level(), cell.tooltip()));
@@ -79,6 +82,9 @@ public final class BehaviourCharts {
                 month -> month.getDisplayName(TextStyle.SHORT, formats.formatLocale()),
                 this::weekdayInitial,
                 date -> messages.get("behaviour.tooltip.noSpending", formats.dateWithWeekday(date)));
+        map.setOnDayChosen(openDay);
+        // Room for the scroll bar a narrow window adds, so it does not cover the legend.
+        map.setPadding(new Insets(0, 0, SCROLLBAR_ROOM, 0));
         ScrollPane scroll = new ScrollPane(map);
         // The squares grow to the width of the card, so the year does not leave half of it empty.
         scroll.viewportBoundsProperty().addListener((_, _, bounds) -> map.fit(bounds.getWidth()));

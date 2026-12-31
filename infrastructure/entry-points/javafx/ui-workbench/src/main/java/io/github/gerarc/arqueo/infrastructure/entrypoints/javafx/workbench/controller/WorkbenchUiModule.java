@@ -1,5 +1,10 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.workbench.controller;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.utils.constants.CashFlowConstants.CASH_FLOW_TYPES;
+import javafx.scene.layout.Region;
+import static io.github.gerarc.arqueo.domain.coverage.utils.constants.YearConstants.ALL_YEARS;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.component.AccountFiguresLine;
+import io.github.gerarc.arqueo.domain.analytics.api.GetAccountFiguresServicePort;
 import java.time.LocalDate;
 import io.github.gerarc.arqueo.domain.movement.model.CategorySelection;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
@@ -68,6 +73,8 @@ import java.util.stream.Collectors;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Priority;
+import javafx.scene.control.Button;
+import io.github.gerarc.arqueo.uikit.util.node.Nodes;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
@@ -85,6 +92,7 @@ import java.nio.file.Path;
  */
 public final class WorkbenchUiModule implements UiModule, UiWorkbench {
 
+    private final GetAccountFiguresServicePort accountFigures;
     private final UiContext ui;
     private final Messages messages;
     private final EnumLabels labels;
@@ -108,10 +116,15 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
     private final AccountLinkController linkDialog;
     private final MovementInspectorController inspector;
     private final ActiveFiltersController activeFilters;
+    private final Label viewing = new Label();
+    private final Button back = new Button();
+    private String cameFrom;
+    private final DisplayFormats formats;
     private CompletableFuture<Void> navigationRefresh;
     private NavNode restoreTarget;
 
-    public WorkbenchUiModule(UiContext ui) {
+    public WorkbenchUiModule(GetAccountFiguresServicePort accountFigures, UiContext ui) {
+        this.accountFigures = accountFigures;
         this.ui = ui;
         this.messages = ui.messages();
         this.labels = ui.labels();
@@ -121,7 +134,7 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
         this.presenters = state.presenters();
         this.plugins = ui.host().service(UserPluginServices.class);
         this.restoreTarget = selection.selected();
-        DisplayFormats formats = ui.formats();
+        this.formats = ui.formats();
 
         CodeMessages codes = new CodeMessages(messages);
         AccountLabelMapper accountLabels = new AccountLabelMapper(messages, labels);
@@ -145,7 +158,7 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
         documentsTab = new DocumentsController(messages, new DocumentsMapper(messages, formats, labels),
                 presenters.documents());
         accountView = new AccountViewController(messages, accountMovements, documentsTab, balanceChart, selection,
-                aliasDialog::rename, linkDialog::link, this::label);
+                aliasDialog::rename, linkDialog::link, this::label, new AccountFiguresLine(ui, accountFigures));
         navigation = new NavigationController(messages, new NavigationMapper(messages, labels, accountLabels),
                 presenters.listYears(), selection, this::selected, aliasDialog::rename, this::navigationLoaded);
         movementFilters = new MovementFiltersController(messages, labels, categoryNames, filter);
@@ -153,7 +166,7 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
                 this::clearAllFilters, movementFilters.root());
         inspector = new MovementInspectorController(messages,
                 new MovementDetailMapper(messages, formats, labels, this::label, categoryNames::text),
-                presenters.movementDetail());
+                presenters.movementDetail(), ui.host()::classify);
         combinedMovements.setOnRowChosen(this::inspectRow);
         accountMovements.setOnRowChosen(this::inspectRow);
         combinedMovements.setOnExport(() -> exportMovements(presenters.combinedMovements()));
@@ -191,7 +204,14 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
 
     @Override
     public Optional<Node> workspaceHeader() {
-        return Optional.of(activeFilters.root());
+        viewing.getStyleClass().add("uk-card-title");
+        viewing.setWrapText(true);
+        viewing.setMinWidth(0);
+        viewing.setMinHeight(Region.USE_PREF_SIZE);
+        back.setOnAction(event -> goBack());
+        back.setText(messages.get("viewing.back"));
+        Nodes.show(back, false);
+        return Optional.of(new VBox(4, back, viewing, activeFilters.root()));
     }
 
     @Override
@@ -226,12 +246,19 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
     public void ready() {
         applyFilter();
         filter.addChangeListener(this::applyFilter);
+        filter.addChangeListener(this::updateViewing);
+        updateViewing();
         navigation.start();
     }
 
     @Override
     public void viewShown(String viewId) {
         scope.updateLabel();
+        updateViewing();
+        if (!UiViewIds.ACCOUNTS.equals(viewId)) {
+            cameFrom = null;
+        }
+        Nodes.show(back, cameFrom != null);
     }
 
     /** After an import: reloads the navigation and the data of what is selected (it may have new statements). */
@@ -265,6 +292,7 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
 
     @Override
     public void drillDownCategory(Optional<UUID> category, DateRange range) {
+        rememberOrigin();
         // Movements are shown one year at a time: a longer period opens its latest year.
         LocalDate today = LocalDate.now();
         LocalDate to = range.to().isAfter(today) ? today : range.to();
@@ -276,24 +304,72 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
     }
 
     @Override
+    public void drillDownSeries(String description, Optional<UUID> category, FlowKind kind) {
+        rememberOrigin();
+        DateRange range = filter.toDateRange();
+        filter.setMovementExtras(new MovementExtras(Set.of(), Optional.empty(), Optional.empty(), true, false,
+                Optional.of(new CategorySelection(category))));
+        filter.textProperty().set(description);
+        crossFilter.toMovements(range.from(), range.to(), kind);
+    }
+
+    /** Keeps the view a figure was opened from, to offer the way back. */
+    private void rememberOrigin() {
+        String view = ui.host().viewId();
+        if (!UiViewIds.ACCOUNTS.equals(view)) {
+            cameFrom = view;
+        }
+    }
+
+    private void goBack() {
+        String view = cameFrom;
+        cameFrom = null;
+        filter.textProperty().set("");
+        filter.setMovementExtras(new MovementExtras(Set.of(), Optional.empty(), Optional.empty(), false, false,
+                Optional.empty()));
+        ui.host().showView(view);
+    }
+
+    @Override
+    public void drillDownDates(DateRange range) {
+        rememberOrigin();
+        crossFilter.toMovements(range.from(), range.to(), null);
+    }
+
+    @Override
     public void inspect(UUID movementId, UUID accountId, java.time.LocalDate date) {
         inspector.inspect(new MovementDetailQuery(movementId, accountId, date));
     }
 
     public void drillDown(java.time.YearMonth month, FlowKind kind) {
+        rememberOrigin();
+        showOnly(kind);
         crossFilter.toMovements(month.atDay(1), month.atEndOfMonth(), kind);
     }
 
     @Override
     public void drillDown(FlowKind kind) {
-        if (kind == FlowKind.INCOME || kind == FlowKind.EXPENSE) {
-            crossFilter.toMovements(filter.toDateRange().from(), filter.toDateRange().to(), kind);
-        } else if (kind == FlowKind.INVESTMENT) {
-            filter.setMovementExtras(new MovementExtras(
-                    Set.of(TransactionType.FUND_DEPOSIT, TransactionType.FUND_WITHDRAWAL), Optional.empty(),
-                    Optional.empty(), false, false));
+        rememberOrigin();
+        // There is no list for internal transfers: their pairs have a window of their own.
+        if (kind != FlowKind.INTERNAL) {
+            showOnly(kind);
             crossFilter.toMovements(filter.toDateRange().from(), filter.toDateRange().to(), kind);
         }
+    }
+
+    /** Narrows the list to what the figure adds up: income and spending leave the internal transfers out. */
+    private void showOnly(FlowKind kind) {
+        boolean cashFlow = kind == FlowKind.INCOME || kind == FlowKind.EXPENSE;
+        Set<TransactionType> types = kind == FlowKind.INVESTMENT
+                ? Set.of(TransactionType.FUND_DEPOSIT, TransactionType.FUND_WITHDRAWAL)
+                : cashFlow ? CASH_FLOW_TYPES : Set.of();
+        filter.setMovementExtras(new MovementExtras(types, Optional.empty(), Optional.empty(), cashFlow, false));
+    }
+
+    @Override
+    public void showAll() {
+        navigation.select(new YearNode(ALL_YEARS));
+        filter.select(RangeKind.ALL);
     }
 
     @Override
@@ -444,8 +520,11 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
         boolean restored = node.equals(restoreTarget);
         restoreTarget = null;
         boolean reload = !sameAsShown && !restored;
-        widenRangeToInclude(node.year());
         scope.show(node);
+        updateViewing();
+        if (reload) {
+            followTreeRange(node.year());
+        }
         switch (node) {
             case YearNode year -> {
                 accountsHost.getChildren().setAll(yearView.root());
@@ -474,15 +553,22 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
         scope.mayHaveChanged();
     }
 
-    /**
-     * The default range is the current year to date, which hides every earlier year the user picks in the tree. When
-     * the year has no day inside the active range the range is opened to all dates instead of showing an empty table.
-     */
-    private void widenRangeToInclude(int year) {
+    private void updateViewing() {
         DateRange range = filter.toDateRange();
-        boolean outside = range.to().getYear() < year || range.from().getYear() > year;
-        if (outside) {
+        String period = filter.rangeKindProperty().get() == RangeKind.ALL ? messages.get("viewing.history")
+                : formats.date(range.from()) + " - " + formats.date(range.to());
+        viewing.setText(messages.get("viewing.label", scope.describe(), period));
+    }
+
+    /** The tree sets the period: a year is that year (up to today for the current one), "all" is the whole history. */
+    private void followTreeRange(int year) {
+        int current = LocalDate.now().getYear();
+        if (year == ALL_YEARS) {
             filter.select(RangeKind.ALL);
+        } else if (year == current) {
+            filter.select(RangeKind.YEAR_TO_DATE);
+        } else {
+            filter.setCustom(LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31));
         }
     }
 

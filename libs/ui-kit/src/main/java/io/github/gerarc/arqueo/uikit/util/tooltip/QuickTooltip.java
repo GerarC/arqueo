@@ -52,5 +52,12 @@ public final class QuickTooltip {
         Tooltip.install(node, tooltip);
         node.addEventHandler(MouseEvent.MOUSE_EXITED, _ -> tooltip.hide());
         node.addEventHandler(MouseEvent.MOUSE_PRESSED, _ -> tooltip.hide());
+        // A finger cannot hover: a tap (a mouse event made from touch) opens it; the next touch elsewhere closes it.
+        node.addEventHandler(MouseEvent.MOUSE_CLICKED, event -> {
+            if (event.isSynthesized()) {
+                tooltip.setAutoHide(true);
+                tooltip.show(node, event.getScreenX(), event.getScreenY());
+            }
+        });
     }
 }

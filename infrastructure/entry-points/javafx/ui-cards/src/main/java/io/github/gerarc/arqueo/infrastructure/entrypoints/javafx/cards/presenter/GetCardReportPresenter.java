@@ -7,6 +7,9 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.E
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.mapper.CardsMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.cards.model.CardsView;
 
+import java.util.List;
+import java.util.function.Consumer;
+import io.github.gerarc.arqueo.domain.analytics.model.CardSnapshot;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.Executor;
@@ -20,12 +23,18 @@ public final class GetCardReportPresenter {
     private CardsView view;
     private Optional<SummaryQuery> query = Optional.empty();
     private long request;
+    private Consumer<List<CardSnapshot>> listener = answer -> { };
 
     public GetCardReportPresenter(GetCardReportServicePort service, CardsMapper mapper, Executor background, Executor ui) {
         this.service = Objects.requireNonNull(service, "service");
         this.mapper = Objects.requireNonNull(mapper, "mapper");
         this.background = Objects.requireNonNull(background, "background");
         this.ui = Objects.requireNonNull(ui, "ui");
+    }
+
+    /** Is told every answer, besides the view. */
+    public void onAnswer(Consumer<List<CardSnapshot>> listener) {
+        this.listener = listener;
     }
 
     public void attach(CardsView newView) {
@@ -51,6 +60,7 @@ public final class GetCardReportPresenter {
         view.showLoading();
         BackgroundCalls.run(background, ui, () -> service.getCardReport(asked), answer -> {
             if (mine == request) {
+                listener.accept(answer);
                 view.showCards(answer.stream().map(mapper::card).toList());
             }
         }, error -> {

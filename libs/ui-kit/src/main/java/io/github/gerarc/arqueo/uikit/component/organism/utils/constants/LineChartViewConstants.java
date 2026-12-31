@@ -23,4 +23,6 @@ public final class LineChartViewConstants {
     public static final int MANY_SERIES = 4;
 
     public static final double LEGEND_SIDE_WIDTH = 240;
+    /** Under this width the legend goes under the plot. */
+    public static final double NARROW_WIDTH = 720;
 }

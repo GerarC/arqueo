@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app;
 
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.InboxWindow;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.PaletteCommands;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.PanelLayout;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.app.frame.SidePanels;
@@ -96,6 +97,7 @@ final class MainWindow implements UiHost {
     private final ToastHost toasts = new ToastHost();
     private final CommandPalette palette;
     private PaletteCommands paletteCommands;
+    private InboxWindow inbox;
     private UiScope lastScope;
 
     MainWindow(Messages messages, DisplayFormats formats, boolean demo, SupportedLanguage current,
@@ -108,7 +110,8 @@ final class MainWindow implements UiHost {
         this.windowState = windowState;
 
         showHealth(messages.get("health.checking"), Tone.NEUTRAL);
-        UiContext uiContext = new UiContext(messages, formats, new EnumLabels(messages), this::accountLabel,
+        UiContext uiContext = new UiContext(messages, formats, new EnumLabels(messages, presenters.services().statementFormats()::listStatementFormats),
+                this::accountLabel,
                 new CategoryNames(messages), presenters.background(), presenters.writer(), presenters.ui(), this);
         uiModules = presenters.uiModules().stream().map(factory -> factory.create(uiContext)).toList();
         for (UiModule module : uiModules) {
@@ -139,7 +142,7 @@ final class MainWindow implements UiHost {
         ObservableValue<String> paletteHint = uiModules.stream().map(UiModule::paletteHint).flatMap(Optional::stream)
                 .findFirst().orElseGet(() -> new SimpleStringProperty(""));
         Region bar = TopBar.build(messages, windowTitle(demo), healthPill, topBarItems,
-                TopBar.tools(messages, toolEntries), paletteHint, this::openPalette, stage);
+                TopBar.tools(messages, toolEntries), paletteHint, this::openPalette, panels, stage);
         AppShell shell = new AppShell(bar, SidePanels.navigationPanel(messages, switcher, sidebars, panels),
                 SidePanels.leftRail(messages, switcher, panels), center(), rightPanel.map(this::region)
                         .orElseGet(Region::new),
@@ -159,6 +162,7 @@ final class MainWindow implements UiHost {
         paletteCommands = new PaletteCommands(messages, toasts, switcher, panels, this::printView,
                 () -> moreCommands(toolEntries));
         panels.install(shell, stack);
+        switcher.addViewListener(panels::closeDrawers);
         uiModules.forEach(UiModule::start);
         uiModules.forEach(UiModule::ready);
     }
@@ -203,15 +207,24 @@ final class MainWindow implements UiHost {
     private List<Command> moreCommands(List<UiMenuEntry> toolEntries) {
         List<Command> more = new ArrayList<>(uiModules.stream().flatMap(module -> module.commands().stream()).toList());
         String actions = messages.get("palette.group.action");
+        more.add(new Command(actions, messages.get("inbox.title"), this::openInbox));
         toolEntries.stream().sorted(Comparator.comparingInt(UiMenuEntry::order))
                 .forEach(entry -> more.add(new Command(actions, entry.title(), entry.action())));
         return more;
     }
 
+    private void openInbox() {
+        if (inbox == null) {
+            inbox = new InboxWindow(messages,
+                    () -> uiModules.stream().flatMap(module -> module.pending().stream()).toList(), this::owner);
+        }
+        inbox.open();
+    }
+
     private void showHealth(String text, Tone tone) {
         io.github.gerarc.arqueo.uikit.component.atom.Badge badge = new io.github.gerarc.arqueo.uikit.component.atom.Badge(text, tone);
         badge.setCursor(javafx.scene.Cursor.HAND);
-        badge.setOnMouseClicked(event -> switcher.select(UiViewIds.AUDIT));
+        badge.setOnMouseClicked(event -> openInbox());
         Tooltip.install(badge, new Tooltip(messages.get("health.tooltip")));
         healthPill.getChildren().setAll(badge);
     }
@@ -291,6 +304,26 @@ final class MainWindow implements UiHost {
     @Override
     public void drillDown(YearMonth month, FlowKind kind) {
         workbench().ifPresent(workbench -> workbench.drillDown(month, kind));
+    }
+
+    @Override
+    public void classify(String description) {
+        uiModules.forEach(module -> module.classify(description));
+    }
+
+    @Override
+    public void drillDownSeries(String description, Optional<UUID> category, FlowKind kind) {
+        workbench().ifPresent(workbench -> workbench.drillDownSeries(description, category, kind));
+    }
+
+    @Override
+    public void drillDownDates(DateRange range) {
+        workbench().ifPresent(workbench -> workbench.drillDownDates(range));
+    }
+
+    @Override
+    public void showAll() {
+        workbench().ifPresent(UiWorkbench::showAll);
     }
 
     @Override
@@ -408,7 +441,11 @@ final class MainWindow implements UiHost {
         overlays.forEach(overlay -> StackPane.setAlignment(overlay, Pos.CENTER_RIGHT));
         centerStack.getStyleClass().add("uk-sheet");
         VBox box = new VBox(8);
-        box.getChildren().addAll(headers);
+        VBox top = new VBox(8);
+        top.getChildren().addAll(headers);
+        // What is said above the content never touches the panels or the edge of the window.
+        top.setPadding(new Insets(0, 12, 0, 12));
+        box.getChildren().add(top);
         box.getChildren().add(centerStack);
         box.setPadding(new Insets(12, 0, 0, 0));
         box.getStyleClass().add("arqueo-center");

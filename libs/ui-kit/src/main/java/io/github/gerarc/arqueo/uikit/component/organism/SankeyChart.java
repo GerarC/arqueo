@@ -47,7 +47,7 @@ public final class SankeyChart extends Pane {
     private List<SankeyLinkSpec> links = List.of();
     private final Label empty = new Label(KitTexts.get(KitText.NO_DATA));
     private final FocusTooltip focusTip = new FocusTooltip();
-    private static final PseudoClass REACHED = PseudoClass.getPseudoClass("uk-reached");
+    private static final PseudoClass REACHED_STATE = PseudoClass.getPseudoClass("uk-reached");
     /** The nodes in the order the keyboard reads them: by column, then as they are stacked. */
     private List<SankeyNodeSpec> reading = List.of();
     private int reached = -1;
@@ -205,7 +205,7 @@ public final class SankeyChart extends Pane {
         String key = index >= 0 && index < reading.size() ? reading.get(index).key() : null;
         for (javafx.scene.Node child : getChildren()) {
             if (child instanceof Rectangle) {
-                child.pseudoClassStateChanged(REACHED, key != null && key.equals(child.getUserData()));
+                child.pseudoClassStateChanged(REACHED_STATE, key != null && key.equals(child.getUserData()));
             }
         }
     }

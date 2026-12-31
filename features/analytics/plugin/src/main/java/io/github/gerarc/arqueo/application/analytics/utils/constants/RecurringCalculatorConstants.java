@@ -32,9 +32,21 @@ public final class RecurringCalculatorConstants {
     /** Movements of one description this many days apart or less (a Friday and a Saturday) are one visit. */
     public static final int SAME_VISIT_DAYS = 1;
 
+    /** An amount found alone among other movements of its description must come back this far apart, or it is chance. */
+    public static final int SAME_AMOUNT_MIN_CADENCE_DAYS = 25;
+
     /** A movement not seen for more than this many times its usual gap before the last movement of the range has stopped. */
     public static final int STOPPED_AFTER_CADENCES = 3;
 
     /** Whatever the rhythm, a movement is not taken as stopped before this many days without it. */
     public static final int MIN_STOPPED_SILENCE_DAYS = 120;
+
+    /** A charge that first appeared within these days, after older history, is new. */
+    public static final int NEW_WINDOW_DAYS = 120;
+
+    /** A price change below this percent is rounding or exchange noise. */
+    public static final int PRICE_CHANGE_PERCENT = 5;
+
+    /** Earlier charges that must agree before a later one counts as a price increase. */
+    public static final int PRICE_BASE_VISITS = 2;
 }

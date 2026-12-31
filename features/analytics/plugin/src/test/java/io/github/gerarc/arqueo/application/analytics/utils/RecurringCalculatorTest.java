@@ -51,6 +51,40 @@ class RecurringCalculatorTest {
     }
 
     @Test
+    void aFixedAmountAmongOtherTransfersOfTheSameDescriptionIsRecurring() {
+        RecurringReport report = RecurringCalculator.calculate(QUERY, List.of(
+                row("2025-01-05", "-700", "BANK TRANSFER"), row("2025-01-09", "-35", "BANK TRANSFER"),
+                row("2025-01-11", "-120", "BANK TRANSFER"), row("2025-02-04", "-700", "BANK TRANSFER"),
+                row("2025-02-06", "-35", "BANK TRANSFER"), row("2025-02-08", "-35", "BANK TRANSFER"),
+                row("2025-03-06", "-700", "BANK TRANSFER"), row("2025-03-21", "-18", "BANK TRANSFER")), cop("0"));
+
+        assertThat(report.payments()).singleElement().satisfies(payment -> {
+            assertThat(payment.average().amount()).isEqualByComparingTo("-700");
+            assertThat(payment.occurrences()).isEqualTo(3);
+            assertThat(payment.cadenceDays()).isEqualTo(30);
+        });
+    }
+
+    @Test
+    void aCategoryOfItsOwnKeepsASeriesTogetherWhenItsAmountChanges() {
+        UUID rent = UUID.fromString("00000000-0000-0000-0000-0000000000aa");
+        RecurringReport report = RecurringCalculator.calculate(QUERY, List.of(
+                categorised("2025-01-05", "-700", rent), row("2025-01-09", "-35", "BANK TRANSFER"),
+                categorised("2025-02-04", "-700", rent), row("2025-02-06", "-35", "BANK TRANSFER"),
+                categorised("2025-03-06", "-750", rent)), cop("0"));
+
+        assertThat(report.payments()).singleElement().satisfies(payment -> {
+            assertThat(payment.categoryId()).contains(rent);
+            assertThat(payment.occurrences()).isEqualTo(3);
+        });
+    }
+
+    private static FlowRow categorised(String date, String amount, UUID category) {
+        return new FlowRow(UUID.randomUUID(), ACCOUNT, LocalDate.parse(date), new Money(new BigDecimal(amount), COP),
+                TransactionType.UNCLASSIFIED, false, "BANK TRANSFER", java.util.Optional.of(category));
+    }
+
+    @Test
     void twoOccurrencesAreNeverRecurringEvenOnAStandardCadence() {
         RecurringReport report = RecurringCalculator.calculate(QUERY, List.of(
                 row("2025-01-05", "-100", "LOAN TERM EXTENSION"), row("2025-02-04", "-100", "LOAN TERM EXTENSION")),

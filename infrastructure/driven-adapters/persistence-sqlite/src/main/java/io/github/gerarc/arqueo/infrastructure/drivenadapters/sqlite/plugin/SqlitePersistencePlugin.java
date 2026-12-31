@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.plugin;
 
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.data.adapter.SqliteDataArchiveAdapter;
+import io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.data.adapter.PendingRestore;
+import io.github.gerarc.arqueo.domain.data.spi.DataArchivePort;
 import io.github.gerarc.arqueo.domain.account.spi.AccountCommandPort;
 import io.github.gerarc.arqueo.domain.account.spi.AccountQueryPort;
 import io.github.gerarc.arqueo.domain.analytics.spi.AnalyticsQueryPort;
@@ -81,7 +84,10 @@ public final class SqlitePersistencePlugin implements Plugin {
     @Override
     public void configure(Registry registry) {
         registry.bind(SqliteDatabase.class)
-                .from(StorageLocation.class, storage -> SqliteDatabase.open(storage.databaseFile()));
+                .from(StorageLocation.class, storage -> {
+                    PendingRestore.apply(storage.databaseFile(), storage.backups());
+                    return SqliteDatabase.open(storage.databaseFile());
+                });
         registry.provide(AccountCommandPort.class)
                 .with(AccountCommandAdapter.class);
         registry.provide(AccountQueryPort.class)
@@ -138,6 +144,8 @@ public final class SqlitePersistencePlugin implements Plugin {
                 .with(TransferMatchQueryAdapter.class);
         registry.provide(DatabaseBackupPort.class)
                 .from(SqliteDatabase.class, StorageLocation.class, (database, storage) -> new DatabaseBackupAdapter(database, storage.backups()));
+        registry.provide(DataArchivePort.class)
+                .with(SqliteDataArchiveAdapter.class);
         // Optional: a plugin that needs tables of its own asks for its private database; the others never do.
         registry.provide(PluginSchemaPort.class)
                 .from(SqliteDatabase.class, StorageLocation.class, (database, storage) ->

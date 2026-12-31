@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.parser;
 
+import java.util.Optional;
+import io.github.gerarc.arqueo.domain.statement.model.ParserFormat;
 import java.util.stream.Stream;
 import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.BancolombiaCardExtras;
 import io.github.gerarc.arqueo.domain.account.model.Account;
@@ -22,6 +24,7 @@ import io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.ba
 import java.util.ArrayList;
 import java.util.List;
 
+import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaLegacyCardConstants.FORMAT;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardParserConstants.INSTITUTION;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardSectionsConstants.KEY_DETAILS_TITLE;
 import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants.BancolombiaCardSectionsConstants.KEY_SUMMARY_TITLE;
@@ -37,6 +40,11 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementpar
 public final class BancolombiaLegacyCardParser implements StatementParser {
 
     private final System.Logger log = System.getLogger(BancolombiaLegacyCardParser.class.getName());
+
+    @Override
+    public Optional<ParserFormat> format() {
+        return Optional.of(FORMAT);
+    }
 
     @Override
     public String id() {

@@ -110,7 +110,7 @@ A plugin reaches other plugins only through these three doors.
   Each screen (`ui-summary`, `ui-workbench`, `ui-settings`, ...) is a module that contributes a `UiModuleFactory` to the
   `ui.module` extension point and fills slots: views, sidebar, right panel, top bar items, tools menu, bottom bar, commands,
   settings sections, lifecycle hooks. Adding a screen is one module and one line in `META-INF/services`.
-- **User plugins** (third-party JARs, contract v3) use the same descriptor and extension points but run behind approvals,
+- **User plugins** (third-party JARs, contract v4) use the same descriptor and extension points but run behind approvals,
   scopes, audit and limits; that runtime (`UserPluginRuntime`) is an entry point that consumes kernel services.
 - **Composition root.** `ArqueoComposition` starts the kernel with the host services and the user-plugin runtime and answers the
   screens from the kernel's services. It builds no use case itself.

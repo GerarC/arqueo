@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.workbench.utils;
 
+import static io.github.gerarc.arqueo.domain.coverage.utils.constants.YearConstants.ALL_YEARS;
 import io.github.gerarc.arqueo.uikit.util.node.Nodes;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.constants.UiViewIds;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller.ActiveFiltersController;
@@ -42,6 +43,17 @@ public final class ViewScope {
         this.onScopeChanged = onScopeChanged;
     }
 
+    /** What the tree limits the views to, in words. */
+    public String describe() {
+        return switch (shown) {
+            case null -> messages.get("viewing.all");
+            case YearNode year -> year.year() == ALL_YEARS ? messages.get("viewing.all")
+                    : messages.get("viewing.year", String.valueOf(year.year()));
+            case InstitutionNode institution -> institution.label();
+            case AccountNode account -> account.label();
+        };
+    }
+
     /** The selected node of the tree, or null before the first selection. */
     public NavNode shown() {
         return shown;
@@ -54,7 +66,8 @@ public final class ViewScope {
     public Set<UUID> accounts() {
         return switch (shown) {
             case null -> Set.of();
-            case YearNode ignored -> Set.of();
+            case YearNode year -> year.year() == ALL_YEARS ? Set.of()
+                    : navigation.accountsOf(year.year()).stream().map(AccountNode::accountId).collect(Collectors.toSet());
             case InstitutionNode institution -> accountIds(institution);
             case AccountNode account -> Set.of(account.accountId());
         };
@@ -72,7 +85,8 @@ public final class ViewScope {
     public void updateLabel() {
         String text = switch (shown) {
             case null -> null;
-            case YearNode ignored -> null;
+            case YearNode year -> year.year() == ALL_YEARS ? null
+                    : messages.get("filters.chip.year", String.valueOf(year.year()));
             case InstitutionNode institution -> messages.get("filters.chip.institution", institution.label());
             case AccountNode account -> messages.get("filters.chip.account", account.label());
         };
@@ -93,10 +107,10 @@ public final class ViewScope {
         }
     }
 
-    /** Removes the account or institution limit by selecting the year of the current selection. */
+    /** Removes the limit of the tree by selecting the whole history. */
     public void clear() {
         if (shown != null) {
-            navigation.select(new YearNode(shown.year()));
+            navigation.select(new YearNode(ALL_YEARS));
         }
     }
 }

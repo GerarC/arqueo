@@ -5,6 +5,10 @@ import io.github.gerarc.arqueo.uikit.component.template.AppShell;
 /** Constants of {@link AppShell}. */
 public final class AppShellConstants {
 
+    public static final double DRAWER_WIDTH = 320;
+    /** Shade left beside a drawer in the narrowest window. */
+    public static final double DRAWER_MARGIN = 48;
+
     private AppShellConstants() {
     }
 

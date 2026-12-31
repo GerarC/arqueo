@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
  */
 public record SettingField(String key, String label, SettingType type, String defaultValue, List<String> choices) {
 
-    private static final Pattern KEY = Pattern.compile("[A-Za-z0-9._-]{1,100}");
+    private static final Pattern KEY_FORMAT = Pattern.compile("[A-Za-z0-9._-]{1,100}");
 
     public SettingField {
         Objects.requireNonNull(key, "key");
@@ -23,7 +23,7 @@ public record SettingField(String key, String label, SettingType type, String de
         Objects.requireNonNull(type, "type");
         Objects.requireNonNull(defaultValue, "defaultValue");
         choices = List.copyOf(choices);
-        if (!KEY.matcher(key).matches()) {
+        if (!KEY_FORMAT.matcher(key).matches()) {
             throw new IllegalArgumentException("not a valid setting key: " + key);
         }
         if (type == SettingType.CHOICE && (choices.isEmpty() || !choices.contains(defaultValue))) {

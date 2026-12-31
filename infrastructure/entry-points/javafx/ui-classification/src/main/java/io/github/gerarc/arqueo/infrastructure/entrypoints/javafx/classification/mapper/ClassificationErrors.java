@@ -36,6 +36,8 @@ public final class ClassificationErrors {
                 case "minAmount.negative" -> messages.get("classification.error.minNegative");
                 case "maxAmount.negative" -> messages.get("classification.error.maxNegative");
                 case "maxAmount.belowMin" -> messages.get("classification.error.maxBelowMin");
+                case "lastDayOfMonth.needsFirst" -> messages.get("classification.error.lastDayAlone");
+                case "lastDayOfMonth.belowFirst" -> messages.get("classification.error.dayRange");
                 case "dayOfMonth.outOfRange" -> messages.get("classification.error.dayOutOfRange");
                 case "action.missing" -> messages.get("classification.error.actionMissing");
                 default -> codes.describe(error.code(), error.params());

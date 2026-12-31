@@ -13,6 +13,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.presente
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.mapper.SummaryMapper;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.View;
 
+import io.github.gerarc.arqueo.domain.coverage.api.GetCoverageReportServicePort;
 import java.util.Currency;
 import java.util.Objects;
 import java.util.Set;
@@ -24,6 +25,7 @@ public final class GetSummaryReportPresenter {
 
     private final GetSummaryReportServicePort service;
     private final GetFinancialProfileServicePort profile;
+    private final GetCoverageReportServicePort coverage;
     private final Executor background;
     private final Executor ui;
     private View view;
@@ -36,7 +38,8 @@ public final class GetSummaryReportPresenter {
     private SummaryQuery inFlight;
 
     public GetSummaryReportPresenter(GetSummaryReportServicePort service, GetFinancialProfileServicePort profile,
-            Executor background, Executor ui) {
+            GetCoverageReportServicePort coverage, Executor background, Executor ui) {
+        this.coverage = Objects.requireNonNull(coverage, "coverage");
         this.service = Objects.requireNonNull(service, "service");
         this.profile = profile;
         this.background = Objects.requireNonNull(background, "background");
@@ -48,7 +51,7 @@ public final class GetSummaryReportPresenter {
         this.view = Objects.requireNonNull(newView, "view");
         this.mapper = Objects.requireNonNull(newMapper, "mapper");
         if (last != null) {
-            view.showSummary(mapper.map(last.report(), last.position()));
+            view.showSummary(mapper.map(last.report(), last.position(), last.completeUntil()));
         }
     }
 
@@ -81,7 +84,7 @@ public final class GetSummaryReportPresenter {
                 position = Optional.empty();
             }
         }
-        return new SummaryAnswer(report, position);
+        return new SummaryAnswer(report, position, coverage.getCoverageReport().completeUntil());
     }
 
     private void run() {
@@ -102,7 +105,7 @@ public final class GetSummaryReportPresenter {
             if (mine == request) {
                 inFlight = null;
                 last = report;
-                view.showSummary(mapper.map(report.report(), report.position()));
+                view.showSummary(mapper.map(report.report(), report.position(), report.completeUntil()));
             }
         }, error -> {
             if (mine == request) {

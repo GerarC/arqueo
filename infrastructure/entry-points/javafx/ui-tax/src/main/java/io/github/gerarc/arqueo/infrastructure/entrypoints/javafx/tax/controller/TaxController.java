@@ -14,14 +14,11 @@ import io.github.gerarc.arqueo.uikit.component.organism.ToolWindow;
 import io.github.gerarc.arqueo.uikit.component.organism.model.FramedWindowTexts;
 import io.github.gerarc.arqueo.uikit.component.organism.model.ToolWindowTexts;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
-import javafx.geometry.Pos;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
 
@@ -98,17 +95,14 @@ public final class TaxController {
                 .tab(messages.get("tax.section.warnings"), reportTab.warnings());
     }
 
-    private HBox topBar() {
+    private FlowPane topBar() {
         Button refresh = new Button(messages.get("tax.button.refresh"));
         refresh.setOnAction(_ -> reload());
         Button csv = new Button(messages.get("tax.button.exportCsv"));
         csv.setOnAction(_ -> export("csv", messages.get("tax.export.filterCsv")));
         Button xlsx = new Button(messages.get("tax.button.exportXlsx"));
         xlsx.setOnAction(_ -> export("xlsx", messages.get("tax.export.filterXlsx")));
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox top = new HBox(S, new Label(messages.get("tax.year")), year, vat, refresh, spacer, csv, xlsx);
-        top.setAlignment(Pos.CENTER_LEFT);
+        FlowPane top = new FlowPane(S, S, new Label(messages.get("tax.year")), year, vat, refresh, csv, xlsx);
         return top;
     }
 

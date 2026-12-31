@@ -1,5 +1,11 @@
 package io.github.gerarc.arqueo.application.data.plugin;
 
+import io.github.gerarc.arqueo.application.data.usecase.GetLastBackupUseCase;
+import io.github.gerarc.arqueo.application.data.usecase.RestoreBackupUseCase;
+import io.github.gerarc.arqueo.application.data.usecase.ExportBackupUseCase;
+import io.github.gerarc.arqueo.domain.data.api.GetLastBackupServicePort;
+import io.github.gerarc.arqueo.domain.data.api.RestoreBackupServicePort;
+import io.github.gerarc.arqueo.domain.data.api.ExportBackupServicePort;
 import io.github.gerarc.arqueo.application.data.usecase.DeletePluginRecordUseCase;
 import io.github.gerarc.arqueo.application.data.usecase.ListChangesUseCase;
 import io.github.gerarc.arqueo.application.data.usecase.ListPluginRecordsUseCase;
@@ -28,6 +34,12 @@ public final class DataPlugin implements Plugin {
                 .with(ListPluginRecordsUseCase.class);
         registry.provide(DeletePluginRecordServicePort.class)
                 .with(DeletePluginRecordUseCase.class);
+        registry.provide(ExportBackupServicePort.class)
+                .with(ExportBackupUseCase.class);
+        registry.provide(RestoreBackupServicePort.class)
+                .with(RestoreBackupUseCase.class);
+        registry.provide(GetLastBackupServicePort.class)
+                .with(GetLastBackupUseCase.class);
         registry.provide(ListChangesServicePort.class)
                 .with(ListChangesUseCase.class);
     }

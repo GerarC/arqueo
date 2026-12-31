@@ -31,7 +31,7 @@ final class ChoiceBoxes {
         }
         ComboBox<Optional<TransactionType>> box = new ComboBox<>();
         box.getItems().setAll(items);
-        box.setConverter(new OptionConverter<>(value -> value == null || value.isEmpty() ? messages.get("classification.choice.none") : labels.transactionType(value.get())));
+        box.setConverter(new OptionConverter<>(value -> value.isEmpty() ? messages.get("classification.choice.none") : labels.transactionType(value.get())));
         box.setValue(selected);
         return box;
     }
@@ -44,7 +44,7 @@ final class ChoiceBoxes {
         names.all().forEach(category -> items.add(Optional.of(category)));
         ComboBox<Optional<Category>> box = new ComboBox<>();
         box.getItems().setAll(items);
-        box.setConverter(new OptionConverter<>(value -> value == null || value.isEmpty() ? messages.get("classification.choice.none") : names.display(value.get())));
+        box.setConverter(new OptionConverter<>(value -> value.isEmpty() ? messages.get("classification.choice.none") : names.display(value.get())));
         box.setValue(items.stream()
                 .filter(item -> item.map(Category::id).equals(selected))
                 .findFirst().orElse(Optional.empty()));

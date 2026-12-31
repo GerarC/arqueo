@@ -1,5 +1,9 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller;
 
+import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
+import io.github.gerarc.arqueo.domain.shared.model.DateRange;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller.component.SmallSpendingPanel;
+import io.github.gerarc.arqueo.domain.analytics.api.GetSmallSpendingServicePort;
 import io.github.gerarc.arqueo.uikit.util.icon.Icon;
 import io.github.gerarc.arqueo.domain.analytics.api.GetBehaviourReportServicePort;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.mapper.BehaviourMapper;
@@ -19,10 +23,14 @@ public final class BehaviourUiModule implements UiModule {
     private final UiContext ui;
     private final BehaviourController view;
 
-    public BehaviourUiModule(GetBehaviourReportServicePort report, UiContext ui) {
+    public BehaviourUiModule(GetBehaviourReportServicePort report, GetSmallSpendingServicePort smallSpending,
+            UiContext ui) {
         this.ui = ui;
         this.view = new BehaviourController(ui.messages(), ui.formats(), new BehaviourMapper(ui.messages(), ui.formats()),
-                new GetBehaviourReportPresenter(report, ui.background(), ui.ui()));
+                new GetBehaviourReportPresenter(report, ui.background(), ui.ui()),
+                new SmallSpendingPanel(ui, smallSpending),
+                day -> ui.host().drillDownDates(new DateRange(day, day)),
+                () -> ui.host().drillDown(FlowKind.EXPENSE));
     }
 
     @Override

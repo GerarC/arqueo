@@ -173,7 +173,8 @@
 .uk-nav-item .uk-nav-label { -fx-text-fill: -color-fg-default; }
 .uk-nav-item:selected .uk-nav-label { -fx-text-fill: -color-fg-default; -fx-font-weight: bold; }
 .uk-nav-item:disabled { -fx-opacity: 0.45; }
-.uk-nav-heading { -fx-text-fill: -color-fg-muted; -fx-font-size: 12px; -fx-padding: 12 12 4 14; }
+.uk-nav-heading { -fx-text-fill: -color-fg-muted; -fx-font-size: 12px; -fx-padding: 8 12 4 14; -fx-background-color: transparent; -fx-border-color: transparent; -fx-alignment: center-left; -fx-cursor: hand; }
+.uk-nav-heading:hover, .uk-nav-heading:focused { -fx-text-fill: -color-fg-default; -fx-background-color: -uk-color-hover; }
 .uk-nav-separator { -fx-padding: 4 0 4 0; }
 .uk-nav-badge {
     -fx-background-color: -uk-color-neutral-bg;
@@ -721,3 +722,40 @@
 .uk-donut-arc.uk-dim { -fx-opacity: 0.35; }
 .uk-donut-total { -fx-font-size: 16px; -fx-font-weight: bold; -fx-fill: -color-fg-default; }
 .uk-donut-caption { -fx-font-size: 12px; -fx-fill: -color-fg-muted; }
+
+/* On/off switch */
+.uk-switch, .uk-switch:selected, .uk-switch:hover { -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 4 0 4 0; -fx-graphic-text-gap: 8; }
+.uk-switch:focused .uk-switch-track { -fx-border-color: -uk-color-accent; }
+.uk-switch-track { -fx-min-width: 36; -fx-max-width: 36; -fx-min-height: 18; -fx-max-height: 18; -fx-padding: 2; -fx-background-color: -uk-color-selection; -fx-border-color: -uk-color-border; }
+.uk-switch:selected .uk-switch-track { -fx-background-color: -uk-color-accent; }
+.uk-switch-knob { -fx-min-width: 12; -fx-max-width: 12; -fx-min-height: 12; -fx-max-height: 12; -fx-background-color: -color-fg-default; }
+
+/* Narrow windows: larger targets, so they can be touched */
+.arqueo-compact .button, .arqueo-compact .menu-button, .arqueo-compact .uk-nav-item { -fx-min-height: 40; }
+/* The rail keeps its size: its buttons must all fit in the height of the window. */
+.arqueo-compact .uk-icon-button { -fx-min-height: 40; }
+.arqueo-compact .uk-rail .uk-icon-button { -fx-min-height: 30; }
+.arqueo-compact .uk-tree .tree-cell { -fx-min-height: 40; }
+.arqueo-compact .table-row-cell { -fx-cell-size: 40; }
+/* Cells wrap on a phone, so a row has room for three lines. */
+.arqueo-compact.arqueo-phone .table-row-cell, .arqueo-phone .table-row-cell { -fx-cell-size: 56; }
+
+/* Drawers of the phone layout */
+.uk-drawer-shade { -fx-background-color: rgba(0, 0, 0, 0.55); }
+.uk-drawer { -fx-background-color: -color-bg-default; -fx-border-color: -uk-color-border; -fx-border-width: 0 1 0 1; }
+
+.uk-overflow-menu > .arrow-button { -fx-padding: 0; }
+.uk-overflow-menu > .arrow-button > .arrow { -fx-padding: 0; -fx-shape: null; }
+
+/* Phone layout: smaller margins, but nothing touches the edge */
+.arqueo-phone .uk-page-content { -fx-padding: 16 12 16 12; }
+/* Smaller table text, so a date, a few words and a whole amount fit side by side. */
+.arqueo-phone .table-view { -fx-font-size: 12px; }
+.arqueo-phone .uk-toolbar { -fx-padding: 8 12 8 12; }
+.titled-pane.uk-bottom-panel > .title { -fx-padding: 6 12 6 12; }
+
+/* A figure that opens its movements: the edge says so under the pointer and with the keyboard. */
+.uk-card-openable:hover, .uk-card-openable:focused { -fx-border-color: -color-accent-fg; -fx-border-width: 1; }
+
+/* Touch: the controls a finger presses are as tall as the buttons. */
+.arqueo-compact .toggle-button, .arqueo-compact .combo-box-base, .arqueo-compact .text-field, .arqueo-compact .tab, .arqueo-compact .check-box { -fx-min-height: 40; }

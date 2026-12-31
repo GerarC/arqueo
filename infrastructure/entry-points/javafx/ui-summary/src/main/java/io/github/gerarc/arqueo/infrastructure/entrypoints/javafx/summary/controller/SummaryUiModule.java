@@ -1,10 +1,12 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.controller;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.utils.constants.UiViewIds;
 import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
 import io.github.gerarc.arqueo.domain.analytics.api.GetBankCostReportServicePort;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.presenter.GetBankCostReportPresenter;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.mapper.BankCostMapper;
 import java.util.Optional;
+import io.github.gerarc.arqueo.domain.coverage.api.GetCoverageReportServicePort;
 import io.github.gerarc.arqueo.domain.profile.api.GetFinancialProfileServicePort;
 import io.github.gerarc.arqueo.uikit.util.icon.Icon;
 import io.github.gerarc.arqueo.domain.analytics.api.GetSummaryReportServicePort;
@@ -27,17 +29,18 @@ public final class SummaryUiModule implements UiModule {
     private final GetBankCostReportPresenter costs;
 
     public SummaryUiModule(GetSummaryReportServicePort report, GetFinancialProfileServicePort profile,
-            GetBankCostReportServicePort costReport, UiContext ui) {
+            GetBankCostReportServicePort costReport, GetCoverageReportServicePort coverage, UiContext ui) {
         this.ui = ui;
         this.view = new SummaryController(ui.messages(), ui.formats(),
                 new SummaryMapper(ui.messages(), ui.formats(), ui.accountLabel()),
-                new GetSummaryReportPresenter(report, profile, ui.background(), ui.ui()));
+                new GetSummaryReportPresenter(report, profile, coverage, ui.background(), ui.ui()));
         this.costs = new GetBankCostReportPresenter(costReport, new BankCostMapper(ui.formats(),
                 account -> ui.accountLabel().apply(account.id()).orElseGet(() -> ui.labels().account(account))),
                 ui.background(), ui.ui());
         view.setOnMovementChosen(row -> ui.host().inspect(row.movementId(), row.accountId(), row.date()));
         view.setOnMonthChosen((month, kind) -> ui.host().drillDown(month, kind));
         view.setOnKindChosen(kind -> ui.host().drillDown(kind));
+        view.setOnAccountsChosen(() -> ui.host().showView(UiViewIds.ACCOUNTS));
     }
 
     @Override

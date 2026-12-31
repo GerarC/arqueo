@@ -1,5 +1,15 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller;
 
+import java.time.DayOfWeek;
+import java.time.format.TextStyle;
+import java.util.function.Consumer;
+import java.time.LocalDate;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.model.WeekdayVm;
+import java.util.Comparator;
+import io.github.gerarc.arqueo.uikit.component.atom.ConclusionLabel;
+import java.util.Optional;
+import io.github.gerarc.arqueo.domain.analytics.model.SummaryQuery;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller.component.SmallSpendingPanel;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviour.controller.component.BehaviourCharts;
@@ -39,16 +49,25 @@ import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.behaviou
 public final class BehaviourController implements View {
 
     private final Messages messages;
+    private final DisplayFormats formats;
+    private final Consumer<LocalDate> openDay;
+    private final Runnable openSpending;
     private final CodeMessages codes;
     private final MoneyFormat money;
     private final BehaviourCharts charts;
     private final BehaviourMapper mapper;
     private final GetBehaviourReportPresenter presenter;
     private final ReportPage page = new ReportPage();
+    private final SmallSpendingPanel small;
 
     public BehaviourController(Messages messages, DisplayFormats formats, BehaviourMapper mapper,
-            GetBehaviourReportPresenter presenter) {
+            GetBehaviourReportPresenter presenter, SmallSpendingPanel small,
+            Consumer<LocalDate> openDay, Runnable openSpending) {
+        this.openDay = openDay;
+        this.openSpending = openSpending;
+        this.small = small;
         this.messages = messages;
+        this.formats = formats;
         this.codes = new CodeMessages(messages);
         this.money = new MoneyFormat(formats);
         this.charts = new BehaviourCharts(messages, formats, money);
@@ -68,6 +87,8 @@ public final class BehaviourController implements View {
 
     /** Loads the behaviour of the currency (null: none chosen) and range. */
     public void load(Currency currency, DateRange range, Set<UUID> accounts) {
+        small.show(currency == null || range == null ? Optional.empty()
+                : Optional.of(new SummaryQuery(currency, range, accounts)));
         presenter.load(currency, range, accounts);
     }
 
@@ -97,7 +118,8 @@ public final class BehaviourController implements View {
         Currency currency = behaviour.currency();
         ResponsiveGrid kpis = new ResponsiveGrid(260, GAP);
         kpis.getChildren().addAll(
-                tile("behaviour.kpi.total", behaviour.totalSpent(), currency),
+                tile("behaviour.kpi.total", behaviour.totalSpent(), currency)
+                        .opens(openSpending, messages.get("behaviour.kpi.openMovements")),
                 tile("behaviour.kpi.first", behaviour.firstFortnight(), currency),
                 tile("behaviour.kpi.second", behaviour.secondFortnight(), currency));
         ResponsiveGrid grid = new ResponsiveGrid(440, GAP);
@@ -107,16 +129,27 @@ public final class BehaviourController implements View {
                 new Card(messages.get("behaviour.card.fortnight"), charts.fortnights(behaviour, currency)));
         List<Node> nodes = new ArrayList<>(List.of(kpis, grid));
         for (YearVm year : behaviour.years()) {
-            nodes.add(new Card(messages.get("behaviour.card.calendar", year.year()), charts.calendar(year)));
+            nodes.add(new Card(messages.get("behaviour.card.calendar", year.year()), charts.calendar(year, openDay)));
         }
+        ResponsiveGrid shape = new ResponsiveGrid(260, GAP);
+        shape.getChildren().addAll(tile("behaviour.kpi.fixed", behaviour.fixed(), currency),
+                tile("behaviour.kpi.variable", behaviour.variable(), currency));
+        nodes.add(1, shape);
+        nodes.add(new Card(messages.get("behaviour.card.small"), small.node()));
         Label note = new MutedLabel(messages.get("behaviour.note"));
         note.setWrapText(true);
         nodes.add(note);
         page.content().getChildren().setAll(nodes);
+        behaviour.weekdays().stream().filter(day -> day.spent() > 0).max(Comparator.comparingDouble(WeekdayVm::spent))
+                .ifPresent(day -> page.content().getChildren().add(0,
+                        new ConclusionLabel(messages.get("behaviour.conclusion",
+                                // The weekdays come Monday first; the sentence takes the whole name, not the axis one.
+                                DayOfWeek.of(behaviour.weekdays().indexOf(day) + 1)
+                                        .getDisplayName(TextStyle.FULL, formats.formatLocale())))));
     }
 
     private Card tile(String labelKey, double value, Currency currency) {
-        MoneyParts parts = money.parts(BigDecimal.valueOf(value), currency);
+        MoneyParts parts = money.headline(BigDecimal.valueOf(value), currency);
         return new Card(null, new Figure(messages.get(labelKey), parts.whole(), parts.fraction()).compact());
     }
 }

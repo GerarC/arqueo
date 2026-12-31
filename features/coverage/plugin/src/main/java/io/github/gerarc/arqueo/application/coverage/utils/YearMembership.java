@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.application.coverage.utils;
 
+import static io.github.gerarc.arqueo.domain.coverage.utils.constants.YearConstants.ALL_YEARS;
 import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 
@@ -26,11 +27,14 @@ public final class YearMembership {
     }
 
     public static boolean touches(StatementPeriod period, int year) {
-        return period.from().getYear() <= year && year <= period.to().getYear();
+        return year == ALL_YEARS || period.from().getYear() <= year && year <= period.to().getYear();
     }
 
     /** January 1 to December 31 of the year. */
     public static DateRange yearRange(int year) {
+        if (year == ALL_YEARS) {
+            return new DateRange(LocalDate.MIN, LocalDate.MAX);
+        }
         return new DateRange(LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31));
     }
 
@@ -44,6 +48,9 @@ public final class YearMembership {
 
     /** Whether one of the periods contains December 31 of the year. */
     public static boolean coversYearEnd(List<StatementPeriod> periods, int year) {
+        if (year == ALL_YEARS) {
+            return true;
+        }
         LocalDate yearEnd = LocalDate.of(year, 12, 31);
         return periods.stream().anyMatch(period -> period.contains(yearEnd));
     }

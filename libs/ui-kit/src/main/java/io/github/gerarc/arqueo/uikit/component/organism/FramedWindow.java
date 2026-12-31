@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
+import javafx.stage.Window;
+import javafx.stage.WindowEvent;
 import io.github.gerarc.arqueo.uikit.component.molecule.WindowControls;
 import io.github.gerarc.arqueo.uikit.component.organism.model.FramedWindowTexts;
 import io.github.gerarc.arqueo.uikit.util.window.WindowChrome;
@@ -16,6 +18,7 @@ import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.FramedWindowConstants.BAR_HEIGHT;
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.FramedWindowConstants.CLOSE_ONLY_WIDTH;
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.FramedWindowConstants.MIN_HEIGHT;
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.FramedWindowConstants.MIN_WIDTH;
 
@@ -40,8 +43,12 @@ public final class FramedWindow {
         label.getStyleClass().add("uk-app-title");
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox bar = new HBox(12, label, spacer,
-                new WindowControls(stage, texts.minimize(), texts.maximize(), texts.restore(), texts.close()));
+        WindowControls controls =
+                new WindowControls(stage, texts.minimize(), texts.maximize(), texts.restore(), texts.close());
+        // As wide as a phone there is nothing to minimize or maximize to, and the title needs the room.
+        stage.widthProperty().addListener((observable, previous, width) ->
+                controls.setCloseOnly(width.doubleValue() < CLOSE_ONLY_WIDTH));
+        HBox bar = new HBox(12, label, spacer, controls);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.getStyleClass().add("uk-toolbar");
         bar.setMinHeight(BAR_HEIGHT);
@@ -57,6 +64,24 @@ public final class FramedWindow {
             }
         });
         WindowChrome.install(stage, root, bar);
+        stage.addEventHandler(WindowEvent.WINDOW_SHOWN, event -> fitOwner(stage));
         return root;
+    }
+
+    /** Opened from a window the size of a phone, a window covers it instead of spilling over its sides. */
+    private static void fitOwner(Stage stage) {
+        if (!(stage.getOwner() instanceof Window owner)) {
+            return;
+        }
+        if (stage.getWidth() > owner.getWidth()) {
+            stage.setMinWidth(Math.min(stage.getMinWidth(), owner.getWidth()));
+            stage.setWidth(owner.getWidth());
+            stage.setX(owner.getX());
+        }
+        if (stage.getHeight() > owner.getHeight()) {
+            stage.setMinHeight(Math.min(stage.getMinHeight(), owner.getHeight()));
+            stage.setHeight(owner.getHeight());
+            stage.setY(owner.getY());
+        }
     }
 }

@@ -35,5 +35,6 @@ public final class MigrationsConstants {
                     new Migration(19, "common figure names", "db/migration/V0019__common_figure_names.sql"),
                     new Migration(20, "read again", "db/migration/V0020__read_again.sql"),
                     new Migration(21, "line details and terms",
-                            "db/migration/V0021__line_details_and_terms.sql"));
+                            "db/migration/V0021__line_details_and_terms.sql"),
+                    new Migration(22, "rule day range", "db/migration/V0022__rule_day_range.sql"));
 }

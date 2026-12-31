@@ -1,6 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.controller;
 
 import javafx.scene.layout.VBox;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiTopBarItem;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.presenter.ListUnclassifiedMovementsPresenter;
 import javafx.scene.control.Button;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiSettingsSection;
@@ -25,9 +27,12 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiV
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UiModule;
 
 import java.util.List;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiPendingItem;
+import io.github.gerarc.arqueo.uikit.theme.Tone;
 import java.util.Map;
 
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.constants.ClassificationUiModuleConstants.ACTION;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.utils.constants.ClassificationUiModuleConstants.TOP_BAR_ORDER;
 
 /** The classification window (rules and categories): an action other parts of the window can run. */
 public final class ClassificationUiModule implements UiModule {
@@ -35,6 +40,9 @@ public final class ClassificationUiModule implements UiModule {
 
     private final ClassificationController window;
     private final UiHost host;
+    private final ListUnclassifiedMovementsPresenter unclassified;
+    private int count;
+    private final Button topBarButton = new Button();
 
     public ClassificationUiModule(ListClassificationRulesServicePort listRules, CreateClassificationRuleServicePort createRule, UpdateClassificationRuleServicePort updateRule, DeleteClassificationRuleServicePort deleteRule, ReorderClassificationRulesServicePort reorderRules, ApplyClassificationRulesServicePort applyRules, ListCategoriesServicePort listCategories, CreateCategoryServicePort createCategory, ClassifyMovementServicePort classifyMovement, ListUnclassifiedMovementsServicePort listUnclassified, UiContext ui) {
         this.ui = ui;
@@ -45,11 +53,40 @@ public final class ClassificationUiModule implements UiModule {
                 new ClassificationErrors(ui.messages()), ui.categoryNames(), ui.host()::owner);
         this.host = ui.host();
         window.onChanged(host::dataChanged);
+        this.unclassified = presenters.listUnclassified();
+        topBarButton.setText(ui.messages().get("classification.topbar"));
+        topBarButton.setOnAction(event -> window.open());
     }
 
     @Override
     public List<UiViewSlot> views() {
         return List.of();
+    }
+
+    @Override
+    public List<UiTopBarItem> topBar() {
+        return List.of(new UiTopBarItem(TOP_BAR_ORDER, topBarButton));
+    }
+
+    @Override
+    public void classify(String description) {
+        window.openUnclassified(description);
+    }
+
+    @Override
+    public void refresh() {
+        unclassified.list(list -> {
+            count = list.size();
+            topBarButton.setText(count == 0 ? ui.messages().get("classification.topbar")
+                    : ui.messages().get("classification.topbar.pending", count));
+        }, error -> { });
+    }
+
+    @Override
+    public List<UiPendingItem> pending() {
+        return count == 0 ? List.of() : List.of(new UiPendingItem(Tone.INFO,
+                ui.messages().get("classification.pending", count), ui.messages().get("classification.topbar"),
+                window::open));
     }
 
     @Override
@@ -74,6 +111,7 @@ public final class ClassificationUiModule implements UiModule {
     @Override
     public void start() {
         window.loadCategories(host::dataChanged);
+        refresh();
     }
 
     @Override

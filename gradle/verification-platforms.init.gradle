@@ -1,0 +1,14 @@
+// Used only when regenerating gradle/verification-metadata.xml (see CONTRIBUTING.md). JavaFX ships one jar per
+// platform and a normal build resolves only the current one, so this records the checksums of all of them.
+gradle.projectsEvaluated {
+    if (gradle.rootProject.name != "arqueo") return
+    def p = gradle.rootProject.project(":libs:ui-kit")
+    def version = p.extensions.getByName("versionCatalogs").named("libs").findVersion("javafx").get().requiredVersion
+    def confs = ["win", "linux", "linux-aarch64", "mac", "mac-aarch64"].collect { os ->
+        def deps = ["javafx-base", "javafx-graphics", "javafx-controls"].collect {
+            p.dependencies.create("org.openjfx:${it}:${version}:${os}")
+        }
+        p.configurations.detachedConfiguration(deps as org.gradle.api.artifacts.Dependency[])
+    }
+    p.tasks.register("resolveAllPlatforms") { doLast { confs.each { it.files } } }
+}

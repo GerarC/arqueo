@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.sqlite.statement.mapper;
 
+import java.util.Optional;
 import io.github.gerarc.arqueo.domain.statement.model.TermKind;
 import io.github.gerarc.arqueo.domain.statement.model.Term;
 import io.github.gerarc.arqueo.domain.statement.model.LineDetail;
@@ -106,8 +107,10 @@ public final class StatementMapper {
         figures.add(decimal(statementId, FigureNames.FUND_UNIT_VALUE, statement.unitValue()));
         figures.add(decimal(statementId, FigureNames.FUND_OPENING_UNITS, statement.openingUnits()));
         figures.add(decimal(statementId, FigureNames.FUND_CLOSING_UNITS, statement.closingUnits()));
-        figures.add(decimal(statementId, FigureNames.FUND_NET_RETURN_PERCENT, statement.netReturnPercent()));
-        figures.add(decimal(statementId, FigureNames.FUND_ANNUAL_FEE_PERCENT, statement.annualFeePercent()));
+        statement.netReturnPercent().ifPresent(value ->
+                figures.add(decimal(statementId, FigureNames.FUND_NET_RETURN_PERCENT, value)));
+        statement.annualFeePercent().ifPresent(value ->
+                figures.add(decimal(statementId, FigureNames.FUND_ANNUAL_FEE_PERCENT, value)));
         return rows(imported, entry, StatementKinds.FUND_STATEMENT, figures);
     }
 
@@ -426,8 +429,8 @@ public final class StatementMapper {
                 sourcedDecimal(sha, required(byName, FigureNames.FUND_CLOSING_UNITS)),
                 sourcedDecimal(sha, required(byName, FigureNames.FUND_UNIT_VALUE)),
                 printed,
-                sourcedDecimal(sha, required(byName, FigureNames.FUND_NET_RETURN_PERCENT)),
-                sourcedDecimal(sha, required(byName, FigureNames.FUND_ANNUAL_FEE_PERCENT)),
+                Optional.ofNullable(byName.get(FigureNames.FUND_NET_RETURN_PERCENT)).map(row -> sourcedDecimal(sha, row)),
+                Optional.ofNullable(byName.get(FigureNames.FUND_ANNUAL_FEE_PERCENT)).map(row -> sourcedDecimal(sha, row)),
                 toTransactions(sha, rows),
                 ReconciliationStatus.valueOf(head.reconciliation()),
                 toFacts(sha, figures));

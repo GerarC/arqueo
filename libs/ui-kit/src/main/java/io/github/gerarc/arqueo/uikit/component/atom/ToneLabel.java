@@ -13,6 +13,8 @@ public abstract sealed class ToneLabel extends Label permits Badge, DeltaChip {
     ToneLabel(String text, String styleClass, Tone tone) {
         super(text);
         getStyleClass().add(styleClass);
+        // A status or a change is a few words: it is never cut.
+        setMinWidth(USE_PREF_SIZE);
         this.tone.addListener((observable, previous, current) -> Tone.applyTo(this, current));
         this.tone.set(tone == null ? Tone.NEUTRAL : tone);
     }

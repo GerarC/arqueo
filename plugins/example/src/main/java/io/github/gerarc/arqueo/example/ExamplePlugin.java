@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.example;
 
 import io.github.gerarc.arqueo.pluginapi.domain.account.api.ListAccountYearsServicePort;
 import io.github.gerarc.arqueo.example.action.ExampleActions;
+import io.github.gerarc.arqueo.example.parser.ExampleCardParser;
 import io.github.gerarc.arqueo.example.parser.ExampleStatementParser;
 import io.github.gerarc.arqueo.example.theme.ExampleThemes;
 import io.github.gerarc.arqueo.example.view.ExampleViews;
@@ -33,6 +34,7 @@ public final class ExamplePlugin implements ArqueoPlugin {
     @Override
     public void register(PluginContext context) {
         context.contribute(new ParserContribution(new ExampleStatementParser()));
+        context.contribute(new ParserContribution(new ExampleCardParser()));
         context.contribute(ExampleThemes.dusk());
         context.contribute(ExampleActions.about());
         // The manifest declares READ_ACCOUNTS, so this port is handed over; without the permission it would throw.

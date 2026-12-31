@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.application.analytics.utils;
 
+import java.util.Optional;
+import io.github.gerarc.arqueo.domain.analytics.model.RecurringChangeKind;
+import io.github.gerarc.arqueo.domain.analytics.model.RecurringChange;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
 import io.github.gerarc.arqueo.domain.analytics.model.FlowRow;
 import io.github.gerarc.arqueo.domain.analytics.model.ProjectionPoint;
@@ -16,7 +19,11 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.stream.Collectors;
 
+import static io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants.PRICE_CHANGE_PERCENT;
+import static io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants.PRICE_BASE_VISITS;
+import static io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants.NEW_WINDOW_DAYS;
 import static io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants.*;
 
 /** Finds the recurring movements and projects the balance from them. Pure. */
@@ -37,29 +44,106 @@ public final class RecurringCalculator {
             // A refund is the opposite side of a purchase, not a payment that comes back on its own.
             if ((kind == FlowKind.INCOME || kind == FlowKind.EXPENSE) && row.amount().signum() != 0
                     && row.type() != TransactionType.CARD_REFUND && !row.description().isBlank()) {
-                groups.computeIfAbsent(key(row), _ -> new ArrayList<>()).add(row);
+                groups.computeIfAbsent(seriesKey(row), _ -> new ArrayList<>()).add(row);
             }
         }
         List<RecurringPayment> payments = new ArrayList<>();
+        List<RecurringChange> changes = new ArrayList<>();
+        LocalDate oldest = rows.stream().map(FlowRow::date).min(Comparator.naturalOrder()).orElse(null);
         LocalDate asOfDate = asOf;
-        for (List<FlowRow> group : groups.values()) {
+        for (List<FlowRow> group : groups.values().stream().flatMap(found -> series(found).stream()).toList()) {
             List<RecurringVisit> visits = visits(group.stream().sorted(Comparator.comparing(FlowRow::date)).toList());
             OptionalInt cadence = cadence(visits);
-            if (cadence.isPresent() && !stopped(visits.getLast(), cadence.getAsInt(), asOfDate)) {
+            if (cadence.isEmpty()) {
+                continue;
+            }
+            boolean gone = stopped(visits.getLast(), cadence.getAsInt(), asOfDate);
+            if (!gone) {
                 payments.add(payment(group, visits, currency, cadence.getAsInt()));
+            }
+            // Only money going out is a charge worth warning about.
+            if (group.getFirst().amount().signum() < 0) {
+                changes.addAll(changes(group, visits, currency, gone, asOfDate, oldest));
             }
         }
         payments.sort(Comparator.comparingInt(RecurringPayment::occurrences).reversed()
                 .thenComparing((RecurringPayment p) -> p.average().amount().abs(), Comparator.reverseOrder())
                 .thenComparing(RecurringPayment::description));
+        changes.sort(Comparator.comparing(RecurringChange::date).reversed()
+                .thenComparing(RecurringChange::description));
         LocalDate start = asOf == null ? query.range().to() : asOf;
         return new RecurringReport(currency, payments, start, startingBalance,
-                projection(payments, start, startingBalance));
+                projection(payments, start, startingBalance), changes);
+    }
+
+    private static List<RecurringChange> changes(List<FlowRow> group, List<RecurringVisit> visits, Currency currency,
+            boolean gone, LocalDate asOf, LocalDate oldest) {
+        String description = group.stream().max(Comparator.comparing(FlowRow::date)).orElseThrow().description();
+        RecurringVisit last = visits.getLast();
+        Money amount = new Money(last.total().abs(), currency);
+        if (gone) {
+            return List.of(new RecurringChange(RecurringChangeKind.STOPPED, description, Optional.empty(), amount,
+                    last.date()));
+        }
+        List<RecurringChange> found = new ArrayList<>();
+        LocalDate first = visits.getFirst().date();
+        // Without older history, everything would look new.
+        if (ChronoUnit.DAYS.between(first, asOf) <= NEW_WINDOW_DAYS
+                && ChronoUnit.DAYS.between(oldest, first) > NEW_WINDOW_DAYS) {
+            found.add(new RecurringChange(RecurringChangeKind.NEW, description, Optional.empty(), amount, first));
+        }
+        List<BigDecimal> before = visits.subList(visits.size() - 1 - PRICE_BASE_VISITS, visits.size() - 1).stream()
+                .map(visit -> visit.total().abs()).toList();
+        BigDecimal usual = before.getLast();
+        if (before.stream().allMatch(value -> !above(value, usual) && !above(usual, value))
+                && above(last.total().abs(), usual)) {
+            found.add(new RecurringChange(RecurringChangeKind.PRICE_UP, description,
+                    Optional.of(new Money(usual, currency)), amount, last.date()));
+        }
+        return found;
+    }
+
+    /** Whether the value is more than the noise margin over the base. */
+    private static boolean above(BigDecimal value, BigDecimal base) {
+        return value.multiply(BigDecimal.valueOf(100))
+                .compareTo(base.multiply(BigDecimal.valueOf(100 + PRICE_CHANGE_PERCENT))) > 0;
     }
 
     /** The description without digits and extra spaces, upper case, plus the direction of the money. */
     static String key(FlowRow row) {
         return DescriptionKey.of(row.description()) + (row.amount().signum() > 0 ? "|IN" : "|OUT");
+    }
+
+    /**
+     * What one series has in common: the description, the direction and the category. A category of its own (given by
+     * hand or by a rule with amounts) tells a rent apart from the other transfers the bank prints with the same words.
+     */
+    static String seriesKey(FlowRow row) {
+        return key(row) + row.categoryId().map(id -> "|" + id).orElse("");
+    }
+
+    /**
+     * The recurring series inside the movements of one description. All of them when they keep a rhythm together.
+     * Otherwise the description says nothing about what was paid (a bank prints the same words for every transfer),
+     * so each amount that comes back by itself, monthly or rarer, is a series of its own (a rent among other transfers).
+     */
+    static List<List<FlowRow>> series(List<FlowRow> group) {
+        if (cadenceOf(group).isPresent()) {
+            return List.of(group);
+        }
+        return group.stream()
+                .collect(Collectors.groupingBy(row -> row.amount().amount().stripTrailingZeros(), LinkedHashMap::new,
+                        Collectors.toList()))
+                .values().stream()
+                .filter(same -> {
+                    OptionalInt cadence = cadenceOf(same);
+                    return cadence.isPresent() && cadence.getAsInt() >= SAME_AMOUNT_MIN_CADENCE_DAYS;
+                })
+                .toList();
+    }
+
+    private static OptionalInt cadenceOf(List<FlowRow> rows) {
+        return cadence(visits(rows.stream().sorted(Comparator.comparing(FlowRow::date)).toList()));
     }
 
     /**
@@ -135,7 +219,7 @@ public final class RecurringCalculator {
         int digits = Math.max(currency.getDefaultFractionDigits(), 0);
         BigDecimal average = total.divide(BigDecimal.valueOf(visits.size()), digits, RoundingMode.HALF_UP);
         return new RecurringPayment(latest.description(), visits.size(), visits.getFirst().date(),
-                visits.getLast().date(), new Money(average, currency), cadence);
+                visits.getLast().date(), new Money(average, currency), cadence, latest.categoryId());
     }
 
     private static List<ProjectionPoint> projection(List<RecurringPayment> payments, LocalDate asOf,

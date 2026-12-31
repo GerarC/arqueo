@@ -47,7 +47,7 @@ class BehaviourMapperTest {
                 Money.of("0", "COP"), Money.of("0", "COP"), List.of(
                         new DailySpend(LocalDate.of(2024, 12, 30), Money.of("100", "COP")),
                         new DailySpend(LocalDate.of(2025, 1, 2), Money.of("300", "COP")),
-                        new DailySpend(LocalDate.of(2025, 1, 5), Money.of("150", "COP"))));
+                        new DailySpend(LocalDate.of(2025, 1, 5), Money.of("150", "COP"))), Money.of("0", "COP"), Money.of("0", "COP"));
         BehaviourMapper mapper = new BehaviourMapper(new Messages(SupportedLanguage.ENGLISH),
                 new DisplayFormats(Locale.US));
 

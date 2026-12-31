@@ -83,7 +83,7 @@ public final class StatementDiagnostic {
 
     private static void print(PrintStream out, Statement parsed) {
         out.println("file sha256: " + parsed.fileSha256().substring(0, 12) + "...");
-        if (parsed instanceof AccountStatement statement) {
+    if (parsed instanceof AccountStatement statement) {
             out.println("institution: " + statement.institution().code() + ", account: " + statement.account().kind()
                     + " ****" + statement.account().last4());
             out.println("period: " + statement.period().from() + " .. " + statement.period().to());
@@ -145,8 +145,8 @@ public final class StatementDiagnostic {
         out.println("unit value: " + decimal(statement.unitValue()));
         statement.figures().forEach((figure, value) -> out.println(figure + ": " + money(value)));
         statement.facts().forEach(fact -> out.println(fact.kind() + " " + fact.detail() + ": " + money(fact.value())));
-        out.println("net return percent: " + decimal(statement.netReturnPercent()));
-        out.println("annual fee percent: " + decimal(statement.annualFeePercent()));
+        statement.netReturnPercent().ifPresent(value -> out.println("net return percent: " + decimal(value)));
+        statement.annualFeePercent().ifPresent(value -> out.println("annual fee percent: " + decimal(value)));
         out.println("movements: " + statement.transactions().size());
         out.println("reconciliation: " + statement.reconciliation());
     }

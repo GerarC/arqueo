@@ -39,7 +39,7 @@ public final class UpdateClassificationRuleUseCase implements UpdateClassificati
         ClassificationRule updated = new ClassificationRule(existing.id(), existing.priority(), valid.enabled(),
                 existing.builtin(), valid.matchMode(), valid.pattern(), valid.accountKind(), valid.institution(),
                 valid.sign(), valid.type(), valid.categoryId(), valid.minAmount(), valid.maxAmount(),
-                valid.dayOfMonth());
+                valid.dayOfMonth(), valid.lastDayOfMonth());
         commands.update(updated, clock.now());
         apply.applyClassificationRules();
         return updated;

@@ -24,6 +24,8 @@ final class ImportStartupCheck {
     }
 
     /** Runs on the FX thread; the returned future fails with a message when anything is not as expected. */
+    // S5443: the JDK creates temporary files and folders readable by their owner only.
+    @SuppressWarnings("java:S5443")
     static CompletableFuture<Void> run(MainWindow window, Messages messages) {
         Path root;
         Path emptyFolder;

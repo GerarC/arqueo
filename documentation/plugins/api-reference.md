@@ -3,10 +3,10 @@
 Everything a plugin may use is in the package `io.github.gerarc.arqueo.pluginapi.domain` (modules `libs/plugin-api` and,
 for screens,
 `libs/plugin-api-ui`). **The contract depends on nothing but the Java platform**: no domain type of Arqueo appears in
-it, so a plugin compiles against these two small modules alone. The contract version is `2`
-(`PluginApiConstants.API_VERSION`); it goes up whenever a change could break a plugin built for the previous one.
-Version `2` moved `ParserContribution` from `parser.spi` to `parser.model` and added `ArqueoPlugin.unregister()`:
-rebuild a plugin made for an older contract against the new one and set `api` in `plugin.json` to the new number (today `3`).
+it, so a plugin compiles against these two small modules alone. The contract version is `4`
+(`PluginApiConstants.API_VERSION`). Version `4` only adds to `3` (cards and funds in parsers and importers), so Arqueo
+loads plugins built for either; set `api` in `plugin.json` to `4` to use what is new. Plugins built for `2` or older
+must be rebuilt.
 
 ## How the contract is organised
 
@@ -25,7 +25,7 @@ io.github.gerarc.arqueo.pluginapi.domain.<feature>.exception   what can go wrong
 | Feature                                                  | `api` (you call)                                                | `spi` (you implement) | `model`                                                                                                                                      |
 |----------------------------------------------------------|-----------------------------------------------------------------|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------|
 | `plugin`                                                 | `PluginContext`, `PluginSettings`                               | `ArqueoPlugin`        | `Contribution`, `Platform`, `PluginPermission`, `RequiresPermission`                                                                         |
-| `parser`                                                 |                                                                 | `StatementParser`     | `ParserContribution`, `DocumentText`, `PageText`, `LineText`, `WordText`, `ParsedStatement`, `ParsedTransaction`, `MovementKind`, `Position` |
+| `parser`                                                 |                                                                 | `StatementParser`     | `ParserContribution`, `DocumentText`, `PageText`, `LineText`, `WordText`, `ParsedStatement`, `ParsedTransaction`, `MovementKind`, `Position`, `ParserFormat`, `ProductKind`, `ParsedFigure`, `FigureKind`, `ParsedTerm`, `TermType`, `ParsedUnits`, `ParsedPercent`, `ParsedLineDetail` |
 | `movement`                                               | `ReadMovementsServicePort`                                      |                       | `MovementRequest`, `MovementPage`, `MovementInfo`                                                                                            |
 | `account`                                                | `ListAccountYearsServicePort`, `ReadAccountCoverageServicePort` |                       | `AccountCoverageInfo`, `PeriodInfo`                                                                                                          |
 | `report`                                                 | `ReadSummaryServicePort`                                        |                       | `SummaryInfo`, `MonthInfo`                                                                                                                   |

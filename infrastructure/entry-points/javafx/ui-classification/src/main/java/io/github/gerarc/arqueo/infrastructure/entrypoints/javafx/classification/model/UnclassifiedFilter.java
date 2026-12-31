@@ -25,16 +25,25 @@ import java.util.UUID;
  * @param to           the last date
  * @param day          the day of the month
  * @param repeatedOnly only descriptions that appear more than once in the list
+ * @param lastDay      with {@code day}, the last day of a range that starts there
  */
 public record UnclassifiedFilter(String text, MatchMode mode, RuleSign sign, Optional<BigDecimal> min,
         Optional<BigDecimal> max, Optional<UUID> account, Optional<AccountKind> kind, Optional<String> institution,
-        Optional<LocalDate> from, Optional<LocalDate> to, Optional<Integer> day, boolean repeatedOnly) {
+        Optional<LocalDate> from, Optional<LocalDate> to, Optional<Integer> day, boolean repeatedOnly,
+        Optional<Integer> lastDay) {
 
     /** The filter that lets everything through. */
     public static UnclassifiedFilter none() {
         return new UnclassifiedFilter("", MatchMode.CONTAINS, RuleSign.ANY, Optional.empty(), Optional.empty(),
                 Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
-                Optional.empty(), false);
+                Optional.empty(), false, Optional.empty());
+    }
+
+    /** A filter whose day, if any, is one exact day. */
+    public UnclassifiedFilter(String text, MatchMode mode, RuleSign sign, Optional<BigDecimal> min,
+            Optional<BigDecimal> max, Optional<UUID> account, Optional<AccountKind> kind, Optional<String> institution,
+            Optional<LocalDate> from, Optional<LocalDate> to, Optional<Integer> day, boolean repeatedOnly) {
+        this(text, mode, sign, min, max, account, kind, institution, from, to, day, repeatedOnly, Optional.empty());
     }
 
     /** Whether it lets everything through. */

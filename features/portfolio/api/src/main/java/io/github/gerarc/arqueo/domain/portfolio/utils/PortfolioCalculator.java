@@ -1,5 +1,9 @@
 package io.github.gerarc.arqueo.domain.portfolio.utils;
 
+import io.github.gerarc.arqueo.domain.statement.model.TermKind;
+import io.github.gerarc.arqueo.domain.shared.model.SourcedDecimal;
+import io.github.gerarc.arqueo.domain.portfolio.model.FundWindowReturn;
+import io.github.gerarc.arqueo.domain.portfolio.model.FundRates;
 import io.github.gerarc.arqueo.domain.portfolio.model.FundReturn;
 import io.github.gerarc.arqueo.domain.portfolio.model.Portfolio;
 import io.github.gerarc.arqueo.domain.portfolio.model.PortfolioHolding;
@@ -84,7 +88,11 @@ public final class PortfolioCalculator {
                 new Money(sum(holdings, PositionKind.FUND), currency),
                 new Money(sum(holdings, PositionKind.CASH_ACCOUNT), currency), new Money(total, currency),
                 withCost.isEmpty() ? Optional.empty() : Optional.of(new Money(gain, currency)),
-                percent(gain, cost), history(sameSnapshots, sameFunds)));
+                percent(gain, cost), history(sameSnapshots, sameFunds),
+                newestFunds.stream().map(fund -> rates(fund, name(fund, newestSnapshots, aliases)))
+                        .filter(found -> found.periodReturn().isPresent() || !found.windows().isEmpty())
+                        .sorted(Comparator.comparing(FundRates::label))
+                        .toList()));
     }
 
     // ---------------------------------------------------------------- holdings
@@ -117,6 +125,14 @@ public final class PortfolioCalculator {
     static Optional<BigDecimal> percent(BigDecimal value, BigDecimal base) {
         return base.signum() == 0 ? Optional.empty()
                 : Optional.of(value.multiply(HUNDRED).divide(base, PERCENT_SCALE, ROUNDING));
+    }
+
+    private static FundRates rates(FundStatement fund, String label) {
+        return new FundRates(label, fund.period().from(), fund.period().to(),
+                fund.netReturnPercent().map(SourcedDecimal::value),
+                fund.terms().stream().filter(term -> term.kind() == TermKind.FUND_RETURN)
+                        .map(term -> new FundWindowReturn(term.detail(), new BigDecimal(term.value())))
+                        .toList());
     }
 
     /**

@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.application.coverage.usecase;
 
+import static io.github.gerarc.arqueo.domain.coverage.utils.constants.YearConstants.ALL_YEARS;
 import io.github.gerarc.arqueo.domain.importing.api.ListRejectedDocumentsServicePort;
 import io.github.gerarc.arqueo.domain.account.api.ListAccountAliasesServicePort;
 import io.github.gerarc.arqueo.domain.account.api.ListAccountLinksServicePort;
@@ -67,7 +68,7 @@ public final class GetYearOverviewUseCase implements GetYearOverviewServicePort 
         List<DateRange> gaps = coverage.gaps().stream()
                 .flatMap(range -> YearMembership.clip(range, year).stream()).toList();
         List<BalanceBreak> breaks = coverage.balanceBreaks().stream()
-                .filter(brk -> brk.previousTo().getYear() == year || brk.nextFrom().getYear() == year)
+                .filter(brk -> year == ALL_YEARS || brk.previousTo().getYear() == year || brk.nextFrom().getYear() == year)
                 .toList();
         List<StatementPeriod> periods = coverage.documents().stream().map(CoveredDocument::period).toList();
         return new AccountYear(

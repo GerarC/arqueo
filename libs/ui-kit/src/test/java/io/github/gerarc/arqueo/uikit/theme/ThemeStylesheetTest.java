@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class ThemeStylesheetTest {
 
-    private static final Pattern DECLARATION = Pattern.compile("(-[a-z0-9-]+):\\s*([^;]+);");
+    private static final Pattern DECLARATION = Pattern.compile("(-[a-z0-9-]+):([^;]+);");
 
     private static String resource(String name) throws IOException {
         try (InputStream in = ThemeStylesheetTest.class.getResourceAsStream("/io/github/gerarc/arqueo/uikit/theme/" + name)) {

@@ -7,6 +7,8 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.model.TaxTa
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.TaxEntryVm;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
 import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
+import io.github.gerarc.arqueo.uikit.component.molecule.SplitPanels;
+import javafx.scene.control.ScrollPane;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -18,6 +20,7 @@ import javafx.scene.layout.VBox;
 
 import java.util.Optional;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.utils.constants.TaxLayoutConstants.STACK_BELOW_WIDTH;
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.M;
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.S;
 
@@ -59,10 +62,13 @@ final class TaxEntriesTab {
         Label help = new MutedLabel(m.get("tax.entries.help"), true);
         VBox list = new VBox(S, help, entries, rowActions());
         VBox.setVgrow(entries, Priority.ALWAYS);
-        HBox.setHgrow(list, Priority.ALWAYS);
-        HBox box = new HBox(M, form.node(certificates), list);
+        SplitPanels box = new SplitPanels(M, STACK_BELOW_WIDTH, form.node(certificates), list);
         box.setPadding(new Insets(M, 0, 0, 0));
-        return box;
+        // Stacked, the two are taller than a small window: the tab scrolls.
+        ScrollPane scroll = new ScrollPane(box);
+        scroll.setFitToWidth(true);
+        scroll.setFitToHeight(true);
+        return scroll;
     }
 
     private Node rowActions() {

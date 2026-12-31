@@ -31,4 +31,13 @@ public interface UiWorkbench {
 
     /** The data changed under the filters: hand them to the views again. */
     void dataChanged();
+
+    /** See {@link UiHost#showAll()}. */
+    void showAll();
+
+    /** See {@link UiHost#drillDownSeries}. */
+    void drillDownSeries(String description, Optional<UUID> category, FlowKind kind);
+
+    /** See {@link UiHost#drillDownDates}. */
+    void drillDownDates(DateRange range);
 }

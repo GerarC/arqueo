@@ -1,9 +1,12 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n;
 
+import java.util.function.Supplier;
+import java.util.Optional;
+import java.util.Map;
+import io.github.gerarc.arqueo.domain.statement.model.ParserFormat;
 import io.github.gerarc.arqueo.domain.importing.model.ReadAgain;
 import io.github.gerarc.arqueo.domain.account.model.Account;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
-import io.github.gerarc.arqueo.domain.importing.model.*;
 import io.github.gerarc.arqueo.domain.importing.model.AlreadyImported;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
 import io.github.gerarc.arqueo.domain.importing.model.Failed;
@@ -19,8 +22,16 @@ public final class EnumLabels {
 
     private final Messages messages;
 
+    private final Supplier<Map<String, ParserFormat>> formats;
+
+    /** Without parsers: institutions and parsers are named by their codes. */
     public EnumLabels(Messages messages) {
+        this(messages, Map::of);
+    }
+
+    public EnumLabels(Messages messages, Supplier<Map<String, ParserFormat>> formats) {
         this.messages = messages;
+        this.formats = formats;
     }
 
     public String language(SupportedLanguage language) {
@@ -105,9 +116,35 @@ public final class EnumLabels {
         };
     }
 
-    /** The institution name when it has a translation, its code otherwise. */
+    /** The brand name its parsers declare, its code when none does. */
     public String institution(String code) {
-        return messages.find("institution." + code).orElse(code);
+        return format(code).map(ParserFormat::institutionName).orElse(code);
+    }
+
+    /** The brand name for narrow places. */
+    public String shortInstitution(String code) {
+        return format(code).map(ParserFormat::institutionShortName).orElse(code);
+    }
+
+    /** What a parser reads, for example {@code Nu credit card}; its id when it does not say. */
+    public String parser(String parserId) {
+        ParserFormat format = formats.get().get(parserId);
+        if (format == null) {
+            return messages.get("parser.unknown", parserId);
+        }
+        String name = format.institutionName();
+        return switch (format.kind()) {
+            case SAVINGS -> messages.get("parser.format.savings", name);
+            case CREDIT_CARD -> messages.get("parser.format.creditCard", name);
+            case INVESTMENT_FUND -> messages.get("parser.format.investmentFund", name);
+            case BROKERAGE -> messages.get("parser.format.brokerage", name);
+        };
+    }
+
+    private Optional<ParserFormat> format(String institutionCode) {
+        return formats.get().values().stream()
+                .filter(format -> format.institution().code().equals(institutionCode))
+                .findFirst();
     }
 
     /** {@code Bancolombia Savings account ****1234}, the way an account is named in lists. */

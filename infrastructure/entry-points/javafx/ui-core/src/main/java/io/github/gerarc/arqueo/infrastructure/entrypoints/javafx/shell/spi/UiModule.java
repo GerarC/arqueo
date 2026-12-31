@@ -2,6 +2,7 @@ package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi;
 
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiSidePanel;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiMenuEntry;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiPendingItem;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiScope;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiSettingsPage;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiSettingsSection;
@@ -113,6 +114,15 @@ public interface UiModule {
 
     /** The user plugins started or stopped: whatever depends on them reads them again. */
     default void pluginsChanged() {
+    }
+
+    /** Shows the unclassified movements with this description; only the classification does something. */
+    default void classify(String description) {
+    }
+
+    /** What this module knows is waiting for the user, as of its last read; nothing by default. */
+    default List<UiPendingItem> pending() {
+        return List.of();
     }
 
     /** Connects the module to its data; called once the window is built. */

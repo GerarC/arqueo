@@ -59,6 +59,7 @@ public final class DefaultRuleDraftValidator implements RuleDraftValidator {
                 || draft.dayOfMonth().get() > ClassificationLimits.MAX_DAY_OF_MONTH)) {
             throw new InvalidRuleException("dayOfMonth", "outOfRange");
         }
+        checkLastDay(draft);
         if (draft.type().isEmpty() && draft.categoryId().isEmpty()) {
             throw new InvalidRuleException("action", "missing");
         }
@@ -67,7 +68,23 @@ public final class DefaultRuleDraftValidator implements RuleDraftValidator {
         }
         return new ClassificationRuleDraft(draft.matchMode(), pattern, draft.accountKind(), institution,
                 draft.sign(), draft.type(), draft.categoryId(), draft.enabled(), draft.minAmount(), draft.maxAmount(),
-                draft.dayOfMonth());
+                draft.dayOfMonth(), draft.lastDayOfMonth());
+    }
+
+    private static void checkLastDay(ClassificationRuleDraft draft) {
+        if (draft.lastDayOfMonth().isEmpty()) {
+            return;
+        }
+        int last = draft.lastDayOfMonth().get();
+        if (last > ClassificationLimits.MAX_DAY_OF_MONTH) {
+            throw new InvalidRuleException("dayOfMonth", "outOfRange");
+        }
+        if (draft.dayOfMonth().isEmpty()) {
+            throw new InvalidRuleException("lastDayOfMonth", "needsFirst");
+        }
+        if (last < draft.dayOfMonth().get()) {
+            throw new InvalidRuleException("lastDayOfMonth", "belowFirst");
+        }
     }
 
     private static void checkAmounts(ClassificationRuleDraft draft) {

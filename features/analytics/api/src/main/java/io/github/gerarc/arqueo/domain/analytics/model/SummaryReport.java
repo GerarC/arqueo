@@ -4,6 +4,7 @@ import io.github.gerarc.arqueo.domain.shared.model.DateRange;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.Currency;
 import java.util.List;
 import java.util.Optional;
@@ -23,6 +24,17 @@ public record SummaryReport(Currency currency, DateRange range, FlowTotals total
             return Optional.empty();
         }
         return Optional.of(totals.net().amount().divide(income, FRACTION_SCALE, RoundingMode.HALF_UP));
+    }
+
+    /**
+     * The last two months that ended on or before the day up to which the data is complete, so a month that is only
+     * partly covered by statements is never compared; without that day every month counts.
+     */
+    public Optional<MonthComparison> lastComparison(LocalDate completeUntil) {
+        List<MonthlyFlow> full = completeUntil == null ? monthly
+                : monthly.stream().filter(flow -> !flow.month().atEndOfMonth().isAfter(completeUntil)).toList();
+        return full.size() < 2 ? Optional.empty()
+                : Optional.of(new MonthComparison(full.get(full.size() - 2), full.get(full.size() - 1)));
     }
 
     /** Change of the income of the last month against the month before, as a fraction. */

@@ -8,6 +8,7 @@ base.archivesName = "ui-importing"
 
 dependencies {
     implementation(project(":features:importing:api"))
+    implementation(project(":features:coverage:api"))
     implementation(project(":infrastructure:entry-points:javafx:ui-core"))
     implementation(project(":libs:ui-kit"))
     testImplementation(libs.archunit)

@@ -63,12 +63,14 @@ public final class ResponsiveGrid extends Pane {
     @Override
     protected double computeMinWidth(double height) {
         Insets insets = getInsets();
-        return insets.getLeft() + minColumnWidth.get() + insets.getRight();
+        // The minimum column width decides the number of columns, never the width of the window.
+        return insets.getLeft() + insets.getRight();
     }
 
     @Override
     protected double computePrefWidth(double height) {
-        return computeMinWidth(height);
+        Insets insets = getInsets();
+        return insets.getLeft() + minColumnWidth.get() + insets.getRight();
     }
 
     @Override

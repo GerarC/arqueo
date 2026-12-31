@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.mapper;
 
+import java.time.format.DateTimeFormatter;
+import java.time.YearMonth;
+import io.github.gerarc.arqueo.domain.statement.model.StatementPeriod;
 import io.github.gerarc.arqueo.domain.audit.model.*;
 import io.github.gerarc.arqueo.domain.audit.model.AuditDocument;
 import io.github.gerarc.arqueo.domain.audit.model.AuditIssue;
@@ -19,6 +22,8 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.EnumLabels
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
 
+import java.util.Map;
+import java.util.stream.Collectors;
 import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.UUID;
@@ -46,8 +51,8 @@ public final class AuditMapper {
 
     public AuditVm map(AuditReport report) {
         return new AuditVm(
-                report.documents().stream().map(this::document).toList(),
-                report.issues().stream().map(this::issue).toList(),
+                report.documents().stream().map(document -> document(document, names(report))).toList(),
+                report.issues().stream().map(issue -> issue(issue, names(report))).toList(),
                 report.statements().stream().map(this::statement).toList(),
                 report.jumps().stream().map(this::jump).toList(),
                 report.duplicates().stream().map(this::duplicate).toList(),
@@ -57,15 +62,34 @@ public final class AuditMapper {
                 report.severe());
     }
 
-    private DocumentVm document(AuditDocument document) {
-        return new DocumentVm(prefix(document.sha256()), labels.documentStatus(document.status()),
-                ToneMapper.tone(document.status()), document.parserId() == null ? "" : document.parserId(),
+    /** A document is named by the account and period of its statements; only one that has none shows its code. */
+    private Map<String, String> names(AuditReport report) {
+        return report.statements().stream().collect(Collectors.toMap(StatementCheck::sha256,
+                check -> label(check.accountId()) + " · " + period(check.period()),
+                (first, second) -> first));
+    }
+
+    private static String name(String sha256, Map<String, String> names) {
+        return names.getOrDefault(sha256, prefix(sha256));
+    }
+
+    /** A read document with no statement in the period is named by what read it, not only by its code. */
+    private String documentName(AuditDocument document, Map<String, String> names) {
+        String code = prefix(document.sha256());
+        return names.getOrDefault(document.sha256(), document.parserId() == null ? code
+                : messages.get("audit.document.outside", labels.parser(document.parserId()), code));
+    }
+
+    private DocumentVm document(AuditDocument document, Map<String, String> names) {
+        return new DocumentVm(documentName(document, names), labels.documentStatus(document.status()),
+                ToneMapper.tone(document.status()),
+                document.parserId() == null ? "" : labels.parser(document.parserId()),
                 document.attempts());
     }
 
-    private IssueVm issue(AuditIssue issue) {
+    private IssueVm issue(AuditIssue issue, Map<String, String> names) {
         boolean error = issue.severity() == Severity.ERROR;
-        return new IssueVm(prefix(issue.sha256()),
+        return new IssueVm(name(issue.sha256(), names),
                 messages.get(error ? "audit.severity.error" : "audit.severity.warning"),
                 error ? Tone.DANGER : Tone.WARNING, codes.describe(issue.code(), issue.params()));
     }
@@ -85,8 +109,8 @@ public final class AuditMapper {
             chainTone = Tone.WARNING;
         }
         return new StatementVm(
-                formats.date(check.period().from()) + " - " + formats.date(check.period().to()),
-                label(check.accountId()), labels.accountKind(check.kind()), check.parserId(),
+                period(check.period()),
+                label(check.accountId()), labels.accountKind(check.kind()), labels.parser(check.parserId()),
                 labels.reconciliation(check.reconciliation()), ToneMapper.tone(check.reconciliation()),
                 prefix(check.sha256()),
                 check.opening().map(value -> money(value, check)).orElse("-"),
@@ -119,5 +143,13 @@ public final class AuditMapper {
 
     private static String prefix(String sha256) {
         return sha256.length() <= HASH_PREFIX ? sha256 : sha256.substring(0, HASH_PREFIX);
+    }
+
+    /** A whole calendar month is named by the month, which is how most statements come. */
+    private String period(StatementPeriod period) {
+        YearMonth month = YearMonth.from(period.from());
+        return period.from().equals(month.atDay(1)) && period.to().equals(month.atEndOfMonth())
+                ? DateTimeFormatter.ofPattern("MMM yyyy", formats.formatLocale()).format(month)
+                : formats.date(period.from()) + " - " + formats.date(period.to());
     }
 }

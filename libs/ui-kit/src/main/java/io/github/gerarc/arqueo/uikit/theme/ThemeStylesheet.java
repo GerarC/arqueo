@@ -32,7 +32,7 @@ public final class ThemeStylesheet {
         scale(css, "warning", p.warning());
         scale(css, "danger", p.danger());
         decl(css, "-color-fg-default", p.text());
-        decl(css, "-color-fg-muted", p.subtle());
+        decl(css, "-color-fg-muted", mutedText(p, dark));
         decl(css, "-color-fg-subtle", p.muted());
         decl(css, "-color-fg-emphasis", p.background());
         decl(css, "-color-bg-default", p.background());
@@ -78,7 +78,7 @@ public final class ThemeStylesheet {
         decl(css, "-uk-color-info-bg", rgba(p.accent(), ALPHA_SUBTLE));
         decl(css, "-uk-color-neutral", p.muted());
         decl(css, "-uk-color-neutral-bg", rgba(p.muted(), ALPHA_SUBTLE));
-        decl(css, "-uk-color-text-muted", p.subtle());
+        decl(css, "-uk-color-text-muted", mutedText(p, dark));
         decl(css, "-uk-color-border", p.highlightMed());
         decl(css, "-uk-color-surface", p.surface());
         decl(css, "-uk-color-hover", p.highlightLow());
@@ -86,6 +86,23 @@ public final class ThemeStylesheet {
         decl(css, "-uk-shadow", dark ? "rgba(0, 0, 0, 0.45)" : rgba(p.text(), 0.24));
         decl(css, "-uk-color-selection", p.highlightMed());
         return css.append("}\n").toString();
+    }
+
+    /**
+     * Dark palettes read well with their subtle colour; on a light background it is too faint for small text, so it
+     * is taken half way to the text colour.
+     */
+    private static String mutedText(ThemePalette p, boolean dark) {
+        if (dark) {
+            return p.subtle();
+        }
+        StringBuilder mixed = new StringBuilder("#");
+        for (int at = 1; at < 7; at += 2) {
+            int subtle = Integer.parseInt(p.subtle().substring(at, at + 2), 16);
+            int text = Integer.parseInt(p.text().substring(at, at + 2), 16);
+            mixed.append(String.format(Locale.ROOT, "%02x", (subtle + text) / 2));
+        }
+        return mixed.toString();
     }
 
     /** Six chart colours (a short list repeats), then the two neutrals. */
