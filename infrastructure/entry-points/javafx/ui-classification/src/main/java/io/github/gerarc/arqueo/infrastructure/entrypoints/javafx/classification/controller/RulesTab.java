@@ -123,7 +123,7 @@ final class RulesTab {
     private static ClassificationRuleDraft draftOf(ClassificationRule rule, boolean enabled) {
         return new ClassificationRuleDraft(rule.matchMode(), rule.pattern(), rule.accountKind(), rule.institution(),
                 rule.sign(), rule.type(), rule.categoryId(), enabled, rule.minAmount(), rule.maxAmount(),
-                rule.dayOfMonth());
+                rule.dayOfMonth(), rule.lastDayOfMonth());
     }
 
     private void addRule() {

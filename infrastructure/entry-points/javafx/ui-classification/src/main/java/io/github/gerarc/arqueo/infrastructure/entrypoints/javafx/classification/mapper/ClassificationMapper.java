@@ -59,7 +59,9 @@ public final class ClassificationMapper {
         List<String> parts = new java.util.ArrayList<>();
         rule.minAmount().ifPresent(min -> parts.add(messages.get("classification.rule.cond.min", min.toPlainString())));
         rule.maxAmount().ifPresent(max -> parts.add(messages.get("classification.rule.cond.max", max.toPlainString())));
-        rule.dayOfMonth().ifPresent(day -> parts.add(messages.get("classification.rule.cond.day", day)));
+        rule.dayOfMonth().ifPresent(day -> parts.add(rule.lastDayOfMonth()
+                .map(last -> messages.get("classification.rule.cond.days", day, last))
+                .orElseGet(() -> messages.get("classification.rule.cond.day", day))));
         return String.join(", ", parts);
     }
 

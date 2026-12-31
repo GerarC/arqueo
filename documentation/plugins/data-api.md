@@ -73,7 +73,7 @@ save.save(SaveRequest.of("movement", movementId, Map.of("categoryId", categoryId
   |---|---|---|---|
   | `movement` | `type`, `categoryId` | no | no |
   | `category` | `name`, `kind` | yes | no |
-  | `rule` | `matchMode`, `pattern`, `sign`, `enabled`, `type`, `categoryId`, `accountKind`, `institution`, `minAmount`, `maxAmount`, `dayOfMonth` | yes (`matchMode` and `pattern` required) | yes |
+  | `rule` | `matchMode`, `pattern`, `sign`, `enabled`, `type`, `categoryId`, `accountKind`, `institution`, `minAmount`, `maxAmount`, `dayOfMonth`, `lastDayOfMonth` | yes (`matchMode` and `pattern` required) | yes |
   | `account` | `alias` | no | no |
 
 - A movement classification written by a plugin has the origin `PLUGIN`: it wins over the rules (which never overwrite

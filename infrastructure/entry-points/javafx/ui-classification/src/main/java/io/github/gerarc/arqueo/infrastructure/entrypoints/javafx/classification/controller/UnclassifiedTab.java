@@ -205,6 +205,6 @@ final class UnclassifiedTab {
             ctx.toast().accept(ctx.messages().get("classification.filter.ruleNote"), Tone.WARNING);
         }
         createRuleFromFilter.accept(new ClassificationRuleDraft(f.mode(), pattern, f.kind(), f.institution(), f.sign(),
-                Optional.empty(), Optional.empty(), true, f.min(), f.max(), f.day()));
+                Optional.empty(), Optional.empty(), true, f.min(), f.max(), f.day(), f.lastDay()));
     }
 }

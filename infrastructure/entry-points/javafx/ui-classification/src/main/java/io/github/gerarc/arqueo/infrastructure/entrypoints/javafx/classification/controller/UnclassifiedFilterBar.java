@@ -53,6 +53,7 @@ final class UnclassifiedFilterBar {
     private final AmountField min = new AmountField(null);
     private final AmountField max = new AmountField(null);
     private final DigitsField day = new DigitsField(2, "");
+    private final DigitsField lastDay = new DigitsField(2, "");
     private final DateRangePicker dates;
     private final CheckBox repeated;
     private final VBox root = new VBox(S);
@@ -88,10 +89,12 @@ final class UnclassifiedFilterBar {
                 row("classification.filter.sign", sign), row("classification.filter.account", account),
                 row("classification.filter.institution", institution), row("classification.filter.kind", kind),
                 row("classification.filter.min", min), row("classification.filter.max", max),
-                row("classification.filter.day", day), row("classification.filter.dates", dates));
+                row("classification.filter.day", day), row("classification.filter.lastDay", lastDay),
+                row("classification.filter.dates", dates));
         min.setPrefWidth(110);
         max.setPrefWidth(110);
         day.setPrefWidth(60);
+        lastDay.setPrefWidth(60);
         TextButton clear = new TextButton(messages.get("classification.filter.clear"), this::clear);
         HBox extra = new HBox(S, repeated, clear);
         extra.setAlignment(Pos.CENTER_LEFT);
@@ -101,7 +104,7 @@ final class UnclassifiedFilterBar {
         text.debouncedTextProperty().addListener((observable, previous, current) -> fire());
         List.of(mode, sign, account, institution, kind).forEach(box -> box.valueProperty()
                 .addListener((observable, previous, current) -> fire()));
-        List.of(min, max, day).forEach(field -> field.textProperty()
+        List.of(min, max, day, lastDay).forEach(field -> field.textProperty()
                 .addListener((observable, previous, current) -> fire()));
         dates.fromProperty().addListener((observable, previous, current) -> fire());
         dates.toProperty().addListener((observable, previous, current) -> fire());
@@ -158,6 +161,7 @@ final class UnclassifiedFilterBar {
             min.setText("");
             max.setText("");
             day.setText("");
+            lastDay.setText("");
             dates.clear();
             repeated.setSelected(false);
         } finally {
@@ -174,8 +178,11 @@ final class UnclassifiedFilterBar {
                 : text.debouncedTextProperty().get().strip(), mode.getValue(), sign.getValue(), min.amount(),
                 max.amount(), orEmpty(account), orEmpty(kind), orEmpty(institution),
                 Optional.ofNullable(dates.fromProperty().get()), Optional.ofNullable(dates.toProperty().get()),
-                day.value().isPresent() ? Optional.of(day.value().getAsInt()) : Optional.empty(),
-                repeated.isSelected()));
+                number(day), repeated.isSelected(), number(lastDay)));
+    }
+
+    private static Optional<Integer> number(DigitsField field) {
+        return field.value().isPresent() ? Optional.of(field.value().getAsInt()) : Optional.empty();
     }
 
     private static <T> Optional<T> orEmpty(ComboBox<Optional<T>> box) {
