@@ -19,6 +19,7 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants.PRICE_CHANGE_PERCENT;
 import static io.github.gerarc.arqueo.application.analytics.utils.constants.RecurringCalculatorConstants.PRICE_BASE_VISITS;
@@ -43,14 +44,14 @@ public final class RecurringCalculator {
             // A refund is the opposite side of a purchase, not a payment that comes back on its own.
             if ((kind == FlowKind.INCOME || kind == FlowKind.EXPENSE) && row.amount().signum() != 0
                     && row.type() != TransactionType.CARD_REFUND && !row.description().isBlank()) {
-                groups.computeIfAbsent(key(row), _ -> new ArrayList<>()).add(row);
+                groups.computeIfAbsent(seriesKey(row), _ -> new ArrayList<>()).add(row);
             }
         }
         List<RecurringPayment> payments = new ArrayList<>();
         List<RecurringChange> changes = new ArrayList<>();
         LocalDate oldest = rows.stream().map(FlowRow::date).min(Comparator.naturalOrder()).orElse(null);
         LocalDate asOfDate = asOf;
-        for (List<FlowRow> group : groups.values()) {
+        for (List<FlowRow> group : groups.values().stream().flatMap(found -> series(found).stream()).toList()) {
             List<RecurringVisit> visits = visits(group.stream().sorted(Comparator.comparing(FlowRow::date)).toList());
             OptionalInt cadence = cadence(visits);
             if (cadence.isEmpty()) {
@@ -111,6 +112,38 @@ public final class RecurringCalculator {
     /** The description without digits and extra spaces, upper case, plus the direction of the money. */
     static String key(FlowRow row) {
         return DescriptionKey.of(row.description()) + (row.amount().signum() > 0 ? "|IN" : "|OUT");
+    }
+
+    /**
+     * What one series has in common: the description, the direction and the category. A category of its own (given by
+     * hand or by a rule with amounts) tells a rent apart from the other transfers the bank prints with the same words.
+     */
+    static String seriesKey(FlowRow row) {
+        return key(row) + row.categoryId().map(id -> "|" + id).orElse("");
+    }
+
+    /**
+     * The recurring series inside the movements of one description. All of them when they keep a rhythm together.
+     * Otherwise the description says nothing about what was paid (a bank prints the same words for every transfer),
+     * so each amount that comes back by itself, monthly or rarer, is a series of its own (a rent among other transfers).
+     */
+    static List<List<FlowRow>> series(List<FlowRow> group) {
+        if (cadenceOf(group).isPresent()) {
+            return List.of(group);
+        }
+        return group.stream()
+                .collect(Collectors.groupingBy(row -> row.amount().amount().stripTrailingZeros(), LinkedHashMap::new,
+                        Collectors.toList()))
+                .values().stream()
+                .filter(same -> {
+                    OptionalInt cadence = cadenceOf(same);
+                    return cadence.isPresent() && cadence.getAsInt() >= SAME_AMOUNT_MIN_CADENCE_DAYS;
+                })
+                .toList();
+    }
+
+    private static OptionalInt cadenceOf(List<FlowRow> rows) {
+        return cadence(visits(rows.stream().sorted(Comparator.comparing(FlowRow::date)).toList()));
     }
 
     /**
@@ -186,7 +219,7 @@ public final class RecurringCalculator {
         int digits = Math.max(currency.getDefaultFractionDigits(), 0);
         BigDecimal average = total.divide(BigDecimal.valueOf(visits.size()), digits, RoundingMode.HALF_UP);
         return new RecurringPayment(latest.description(), visits.size(), visits.getFirst().date(),
-                visits.getLast().date(), new Money(average, currency), cadence);
+                visits.getLast().date(), new Money(average, currency), cadence, latest.categoryId());
     }
 
     private static List<ProjectionPoint> projection(List<RecurringPayment> payments, LocalDate asOf,

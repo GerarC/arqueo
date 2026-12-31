@@ -35,8 +35,8 @@ public interface UiWorkbench {
     /** See {@link UiHost#showAll()}. */
     void showAll();
 
-    /** See {@link UiHost#drillDownText}. */
-    void drillDownText(String text, FlowKind kind);
+    /** See {@link UiHost#drillDownSeries}. */
+    void drillDownSeries(String description, Optional<UUID> category, FlowKind kind);
 
     /** See {@link UiHost#drillDownDates}. */
     void drillDownDates(DateRange range);

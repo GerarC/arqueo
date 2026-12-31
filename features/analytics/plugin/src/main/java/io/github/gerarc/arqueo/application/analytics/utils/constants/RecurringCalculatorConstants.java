@@ -32,6 +32,9 @@ public final class RecurringCalculatorConstants {
     /** Movements of one description this many days apart or less (a Friday and a Saturday) are one visit. */
     public static final int SAME_VISIT_DAYS = 1;
 
+    /** An amount found alone among other movements of its description must come back this far apart, or it is chance. */
+    public static final int SAME_AMOUNT_MIN_CADENCE_DAYS = 25;
+
     /** A movement not seen for more than this many times its usual gap before the last movement of the range has stopped. */
     public static final int STOPPED_AFTER_CADENCES = 3;
 

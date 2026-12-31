@@ -312,8 +312,8 @@ final class MainWindow implements UiHost {
     }
 
     @Override
-    public void drillDownText(String text, FlowKind kind) {
-        workbench().ifPresent(workbench -> workbench.drillDownText(text, kind));
+    public void drillDownSeries(String description, Optional<UUID> category, FlowKind kind) {
+        workbench().ifPresent(workbench -> workbench.drillDownSeries(description, category, kind));
     }
 
     @Override

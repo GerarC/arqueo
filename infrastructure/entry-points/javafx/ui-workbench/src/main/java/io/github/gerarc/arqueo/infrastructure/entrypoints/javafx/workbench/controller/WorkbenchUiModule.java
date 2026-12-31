@@ -304,10 +304,12 @@ public final class WorkbenchUiModule implements UiModule, UiWorkbench {
     }
 
     @Override
-    public void drillDownText(String text, FlowKind kind) {
+    public void drillDownSeries(String description, Optional<UUID> category, FlowKind kind) {
         rememberOrigin();
         DateRange range = filter.toDateRange();
-        filter.textProperty().set(text);
+        filter.setMovementExtras(new MovementExtras(Set.of(), Optional.empty(), Optional.empty(), true, false,
+                Optional.of(new CategorySelection(category))));
+        filter.textProperty().set(description);
         crossFilter.toMovements(range.from(), range.to(), kind);
     }
 

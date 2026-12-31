@@ -65,9 +65,8 @@ public final class BehaviourCalculator {
         return rows.stream()
                 .filter(row -> row.kind() == FlowKind.EXPENSE && row.amount().signum() < 0
                         && !row.description().isBlank())
-                .collect(Collectors.groupingBy(RecurringCalculator::key)).values().stream()
-                .filter(group -> RecurringCalculator.cadence(RecurringCalculator.visits(group.stream()
-                        .sorted(Comparator.comparing(FlowRow::date)).toList())).isPresent())
+                .collect(Collectors.groupingBy(RecurringCalculator::seriesKey)).values().stream()
+                .flatMap(group -> RecurringCalculator.series(group).stream())
                 .flatMap(List::stream)
                 .map(row -> row.amount().amount().negate())
                 .reduce(BigDecimal.ZERO, BigDecimal::add);

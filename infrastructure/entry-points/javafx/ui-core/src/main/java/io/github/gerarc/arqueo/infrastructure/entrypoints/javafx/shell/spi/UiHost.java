@@ -49,8 +49,8 @@ public interface UiHost {
     /** Goes to the movements of exactly these dates. */
     void drillDownDates(DateRange range);
 
-    /** Goes to the movements of the current period whose description has this text. */
-    void drillDownText(String text, FlowKind kind);
+    /** Goes to the movements of the current period with this description and category (empty: uncategorised). */
+    void drillDownSeries(String description, Optional<UUID> category, FlowKind kind);
 
     /** Opens the unclassified movements, narrowed to those with this description. */
     void classify(String description);

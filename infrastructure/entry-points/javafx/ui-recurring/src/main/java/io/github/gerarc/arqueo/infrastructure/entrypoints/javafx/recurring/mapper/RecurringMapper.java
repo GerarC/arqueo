@@ -8,6 +8,7 @@ import io.github.gerarc.arqueo.domain.analytics.model.RecurringPayment;
 import io.github.gerarc.arqueo.domain.analytics.model.RecurringReport;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.CategoryNames;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model.PaymentVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model.PointVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model.ProjectionVm;
@@ -25,7 +26,10 @@ public final class RecurringMapper {
     private final Messages messages;
     private final DisplayFormats formats;
 
-    public RecurringMapper(Messages messages, DisplayFormats formats) {
+    private final CategoryNames categoryNames;
+
+    public RecurringMapper(Messages messages, DisplayFormats formats, CategoryNames categoryNames) {
+        this.categoryNames = categoryNames;
         this.messages = messages;
         this.formats = formats;
     }
@@ -53,7 +57,8 @@ public final class RecurringMapper {
 
     private PaymentVm payment(RecurringPayment payment) {
         String cadence = payment.cadenceDays() > 0 ? messages.get("recurring.cadence", payment.cadenceDays()) : "-";
-        return new PaymentVm(payment.description(), payment.occurrences(), formats.date(payment.first()),
+        return new PaymentVm(payment.description(), payment.categoryId(), categoryNames.text(payment.categoryId()),
+                payment.occurrences(), formats.date(payment.first()),
                 formats.date(payment.last()), payment.average().amount(), cadence);
     }
 

@@ -19,6 +19,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.contr
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.controller.component.RecurringKpis;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.MoneyFormat;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.mapper.RecurringMapper;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model.PaymentVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model.ProjectionVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model.View;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.presenter.GetRecurringReportPresenter;
@@ -37,14 +38,14 @@ import io.github.gerarc.arqueo.uikit.component.atom.TextButton;
 import java.util.Currency;
 
 /**
- * The Recurring view: the movements that come back (same description, direction and currency at least twice) and
+ * The Recurring view: the movements that come back (same description, direction, category and currency) and
  * a projection of the balance from them over 30, 60, 90, 180 or 360 days. Its root is a scroll pane.
  */
 public final class RecurringController implements View {
 
     private final Messages messages;
     private final Runnable showAll;
-    private final BiConsumer<String, FlowKind> onPayment;
+    private final BiConsumer<PaymentVm, FlowKind> onPayment;
     private final CodeMessages codes;
     private final RecurringKpis kpis;
     private final ProjectionPanel projectionPanel;
@@ -57,7 +58,7 @@ public final class RecurringController implements View {
 
     public RecurringController(Messages messages, DisplayFormats formats, RecurringMapper mapper,
             GetRecurringReportPresenter presenter, Runnable showAll,
-            BiConsumer<String, FlowKind> onPayment) {
+            BiConsumer<PaymentVm, FlowKind> onPayment) {
         this.onPayment = onPayment;
         this.showAll = showAll;
         this.messages = messages;
@@ -142,7 +143,7 @@ public final class RecurringController implements View {
                             render();
                         })),
                 new Card(messages.get("recurring.card.payments"), payments.build(recurring.payments(), currency,
-                        payment -> onPayment.accept(payment.description(),
+                        payment -> onPayment.accept(payment,
                                 payment.average().signum() < 0 ? FlowKind.EXPENSE : FlowKind.INCOME))),
                 note));
         if (!recurring.changes().isEmpty()) {

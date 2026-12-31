@@ -26,9 +26,10 @@ public final class PaymentsTable {
     public DataTable<PaymentVm> build(List<PaymentVm> payments, Currency currency, Consumer<PaymentVm> onChosen) {
         DataTable<PaymentVm> table = new DataTable<PaymentVm>()
                 .column(messages.get("recurring.column.description"), PaymentVm::description)
+                .column(messages.get("recurring.column.category"), PaymentVm::categoryText, ColumnOption.PHONE_HIDDEN)
                 .formattedColumn(messages.get("recurring.column.times"), PaymentVm::occurrences, String::valueOf,
                         ColumnOption.RIGHT)
-                .column(messages.get("recurring.column.first"), PaymentVm::firstText)
+                .column(messages.get("recurring.column.first"), PaymentVm::firstText, ColumnOption.SECONDARY)
                 .column(messages.get("recurring.column.last"), PaymentVm::lastText)
                 .amountColumn(messages.get("recurring.column.average"), PaymentVm::average,
                         number -> money.format(number, currency))

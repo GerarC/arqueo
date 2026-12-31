@@ -6,6 +6,7 @@ import io.github.gerarc.arqueo.domain.shared.model.Money;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.SupportedLanguage;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.CategoryNames;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.model.ProjectionVm;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.recurring.viewmodel.RecurringVm;
 import org.junit.jupiter.api.Test;
@@ -24,7 +25,7 @@ class RecurringMapperTest {
     private static final Currency COP = Currency.getInstance("COP");
     private static final LocalDate START = LocalDate.of(2025, 6, 1);
     private static final RecurringMapper MAPPER = new RecurringMapper(new Messages(SupportedLanguage.ENGLISH),
-            new DisplayFormats(Locale.US));
+            new DisplayFormats(Locale.US), new CategoryNames(new Messages(SupportedLanguage.ENGLISH)));
 
     /** A projection of the given number of days; the balance of each day comes from the function. */
     private static RecurringReport report(int days, java.util.function.IntFunction<String> balanceOfDay) {
