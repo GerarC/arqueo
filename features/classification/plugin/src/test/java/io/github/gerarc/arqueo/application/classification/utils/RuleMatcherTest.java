@@ -27,6 +27,18 @@ class RuleMatcherTest {
                 Optional.empty(), min, max, day);
     }
 
+    @Test
+    void aDayRangeAcceptsItsBoundsAndTheDaysBetween() {
+        RuleMatcher matcher = new RuleMatcher(new ClassificationRule(UUID.randomUUID(), 1, true, false,
+                MatchMode.CONTAINS, "RENT", Optional.empty(), Optional.empty(), RuleSign.ANY, Optional.empty(),
+                Optional.of(UUID.randomUUID()), Optional.empty(), Optional.empty(), Optional.of(13), Optional.of(19)));
+
+        assertThat(matcher.matches(movement("-100", "RENT", 12))).isFalse();
+        assertThat(matcher.matches(movement("-100", "RENT", 13))).isTrue();
+        assertThat(matcher.matches(movement("-100", "RENT", 19))).isTrue();
+        assertThat(matcher.matches(movement("-100", "RENT", 20))).isFalse();
+    }
+
     private static ClassificationCandidate movement(String amount, String description, int dayOfMonth) {
         return new ClassificationCandidate(UUID.randomUUID(), AccountKind.SAVINGS, "synthetic-bank",
                 new BigDecimal(amount), TextNormalizer.key(description), description, LocalDate.of(2031, 3, dayOfMonth));

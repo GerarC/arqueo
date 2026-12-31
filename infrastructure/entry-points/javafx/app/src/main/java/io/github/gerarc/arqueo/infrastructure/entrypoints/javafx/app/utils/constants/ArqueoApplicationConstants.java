@@ -10,7 +10,7 @@ public final class ArqueoApplicationConstants {
 
     public static final double HEIGHT = 720;
 
-    public static final double MIN_WIDTH = 900;
+    public static final double MIN_WIDTH = 360;
 
     public static final double MIN_HEIGHT = 600;
 

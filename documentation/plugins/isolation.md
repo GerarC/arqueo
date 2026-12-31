@@ -5,7 +5,7 @@ approved plugin could in principle read any file the user can. If the plugin onl
 [Widgets](widgets.md)), ask for a process of its own instead:
 
 ```json
-{ "id": "my-plugin", "api": "3", "class": "...", "scopes": ["data:movement:read"], "isolation": "process" }
+{ "id": "my-plugin", "api": "4", "class": "...", "scopes": ["data:movement:read"], "isolation": "process" }
 ```
 
 ## What changes

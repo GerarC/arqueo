@@ -14,6 +14,7 @@ import java.util.Optional;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_LEFT_PANEL;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_PALETTE;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_PRIVACY;
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_CLASSIFY;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_RIGHT_PANEL;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.ACTION_SETTINGS;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.keybinding.utils.constants.KeybindingConstants.VIEW_ACTION_PREFIX;
@@ -40,6 +41,7 @@ public final class KeybindingMapper {
             case ACTION_LEFT_PANEL -> messages.get("palette.panel.left");
             case ACTION_RIGHT_PANEL -> messages.get("palette.panel.right");
             case ACTION_PRIVACY -> messages.get("palette.privacy");
+            case ACTION_CLASSIFY -> messages.get("keybinding.action.classify");
             case ACTION_SETTINGS -> messages.get("settings.action.open");
             default -> action.title().orElse(actionId);
         };

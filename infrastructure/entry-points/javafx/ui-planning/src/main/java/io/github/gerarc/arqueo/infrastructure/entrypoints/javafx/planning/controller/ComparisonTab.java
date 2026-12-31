@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.controller;
 
+import java.util.function.Consumer;
+import io.github.gerarc.arqueo.domain.analytics.model.FlowKind;
+import io.github.gerarc.arqueo.uikit.component.atom.ConclusionLabel;
 import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.atom.TextButton;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.planning.viewmodel.SpendingDriverVm;
@@ -35,6 +38,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.ChangeText;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Currency;
@@ -56,20 +60,25 @@ public final class ComparisonTab implements PlanningTab, ComparisonView {
     private final DisplayFormats formats;
     private final CodeMessages codes;
     private final MoneyFormat money;
+    private final ChangeText changeText;
     private final ComparisonMapper mapper;
     private final GetPeriodComparisonPresenter presenter;
     private final BiConsumer<Optional<UUID>, DateRange> openCategory;
+    private final Consumer<FlowKind> openKind;
     private final VBox drivers = new VBox();
     private final ReportPage page = new ReportPage();
     private final VBox root;
 
     public ComparisonTab(Messages messages, DisplayFormats formats, ComparisonMapper mapper,
-            GetPeriodComparisonPresenter presenter, BiConsumer<Optional<UUID>, DateRange> openCategory) {
+            GetPeriodComparisonPresenter presenter, BiConsumer<Optional<UUID>, DateRange> openCategory,
+            Consumer<FlowKind> openKind) {
         this.openCategory = openCategory;
+        this.openKind = openKind;
         this.messages = messages;
         this.formats = formats;
         this.codes = new CodeMessages(messages);
         this.money = new MoneyFormat(formats);
+        this.changeText = new ChangeText(messages, formats);
         this.mapper = mapper;
         this.presenter = presenter;
         SegmentedToggle<ComparisonMode> toggle = new SegmentedToggle<>(List.of(ComparisonMode.values()),
@@ -133,7 +142,12 @@ public final class ComparisonTab implements PlanningTab, ComparisonView {
         Label heading = new Label(messages.get("planning.comparison.range", comparison.currentRange(),
                 comparison.previousRange()));
         heading.getStyleClass().add("uk-muted");
+        heading.setWrapText(true);
         nodes.add(heading);
+        comparison.figures().stream().filter(figure -> "summary.kpi.expense".equals(figure.labelKey())).findFirst()
+                .ifPresent(spending -> nodes.add(new ConclusionLabel(messages.get(
+                        spending.difference() > 0 ? "planning.conclusion.more" : "planning.conclusion.less",
+                        money.format(BigDecimal.valueOf(Math.abs(spending.difference())), comparison.currency())))));
         nodes.add(figures(comparison));
         if (!comparison.categories().isEmpty()) {
             nodes.add(new Card(messages.get("planning.card.categories"), categories(comparison)));
@@ -154,11 +168,16 @@ public final class ComparisonTab implements PlanningTab, ComparisonView {
     }
 
     private Card tile(FigureChangeVm change, Currency currency) {
-        MoneyParts parts = money.parts(BigDecimal.valueOf(change.current()), currency);
+        MoneyParts parts = money.headline(BigDecimal.valueOf(change.current()), currency);
         Figure figure = new Figure(messages.get(change.labelKey()), parts.whole(), parts.fraction()).compact();
-        figure.setTrailing(chip(change.ratio(), change.difference(), change.upIsGood()));
+        figure.setTrailing(chip(change.current(), change.previous(), change.upIsGood(), currency));
         Label previous = new MutedLabel(messages.get("planning.previous", money.format(change.previous(), currency)));
-        return new Card(null, new VBox(4, figure, previous));
+        Card card = new Card(null, new VBox(4, figure, previous));
+        FlowKind kind = "summary.kpi.income".equals(change.labelKey()) ? FlowKind.INCOME
+                : "summary.kpi.expense".equals(change.labelKey()) ? FlowKind.EXPENSE : null;
+        // Only the figures that are a sum of movements have a list behind them.
+        return kind == null ? card
+                : card.opens(() -> openKind.accept(kind), messages.get("planning.openMovements"));
     }
 
     private Card savingsRateTile(ComparisonVm comparison) {
@@ -182,7 +201,8 @@ public final class ComparisonTab implements PlanningTab, ComparisonView {
                 .column(messages.get("planning.column.previous"), row -> money.format(row.previous(), currency),
                         ColumnOption.RIGHT)
                 .nodeColumn(messages.get("planning.column.change"),
-                        row -> chip(row.ratio(), row.difference(), false), null,
+                        row -> chip(row.current(), row.previous(), false, currency), null,
+                        row -> chip(row.current(), row.previous(), false, currency).getText(),
                         ColumnOption.RIGHT);
         table.setItems(comparison.categories());
         table.selectedProperty().addListener((observable, previous, row) -> explain(comparison, row));
@@ -219,12 +239,13 @@ public final class ComparisonTab implements PlanningTab, ComparisonView {
         return count == 0 ? "-" : money.format(amount, currency) + " (" + count + ")";
     }
 
-    private DeltaChip chip(Double ratio, double difference, boolean upIsGood) {
-        if (ratio == null) {
+    private DeltaChip chip(double current, double previous, boolean upIsGood, Currency currency) {
+        if (previous == 0) {
             return new DeltaChip(messages.get("planning.delta.noBase"), Tone.NEUTRAL);
         }
-        return new DeltaChip(String.format(formats.formatLocale(), "%+.1f %%", ratio * 100),
-                tone(difference, upIsGood));
+        String text = changeText.describe(BigDecimal.valueOf(current), BigDecimal.valueOf(previous), currency)
+                .orElse("=");
+        return new DeltaChip(text, tone(current - previous, upIsGood));
     }
 
     private static Tone tone(double change, boolean upIsGood) {

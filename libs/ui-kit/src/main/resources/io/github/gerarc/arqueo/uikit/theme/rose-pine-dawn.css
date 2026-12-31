@@ -45,7 +45,7 @@
     -color-danger-9: derive(#b4637a, -75%);
     /* Semantic colours */
     -color-fg-default: #575279;
-    -color-fg-muted: #797593;
+    -color-fg-muted: #686386;
     -color-fg-subtle: #9893a5;
     -color-fg-emphasis: #faf4ed;
     -color-bg-default: #faf4ed;
@@ -98,7 +98,7 @@
     -uk-color-info-bg: rgba(144, 122, 169, 0.15);
     -uk-color-neutral: #9893a5;
     -uk-color-neutral-bg: rgba(152, 147, 165, 0.15);
-    -uk-color-text-muted: #797593;
+    -uk-color-text-muted: #686386;
     -uk-color-border: #dfdad9;
     -uk-color-surface: #fffaf3;
     -uk-color-hover: #f4ede8;

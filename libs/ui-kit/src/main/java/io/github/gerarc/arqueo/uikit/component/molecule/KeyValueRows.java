@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.uikit.component.molecule;
 
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.KeyValueRowsConstants.NAME_MIN_WIDTH;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -38,6 +39,12 @@ public final class KeyValueRows extends VBox {
     /** Adds a row whose value is any node (an amount label, a status dot with text). */
     public KeyValueRows add(String label, Node value, String secondary) {
         Label name = new MutedLabel(label);
+        // In a narrow panel the name takes a second line so the value is never cut.
+        name.setWrapText(true);
+        name.setMinWidth(NAME_MIN_WIDTH);
+        if (value instanceof Region region) {
+            region.setMinWidth(Region.USE_PREF_SIZE);
+        }
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         HBox row = new HBox(S, name, spacer, value);

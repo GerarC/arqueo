@@ -13,4 +13,5 @@ public final class FramedWindowConstants {
     /** The smallest a framed window can be made, so its content never shrinks to nothing. */
     public static final double MIN_WIDTH = 420;
     public static final double MIN_HEIGHT = 300;
+    public static final double CLOSE_ONLY_WIDTH = 500;
 }

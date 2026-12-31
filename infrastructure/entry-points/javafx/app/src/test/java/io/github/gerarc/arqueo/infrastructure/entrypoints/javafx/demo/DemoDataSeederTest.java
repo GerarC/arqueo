@@ -55,7 +55,7 @@ class DemoDataSeederTest {
 
         Set<String> accounts = values(file, "SELECT institution_code || ':' || last4 FROM account");
 
-        assertThat(accounts).containsExactlyInAnyOrder("bancolombia:2211", "bancolombia:4455", "nu:9877");
+        assertThat(accounts).containsExactlyInAnyOrder("bancolombia:2211", "bancolombia:4455", "bancolombia:6633", "nu:9877");
     }
 
     @Test
@@ -92,10 +92,10 @@ class DemoDataSeederTest {
     }
 
     @Test
-    void demoHasSeventeenStatementsWithTheirMovements() throws Exception {
+    void demoHasTwentyStatementsWithTheirMovements() throws Exception {
         Path file = seededDatabase();
 
-        assertThat(count(file, "SELECT COUNT(*) FROM statement")).isEqualTo(17);
+        assertThat(count(file, "SELECT COUNT(*) FROM statement")).isEqualTo(20);
         assertThat(count(file, "SELECT COUNT(*) FROM movement")).isPositive();
     }
 

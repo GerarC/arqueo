@@ -35,7 +35,7 @@ class PersistenceSqliteArchitectureTest {
                 @Override
                 public void check(JavaClass item, ConditionEvents events) {
                     boolean implementsSpi = item.getRawInterfaces().stream()
-                            .anyMatch(type -> type.getPackageName().matches(".*\\.spi(\\..*)?"));
+                            .anyMatch(type -> (type.getPackageName() + ".").contains(".spi."));
                     if (!implementsSpi) {
                         events.add(SimpleConditionEvent.violated(
                                 item, item.getName() + " implements no interface of a spi package"));

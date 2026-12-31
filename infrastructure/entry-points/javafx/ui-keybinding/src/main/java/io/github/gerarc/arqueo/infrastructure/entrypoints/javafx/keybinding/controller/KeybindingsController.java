@@ -96,11 +96,14 @@ public final class KeybindingsController {
 
     private Node row(KeybindingVm vm, KeybindingEntry entry) {
         Label name = new Label(vm.label());
-        name.setMinWidth(LABEL_WIDTH);
+        // The name gives way (and wraps) on a narrow window; the key and its button stay whole.
+        name.setWrapText(true);
+        name.setMinWidth(0);
         name.setPrefWidth(LABEL_WIDTH);
         String none = messages.get("settings.keybindings.none");
         Button key = new Button(vm.shortcut().isEmpty() ? none : vm.shortcut());
         key.setPrefWidth(KEY_WIDTH);
+        key.setMinWidth(Region.USE_PREF_SIZE);
         key.setOnAction(event -> capture(key, vm));
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -108,6 +111,7 @@ public final class KeybindingsController {
         row.setAlignment(Pos.CENTER_LEFT);
         if (vm.customized()) {
             Button reset = new Button(messages.get("settings.keybindings.reset"));
+            reset.setMinWidth(Region.USE_PREF_SIZE);
             reset.setOnAction(event -> presenters.changes().reset(Optional.of(vm.actionId()), this::changed, this::fail));
             row.getChildren().add(reset);
         }

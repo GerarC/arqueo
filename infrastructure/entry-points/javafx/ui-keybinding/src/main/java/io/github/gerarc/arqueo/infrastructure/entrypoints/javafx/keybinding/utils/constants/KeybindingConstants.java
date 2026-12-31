@@ -20,6 +20,7 @@ public final class KeybindingConstants {
     public static final String ACTION_RIGHT_PANEL = "panel.right.toggle";
     public static final String ACTION_PRIVACY = "privacy.toggle";
     public static final String ACTION_SETTINGS = "settings.open";
+    public static final String ACTION_CLASSIFY = "classification";
     public static final String VIEW_ACTION_PREFIX = "view.";
     /** Prefix of the action that opens a view a plugin contributed; the rest is the id of the view. */
     public static final String PLUGIN_VIEW_ACTION_PREFIX = "plugin.view.";

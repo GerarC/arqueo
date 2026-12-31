@@ -15,6 +15,7 @@ import io.github.gerarc.arqueo.uikit.component.organism.ToolWindow;
 import io.github.gerarc.arqueo.uikit.component.organism.model.FramedWindowTexts;
 import io.github.gerarc.arqueo.uikit.component.organism.model.ToolWindowTexts;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
+import javafx.scene.Node;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 
@@ -39,6 +40,7 @@ public final class ClassificationController {
     private final RulesTab rulesTab;
     private final CategoriesTab categoriesTab;
     private final UnclassifiedTab unclassifiedTab;
+    private final Node unclassifiedNode;
     private Runnable onChanged = () -> { };
 
     public ClassificationController(Messages messages, EnumLabels labels, ClassificationPresenters presenters,
@@ -59,10 +61,11 @@ public final class ClassificationController {
         unclassifiedTab = new UnclassifiedTab(ctx, new ClassifyDialog(messages, labels, names), labels,
                 this::createRuleFor, this::createRuleFrom);
         rulesTab = new RulesTab(ctx, new RuleDialog(messages, labels, names, mapper), unclassifiedTab::reload);
+        unclassifiedNode = unclassifiedTab.node();
         window.header(messageSlot)
                 .tab(messages.get("classification.tab.rules"), rulesTab.node())
                 .tab(messages.get("classification.tab.categories"), categoriesTab.node())
-                .tab(messages.get("classification.tab.unclassified"), unclassifiedTab.node());
+                .tab(messages.get("classification.tab.unclassified"), unclassifiedNode);
     }
 
     /** Runs after a rule, a category or a classification changed (the effective classification may differ). */
@@ -84,6 +87,13 @@ public final class ClassificationController {
         messageSlot.getChildren().clear();
         window.open();
         reloadAll();
+    }
+
+    /** Opens the window on the unclassified movements with this description. */
+    public void openUnclassified(String description) {
+        open();
+        window.select(unclassifiedNode);
+        unclassifiedTab.show(description);
     }
 
     /** Opens the window and, over it, the rule dialog prefilled for a movement that has no classification. */

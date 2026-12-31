@@ -17,5 +17,5 @@ import java.util.List;
  * @param projections     the projection for each horizon (30, 60, 90, 180 and 360 days), shortest first
  */
 public record RecurringVm(Currency currency, boolean empty, List<PaymentVm> payments, BigDecimal startingBalance,
-        List<ProjectionVm> projections) {
+        List<ProjectionVm> projections, List<ChangeVm> changes) {
 }

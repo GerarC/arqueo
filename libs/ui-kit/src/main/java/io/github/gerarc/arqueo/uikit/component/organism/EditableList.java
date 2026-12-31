@@ -1,6 +1,7 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
 import io.github.gerarc.arqueo.uikit.component.organism.model.EditableListTexts;
+import javafx.scene.layout.FlowPane;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.collections.FXCollections;
@@ -11,7 +12,6 @@ import javafx.scene.control.ListView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
@@ -39,7 +39,7 @@ public final class EditableList<T> extends VBox {
 
     private final ListView<T> list = new ListView<>();
     private final EditableListTexts texts;
-    private final HBox bar = new HBox(S);
+    private final FlowPane bar = new FlowPane(S, S);
     private Button addButton;
     private Button editButton;
     private Button deleteButton;

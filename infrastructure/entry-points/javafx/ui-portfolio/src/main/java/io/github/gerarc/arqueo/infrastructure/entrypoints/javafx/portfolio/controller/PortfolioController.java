@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.controller;
 
+import io.github.gerarc.arqueo.uikit.component.atom.TextButton;
+import io.github.gerarc.arqueo.uikit.component.atom.ConclusionLabel;
+import javafx.scene.layout.VBox;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.CodeMessages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
@@ -43,13 +46,15 @@ public final class PortfolioController implements View {
     private final HoldingsSections sections;
     private final DistributionBar distribution;
     private final CompositionDonut donut;
+    private final Runnable openMovements;
     private final PortfolioChart chart;
     private final PortfolioMapper mapper;
     private final GetPortfolioPresenter presenter;
     private final ReportPage page = new ReportPage();
 
     public PortfolioController(Messages messages, DisplayFormats formats, PortfolioMapper mapper,
-            GetPortfolioPresenter presenter) {
+            GetPortfolioPresenter presenter, Runnable openMovements) {
+        this.openMovements = openMovements;
         this.messages = messages;
         this.formats = formats;
         this.codes = new CodeMessages(messages);
@@ -104,7 +109,13 @@ public final class PortfolioController implements View {
         List<Node> nodes = new ArrayList<>();
         Label asOf = new MutedLabel(messages.get("portfolio.asOf", formats.date(portfolio.asOf())));
         nodes.add(asOf);
+        if (portfolio.equityGain() != null && portfolio.equity().signum() != 0) {
+            nodes.add(new ConclusionLabel(messages.get(portfolio.equityGain().signum() >= 0
+                    ? "portfolio.conclusion.up" : "portfolio.conclusion.down",
+                    new MoneyFormat(formats).format(portfolio.equityGain().abs(), portfolio.currency()))));
+        }
         nodes.add(tiles.row(portfolio));
+        nodes.add(new TextButton(messages.get("portfolio.movements"), openMovements));
         ResponsiveGrid overview = new ResponsiveGrid(MIN_COLUMN_WIDTH, GAP);
         overview.getChildren().addAll(
                 new Card(messages.get("portfolio.card.distribution"), distribution.build(portfolio)),
@@ -113,6 +124,18 @@ public final class PortfolioController implements View {
         nodes.add(new Card(messages.get("portfolio.card.holdings"), sections.build(portfolio)));
         if (portfolio.history().size() > 1) {
             nodes.add(new Card(messages.get("portfolio.card.evolution"), chart.evolution(portfolio)));
+        }
+        if (!portfolio.fundRates().isEmpty()) {
+            VBox rows = new VBox(GAP);
+            portfolio.fundRates().forEach(fund -> {
+                Label returns = new Label(fund.returns());
+                returns.setWrapText(true);
+                rows.getChildren().add(new VBox(new Label(fund.label()), returns, new MutedLabel(fund.period())));
+            });
+            Label basis = new MutedLabel(messages.get("portfolio.return.note"));
+            basis.setWrapText(true);
+            rows.getChildren().add(basis);
+            nodes.add(new Card(messages.get("portfolio.card.returns"), rows));
         }
         Label note = new MutedLabel(messages.get("portfolio.note"));
         note.setWrapText(true);

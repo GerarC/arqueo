@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.uikit.component.molecule;
 
+import javafx.scene.layout.Region;
 import io.github.gerarc.arqueo.uikit.component.molecule.utils.SingleSelection;
 import io.github.gerarc.arqueo.uikit.util.icon.Icon;
 import io.github.gerarc.arqueo.uikit.util.tooltip.QuickTooltip;
@@ -30,6 +31,10 @@ public final class SegmentedToggle<T> extends HBox {
         getStyleClass().add(STYLE_CLASS);
         for (T item : items) {
             ToggleButton button = new ToggleButton(label.apply(item));
+            // When the segments do not fit, their text takes a second line instead of being cut.
+            button.setWrapText(true);
+            button.setMinHeight(Region.USE_PREF_SIZE);
+            button.setMaxHeight(Double.MAX_VALUE);
             selection.add(button, item);
             buttons.put(item, button);
             getChildren().add(button);

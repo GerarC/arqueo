@@ -52,7 +52,8 @@ public final class UnclassifiedMatcher {
                 && f.institution().map(code -> code.equalsIgnoreCase(movement.institution())).orElse(true)
                 && f.from().map(from -> !row.date().isBefore(from)).orElse(true)
                 && f.to().map(to -> !row.date().isAfter(to)).orElse(true)
-                && f.day().map(day -> day == row.date().getDayOfMonth()).orElse(true)
+                && f.day().map(day -> row.date().getDayOfMonth() >= day
+                        && row.date().getDayOfMonth() <= f.lastDay().orElse(day)).orElse(true)
                 && (!f.repeatedOnly() || repeats.getOrDefault(TextNormalizer.key(row.description()), 0) > 1);
         return ok && (!hasText || textMatches(f, row.description(), key, regex));
     }

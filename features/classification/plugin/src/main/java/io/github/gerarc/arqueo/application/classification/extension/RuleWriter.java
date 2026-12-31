@@ -43,6 +43,7 @@ public final class RuleWriter implements EntityWriter {
     private static final String MIN_AMOUNT = "minAmount";
     private static final String MAX_AMOUNT = "maxAmount";
     private static final String DAY_OF_MONTH = "dayOfMonth";
+    private static final String LAST_DAY_OF_MONTH = "lastDayOfMonth";
 
     private final CreateClassificationRuleServicePort create;
     private final UpdateClassificationRuleServicePort update;
@@ -65,7 +66,7 @@ public final class RuleWriter implements EntityWriter {
     @Override
     public Set<String> editableFields() {
         return Set.of(MATCH_MODE, PATTERN, SIGN, ENABLED, TYPE, CATEGORY, ACCOUNT_KIND, INSTITUTION, MIN_AMOUNT,
-                MAX_AMOUNT, DAY_OF_MONTH);
+                MAX_AMOUNT, DAY_OF_MONTH, LAST_DAY_OF_MONTH);
     }
 
     @Override
@@ -88,6 +89,7 @@ public final class RuleWriter implements EntityWriter {
             rule.minAmount().ifPresent(amount -> state.put(MIN_AMOUNT, amount.toPlainString()));
             rule.maxAmount().ifPresent(amount -> state.put(MAX_AMOUNT, amount.toPlainString()));
             rule.dayOfMonth().ifPresent(day -> state.put(DAY_OF_MONTH, day.toString()));
+            rule.lastDayOfMonth().ifPresent(day -> state.put(LAST_DAY_OF_MONTH, day.toString()));
         });
         return state;
     }
@@ -134,7 +136,8 @@ public final class RuleWriter implements EntityWriter {
                     Optional.ofNullable(values.get(ENABLED)).map(Boolean::parseBoolean).orElse(true),
                     optional(values, MIN_AMOUNT, BigDecimal::new),
                     optional(values, MAX_AMOUNT, BigDecimal::new),
-                    optional(values, DAY_OF_MONTH, Integer::valueOf));
+                    optional(values, DAY_OF_MONTH, Integer::valueOf),
+                    optional(values, LAST_DAY_OF_MONTH, Integer::valueOf));
         } catch (IllegalArgumentException _) {
             throw new DataQueryException(BAD_VALUE, ENTITY_RULE);
         }

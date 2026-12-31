@@ -1,5 +1,13 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
+import java.util.concurrent.atomic.AtomicInteger;
+import javafx.scene.layout.GridPane;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.KeyCode;
+import io.github.gerarc.arqueo.uikit.component.molecule.SplitPanels;
+import io.github.gerarc.arqueo.uikit.component.molecule.Figure;
+import io.github.gerarc.arqueo.uikit.component.molecule.Card;
+import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.component.organism.model.DonutSlice;
 import io.github.gerarc.arqueo.uikit.component.atom.AmountField;
 import io.github.gerarc.arqueo.uikit.component.atom.DigitsField;
@@ -21,7 +29,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -102,7 +110,7 @@ class OrganismsTest {
                 .onMove((row, step) -> { })
                 .onDelete(row -> { })
                 .onAdd(() -> { });
-        HBox bar = (HBox) list.getChildren().get(1);
+        Pane bar = (Pane) list.getChildren().get(1);
         assertThat(bar.getChildren()).extracting(node -> ((Button) node).getText())
                 .containsExactly("Add", "Delete", "Up", "Down");
 
@@ -296,8 +304,8 @@ class OrganismsTest {
             table.layout();
             java.util.Map<javafx.scene.control.TableColumn<String, ?>, io.github.gerarc.arqueo.uikit.component.organism.model.ColumnSample<String>> samples =
                     new java.util.HashMap<>();
-            samples.put(text, new io.github.gerarc.arqueo.uikit.component.organism.model.ColumnSample<>(row -> row, false, false));
-            samples.put(figure, new io.github.gerarc.arqueo.uikit.component.organism.model.ColumnSample<>(row -> "1,234,567.00", true, true));
+            samples.put(text, new io.github.gerarc.arqueo.uikit.component.organism.model.ColumnSample<>(row -> row, false, false, false));
+            samples.put(figure, new io.github.gerarc.arqueo.uikit.component.organism.model.ColumnSample<>(row -> "1,234,567.00", true, true, false));
 
             io.github.gerarc.arqueo.uikit.component.organism.utils.ColumnSizer.fit(table, samples);
 
@@ -312,6 +320,47 @@ class OrganismsTest {
             io.github.gerarc.arqueo.uikit.component.organism.utils.ColumnSizer.reset(table);
             io.github.gerarc.arqueo.uikit.component.organism.utils.ColumnSizer.fit(table, samples);
             assertThat(text.getPrefWidth()).isNotEqualTo(123);
+        });
+    }
+
+    @Test
+    void aNarrowTableDropsOnlyTheColumnsMarkedForIt() throws Exception {
+        onFx(() -> {
+            DataTable<String> table = new DataTable<String>()
+                    .column("Date", text -> text)
+                    .column("Account", text -> text, ColumnOption.PHONE_HIDDEN)
+                    .nodeColumn("Source", Label::new, null, ColumnOption.SECONDARY);
+            table.tableView().resize(360, 200);
+            assertThat(table.tableView().getColumns()).extracting(column -> column.isVisible())
+                    .containsExactly(true, false, false);
+            table.tableView().resize(1000, 200);
+            assertThat(table.tableView().getColumns()).extracting(column -> column.isVisible())
+                    .containsExactly(true, true, true);
+        });
+    }
+
+    @Test
+    void aSidePanelGoesAboveItsListWhenThereIsNoRoomForBoth() throws Exception {
+        onFx(() -> {
+            Pane form = new Pane();
+            Pane list = new Pane();
+            SplitPanels panels = new SplitPanels(8, 600, form, list);
+            panels.resize(360, 400);
+            assertThat(GridPane.getRowIndex(list)).isEqualTo(1);
+            panels.resize(900, 400);
+            assertThat(GridPane.getColumnIndex(list)).isEqualTo(1);
+            assertThat(GridPane.getRowIndex(list)).isZero();
+        });
+    }
+
+    @Test
+    void aCardThatOpensSomethingAnswersTheKeyboardAndSaysSo() throws Exception {
+        onFx(() -> {
+            AtomicInteger opened = new AtomicInteger();
+            Card card = new Card(null, new Figure("Income", "10")).opens(opened::incrementAndGet, "Open");
+            card.fireEvent(new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.ENTER, false, false, false, false));
+            assertThat(opened).hasValue(1);
+            assertThat(card.isFocusTraversable()).isTrue();
         });
     }
 }

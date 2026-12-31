@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.bancolombia.utils.constants;
 
+import io.github.gerarc.arqueo.domain.account.model.Institution;
+import io.github.gerarc.arqueo.domain.account.model.AccountKind;
+import io.github.gerarc.arqueo.domain.statement.model.ParserFormat;
 import io.github.gerarc.arqueo.domain.shared.utils.TextNormalizer;
 
 import java.util.Locale;
@@ -64,4 +67,7 @@ public final class BancolombiaLegacyCardConstants {
 
     /** How many lines below its label the value of a credit block label may be found. */
     public static final int CREDIT_VALUE_REACH = 2;
+
+    /** What this parser reads; the brand name is shown as it is in every language. */
+    public static final ParserFormat FORMAT = new ParserFormat(new Institution("bancolombia"), "Bancolombia", "Bancol", AccountKind.CREDIT_CARD);
 }

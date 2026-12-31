@@ -39,7 +39,8 @@ public final class PlanningUiModule implements UiModule {
         this.view = new PlanningController(List.of(
                 new ComparisonTab(ui.messages(), ui.formats(), new ComparisonMapper(ui.messages(), ui.formats()),
                         new GetPeriodComparisonPresenter(comparison, categories, ui.background(), ui.ui()),
-                        (category, range) -> ui.host().drillDownCategory(category, range)),
+                        (category, range) -> ui.host().drillDownCategory(category, range),
+                        kind -> ui.host().drillDown(kind)),
                 new BudgetsTab(ui.messages(), ui.formats(),
                         new BudgetsMapper(ui.messages(), ui.formats().formatLocale()),
                         new ListBudgetProgressPresenter(progress, categories, ui.background(), ui.ui()),

@@ -34,7 +34,11 @@ public final class EventChain {
         try {
             action.run();
         } finally {
-            restore(DELIVERING, before);
+            if (before == null) {
+                DELIVERING.remove();
+            } else {
+                DELIVERING.set(before);
+            }
         }
     }
 
@@ -51,15 +55,11 @@ public final class EventChain {
         try {
             callback.run();
         } finally {
-            restore(RUNNING, before);
-        }
-    }
-
-    private static void restore(ThreadLocal<Integer> local, Integer before) {
-        if (before == null) {
-            local.remove();
-        } else {
-            local.set(before);
+            if (before == null) {
+                RUNNING.remove();
+            } else {
+                RUNNING.set(before);
+            }
         }
     }
 }

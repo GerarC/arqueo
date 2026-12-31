@@ -14,13 +14,12 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.classification.
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
 import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
 import io.github.gerarc.arqueo.uikit.theme.Tone;
+import javafx.scene.layout.FlowPane;
 import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
@@ -76,8 +75,8 @@ final class RulesTab {
         for (Button button : List.of(edit, delete, up, down)) {
             button.disableProperty().bind(rules.selectedProperty().isNull());
         }
-        HBox actions = new HBox(S, add, edit, delete, up, down, apply);
-        actions.setAlignment(Pos.CENTER_LEFT);
+        // The buttons go to further lines when the window is narrow instead of being cut.
+        FlowPane actions = new FlowPane(S, S, add, edit, delete, up, down, apply);
         VBox box = new VBox(S, rule, actions, rules);
         box.setPadding(new Insets(S, 0, 0, 0));
         VBox.setVgrow(rules, Priority.ALWAYS);
@@ -124,7 +123,7 @@ final class RulesTab {
     private static ClassificationRuleDraft draftOf(ClassificationRule rule, boolean enabled) {
         return new ClassificationRuleDraft(rule.matchMode(), rule.pattern(), rule.accountKind(), rule.institution(),
                 rule.sign(), rule.type(), rule.categoryId(), enabled, rule.minAmount(), rule.maxAmount(),
-                rule.dayOfMonth());
+                rule.dayOfMonth(), rule.lastDayOfMonth());
     }
 
     private void addRule() {

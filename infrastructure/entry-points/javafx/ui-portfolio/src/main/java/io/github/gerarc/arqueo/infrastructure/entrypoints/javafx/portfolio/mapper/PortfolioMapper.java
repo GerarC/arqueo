@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.mapper;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.DisplayFormats;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.portfolio.viewmodel.FundRatesVm;
+import io.github.gerarc.arqueo.domain.portfolio.model.FundRates;
 import io.github.gerarc.arqueo.domain.portfolio.model.Portfolio;
 import io.github.gerarc.arqueo.domain.portfolio.model.PortfolioHolding;
 import io.github.gerarc.arqueo.domain.shared.model.Money;
@@ -21,9 +24,11 @@ import java.util.Optional;
 public final class PortfolioMapper {
 
     private final Messages messages;
+    private final DisplayFormats formats;
 
-    public PortfolioMapper(Messages messages) {
+    public PortfolioMapper(Messages messages, DisplayFormats formats) {
         this.messages = messages;
+        this.formats = formats;
     }
 
     public PortfolioVm map(Portfolio portfolio) {
@@ -33,11 +38,31 @@ public final class PortfolioMapper {
                 portfolio.funds().amount(), portfolio.cash().amount(), portfolio.total().amount(),
                 amount(portfolio.equityGain()), portfolio.equityGainPercent().orElse(null),
                 portfolio.history().stream().map(p -> new HistoryVm(p.date(), p.equity().doubleValue(),
-                        p.funds().doubleValue(), p.total().doubleValue())).toList());
+                        p.funds().doubleValue(), p.total().doubleValue())).toList(),
+                portfolio.fundRates().stream().map(this::rates).toList());
+    }
+
+    private FundRatesVm rates(FundRates rates) {
+        List<String> parts = new ArrayList<>();
+        rates.periodReturn().ifPresent(value ->
+                parts.add(messages.get("portfolio.return.period", percent(value))));
+        rates.windows().forEach(window -> parts.add(messages.get("portfolio.return.window",
+                messages.find("portfolio.return.window." + window.window()).orElse(window.window()),
+                percent(window.percent()))));
+        return new FundRatesVm(rates.label(),
+                messages.get("portfolio.return.dates", formats.date(rates.from()), formats.date(rates.to())),
+                String.join("  ·  ", parts));
+    }
+
+    private String percent(BigDecimal value) {
+        return String.format(formats.formatLocale(), "%.2f", value);
     }
 
     private HoldingVm holding(PortfolioHolding holding) {
-        return new HoldingVm(kindLabel(holding.kind()), holding.label(),
+        // A cash account is only known by its masked number, so it also says what it is.
+        String label = holding.kind() == PositionKind.CASH_ACCOUNT
+                ? kindLabel(holding.kind()) + " " + holding.label() : holding.label();
+        return new HoldingVm(kindLabel(holding.kind()), label,
                 holding.acquiredOn().orElse(null), holding.quantity().orElse(null),
                 amount(holding.costPrice()), holding.unitPrice().orElse(null), holding.value().amount(),
                 amount(holding.cost()), amount(holding.gain()), holding.gainPercent().orElse(null), holding.share());

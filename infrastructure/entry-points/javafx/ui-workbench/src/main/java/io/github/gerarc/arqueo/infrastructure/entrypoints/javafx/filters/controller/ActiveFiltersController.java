@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.controller;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.filters.utils.constants.CashFlowConstants.CASH_FLOW_TYPES;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.mapper.CategoryNames;
 import io.github.gerarc.arqueo.uikit.component.atom.TextButton;
 import io.github.gerarc.arqueo.uikit.util.node.Nodes;
@@ -76,9 +77,12 @@ public final class ActiveFiltersController {
         }
         MovementExtras extras = filter.movementExtras();
         if (!extras.types().isEmpty()) {
+            // The long list behind an income or spending figure reads better as what it leaves out.
             String names = extras.types().stream().map(labels::transactionType).sorted()
                     .collect(java.util.stream.Collectors.joining(", "));
-            root.getChildren().add(chip(messages.get("filters.chip.type", names),
+            String label = extras.types().equals(CASH_FLOW_TYPES) ? messages.get("filters.chip.cashFlow")
+                    : messages.get("filters.chip.type", names);
+            root.getChildren().add(chip(label,
                     () -> filter.typesProperty().set(java.util.Set.of())));
             any = true;
         }

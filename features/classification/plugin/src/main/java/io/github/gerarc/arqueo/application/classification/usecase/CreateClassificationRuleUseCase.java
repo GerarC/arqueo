@@ -38,7 +38,8 @@ public final class CreateClassificationRuleUseCase implements CreateClassificati
         int priority = queries.findAll().stream().mapToInt(ClassificationRule::priority).max().orElse(0) + 1;
         ClassificationRule rule = new ClassificationRule(UUID.randomUUID(), priority, valid.enabled(), false,
                 valid.matchMode(), valid.pattern(), valid.accountKind(), valid.institution(), valid.sign(),
-                valid.type(), valid.categoryId(), valid.minAmount(), valid.maxAmount(), valid.dayOfMonth());
+                valid.type(), valid.categoryId(), valid.minAmount(), valid.maxAmount(), valid.dayOfMonth(),
+                valid.lastDayOfMonth());
         commands.insert(rule, clock.now());
         log.log(System.Logger.Level.DEBUG, "Classification rule {0} created", rule.id());
         apply.applyClassificationRules();

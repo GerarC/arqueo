@@ -70,6 +70,21 @@ class ClassificationValidationsTest {
     }
 
     @Test
+    void aDayRangeNeedsAFirstDayAndCannotEndBeforeIt() {
+        assertRejected(rangeDraft(null, 10), "lastDayOfMonth", "needsFirst");
+        assertRejected(rangeDraft(10, 9), "lastDayOfMonth", "belowFirst");
+        assertRejected(rangeDraft(10, 32), "dayOfMonth", "outOfRange");
+        assertThat(new DefaultRuleDraftValidator(NO_CATEGORIES).validate(rangeDraft(10, 12)).lastDayOfMonth())
+                .contains(12);
+    }
+
+    private static ClassificationRuleDraft rangeDraft(Integer first, Integer last) {
+        return new ClassificationRuleDraft(MatchMode.CONTAINS, "RENT", Optional.empty(), Optional.empty(),
+                RuleSign.ANY, Optional.of(TransactionType.PURCHASE), Optional.empty(), true, Optional.empty(),
+                Optional.empty(), Optional.ofNullable(first), Optional.ofNullable(last));
+    }
+
+    @Test
     void aValidDraftKeepsItsConditions() {
         ClassificationRuleDraft valid = new DefaultRuleDraftValidator(NO_CATEGORIES).validate(draft("100", "100", 31));
 

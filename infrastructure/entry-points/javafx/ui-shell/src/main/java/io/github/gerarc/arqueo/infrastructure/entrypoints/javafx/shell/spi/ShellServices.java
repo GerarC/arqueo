@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi;
 
+import io.github.gerarc.arqueo.domain.statement.api.ListStatementFormatsServicePort;
 import io.github.gerarc.arqueo.domain.account.api.LinkPreviousAccountServicePort;
 import io.github.gerarc.arqueo.domain.account.api.UpdateAccountAliasServicePort;
 import io.github.gerarc.arqueo.domain.coverage.api.GetYearOverviewServicePort;
@@ -25,6 +26,9 @@ public interface ShellServices extends UserPluginServices, WorkbenchServices {
 
 
     java.util.List<io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UiModuleFactory> uiModules();
+
+    /** What the parsers read, for the institution and document names. */
+    ListStatementFormatsServicePort statementFormats();
 
     /** A service the UI plugins can ask the window for (the user-plugin runtime, the shortcut use cases). */
     <T> T uiService(Class<T> type);

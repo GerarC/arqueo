@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.uikit.component.organism;
 
+import javafx.scene.Node;
 import javafx.scene.input.KeyCode;
 import javafx.scene.Cursor;
 import java.util.function.IntConsumer;
@@ -22,7 +23,9 @@ import java.util.List;
 import java.util.function.DoubleFunction;
 
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.RankedBarsConstants.BAR_THICKNESS;
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.RankedBarsConstants.CELLS_PER_ROW;
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.RankedBarsConstants.NAME_WIDTH;
+import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.RankedBarsConstants.NARROW_WIDTH;
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.RankedBarsConstants.ROW_GAP;
 import static io.github.gerarc.arqueo.uikit.component.organism.utils.constants.RankedBarsConstants.VALUE_WIDTH;
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.S;
@@ -54,6 +57,23 @@ public final class RankedBars extends VBox {
         grid.setHgap(S);
         grid.getColumnConstraints().addAll(fixed(NAME_WIDTH), grow(), fixed(VALUE_WIDTH));
         getChildren().addAll(empty, grid);
+        setMinWidth(0);
+        widthProperty().addListener((observable, previous, width) -> arrange());
+    }
+
+    /** Three columns where they fit; in a narrow chart the bar takes its own line under the name and the value. */
+    private void arrange() {
+        boolean narrow = getWidth() > 0 && getWidth() < NARROW_WIDTH;
+        grid.getColumnConstraints().setAll(narrow ? grow() : fixed(NAME_WIDTH), grow(),
+                narrow ? new ColumnConstraints() : fixed(VALUE_WIDTH));
+        List<Node> cells = grid.getChildren();
+        for (int i = 0; i < cells.size(); i++) {
+            int row = i / CELLS_PER_ROW;
+            int cell = i % CELLS_PER_ROW;
+            boolean bar = cell == 1;
+            GridPane.setConstraints(cells.get(i), narrow && bar ? 0 : cell, narrow ? 2 * row + (bar ? 1 : 0) : row,
+                    narrow ? (bar ? CELLS_PER_ROW : cell == 0 ? 2 : 1) : 1, 1);
+        }
     }
 
     /** What the chart says when it has no rows. */
@@ -76,6 +96,7 @@ public final class RankedBars extends VBox {
         for (int index = 0; index < bars.size(); index++) {
             row(index, bars.get(index), max);
         }
+        arrange();
     }
 
     private void row(int index, Bar bar, double max) {

@@ -72,12 +72,14 @@ public final class MovementFiltersController {
         wire(max, filter.maxAmountProperty());
 
         anomalies = new CheckBox(messages.get("movements.filter.anomalies"));
+        anomalies.setWrapText(true);
         anomalies.selectedProperty().addListener((observable, previous, on) -> {
             if (!syncing) {
                 filter.anomaliesOnlyProperty().set(on);
             }
         });
         excludeInternal = new CheckBox(messages.get("movements.filter.excludeInternal"));
+        excludeInternal.setWrapText(true);
         excludeInternal.selectedProperty().addListener((observable, previous, on) -> {
             if (!syncing) {
                 filter.excludeInternalProperty().set(on);

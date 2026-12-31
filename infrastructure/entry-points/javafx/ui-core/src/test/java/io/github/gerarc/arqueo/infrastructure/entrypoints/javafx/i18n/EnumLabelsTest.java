@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n;
 
+import java.util.Map;
+import io.github.gerarc.arqueo.domain.statement.model.ParserFormat;
+import io.github.gerarc.arqueo.domain.account.model.Institution;
 import io.github.gerarc.arqueo.domain.account.model.AccountKind;
 import io.github.gerarc.arqueo.domain.importing.model.DocumentStatus;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
@@ -70,8 +73,15 @@ class EnumLabelsTest {
     }
 
     @Test
-    void knownInstitutionCodeIsShownWithItsTranslation() {
-        assertThat(englishLabels.institution("bancolombia")).isNotBlank().isNotEqualTo("bancolombia");
+    void institutionAndParserNamesComeFromWhatTheParsersDeclare() {
+        ParserFormat card = new ParserFormat(new Institution("made-up-bank"), "Made Up Bank", "MUB",
+                AccountKind.CREDIT_CARD);
+        EnumLabels labels = new EnumLabels(new Messages(SupportedLanguage.ENGLISH), () -> Map.of("made-up-card", card));
+
+        assertThat(labels.institution("made-up-bank")).isEqualTo("Made Up Bank");
+        assertThat(labels.shortInstitution("made-up-bank")).isEqualTo("MUB");
+        assertThat(labels.parser("made-up-card")).isEqualTo("Made Up Bank credit card");
+        assertThat(labels.parser("gone-parser")).isEqualTo("gone-parser");
     }
 
     private static <E extends Enum<E>> void assertAllLabelled(E[] values, Function<E, String> label) {

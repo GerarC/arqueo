@@ -16,8 +16,8 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.tax.viewmodel.P
 import io.github.gerarc.arqueo.uikit.component.molecule.ButtonGroup;
 import io.github.gerarc.arqueo.uikit.component.organism.DataTable;
 import io.github.gerarc.arqueo.uikit.component.organism.model.ColumnOption;
+import javafx.scene.layout.FlowPane;
 import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -25,7 +25,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
@@ -94,8 +93,7 @@ final class TaxParametersTab {
         }
         save.setOnAction(_ -> saveParameter(value, status.getValue(), false));
         empty.setOnAction(_ -> saveParameter(value, status.getValue(), true));
-        HBox form = new HBox(S, value, status, new ButtonGroup(save, empty));
-        form.setAlignment(Pos.CENTER_LEFT);
+        FlowPane form = new FlowPane(S, S, value, status, new ButtonGroup(save, empty));
         Label title = new SectionTitle(m.get("tax.parameters.title"));
         VBox numeric = new VBox(S, title, form, parameters);
         VBox.setVgrow(parameters, Priority.ALWAYS);

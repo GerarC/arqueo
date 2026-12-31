@@ -34,7 +34,8 @@ public record Portfolio(
         Money total,
         Optional<Money> equityGain,
         Optional<BigDecimal> equityGainPercent,
-        List<PortfolioPoint> history) {
+        List<PortfolioPoint> history,
+        List<FundRates> fundRates) {
 
     public Portfolio {
         Objects.requireNonNull(currency, "currency");
@@ -47,5 +48,6 @@ public record Portfolio(
         Objects.requireNonNull(equityGain, "equityGain");
         Objects.requireNonNull(equityGainPercent, "equityGainPercent");
         history = List.copyOf(history);
+        fundRates = List.copyOf(fundRates);
     }
 }

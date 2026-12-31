@@ -16,4 +16,6 @@ public final class NavMenuConstants {
     public static final String SEPARATOR_CLASS = "uk-nav-separator";
     public static final double ICON_SIZE = 16;
     public static final String BADGE_SEPARATOR = ", ";
+    public static final String OPEN_MARK = "▾  ";
+    public static final String FOLDED_MARK = "▸  ";
 }

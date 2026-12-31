@@ -41,6 +41,15 @@ public final class DisplayFormats {
         return formatLocale;
     }
 
+    /** The amount without its currency, for a table that says the currency once. */
+    public String amount(Money money) {
+        NumberFormat format = NumberFormat.getNumberInstance(formatLocale);
+        int digits = Math.max(money.currency().getDefaultFractionDigits(), 0);
+        format.setMinimumFractionDigits(digits);
+        format.setMaximumFractionDigits(digits);
+        return format.format(money.amount());
+    }
+
     /** The amount with the currency of the data and that currency's own number of decimals. */
     public String money(Money money) {
         NumberFormat format = NumberFormat.getCurrencyInstance(formatLocale);

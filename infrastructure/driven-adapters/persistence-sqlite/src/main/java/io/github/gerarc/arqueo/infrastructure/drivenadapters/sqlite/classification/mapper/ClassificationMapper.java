@@ -37,7 +37,8 @@ public final class ClassificationMapper {
                 Optional.ofNullable(row.transactionType()).map(TransactionType::valueOf),
                 Optional.ofNullable(row.categoryId()).map(UUID::fromString),
                 Optional.ofNullable(row.minAmount()).map(BigDecimal::new),
-                Optional.ofNullable(row.maxAmount()).map(BigDecimal::new), Optional.ofNullable(row.dayOfMonth()));
+                Optional.ofNullable(row.maxAmount()).map(BigDecimal::new), Optional.ofNullable(row.dayOfMonth()),
+                Optional.ofNullable(row.lastDayOfMonth()));
     }
 
     public ClassificationCandidate toCandidate(CandidateRow row) {

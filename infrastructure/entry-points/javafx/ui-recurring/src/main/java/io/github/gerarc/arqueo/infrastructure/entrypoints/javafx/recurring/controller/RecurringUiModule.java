@@ -21,8 +21,8 @@ public final class RecurringUiModule implements UiModule {
 
     public RecurringUiModule(GetRecurringReportServicePort report, UiContext ui) {
         this.ui = ui;
-        this.view = new RecurringController(ui.messages(), ui.formats(), new RecurringMapper(ui.messages(), ui.formats()),
-                new GetRecurringReportPresenter(report, ui.background(), ui.ui()));
+        this.view = new RecurringController(ui.messages(), ui.formats(), new RecurringMapper(ui.messages(), ui.formats(), ui.categoryNames()),
+                new GetRecurringReportPresenter(report, ui.background(), ui.ui()), ui.host()::showAll, (payment, kind) -> ui.host().drillDownSeries(payment.description(), payment.categoryId(), kind));
     }
 
     @Override

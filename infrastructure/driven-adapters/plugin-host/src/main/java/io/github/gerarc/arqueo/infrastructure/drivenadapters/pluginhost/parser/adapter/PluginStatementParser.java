@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.pluginhost.parser.adapter;
 
+import java.util.Optional;
+import io.github.gerarc.arqueo.domain.statement.model.ParserFormat;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.statement.exception.StatementParseException;
 import io.github.gerarc.arqueo.domain.statement.model.Statement;
@@ -25,8 +27,25 @@ public final class PluginStatementParser implements StatementParser {
 
     private final io.github.gerarc.arqueo.pluginapi.domain.parser.spi.StatementParser plugin;
 
+    private final Optional<ParserFormat> format;
+
     public PluginStatementParser(io.github.gerarc.arqueo.pluginapi.domain.parser.spi.StatementParser plugin) {
         this.plugin = plugin;
+        this.format = read(plugin);
+    }
+
+    /** Asked once: screens read it often and it must not run plugin code each time. */
+    private static Optional<ParserFormat> read(io.github.gerarc.arqueo.pluginapi.domain.parser.spi.StatementParser plugin) {
+        try {
+            return plugin.format().map(ParsedStatementMapper::toDomain);
+        } catch (RuntimeException | LinkageError _) {
+            return Optional.empty();
+        }
+    }
+
+    @Override
+    public Optional<ParserFormat> format() {
+        return format;
     }
 
     @Override

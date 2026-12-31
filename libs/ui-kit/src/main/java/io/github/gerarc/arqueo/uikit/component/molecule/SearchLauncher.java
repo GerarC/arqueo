@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.uikit.component.molecule;
 
+import java.util.List;
+import javafx.scene.Node;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.uikit.util.icon.Icon;
 import javafx.beans.value.ObservableValue;
@@ -27,6 +29,16 @@ import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstan
  */
 public final class SearchLauncher extends HBox {
 
+    private final List<Node> words;
+
+    /** Shows only the magnifier, for the narrowest windows. */
+    public void setIconOnly(boolean only) {
+        words.forEach(node -> {
+            node.setVisible(!only);
+            node.setManaged(!only);
+        });
+    }
+
     public SearchLauncher(String prompt, ObservableValue<String> shortcut, Runnable open) {
         super(S);
         getStyleClass().add(STYLE_CLASS);
@@ -44,6 +56,7 @@ public final class SearchLauncher extends HBox {
         setAccessibleText(prompt + SHORTCUT_SEPARATOR + shortcut.getValue());
         shortcut.addListener((observable, previous, current) -> setAccessibleText(prompt + SHORTCUT_SEPARATOR + current));
         setOnMouseClicked(event -> open.run());
+        this.words = List.of(text, spacer, key);
         setFocusTraversable(true);
         setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.ENTER || event.getCode() == KeyCode.SPACE) {

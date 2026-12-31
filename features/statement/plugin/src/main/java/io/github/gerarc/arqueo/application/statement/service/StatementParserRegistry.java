@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.application.statement.service;
 
+import java.util.Map;
+import io.github.gerarc.arqueo.domain.statement.model.ParserFormat;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.statement.model.Statement;
 import io.github.gerarc.arqueo.domain.statement.spi.StatementParser;
@@ -16,6 +18,9 @@ public interface StatementParserRegistry {
 
     /** The current revision of a parser; 0 when no parser has that id. */
     int revision(String parserId);
+
+    /** What each parser that declares it reads, by parser id. */
+    Map<String, ParserFormat> formats();
 
     List<Statement> parse(ExtractedDocument document);
 }

@@ -35,21 +35,24 @@ public final class PortfolioTiles {
                 amount("portfolio.kpi.equity", portfolio.equity(), currency),
                 amount("portfolio.kpi.funds", portfolio.funds(), currency),
                 amount("portfolio.kpi.cash", portfolio.cash(), currency),
-                MetricTile.text(messages.get("portfolio.kpi.gain"), gain(portfolio), null));
+                gain(portfolio));
     }
 
     private Node amount(String labelKey, BigDecimal value, Currency currency) {
-        MoneyParts parts = money.parts(value, currency);
+        MoneyParts parts = money.headline(value, currency);
         return MetricTile.amount(messages.get(labelKey), parts.whole(), parts.fraction(), null, null);
     }
 
     /** The gain of the shares with its percentage, or a dash when no share has a cost. */
-    private String gain(PortfolioVm portfolio) {
+    private Node gain(PortfolioVm portfolio) {
+        String label = messages.get("portfolio.kpi.gain");
         if (portfolio.equityGain() == null) {
-            return DASH;
+            return MetricTile.text(label, DASH, null);
         }
-        String amount = money.format(portfolio.equityGain(), portfolio.currency());
-        return portfolio.equityGainPercent() == null ? amount
-                : amount + " (" + HoldingsTable.percent(formats, portfolio.equityGainPercent()) + ")";
+        MoneyParts parts = money.headline(portfolio.equityGain(), portfolio.currency());
+        String percent = portfolio.equityGainPercent() == null ? ""
+                : " (" + HoldingsTable.percent(formats, portfolio.equityGainPercent()) + ")";
+        return MetricTile.amount(label, parts.whole(), parts.fraction() + percent, null,
+                money.format(portfolio.equityGain(), portfolio.currency()));
     }
 }

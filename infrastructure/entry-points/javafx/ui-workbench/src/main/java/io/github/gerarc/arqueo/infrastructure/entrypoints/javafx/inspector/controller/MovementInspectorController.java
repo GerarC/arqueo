@@ -21,6 +21,8 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import io.github.gerarc.arqueo.uikit.component.atom.TextButton;
+import java.util.function.Consumer;
 import javafx.scene.layout.*;
 
 import java.util.Objects;
@@ -37,6 +39,7 @@ import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstan
 public final class MovementInspectorController implements View {
 
     private final Messages messages;
+    private final Consumer<String> classify;
     private final CodeMessages codes;
     private final MovementDetailMapper mapper;
     private final GetMovementDetailPresenter presenter;
@@ -46,7 +49,8 @@ public final class MovementInspectorController implements View {
     private final VBox root = new VBox(8);
 
     public MovementInspectorController(Messages messages, MovementDetailMapper mapper,
-            GetMovementDetailPresenter presenter) {
+            GetMovementDetailPresenter presenter, Consumer<String> classify) {
+        this.classify = classify;
         this.messages = messages;
         this.detailView = new MovementDetailView(messages);
         this.codes = new CodeMessages(messages);
@@ -112,6 +116,8 @@ public final class MovementInspectorController implements View {
     @Override
     public void showDetail(MovementDetailVm detail) {
         body.getChildren().setAll(detailView.build(detail));
+        body.getChildren().add(new TextButton(messages.get("inspector.classify"),
+                () -> classify.accept(detail.description())));
     }
 
     private static Label muted(String text) {

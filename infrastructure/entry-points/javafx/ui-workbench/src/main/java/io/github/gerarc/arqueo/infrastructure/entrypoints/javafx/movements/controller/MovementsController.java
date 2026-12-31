@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.controller;
 
+import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.utils.constants.MovementsControllerConstants.TABLE_MIN_HEIGHT;
+import javafx.scene.control.ScrollPane;
 import io.github.gerarc.arqueo.uikit.component.atom.MutedLabel;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.controller.component.MovementsFilterBar;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.controller.component.MovementsTable;
@@ -52,6 +54,8 @@ public final class MovementsController implements View {
     private final VBox root = new VBox(S);
     private CompletableFuture<Void> expected;
 
+    private final ScrollPane scroll;
+
     public MovementsController(Messages messages, DisplayFormats formats, EnumLabels labels,
             MovementRowMapper mapper, QueryMovementsPresenter presenter, boolean combined) {
         this.messages = messages;
@@ -64,10 +68,16 @@ public final class MovementsController implements View {
         VBox.setVgrow(table.node(), Priority.ALWAYS);
         totals.getStyleClass().add("arqueo-movement-totals");
         root.getChildren().addAll(filters.node(), notice, totals, table.node(), count);
+        // In a short window the filters leave the table a single row: the tab scrolls instead.
+        table.node().setMinHeight(TABLE_MIN_HEIGHT);
+        scroll = new ScrollPane(root);
+        scroll.setFitToWidth(true);
+        scroll.setFitToHeight(true);
+        scroll.getStyleClass().add("uk-page-scroll");
     }
 
     public Region root() {
-        return root;
+        return scroll;
     }
 
     /** Connects to the presenter and shows its state (last answer and filters) again. */
@@ -136,7 +146,7 @@ public final class MovementsController implements View {
         table.node().setItems(movements.rows());
         count.setText(movements.rowCountText());
         totals.getChildren().setAll(movements.totalLines().stream().map(line -> {
-            Label label = new MutedLabel(line);
+            Label label = new MutedLabel(line, true);
             return label;
         }).toList());
         notice.getChildren().clear();

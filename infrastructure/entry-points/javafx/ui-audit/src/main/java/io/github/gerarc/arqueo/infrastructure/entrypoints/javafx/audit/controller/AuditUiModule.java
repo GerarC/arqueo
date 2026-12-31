@@ -11,6 +11,8 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiV
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.spi.UiModule;
 
 import java.util.List;
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shell.model.UiPendingItem;
+import io.github.gerarc.arqueo.uikit.theme.Tone;
 
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.utils.constants.AuditUiModuleConstants.AUDIT_VIEW;
 import static io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.audit.utils.constants.AuditUiModuleConstants.DOCUMENTS_VIEW;
@@ -30,6 +32,8 @@ public final class AuditUiModule implements UiModule {
     private final UiContext ui;
     private final GetAuditReportPresenter presenter;
     private final AuditViewsController views;
+    private int alerts;
+    private boolean severe;
 
     public AuditUiModule(GetAuditReportServicePort report, UiContext ui) {
         this.ui = ui;
@@ -68,10 +72,17 @@ public final class AuditUiModule implements UiModule {
         presenter.refresh();
     }
 
+    @Override
+    public List<UiPendingItem> pending() {
+        return alerts == 0 ? List.of() : List.of(new UiPendingItem(severe ? Tone.DANGER : Tone.WARNING,
+                ui.messages().get("audit.pending", alerts), ui.messages().get("audit.pending.action"),
+                () -> ui.host().showView(AUDIT_VIEW)));
+    }
+
     private void reported(AuditVm report) {
-        int alerts = report.alerts();
+        alerts = report.alerts();
+        severe = report.severe();
         ui.host().health(alerts, report.severe());
         ui.host().badge(AUDIT_VIEW, alerts == 0 ? null : String.valueOf(alerts));
-        ui.host().badge(DOCUMENTS_VIEW, String.valueOf(report.documents().size()));
     }
 }

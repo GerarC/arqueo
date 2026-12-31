@@ -54,6 +54,8 @@ final class IsolatedPlugin implements ArqueoPlugin {
         this.entry = entry;
     }
 
+    // S5443: the JDK creates temporary files and folders readable by their owner only.
+    @SuppressWarnings("java:S5443")
     @Override
     public void register(PluginContext context) {
         List<WidgetContribution> widgets = new CopyOnWriteArrayList<>();

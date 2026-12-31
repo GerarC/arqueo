@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.application.statement.service.impl;
 
+import java.util.Map;
+import java.util.HashMap;
+import io.github.gerarc.arqueo.domain.statement.model.ParserFormat;
 import io.github.gerarc.arqueo.application.statement.service.StatementParserRegistry;
 import io.github.gerarc.arqueo.domain.extraction.model.ExtractedDocument;
 import io.github.gerarc.arqueo.domain.statement.exception.AmbiguousStatementException;
@@ -74,6 +77,13 @@ public final class DefaultStatementParserRegistry implements StatementParserRegi
     public int revision(String parserId) {
         return parsers.get().stream().filter(parser -> parser.id().equals(parserId))
                 .mapToInt(StatementParser::revision).findFirst().orElse(0);
+    }
+
+    @Override
+    public Map<String, ParserFormat> formats() {
+        Map<String, ParserFormat> formats = new HashMap<>();
+        parsers.get().forEach(parser -> parser.format().ifPresent(format -> formats.putIfAbsent(parser.id(), format)));
+        return Map.copyOf(formats);
     }
 
     @Override

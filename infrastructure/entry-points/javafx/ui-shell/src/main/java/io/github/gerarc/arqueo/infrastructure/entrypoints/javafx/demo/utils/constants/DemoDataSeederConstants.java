@@ -7,6 +7,8 @@ import java.util.Currency;
 /** Constants of {@link DemoDataSeeder}. */
 public final class DemoDataSeederConstants {
 
+    public static final String CARD_PARSER_ID = "bancolombia-card";
+
     private DemoDataSeederConstants() {
     }
 

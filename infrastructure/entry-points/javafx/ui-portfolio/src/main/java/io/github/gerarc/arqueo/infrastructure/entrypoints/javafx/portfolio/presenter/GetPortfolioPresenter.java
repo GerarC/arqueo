@@ -19,7 +19,8 @@ public final class GetPortfolioPresenter {
     private final Executor ui;
     private View view;
     private PortfolioMapper mapper;
-    private Optional<Portfolio> last;
+    private Optional<Portfolio> last = Optional.empty();
+    private boolean loaded;
     private long request;
     private boolean loading;
 
@@ -33,14 +34,14 @@ public final class GetPortfolioPresenter {
     public void attach(View newView, PortfolioMapper newMapper) {
         this.view = Objects.requireNonNull(newView, "view");
         this.mapper = Objects.requireNonNull(newMapper, "mapper");
-        if (last != null) {
+        if (loaded) {
             show(last);
         }
     }
 
     /** Reads the portfolio the first time only: the scope of the window does not change what it shows. */
     public void loadOnce() {
-        if (last == null && !loading) {
+        if (!loaded && !loading) {
             load();
         }
     }
@@ -57,6 +58,7 @@ public final class GetPortfolioPresenter {
             if (mine == request) {
                 loading = false;
                 last = portfolio;
+                loaded = true;
                 show(portfolio);
             }
         }, error -> {

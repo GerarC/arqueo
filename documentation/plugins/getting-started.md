@@ -43,7 +43,7 @@ tasks.jar {
     archiveFileName = "arqueo-my-plugin.jar"
     manifest {
         attributes(
-            "Arqueo-Plugin-Api" to "3",
+            "Arqueo-Plugin-Api" to "4",
             "Arqueo-Plugin-Class" to "io.github.you.myplugin.MyPlugin",
         )
     }
@@ -84,7 +84,7 @@ dependencies {
 tasks.jar {
     manifest {
         attributes(
-            "Arqueo-Plugin-Api" to "3",
+            "Arqueo-Plugin-Api" to "4",
             "Arqueo-Plugin-Class" to "example.NightPlugin",
         )
     }
@@ -114,7 +114,7 @@ plugins/
   "id": "my-plugin",
   "name": "My plugin",
   "version": "0.1",
-  "api": "3",
+  "api": "4",
   "class": "io.github.you.myplugin.MyPlugin",
   "permissions": ["READ_ACCOUNTS"],
   "scopes": ["data:movement:read"]

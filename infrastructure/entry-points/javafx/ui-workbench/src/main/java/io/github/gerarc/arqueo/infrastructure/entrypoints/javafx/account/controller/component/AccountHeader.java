@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.account.controller.component;
 
+import static io.github.gerarc.arqueo.domain.coverage.utils.constants.YearConstants.ALL_YEARS;
 import io.github.gerarc.arqueo.uikit.util.node.Nodes;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.i18n.Messages;
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.model.AccountNode;
@@ -8,8 +9,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
@@ -48,9 +48,10 @@ public final class AccountHeader {
         show(previous, false);
         Button rename = action("alias.action.rename", onRename);
         Button link = action("link.action.link", onLink);
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox line = new HBox(M, title, technical, spacer, link, rename);
+        title.setWrapText(true);
+        link.setMinWidth(Region.USE_PREF_SIZE);
+        rename.setMinWidth(Region.USE_PREF_SIZE);
+        FlowPane line = new FlowPane(M, S, title, technical, link, rename);
         line.setAlignment(Pos.CENTER_LEFT);
         root.getChildren().addAll(breadcrumb, line, previous);
     }
@@ -62,10 +63,10 @@ public final class AccountHeader {
     /** Updates the names shown (after a rename or a language change). */
     public void label(AccountNode account) {
         this.current = account;
-        title.setText(messages.get("account.view.title", account.label(), String.valueOf(account.year())));
+        String year = account.year() == ALL_YEARS ? messages.get("nav.all") : String.valueOf(account.year());
+        title.setText(messages.get("account.view.title", account.label(), year));
         breadcrumb.setText(account.institution().isEmpty()
-                ? String.valueOf(account.year())
-                : String.join(BREADCRUMB_SEPARATOR, String.valueOf(account.year()), account.institution()));
+                ? year : String.join(BREADCRUMB_SEPARATOR, year, account.institution()));
         titleTip.setText(account.tooltip());
         setText(technical, technicalText(account));
         setText(previous, account.previousAccountId().flatMap(previousLabel)

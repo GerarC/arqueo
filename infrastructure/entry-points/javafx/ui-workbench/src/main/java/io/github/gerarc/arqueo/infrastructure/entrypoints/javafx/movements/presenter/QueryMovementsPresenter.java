@@ -1,5 +1,6 @@
 package io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.movements.presenter;
 
+import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.shared.utils.YearPeriod;
 import io.github.gerarc.arqueo.application.movement.utils.MovementTotalsCalculator;
 import io.github.gerarc.arqueo.domain.movement.model.MovementDirection;
 import io.github.gerarc.arqueo.domain.movement.model.MovementFilter;
@@ -216,8 +217,8 @@ public final class QueryMovementsPresenter {
      * range; empty when nothing of the year is left.
      */
     private Optional<DateRange> range(int forYear) {
-        LocalDate first = LocalDate.of(forYear, 1, 1);
-        LocalDate lastDay = LocalDate.of(forYear, 12, 31);
+        LocalDate first = YearPeriod.first(forYear);
+        LocalDate lastDay = YearPeriod.last(forYear);
         LocalDate from = clamp(filters.from().orElse(first), first, lastDay);
         LocalDate to = clamp(filters.to().orElse(lastDay), first, lastDay);
         DateRange local = from.isAfter(to) ? new DateRange(to, from) : new DateRange(from, to);

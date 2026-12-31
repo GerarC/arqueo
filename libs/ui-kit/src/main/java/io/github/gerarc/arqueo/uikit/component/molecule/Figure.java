@@ -14,6 +14,7 @@ import javafx.scene.layout.VBox;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.FigureConstants.COMPACT_CLASS;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.FigureConstants.FRACTION_CLASS;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.FigureConstants.LABEL_CLASS;
+import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.FigureConstants.OPENABLE_MARK;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.FigureConstants.STYLE_CLASS;
 import static io.github.gerarc.arqueo.uikit.component.molecule.utils.constants.FigureConstants.VALUE_CLASS;
 import static io.github.gerarc.arqueo.uikit.theme.utils.constants.SpacingConstants.S;
@@ -39,6 +40,9 @@ public final class Figure extends VBox {
         label.getStyleClass().add(LABEL_CLASS);
         whole.getStyleClass().add(VALUE_CLASS);
         fraction.getStyleClass().add(FRACTION_CLASS);
+        // A figure is never cut: the tile grows or the label above it shrinks first.
+        whole.setMinWidth(USE_PREF_SIZE);
+        fraction.setMinWidth(USE_PREF_SIZE);
         // The fraction is always in the line and takes no room while it is empty.
         fraction.visibleProperty().bind(fraction.textProperty().isNotEmpty());
         fraction.managedProperty().bind(fraction.visibleProperty());
@@ -77,6 +81,11 @@ public final class Figure extends VBox {
 
     public StringProperty fractionProperty() {
         return fraction.textProperty();
+    }
+
+    /** An arrow after the label: the figure leads somewhere, which a finger cannot find out by hovering. */
+    public void markOpenable() {
+        label.setText(label.getText() + OPENABLE_MARK);
     }
 
     /** Sets the fraction shown after the whole part; null or empty hides it. */

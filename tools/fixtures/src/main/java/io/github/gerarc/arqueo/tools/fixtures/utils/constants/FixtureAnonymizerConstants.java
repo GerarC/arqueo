@@ -8,7 +8,7 @@ public final class FixtureAnonymizerConstants {
     private FixtureAnonymizerConstants() {
     }
 
-    public static final Pattern EMAIL = Pattern.compile("[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+");
+    public static final Pattern EMAIL = Pattern.compile("[\\w.+-]+@[\\w-]+\\.[\\w.-]*[\\w-]");
 
     public static final Pattern LONG_DIGITS = Pattern.compile("\\d{7,}");
 

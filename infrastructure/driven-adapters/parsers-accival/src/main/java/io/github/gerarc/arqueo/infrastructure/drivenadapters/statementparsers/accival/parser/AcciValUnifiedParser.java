@@ -1,5 +1,7 @@
 package io.github.gerarc.arqueo.infrastructure.drivenadapters.statementparsers.accival.parser;
 
+import java.util.Optional;
+import io.github.gerarc.arqueo.domain.statement.model.ParserFormat;
 import io.github.gerarc.arqueo.domain.extraction.model.TextWord;
 import java.util.LinkedHashMap;
 import io.github.gerarc.arqueo.domain.statement.model.TermKind;
@@ -54,6 +56,11 @@ import static io.github.gerarc.arqueo.infrastructure.drivenadapters.statementpar
 public final class AcciValUnifiedParser implements StatementParser {
 
     private final System.Logger log = System.getLogger(AcciValUnifiedParser.class.getName());
+
+    @Override
+    public Optional<ParserFormat> format() {
+        return Optional.of(FORMAT);
+    }
 
     @Override
     public String id() {
@@ -171,8 +178,8 @@ public final class AcciValUnifiedParser implements StatementParser {
         Concept next = c.get(AcciValFundPageConstants.NEW_BALANCE);
         return new FundStatement(sha, fund.account(), fund.period(), money(previous), money(next),
                 new SourcedDecimal(previous.units(), previous.source()),
-                new SourcedDecimal(next.units(), next.source()), fund.unitValue(), FactMapper.untranslated(figures, AcciValFundPageConstants.FACTS), fund.netReturn(),
-                fund.annualFee(), transactions, ReconciliationStatus.RECONCILED,
+                new SourcedDecimal(next.units(), next.source()), fund.unitValue(), FactMapper.untranslated(figures, AcciValFundPageConstants.FACTS), Optional.of(fund.netReturn()),
+                Optional.of(fund.annualFee()), transactions, ReconciliationStatus.RECONCILED,
                 FactMapper.map(figures, AcciValFundPageConstants.FACTS, AcciValFundPageConstants.WITHOUT_FACT));
     }
 

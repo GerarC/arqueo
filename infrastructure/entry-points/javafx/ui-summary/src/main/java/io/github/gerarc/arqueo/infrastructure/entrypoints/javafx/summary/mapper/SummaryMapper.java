@@ -16,6 +16,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.model.*
 import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.summary.viewmodel.SummaryVm;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
@@ -40,24 +41,34 @@ public final class SummaryMapper {
     }
 
     public SummaryVm map(SummaryReport report) {
-        return map(report, Optional.empty());
+        return map(report, Optional.empty(), Optional.empty());
     }
 
-    public SummaryVm map(SummaryReport report, Optional<NetWorthPoint> position) {
+    public SummaryVm map(SummaryReport report, Optional<NetWorthPoint> position, Optional<LocalDate> completeUntil) {
         boolean empty = report.monthly().isEmpty() && report.daily().isEmpty() && report.internalCount() == 0
                 && report.volumeByKind().isEmpty();
         return new SummaryVm(report.currency(), empty, report.totals().income().amount(),
-                report.totals().expense().amount(), report.totals().net().amount(), report.internalCount(),
-                report.monthly().stream().map(flow -> month(flow, singleYear(report))).toList(),
+                report.totals().expense().amount().abs(), report.totals().net().amount(), report.internalCount(),
+                report.monthly().stream().map(flow -> month(flow, singleYear(report), completeUntil.orElse(null))).toList(),
                 report.daily().stream().map(this::day).toList(),
                 report.positions().stream().map(this::position).toList(),
                 report.topOutflows().stream().map(this::ranked).toList(),
                 report.topInflows().stream().map(this::ranked).toList(),
                 report.volumeByKind().stream().map(this::kind).toList(),
-                new InsightsVm(percent(report.savingsRate()), percent(report.incomeChange()),
-                        percent(report.expenseChange()), percent(report.netChange())),
+                new InsightsVm(percent(report.savingsRate()),
+                        report.lastComparison(completeUntil.orElse(null)).map(this::change).orElse(null)),
                 position.map(point -> new BalanceVm(point.netWorth().amount(), point.assets().amount(),
                         point.debts().amount())).orElse(null));
+    }
+
+    private MonthChangeVm change(MonthComparison months) {
+        FlowTotals last = months.last().totals();
+        FlowTotals previous = months.previous().totals();
+        return new MonthChangeVm(shortMonth.format(months.last().month().atDay(1)),
+                shortMonth.format(months.previous().month().atDay(1)),
+                last.income().amount(), previous.income().amount(),
+                last.expense().amount().abs(), previous.expense().amount().abs(),
+                last.net().amount(), previous.net().amount());
     }
 
     private static Double percent(Optional<BigDecimal> fraction) {
@@ -69,8 +80,11 @@ public final class SummaryMapper {
         return report.monthly().stream().map(flow -> flow.month().getYear()).distinct().count() <= 1;
     }
 
-    private MonthVm month(MonthlyFlow flow, boolean singleYear) {
-        return new MonthVm(flow.month(), (singleYear ? shortMonth : monthWithYear).format(flow.month().atDay(1)),
+    /** A month the statements do not cover to its end is marked, so it does not read as a drop. */
+    private MonthVm month(MonthlyFlow flow, boolean singleYear, LocalDate completeUntil) {
+        String name = (singleYear ? shortMonth : monthWithYear).format(flow.month().atDay(1));
+        boolean partial = completeUntil != null && flow.month().atEndOfMonth().isAfter(completeUntil);
+        return new MonthVm(flow.month(), partial ? name + " *" : name,
                 flow.totals().income().amount().doubleValue(),
                 flow.totals().expense().amount().doubleValue(), flow.totals().net().amount().doubleValue());
     }

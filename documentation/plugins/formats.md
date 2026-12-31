@@ -30,5 +30,5 @@ context.contribute(new ImporterContribution("my.csv", "Bank CSV", "csv", content
 
 `plugins/file-formats` of the repository has both, ready to copy: a Markdown table exporter and a CSV statement importer.
 
-Not built yet: reports as contributions, parse results for card and fund statements, importers without balances
+Not built yet: reports as contributions, importers without balances
 (planned to be marked *unverifiable*).

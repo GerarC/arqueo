@@ -1,5 +1,8 @@
 package io.github.gerarc.arqueo.example;
 
+import io.github.gerarc.arqueo.pluginapi.domain.parser.model.ProductKind;
+import io.github.gerarc.arqueo.pluginapi.domain.parser.model.FigureKind;
+import io.github.gerarc.arqueo.example.parser.ExampleCardParser;
 import io.github.gerarc.arqueo.example.parser.ExampleStatementParser;
 import io.github.gerarc.arqueo.pluginapi.domain.parser.exception.StatementFormatException;
 import io.github.gerarc.arqueo.pluginapi.domain.parser.model.DocumentText;
@@ -48,6 +51,20 @@ class ExampleStatementParserTest {
     @Test
     void doesNotClaimDocumentsOfOtherFormats() {
         assertThat(parser.supports(document("SOME OTHER BANK", "Account 1"))).isFalse();
+    }
+
+    @Test
+    void readsAMadeUpCardWithItsDueDateAndMinimumPayment() {
+        ParsedStatement statement = new ExampleCardParser().parse(document("EXAMPLE BANK CARD STATEMENT",
+                "Card 0000000000001234", "Period 2031-01-01 to 2031-01-31", "Previous balance -100.00",
+                "Due date 2031-02-10", "Minimum payment 10.00", "2031-01-05 Book shop -40.00",
+                "2031-01-06 Payment 100.00", "New balance -40.00")).getFirst();
+
+        assertThat(statement.kind()).isEqualTo(ProductKind.CREDIT_CARD);
+        assertThat(statement.transactions()).hasSize(2);
+        assertThat(statement.terms()).extracting(term -> term.value()).containsExactly("2031-02-10");
+        assertThat(statement.figures()).extracting(figure -> figure.kind())
+                .containsExactly(FigureKind.MINIMUM_PAYMENT);
     }
 
     private static DocumentText document(String... texts) {

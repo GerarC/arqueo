@@ -64,6 +64,8 @@ final class RuleDialog {
         AmountField maxAmount = amountField(initial.maxAmount());
         DigitsField day = new DigitsField(2, initial.dayOfMonth().map(String::valueOf).orElse(""));
         day.setPrefWidth(FIELD_WIDTH / 3.0);
+        DigitsField lastDay = new DigitsField(2, initial.lastDayOfMonth().map(String::valueOf).orElse(""));
+        lastDay.setPrefWidth(FIELD_WIDTH / 3.0);
         CheckBox enabled = new CheckBox(messages.get("classification.rule.field.enabled"));
         enabled.setSelected(initial.enabled());
 
@@ -76,6 +78,7 @@ final class RuleDialog {
         dialog.addField(messages.get("classification.rule.field.minAmount"), minAmount);
         dialog.addField(messages.get("classification.rule.field.maxAmount"), maxAmount);
         dialog.addField(messages.get("classification.rule.field.day"), day);
+        dialog.addField(messages.get("classification.rule.field.lastDay"), lastDay);
         dialog.addUnderLabels(enabled);
         Button apply = new Button(messages.get("classification.button.applyNow"));
         apply.setOnAction(event -> applyNow.run());
@@ -90,9 +93,13 @@ final class RuleDialog {
                 new ClassificationRuleDraft(mode.getValue(), pattern.getText(), initial.accountKind(),
                         initial.institution(), sign.getValue(), type.getValue(), category.getValue().map(Category::id),
                         enabled.isSelected(), minAmount.amount(), maxAmount.amount(),
-                        day.value().isPresent() ? Optional.of(day.value().getAsInt()) : Optional.empty()),
+                        number(day), number(lastDay)),
                 accepted, rejected));
         dialog.showAndWait();
+    }
+
+    private static Optional<Integer> number(DigitsField field) {
+        return field.value().isPresent() ? Optional.of(field.value().getAsInt()) : Optional.empty();
     }
 
     /** Why the draft cannot be saved yet, or null when it can: a pattern and a type or a category are needed. */

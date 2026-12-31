@@ -6,6 +6,7 @@ import io.github.gerarc.arqueo.infrastructure.entrypoints.javafx.navigation.view
 import io.github.gerarc.arqueo.uikit.component.organism.model.Node;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /** Turns the navigation view model into the roots of the tree: years, institutions, accounts. */
 public final class NavigationTreeBuilder {
@@ -14,7 +15,7 @@ public final class NavigationTreeBuilder {
     }
 
     public static List<Node<NavNode>> roots(NavigationVm navigation) {
-        return navigation.years().stream()
+        return Stream.concat(navigation.all().stream(), navigation.years().stream())
                 .map(group -> new Node<NavNode>(group.year(),
                         group.institutions().stream().map(NavigationTreeBuilder::institution).toList()))
                 .toList();

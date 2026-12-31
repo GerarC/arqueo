@@ -11,4 +11,7 @@ public final class RankedBarsConstants {
     public static final double VALUE_WIDTH = 150;
     public static final double BAR_THICKNESS = 14;
     public static final double ROW_GAP = 4;
+    public static final double NARROW_WIDTH = 420;
+    /** Name, bar and value. */
+    public static final int CELLS_PER_ROW = 3;
 }

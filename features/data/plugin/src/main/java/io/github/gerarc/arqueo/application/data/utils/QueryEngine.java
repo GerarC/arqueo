@@ -115,8 +115,8 @@ public final class QueryEngine {
         }
         Object left = coerce(field, actual);
         return switch (operator) {
-            case EQ -> equal(left, coerce(field, compare.value()));
-            case NE -> !equal(left, coerce(field, compare.value()));
+            case EQ -> sameValue(left, coerce(field, compare.value()));
+            case NE -> !sameValue(left, coerce(field, compare.value()));
             case LT -> order(left, coerce(field, compare.value())) < 0;
             case LE -> order(left, coerce(field, compare.value())) <= 0;
             case GT -> order(left, coerce(field, compare.value())) > 0;
@@ -131,10 +131,10 @@ public final class QueryEngine {
         if (!(values instanceof Collection<?> collection)) {
             throw new DataQueryException(BAD_VALUE, field.name());
         }
-        return collection.stream().anyMatch(value -> equal(left, coerce(field, value)));
+        return collection.stream().anyMatch(value -> sameValue(left, coerce(field, value)));
     }
 
-    private static boolean equal(Object left, Object right) {
+    private static boolean sameValue(Object left, Object right) {
         return left instanceof BigDecimal a && right instanceof BigDecimal b ? a.compareTo(b) == 0 : left.equals(right);
     }
 

@@ -18,6 +18,8 @@ public final class DevPluginFolder {
     private final Path plugins;
 
     /** @throws UncheckedIOException when the temporary folder cannot be created */
+    // S5443: the JDK creates temporary files and folders readable by their owner only.
+    @SuppressWarnings("java:S5443")
     public DevPluginFolder(Path source) {
         this.source = source.toAbsolutePath();
         try {
